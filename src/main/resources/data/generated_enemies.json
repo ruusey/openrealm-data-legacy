@@ -1,0 +1,4248 @@
+[
+	{
+		"enemyId": 71,
+		"name": "Bandit Leader",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 20,
+		"col": 0,
+		"spriteSize": 10,
+		"size": 24,
+		"attackId": 113,
+		"xp": 88,
+		"health": 280,
+		"maxSpeed": 0.9,
+		"chaseRange": 277,
+		"attackRange": 153,
+		"stats": {
+			"hp": 280,
+			"def": 2,
+			"dex": 10,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 1,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "WANDER",
+					"speed": 0.7,
+					"wanderRadius": 120
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 113,
+						"cooldownMs": 883
+					},
+					{
+						"projectileGroupId": 114,
+						"cooldownMs": 866
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 72,
+		"name": "Cyclops King",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 20,
+		"col": 1,
+		"spriteSize": 10,
+		"size": 24,
+		"attackId": 115,
+		"xp": 3,
+		"health": 350,
+		"maxSpeed": 0.8,
+		"chaseRange": 293,
+		"attackRange": 384,
+		"stats": {
+			"hp": 350,
+			"def": 10,
+			"dex": 7,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 1,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "WANDER",
+					"speed": 0.6,
+					"wanderRadius": 120
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 115,
+						"cooldownMs": 949
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 73,
+		"name": "Dwarf King",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 20,
+		"col": 2,
+		"spriteSize": 10,
+		"size": 24,
+		"attackId": 116,
+		"xp": 102,
+		"health": 320,
+		"maxSpeed": 0.9,
+		"chaseRange": 226,
+		"attackRange": 192,
+		"stats": {
+			"hp": 320,
+			"def": 3,
+			"dex": 5,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 1,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "CHASE",
+					"speed": 0.9
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 116,
+						"cooldownMs": 939
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 74,
+		"name": "Elf Archer",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 20,
+		"col": 3,
+		"spriteSize": 10,
+		"size": 24,
+		"attackId": 117,
+		"xp": 6,
+		"health": 22,
+		"maxSpeed": 0.9,
+		"chaseRange": 291,
+		"attackRange": 416,
+		"stats": {
+			"hp": 22,
+			"def": 2,
+			"dex": 5,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 1,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "WANDER",
+					"speed": 0.9,
+					"wanderRadius": 120
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 117,
+						"cooldownMs": 827
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 75,
+		"name": "Fire Sprite",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 20,
+		"col": 4,
+		"spriteSize": 10,
+		"size": 24,
+		"attackId": 118,
+		"xp": 20,
+		"health": 100,
+		"maxSpeed": 1.0,
+		"chaseRange": 287,
+		"attackRange": 640,
+		"stats": {
+			"hp": 100,
+			"def": 0,
+			"dex": 6,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 1,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "WANDER",
+					"speed": 0.9,
+					"wanderRadius": 120
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 118,
+						"cooldownMs": 798
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 76,
+		"name": "Goblin Mage",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 20,
+		"col": 5,
+		"spriteSize": 10,
+		"size": 24,
+		"attackId": 119,
+		"xp": 78,
+		"health": 280,
+		"maxSpeed": 1.0,
+		"chaseRange": 281,
+		"attackRange": 384,
+		"stats": {
+			"hp": 280,
+			"def": 0,
+			"dex": 8,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 1,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.0
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 119,
+						"cooldownMs": 739
+					},
+					{
+						"projectileGroupId": 120,
+						"cooldownMs": 795
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 77,
+		"name": "Hobbit Mage",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 20,
+		"col": 6,
+		"spriteSize": 10,
+		"size": 24,
+		"attackId": 121,
+		"xp": 64,
+		"health": 200,
+		"maxSpeed": 1.0,
+		"chaseRange": 284,
+		"attackRange": 160,
+		"stats": {
+			"hp": 200,
+			"def": 2,
+			"dex": 9,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 1,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "CHASE",
+					"speed": 0.9
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 121,
+						"cooldownMs": 767,
+						"shotCount": 15,
+						"spreadAngle": 0.33
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 78,
+		"name": "Ice Sprite",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 20,
+		"col": 7,
+		"spriteSize": 10,
+		"size": 24,
+		"attackId": 122,
+		"xp": 20,
+		"health": 100,
+		"maxSpeed": 0.9,
+		"chaseRange": 208,
+		"attackRange": 460,
+		"stats": {
+			"hp": 100,
+			"def": 0,
+			"dex": 5,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 1,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "CHASE",
+					"speed": 0.9
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 122,
+						"cooldownMs": 831,
+						"aimMode": "PLAYER",
+						"shotCount": 1,
+						"spreadAngle": 0.4
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 79,
+		"name": "Night Elf King",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 20,
+		"col": 8,
+		"spriteSize": 10,
+		"size": 24,
+		"attackId": 123,
+		"xp": 36,
+		"health": 180,
+		"maxSpeed": 1.0,
+		"chaseRange": 207,
+		"attackRange": 224,
+		"stats": {
+			"hp": 180,
+			"def": 5,
+			"dex": 7,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 1,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.0
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 123,
+						"cooldownMs": 904
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 80,
+		"name": "Orc King",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 20,
+		"col": 9,
+		"spriteSize": 10,
+		"size": 24,
+		"attackId": 124,
+		"xp": 48,
+		"health": 240,
+		"maxSpeed": 1.0,
+		"chaseRange": 221,
+		"attackRange": 256,
+		"stats": {
+			"hp": 240,
+			"def": 3,
+			"dex": 5,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 1,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.0
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 124,
+						"cooldownMs": 754
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 81,
+		"name": "Pirate",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 20,
+		"col": 10,
+		"spriteSize": 10,
+		"size": 24,
+		"attackId": 125,
+		"xp": 2,
+		"health": 5,
+		"maxSpeed": 0.8,
+		"chaseRange": 207,
+		"attackRange": 128,
+		"stats": {
+			"hp": 5,
+			"def": 0,
+			"dex": 9,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 1,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "CHASE",
+					"speed": 0.9
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 125,
+						"cooldownMs": 712
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 82,
+		"name": "Sandsman King",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 20,
+		"col": 11,
+		"spriteSize": 10,
+		"size": 24,
+		"attackId": 126,
+		"xp": 86,
+		"health": 270,
+		"maxSpeed": 0.8,
+		"chaseRange": 240,
+		"attackRange": 224,
+		"stats": {
+			"hp": 270,
+			"def": 2,
+			"dex": 9,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 1,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "CHASE",
+					"speed": 0.9
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 126,
+						"cooldownMs": 883
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 83,
+		"name": "Snake",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 20,
+		"col": 12,
+		"spriteSize": 10,
+		"size": 24,
+		"attackId": 127,
+		"xp": 2,
+		"health": 5,
+		"maxSpeed": 0.9,
+		"chaseRange": 247,
+		"attackRange": 256,
+		"stats": {
+			"hp": 5,
+			"def": 0,
+			"dex": 5,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 1,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "CHASE",
+					"speed": 0.9
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 127,
+						"cooldownMs": 913
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 84,
+		"name": "Arachna the Spider Queen",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 0,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 128,
+		"xp": 600,
+		"health": 3200,
+		"maxSpeed": 1.4,
+		"chaseRange": 285,
+		"attackRange": 480,
+		"stats": {
+			"hp": 3200,
+			"def": 4,
+			"dex": 20,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 16,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.2,
+					"radius": 105,
+					"direction": "CCW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 128,
+						"cooldownMs": 585
+					},
+					{
+						"projectileGroupId": 129,
+						"cooldownMs": 697
+					},
+					{
+						"projectileGroupId": 130,
+						"cooldownMs": 533
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.7,
+					"chargeDistanceMin": 40,
+					"pauseMs": 400
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 128,
+						"cooldownMs": 319
+					},
+					{
+						"projectileGroupId": 129,
+						"cooldownMs": 541
+					},
+					{
+						"projectileGroupId": 130,
+						"cooldownMs": 526
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 85,
+		"name": "Beholder",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 1,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 131,
+		"xp": 200,
+		"health": 1500,
+		"maxSpeed": 1.4,
+		"chaseRange": 302,
+		"attackRange": 672,
+		"stats": {
+			"hp": 1500,
+			"def": 12,
+			"dex": 18,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 7,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.3,
+					"preferredRange": 106
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 131,
+						"cooldownMs": 688,
+						"aimMode": "RING",
+						"shotCount": 6
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.5
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 131,
+						"cooldownMs": 479,
+						"aimMode": "RING",
+						"shotCount": 6
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 86,
+		"name": "Cyclops God",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 2,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 132,
+		"xp": 195,
+		"health": 4500,
+		"maxSpeed": 1.4,
+		"chaseRange": 343,
+		"attackRange": 192,
+		"stats": {
+			"hp": 4500,
+			"def": 8,
+			"dex": 11,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 22,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.0
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 132,
+						"cooldownMs": 611
+					},
+					{
+						"projectileGroupId": 133,
+						"cooldownMs": 655
+					},
+					{
+						"projectileGroupId": 134,
+						"cooldownMs": 630
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.7,
+					"chargeDistanceMin": 40,
+					"pauseMs": 400
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 132,
+						"cooldownMs": 506
+					},
+					{
+						"projectileGroupId": 133,
+						"cooldownMs": 437
+					},
+					{
+						"projectileGroupId": 134,
+						"cooldownMs": 475
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 87,
+		"name": "Deathmage",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 3,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 135,
+		"xp": 270,
+		"health": 900,
+		"maxSpeed": 1.2,
+		"chaseRange": 288,
+		"attackRange": 768,
+		"stats": {
+			"hp": 900,
+			"def": 11,
+			"dex": 12,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 4,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.2,
+					"preferredRange": 117
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 135,
+						"cooldownMs": 713,
+						"shotCount": 3,
+						"spreadAngle": 0.15
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.7,
+					"chargeDistanceMin": 40,
+					"pauseMs": 400
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 135,
+						"cooldownMs": 354,
+						"shotCount": 3,
+						"spreadAngle": 0.33
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 88,
+		"name": "Djinn",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 4,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 136,
+		"xp": 200,
+		"health": 1000,
+		"maxSpeed": 1.3,
+		"chaseRange": 301,
+		"attackRange": 288,
+		"stats": {
+			"hp": 1000,
+			"def": 12,
+			"dex": 19,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 5,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.2
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 136,
+						"cooldownMs": 667
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.7,
+					"chargeDistanceMin": 40,
+					"pauseMs": 400
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 136,
+						"cooldownMs": 545
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 89,
+		"name": "Dreadstump the Pirate King",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 5,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 137,
+		"xp": 200,
+		"health": 1000,
+		"maxSpeed": 1.3,
+		"chaseRange": 259,
+		"attackRange": 432,
+		"stats": {
+			"hp": 1000,
+			"def": 6,
+			"dex": 14,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 5,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.1,
+					"radius": 84,
+					"direction": "CW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 137,
+						"cooldownMs": 560
+					},
+					{
+						"projectileGroupId": 138,
+						"cooldownMs": 569
+					},
+					{
+						"projectileGroupId": 139,
+						"cooldownMs": 585
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.6,
+					"chargeDistanceMin": 40,
+					"pauseMs": 400
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 137,
+						"cooldownMs": 406
+					},
+					{
+						"projectileGroupId": 138,
+						"cooldownMs": 404
+					},
+					{
+						"projectileGroupId": 139,
+						"cooldownMs": 384
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 90,
+		"name": "Ent Ancient",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 6,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 140,
+		"xp": 1200,
+		"health": 1200,
+		"maxSpeed": 1.2,
+		"chaseRange": 342,
+		"attackRange": 416,
+		"stats": {
+			"hp": 1200,
+			"def": 15,
+			"dex": 13,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 6,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.2,
+					"preferredRange": 81
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 140,
+						"cooldownMs": 735,
+						"shotCount": 2,
+						"spreadAngle": 0.19
+					},
+					{
+						"projectileGroupId": 141,
+						"cooldownMs": 659,
+						"shotCount": 3,
+						"spreadAngle": 0.34
+					},
+					{
+						"projectileGroupId": 142,
+						"cooldownMs": 732
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.4
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 140,
+						"cooldownMs": 366,
+						"shotCount": 2,
+						"spreadAngle": 0.28
+					},
+					{
+						"projectileGroupId": 141,
+						"cooldownMs": 354,
+						"shotCount": 3,
+						"spreadAngle": 0.31
+					},
+					{
+						"projectileGroupId": 142,
+						"cooldownMs": 386
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 91,
+		"name": "Ent God",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 7,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 143,
+		"xp": 200,
+		"health": 1000,
+		"maxSpeed": 1.3,
+		"chaseRange": 282,
+		"attackRange": 512,
+		"stats": {
+			"hp": 1000,
+			"def": 18,
+			"dex": 19,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 5,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.4,
+					"preferredRange": 125
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 143,
+						"cooldownMs": 542
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.4
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 143,
+						"cooldownMs": 306
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 92,
+		"name": "Flayer God",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 8,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 144,
+		"xp": 560,
+		"health": 1400,
+		"maxSpeed": 1.0,
+		"chaseRange": 296,
+		"attackRange": 492,
+		"stats": {
+			"hp": 1400,
+			"def": 12,
+			"dex": 15,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 7,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.3,
+					"preferredRange": 121
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 144,
+						"cooldownMs": 681
+					},
+					{
+						"projectileGroupId": 145,
+						"cooldownMs": 539
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.5,
+					"chargeDistanceMin": 40,
+					"pauseMs": 400
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 144,
+						"cooldownMs": 487
+					},
+					{
+						"projectileGroupId": 145,
+						"cooldownMs": 451
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 93,
+		"name": "Flying Brain",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 9,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 146,
+		"xp": 200,
+		"health": 1000,
+		"maxSpeed": 1.1,
+		"chaseRange": 347,
+		"attackRange": 691,
+		"stats": {
+			"hp": 1000,
+			"def": 12,
+			"dex": 14,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 5,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.2,
+					"preferredRange": 130
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 146,
+						"cooldownMs": 621,
+						"aimMode": "RING",
+						"shotCount": 5
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 94,
+		"name": "Ghost God",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 10,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 147,
+		"xp": 200,
+		"health": 1000,
+		"maxSpeed": 1.3,
+		"chaseRange": 317,
+		"attackRange": 432,
+		"stats": {
+			"hp": 1000,
+			"def": 12,
+			"dex": 11,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 5,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.1,
+					"preferredRange": 99
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 147,
+						"cooldownMs": 525,
+						"aimMode": "PLAYER",
+						"shotCount": 7,
+						"spreadAngle": 0.63
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.3
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 147,
+						"cooldownMs": 313,
+						"aimMode": "PLAYER",
+						"shotCount": 7,
+						"spreadAngle": 0.52
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 95,
+		"name": "Great Lizard",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 11,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 148,
+		"xp": 180,
+		"health": 500,
+		"maxSpeed": 1.0,
+		"chaseRange": 278,
+		"attackRange": 353,
+		"stats": {
+			"hp": 500,
+			"def": 4,
+			"dex": 19,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 2,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.4,
+					"radius": 79,
+					"direction": "CW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 148,
+						"cooldownMs": 597,
+						"aimMode": "RING",
+						"shotCount": 12
+					},
+					{
+						"projectileGroupId": 149,
+						"cooldownMs": 615
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 96,
+		"name": "Horned Drake",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 12,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 150,
+		"xp": 456,
+		"health": 1270,
+		"maxSpeed": 1.1,
+		"chaseRange": 334,
+		"attackRange": 312,
+		"stats": {
+			"hp": 1270,
+			"def": 4,
+			"dex": 14,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 6,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.2
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 150,
+						"cooldownMs": 529
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.5
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 150,
+						"cooldownMs": 378
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 97,
+		"name": "Leviathan",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 13,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 151,
+		"xp": 600,
+		"health": 2000,
+		"maxSpeed": 1.3,
+		"chaseRange": 285,
+		"attackRange": 489,
+		"stats": {
+			"hp": 2000,
+			"def": 20,
+			"dex": 19,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 10,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.1,
+					"radius": 81,
+					"direction": "CCW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 151,
+						"cooldownMs": 611
+					},
+					{
+						"projectileGroupId": 152,
+						"cooldownMs": 662
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.4
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 151,
+						"cooldownMs": 341
+					},
+					{
+						"projectileGroupId": 152,
+						"cooldownMs": 384
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 98,
+		"name": "Lich",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 14,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 153,
+		"xp": 1165,
+		"health": 1100,
+		"maxSpeed": 1.1,
+		"chaseRange": 339,
+		"attackRange": 457,
+		"stats": {
+			"hp": 1100,
+			"def": 7,
+			"dex": 17,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 5,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.2
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 153,
+						"cooldownMs": 507,
+						"shotCount": 3,
+						"spreadAngle": 0.49
+					},
+					{
+						"projectileGroupId": 154,
+						"cooldownMs": 655,
+						"shotCount": 4,
+						"spreadAngle": 0.43
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.4
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 153,
+						"cooldownMs": 330,
+						"shotCount": 3,
+						"spreadAngle": 0.38
+					},
+					{
+						"projectileGroupId": 154,
+						"cooldownMs": 339,
+						"shotCount": 4,
+						"spreadAngle": 0.32
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 99,
+		"name": "Lizard God",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 15,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 155,
+		"xp": 320,
+		"health": 900,
+		"maxSpeed": 1.1,
+		"chaseRange": 312,
+		"attackRange": 358,
+		"stats": {
+			"hp": 900,
+			"def": 12,
+			"dex": 15,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 4,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.2,
+					"radius": 80,
+					"direction": "CW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 155,
+						"cooldownMs": 637,
+						"aimMode": "PLAYER",
+						"shotCount": 3,
+						"spreadAngle": 0.49
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.2
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 155,
+						"cooldownMs": 398,
+						"aimMode": "PLAYER",
+						"shotCount": 3,
+						"spreadAngle": 0.39
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 100,
+		"name": "Medusa",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 16,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 156,
+		"xp": 200,
+		"health": 2000,
+		"maxSpeed": 1.4,
+		"chaseRange": 293,
+		"attackRange": 448,
+		"stats": {
+			"hp": 2000,
+			"def": 18,
+			"dex": 10,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 10,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.2,
+					"radius": 80,
+					"direction": "CCW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 156,
+						"cooldownMs": 601,
+						"aimMode": "PLAYER",
+						"shotCount": 5,
+						"spreadAngle": 0.56
+					},
+					{
+						"projectileGroupId": 157,
+						"cooldownMs": 718
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.8,
+					"chargeDistanceMin": 40,
+					"pauseMs": 400
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 156,
+						"cooldownMs": 317,
+						"aimMode": "PLAYER",
+						"shotCount": 5,
+						"spreadAngle": 0.39
+					},
+					{
+						"projectileGroupId": 157,
+						"cooldownMs": 475
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 101,
+		"name": "Oasis Giant",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 17,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 158,
+		"xp": 325,
+		"health": 3000,
+		"maxSpeed": 1.1,
+		"chaseRange": 329,
+		"attackRange": 460,
+		"stats": {
+			"hp": 3000,
+			"def": 15,
+			"dex": 18,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 15,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.2,
+					"preferredRange": 96
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 158,
+						"cooldownMs": 627,
+						"shotCount": 4,
+						"spreadAngle": 0.47
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 102,
+		"name": "Ogre King",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 18,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 159,
+		"xp": 320,
+		"health": 700,
+		"maxSpeed": 1.3,
+		"chaseRange": 349,
+		"attackRange": 192,
+		"stats": {
+			"hp": 700,
+			"def": 7,
+			"dex": 19,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 3,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.1,
+					"radius": 111,
+					"direction": "CW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 159,
+						"cooldownMs": 733
+					},
+					{
+						"projectileGroupId": 160,
+						"cooldownMs": 655
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 103,
+		"name": "Phoenix Lord",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 19,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 161,
+		"xp": 195,
+		"health": 3000,
+		"maxSpeed": 1.1,
+		"chaseRange": 319,
+		"attackRange": 460,
+		"stats": {
+			"hp": 3000,
+			"def": 15,
+			"dex": 15,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 15,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.4,
+					"radius": 111,
+					"direction": "CCW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 161,
+						"cooldownMs": 628,
+						"shotCount": 5,
+						"spreadAngle": 0.47
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 104,
+		"name": "Slime God",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 20,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 162,
+		"xp": 200,
+		"health": 1000,
+		"maxSpeed": 1.3,
+		"chaseRange": 253,
+		"attackRange": 448,
+		"stats": {
+			"hp": 1000,
+			"def": 12,
+			"dex": 15,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 5,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.3,
+					"radius": 118,
+					"direction": "CCW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 162,
+						"cooldownMs": 583
+					},
+					{
+						"projectileGroupId": 163,
+						"cooldownMs": 734
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.3
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 162,
+						"cooldownMs": 335
+					},
+					{
+						"projectileGroupId": 163,
+						"cooldownMs": 311
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 105,
+		"name": "Sprite God",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 21,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 164,
+		"xp": 200,
+		"health": 1500,
+		"maxSpeed": 1.2,
+		"chaseRange": 297,
+		"attackRange": 460,
+		"stats": {
+			"hp": 1500,
+			"def": 12,
+			"dex": 14,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 7,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.3,
+					"radius": 65,
+					"direction": "CW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 164,
+						"cooldownMs": 591,
+						"aimMode": "PLAYER",
+						"shotCount": 4,
+						"spreadAngle": 0.32
+					},
+					{
+						"projectileGroupId": 165,
+						"cooldownMs": 570
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 106,
+		"name": "White Demon",
+		"spriteKey": "lofiCharacter10x10.png",
+		"row": 30,
+		"col": 22,
+		"spriteSize": 10,
+		"size": 28,
+		"attackId": 166,
+		"xp": 200,
+		"health": 1000,
+		"maxSpeed": 1.2,
+		"chaseRange": 266,
+		"attackRange": 320,
+		"stats": {
+			"hp": 1000,
+			"def": 12,
+			"dex": 10,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 5,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.0,
+					"radius": 107,
+					"direction": "CCW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 166,
+						"cooldownMs": 702,
+						"aimMode": "PLAYER",
+						"shotCount": 3,
+						"spreadAngle": 0.62
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.7,
+					"chargeDistanceMin": 40,
+					"pauseMs": 400
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 166,
+						"cooldownMs": 316,
+						"aimMode": "PLAYER",
+						"shotCount": 3,
+						"spreadAngle": 0.49
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 107,
+		"name": "Archdemon Malphas",
+		"spriteKey": "lofiBosses16x16.png",
+		"row": 0,
+		"col": 0,
+		"spriteSize": 16,
+		"size": 34,
+		"attackId": 167,
+		"xp": 6000,
+		"health": 20000,
+		"maxSpeed": 1.4,
+		"chaseRange": 367,
+		"attackRange": 512,
+		"stats": {
+			"hp": 20000,
+			"def": 20,
+			"dex": 24,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 100,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.5,
+					"radius": 73,
+					"direction": "CCW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 167,
+						"cooldownMs": 496
+					},
+					{
+						"projectileGroupId": 168,
+						"cooldownMs": 490,
+						"burstCount": 4,
+						"burstDelayMs": 67
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.8
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 167,
+						"cooldownMs": 266
+					},
+					{
+						"projectileGroupId": 168,
+						"cooldownMs": 282
+					},
+					{
+						"projectileGroupId": 169,
+						"cooldownMs": 204,
+						"burstCount": 3,
+						"burstDelayMs": 102
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "FLEE",
+					"speed": 2.2,
+					"fleeRange": 100
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 167,
+						"cooldownMs": 242,
+						"burstCount": 3,
+						"burstDelayMs": 66
+					},
+					{
+						"projectileGroupId": 168,
+						"cooldownMs": 220,
+						"burstCount": 2,
+						"burstDelayMs": 80
+					},
+					{
+						"projectileGroupId": 169,
+						"cooldownMs": 237,
+						"burstCount": 2,
+						"burstDelayMs": 97
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 108,
+		"name": "Crystal Prisoner",
+		"spriteKey": "lofiBosses16x16.png",
+		"row": 0,
+		"col": 1,
+		"spriteSize": 16,
+		"size": 34,
+		"attackId": 170,
+		"xp": 5000,
+		"health": 28000,
+		"maxSpeed": 1.4,
+		"chaseRange": 303,
+		"attackRange": 384,
+		"stats": {
+			"hp": 28000,
+			"def": 25,
+			"dex": 39,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 140,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.5,
+					"preferredRange": 84
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 170,
+						"cooldownMs": 449,
+						"aimMode": "RING",
+						"shotCount": 4,
+						"burstCount": 5,
+						"burstDelayMs": 119,
+						"angleOffsetPerBurst": 0.38
+					},
+					{
+						"projectileGroupId": 171,
+						"cooldownMs": 469,
+						"aimMode": "RING",
+						"shotCount": 8,
+						"burstCount": 2,
+						"burstDelayMs": 96
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.7,
+					"chargeDistanceMin": 50,
+					"pauseMs": 350
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 170,
+						"cooldownMs": 276,
+						"aimMode": "RING",
+						"shotCount": 4,
+						"burstCount": 4,
+						"burstDelayMs": 138,
+						"angleOffsetPerBurst": 0.27
+					},
+					{
+						"projectileGroupId": 171,
+						"cooldownMs": 274,
+						"aimMode": "RING",
+						"shotCount": 8,
+						"burstCount": 3,
+						"burstDelayMs": 109
+					},
+					{
+						"projectileGroupId": 172,
+						"cooldownMs": 421,
+						"aimMode": "PLAYER",
+						"shotCount": 6,
+						"spreadAngle": 0.53,
+						"burstCount": 2,
+						"burstDelayMs": 69
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "FLEE",
+					"speed": 1.9,
+					"fleeRange": 100
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 170,
+						"cooldownMs": 199,
+						"aimMode": "RING",
+						"shotCount": 4,
+						"burstCount": 4,
+						"burstDelayMs": 142,
+						"angleOffsetPerBurst": 0.32
+					},
+					{
+						"projectileGroupId": 171,
+						"cooldownMs": 150,
+						"aimMode": "RING",
+						"shotCount": 8,
+						"burstCount": 4,
+						"burstDelayMs": 67
+					},
+					{
+						"projectileGroupId": 172,
+						"cooldownMs": 150,
+						"aimMode": "PLAYER",
+						"shotCount": 6,
+						"spreadAngle": 0.47,
+						"burstCount": 4,
+						"burstDelayMs": 97
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 109,
+		"name": "Davy Jones",
+		"spriteKey": "lofiBosses16x16.png",
+		"row": 0,
+		"col": 2,
+		"spriteSize": 16,
+		"size": 34,
+		"attackId": 173,
+		"xp": 15000,
+		"health": 26250,
+		"maxSpeed": 1.2,
+		"chaseRange": 354,
+		"attackRange": 518,
+		"stats": {
+			"hp": 26250,
+			"def": 35,
+			"dex": 22,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 131,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.6,
+					"preferredRange": 90
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 173,
+						"cooldownMs": 483
+					},
+					{
+						"projectileGroupId": 174,
+						"cooldownMs": 486,
+						"burstCount": 3,
+						"burstDelayMs": 61
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.4
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 173,
+						"cooldownMs": 291
+					},
+					{
+						"projectileGroupId": 174,
+						"cooldownMs": 242
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 110,
+		"name": "Ghost King",
+		"spriteKey": "lofiBosses16x16.png",
+		"row": 0,
+		"col": 3,
+		"spriteSize": 16,
+		"size": 34,
+		"attackId": 175,
+		"xp": 1200,
+		"health": 5000,
+		"maxSpeed": 1.4,
+		"chaseRange": 387,
+		"attackRange": 153,
+		"stats": {
+			"hp": 5000,
+			"def": 7,
+			"dex": 22,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 25,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.3,
+					"radius": 88,
+					"direction": "CW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 175,
+						"cooldownMs": 544
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.5
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 175,
+						"cooldownMs": 383,
+						"burstCount": 2,
+						"burstDelayMs": 82
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "FLEE",
+					"speed": 1.6,
+					"fleeRange": 100
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 175,
+						"cooldownMs": 150,
+						"burstCount": 2,
+						"burstDelayMs": 80
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 111,
+		"name": "Gulpord the Slime God",
+		"spriteKey": "lofiBosses16x16.png",
+		"row": 0,
+		"col": 4,
+		"spriteSize": 16,
+		"size": 34,
+		"attackId": 176,
+		"xp": 8000,
+		"health": 20000,
+		"maxSpeed": 1.4,
+		"chaseRange": 336,
+		"attackRange": 480,
+		"stats": {
+			"hp": 20000,
+			"def": 20,
+			"dex": 21,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 100,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ANCHOR",
+					"speed": 1.1,
+					"anchorRadius": 76
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 176,
+						"cooldownMs": 484,
+						"shotCount": 5,
+						"spreadAngle": 0.42
+					},
+					{
+						"projectileGroupId": 177,
+						"cooldownMs": 393
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.9,
+					"chargeDistanceMin": 50,
+					"pauseMs": 350
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 176,
+						"cooldownMs": 426,
+						"shotCount": 5,
+						"spreadAngle": 0.47
+					},
+					{
+						"projectileGroupId": 177,
+						"cooldownMs": 265,
+						"burstCount": 4,
+						"burstDelayMs": 69
+					},
+					{
+						"projectileGroupId": 178,
+						"cooldownMs": 414,
+						"aimMode": "RING",
+						"shotCount": 10,
+						"burstCount": 4,
+						"burstDelayMs": 104
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 2.2,
+					"chargeDistanceMin": 30,
+					"pauseMs": 300
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 176,
+						"cooldownMs": 150,
+						"shotCount": 5,
+						"spreadAngle": 0.38,
+						"burstCount": 2,
+						"burstDelayMs": 102
+					},
+					{
+						"projectileGroupId": 177,
+						"cooldownMs": 209,
+						"burstCount": 2,
+						"burstDelayMs": 80
+					},
+					{
+						"projectileGroupId": 178,
+						"cooldownMs": 219,
+						"aimMode": "RING",
+						"shotCount": 13,
+						"burstCount": 2,
+						"burstDelayMs": 80
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 112,
+		"name": "Limon the Sprite Goddess",
+		"spriteKey": "lofiBosses16x16.png",
+		"row": 0,
+		"col": 5,
+		"spriteSize": 16,
+		"size": 34,
+		"attackId": 179,
+		"xp": 2000,
+		"health": 12000,
+		"maxSpeed": 1.5,
+		"chaseRange": 396,
+		"attackRange": 664,
+		"stats": {
+			"hp": 12000,
+			"def": 16,
+			"dex": 25,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 60,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.5,
+					"radius": 96,
+					"direction": "CCW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 179,
+						"cooldownMs": 580
+					},
+					{
+						"projectileGroupId": 180,
+						"cooldownMs": 516,
+						"burstCount": 3,
+						"burstDelayMs": 117
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.9,
+					"chargeDistanceMin": 50,
+					"pauseMs": 350
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 179,
+						"cooldownMs": 308
+					},
+					{
+						"projectileGroupId": 180,
+						"cooldownMs": 427,
+						"burstCount": 2,
+						"burstDelayMs": 111
+					},
+					{
+						"projectileGroupId": 181,
+						"cooldownMs": 334,
+						"burstCount": 3,
+						"burstDelayMs": 63
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 113,
+		"name": "Pentaract Tower",
+		"spriteKey": "lofiBosses16x16.png",
+		"row": 0,
+		"col": 6,
+		"spriteSize": 16,
+		"size": 34,
+		"attackId": 182,
+		"xp": 40,
+		"health": 15000,
+		"maxSpeed": 1.5,
+		"chaseRange": 304,
+		"attackRange": 128,
+		"stats": {
+			"hp": 15000,
+			"def": 0,
+			"dex": 27,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 75,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ANCHOR",
+					"speed": 1.1,
+					"anchorRadius": 39
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 182,
+						"cooldownMs": 614
+					},
+					{
+						"projectileGroupId": 183,
+						"cooldownMs": 558,
+						"shotCount": 3,
+						"spreadAngle": 0.44
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.7,
+					"chargeDistanceMin": 50,
+					"pauseMs": 350
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 182,
+						"cooldownMs": 420
+					},
+					{
+						"projectileGroupId": 183,
+						"cooldownMs": 315,
+						"shotCount": 3,
+						"spreadAngle": 0.3
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "FLEE",
+					"speed": 2.0,
+					"fleeRange": 100
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 182,
+						"cooldownMs": 233,
+						"burstCount": 2,
+						"burstDelayMs": 80
+					},
+					{
+						"projectileGroupId": 183,
+						"cooldownMs": 150,
+						"shotCount": 3,
+						"spreadAngle": 0.19,
+						"burstCount": 2,
+						"burstDelayMs": 80
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 114,
+		"name": "Red Beehemoth",
+		"spriteKey": "lofiBosses16x16.png",
+		"row": 0,
+		"col": 7,
+		"spriteSize": 16,
+		"size": 34,
+		"attackId": 184,
+		"xp": 20000,
+		"health": 20000,
+		"maxSpeed": 1.3,
+		"chaseRange": 382,
+		"attackRange": 520,
+		"stats": {
+			"hp": 20000,
+			"def": 25,
+			"dex": 40,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 100,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.4,
+					"preferredRange": 91
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 184,
+						"cooldownMs": 592
+					},
+					{
+						"projectileGroupId": 185,
+						"cooldownMs": 498
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.7
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 184,
+						"cooldownMs": 382,
+						"burstCount": 2,
+						"burstDelayMs": 80
+					},
+					{
+						"projectileGroupId": 185,
+						"cooldownMs": 418,
+						"burstCount": 3,
+						"burstDelayMs": 112
+					},
+					{
+						"projectileGroupId": 186,
+						"cooldownMs": 319
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 2.4,
+					"chargeDistanceMin": 30,
+					"pauseMs": 300
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 184,
+						"cooldownMs": 229,
+						"burstCount": 4,
+						"burstDelayMs": 81
+					},
+					{
+						"projectileGroupId": 185,
+						"cooldownMs": 150,
+						"burstCount": 3,
+						"burstDelayMs": 87
+					},
+					{
+						"projectileGroupId": 186,
+						"cooldownMs": 257,
+						"burstCount": 2,
+						"burstDelayMs": 80
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 115,
+		"name": "Red Demon",
+		"spriteKey": "lofiBosses16x16.png",
+		"row": 0,
+		"col": 8,
+		"spriteSize": 16,
+		"size": 34,
+		"attackId": 187,
+		"xp": 234,
+		"health": 7000,
+		"maxSpeed": 1.5,
+		"chaseRange": 381,
+		"attackRange": 480,
+		"stats": {
+			"hp": 7000,
+			"def": 12,
+			"dex": 25,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 35,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.3,
+					"preferredRange": 81
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 187,
+						"cooldownMs": 399
+					},
+					{
+						"projectileGroupId": 188,
+						"cooldownMs": 483,
+						"burstCount": 4,
+						"burstDelayMs": 103
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.7
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 187,
+						"cooldownMs": 379
+					},
+					{
+						"projectileGroupId": 188,
+						"cooldownMs": 272,
+						"burstCount": 4,
+						"burstDelayMs": 62
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "FLEE",
+					"speed": 1.7,
+					"fleeRange": 100
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 187,
+						"cooldownMs": 225,
+						"burstCount": 2,
+						"burstDelayMs": 93
+					},
+					{
+						"projectileGroupId": 188,
+						"cooldownMs": 150,
+						"burstCount": 4,
+						"burstDelayMs": 77
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 116,
+		"name": "Septavius the Ghost God",
+		"spriteKey": "lofiBosses16x16.png",
+		"row": 0,
+		"col": 9,
+		"spriteSize": 16,
+		"size": 34,
+		"attackId": 189,
+		"xp": 4000,
+		"health": 12000,
+		"maxSpeed": 1.3,
+		"chaseRange": 381,
+		"attackRange": 768,
+		"stats": {
+			"hp": 12000,
+			"def": 12,
+			"dex": 31,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 60,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.3,
+					"preferredRange": 111
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 189,
+						"cooldownMs": 583,
+						"burstCount": 2,
+						"burstDelayMs": 67
+					},
+					{
+						"projectileGroupId": 190,
+						"cooldownMs": 431
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.9,
+					"chargeDistanceMin": 50,
+					"pauseMs": 350
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 189,
+						"cooldownMs": 336
+					},
+					{
+						"projectileGroupId": 190,
+						"cooldownMs": 196,
+						"burstCount": 4,
+						"burstDelayMs": 106
+					},
+					{
+						"projectileGroupId": 191,
+						"cooldownMs": 302
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "FLEE",
+					"speed": 2.0,
+					"fleeRange": 100
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 189,
+						"cooldownMs": 150,
+						"burstCount": 2,
+						"burstDelayMs": 80
+					},
+					{
+						"projectileGroupId": 190,
+						"cooldownMs": 150,
+						"burstCount": 2,
+						"burstDelayMs": 80
+					},
+					{
+						"projectileGroupId": 191,
+						"cooldownMs": 162,
+						"burstCount": 4,
+						"burstDelayMs": 100
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 117,
+		"name": "Stheno the Snake Queen",
+		"spriteKey": "lofiBosses16x16.png",
+		"row": 0,
+		"col": 10,
+		"spriteSize": 16,
+		"size": 34,
+		"attackId": 192,
+		"xp": 3000,
+		"health": 9000,
+		"maxSpeed": 1.5,
+		"chaseRange": 303,
+		"attackRange": 352,
+		"stats": {
+			"hp": 9000,
+			"def": 19,
+			"dex": 38,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 45,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.4,
+					"radius": 61,
+					"direction": "CCW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 192,
+						"cooldownMs": 391,
+						"shotCount": 2,
+						"spreadAngle": 0.48
+					},
+					{
+						"projectileGroupId": 193,
+						"cooldownMs": 447
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.6
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 192,
+						"cooldownMs": 344,
+						"shotCount": 2,
+						"spreadAngle": 0.48
+					},
+					{
+						"projectileGroupId": 193,
+						"cooldownMs": 386
+					},
+					{
+						"projectileGroupId": 194,
+						"cooldownMs": 283,
+						"burstCount": 2,
+						"burstDelayMs": 104
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "FLEE",
+					"speed": 1.7,
+					"fleeRange": 100
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 192,
+						"cooldownMs": 150,
+						"shotCount": 2,
+						"spreadAngle": 0.36,
+						"burstCount": 4,
+						"burstDelayMs": 80
+					},
+					{
+						"projectileGroupId": 193,
+						"cooldownMs": 217,
+						"burstCount": 2,
+						"burstDelayMs": 80
+					},
+					{
+						"projectileGroupId": 194,
+						"cooldownMs": 150,
+						"burstCount": 2,
+						"burstDelayMs": 80
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 118,
+		"name": "Avatar of the Forgotten King",
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 0,
+		"col": 0,
+		"spriteSize": 16,
+		"size": 38,
+		"attackId": 195,
+		"xp": 60000,
+		"health": 125000,
+		"maxSpeed": 0.8,
+		"chaseRange": 386,
+		"attackRange": 752,
+		"stats": {
+			"hp": 125000,
+			"def": 90,
+			"dex": 44,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 250,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "FIGURE_EIGHT",
+					"speed": 1.0,
+					"radius": 63
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 195,
+						"cooldownMs": 420,
+						"burstCount": 2,
+						"burstDelayMs": 114
+					},
+					{
+						"projectileGroupId": 196,
+						"cooldownMs": 327
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.4,
+					"preferredRange": 66
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 195,
+						"cooldownMs": 243,
+						"burstCount": 4,
+						"burstDelayMs": 78
+					},
+					{
+						"projectileGroupId": 196,
+						"cooldownMs": 229
+					},
+					{
+						"projectileGroupId": 197,
+						"cooldownMs": 311
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.8
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 195,
+						"cooldownMs": 150,
+						"burstCount": 4,
+						"burstDelayMs": 82,
+						"angleOffsetPerBurst": 0.11
+					},
+					{
+						"projectileGroupId": 196,
+						"cooldownMs": 150,
+						"burstCount": 3,
+						"burstDelayMs": 93
+					},
+					{
+						"projectileGroupId": 197,
+						"cooldownMs": 150,
+						"burstCount": 3,
+						"burstDelayMs": 70
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 119,
+		"name": "Cube God",
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 0,
+		"col": 1,
+		"spriteSize": 16,
+		"size": 38,
+		"attackId": 198,
+		"xp": 25000,
+		"health": 45000,
+		"maxSpeed": 1.3,
+		"chaseRange": 304,
+		"attackRange": 768,
+		"stats": {
+			"hp": 45000,
+			"def": 40,
+			"dex": 45,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 90,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "FIGURE_EIGHT",
+					"speed": 1.3,
+					"radius": 63
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 198,
+						"cooldownMs": 446
+					},
+					{
+						"projectileGroupId": 199,
+						"cooldownMs": 328,
+						"burstCount": 3,
+						"burstDelayMs": 80
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.8,
+					"radius": 77,
+					"direction": "CCW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 198,
+						"cooldownMs": 200
+					},
+					{
+						"projectileGroupId": 199,
+						"cooldownMs": 269,
+						"burstCount": 2,
+						"burstDelayMs": 89
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "FLEE",
+					"speed": 2.1,
+					"fleeRange": 120
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 198,
+						"cooldownMs": 150,
+						"burstCount": 2,
+						"burstDelayMs": 77
+					},
+					{
+						"projectileGroupId": 199,
+						"cooldownMs": 150,
+						"burstCount": 4,
+						"burstDelayMs": 68
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 120,
+		"name": "Esben the Unwilling",
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 0,
+		"col": 2,
+		"spriteSize": 16,
+		"size": 38,
+		"attackId": 200,
+		"xp": 30000,
+		"health": 45000,
+		"maxSpeed": 1.2,
+		"chaseRange": 329,
+		"attackRange": 800,
+		"stats": {
+			"hp": 45000,
+			"def": 20,
+			"dex": 33,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 90,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.1,
+					"radius": 121,
+					"direction": "CCW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 200,
+						"cooldownMs": 313,
+						"burstCount": 3,
+						"burstDelayMs": 105
+					},
+					{
+						"projectileGroupId": 201,
+						"cooldownMs": 420,
+						"burstCount": 2,
+						"burstDelayMs": 60
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 2.0,
+					"chargeDistanceMin": 50,
+					"pauseMs": 350
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 200,
+						"cooldownMs": 200,
+						"burstCount": 2,
+						"burstDelayMs": 118
+					},
+					{
+						"projectileGroupId": 201,
+						"cooldownMs": 266
+					},
+					{
+						"projectileGroupId": 202,
+						"cooldownMs": 285,
+						"burstCount": 2,
+						"burstDelayMs": 86
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 2.1,
+					"chargeDistanceMin": 30,
+					"pauseMs": 250
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 200,
+						"cooldownMs": 150,
+						"burstCount": 4,
+						"burstDelayMs": 52,
+						"angleOffsetPerBurst": 0.21
+					},
+					{
+						"projectileGroupId": 201,
+						"cooldownMs": 150,
+						"burstCount": 4,
+						"burstDelayMs": 68
+					},
+					{
+						"projectileGroupId": 202,
+						"cooldownMs": 150,
+						"burstCount": 4,
+						"burstDelayMs": 58
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 121,
+		"name": "Grand Sphinx",
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 0,
+		"col": 3,
+		"spriteSize": 16,
+		"size": 38,
+		"attackId": 203,
+		"xp": 25000,
+		"health": 65000,
+		"maxSpeed": 0.8,
+		"chaseRange": 330,
+		"attackRange": 345,
+		"stats": {
+			"hp": 65000,
+			"def": 25,
+			"dex": 38,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 130,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.5,
+					"radius": 129,
+					"direction": "CCW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 203,
+						"cooldownMs": 315
+					},
+					{
+						"projectileGroupId": 204,
+						"cooldownMs": 419,
+						"burstCount": 3,
+						"burstDelayMs": 103
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.9,
+					"radius": 74,
+					"direction": "CW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 203,
+						"cooldownMs": 200,
+						"burstCount": 2,
+						"burstDelayMs": 90
+					},
+					{
+						"projectileGroupId": 204,
+						"cooldownMs": 200
+					},
+					{
+						"projectileGroupId": 205,
+						"cooldownMs": 200
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "CHASE",
+					"speed": 2.0
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 203,
+						"cooldownMs": 150,
+						"burstCount": 3,
+						"burstDelayMs": 83
+					},
+					{
+						"projectileGroupId": 204,
+						"cooldownMs": 150,
+						"burstCount": 4,
+						"burstDelayMs": 67,
+						"angleOffsetPerBurst": 0.21
+					},
+					{
+						"projectileGroupId": 205,
+						"cooldownMs": 150,
+						"burstCount": 4,
+						"burstDelayMs": 69,
+						"angleOffsetPerBurst": 0.27
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 122,
+		"name": "Hermit God",
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 0,
+		"col": 4,
+		"spriteSize": 16,
+		"size": 38,
+		"attackId": 206,
+		"xp": 25000,
+		"health": 55000,
+		"maxSpeed": 1.2,
+		"chaseRange": 357,
+		"attackRange": 563,
+		"stats": {
+			"hp": 55000,
+			"def": 35,
+			"dex": 43,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 110,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.4,
+					"radius": 102,
+					"direction": "CW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 206,
+						"cooldownMs": 522
+					},
+					{
+						"projectileGroupId": 207,
+						"cooldownMs": 396,
+						"burstCount": 4,
+						"burstDelayMs": 102
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.5,
+					"preferredRange": 67
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 206,
+						"cooldownMs": 235,
+						"burstCount": 2,
+						"burstDelayMs": 113
+					},
+					{
+						"projectileGroupId": 207,
+						"cooldownMs": 200,
+						"burstCount": 3,
+						"burstDelayMs": 94
+					},
+					{
+						"projectileGroupId": 208,
+						"cooldownMs": 200,
+						"burstCount": 3,
+						"burstDelayMs": 69
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 2.3,
+					"chargeDistanceMin": 30,
+					"pauseMs": 250
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 206,
+						"cooldownMs": 150,
+						"burstCount": 4,
+						"burstDelayMs": 62
+					},
+					{
+						"projectileGroupId": 207,
+						"cooldownMs": 150,
+						"burstCount": 3,
+						"burstDelayMs": 65
+					},
+					{
+						"projectileGroupId": 208,
+						"cooldownMs": 150,
+						"burstCount": 5,
+						"burstDelayMs": 63
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 123,
+		"name": "Lord of the Lost Lands",
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 0,
+		"col": 5,
+		"spriteSize": 16,
+		"size": 38,
+		"attackId": 209,
+		"xp": 35000,
+		"health": 60000,
+		"maxSpeed": 1.0,
+		"chaseRange": 323,
+		"attackRange": 560,
+		"stats": {
+			"hp": 60000,
+			"def": 30,
+			"dex": 50,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 120,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "FIGURE_EIGHT",
+					"speed": 1.2,
+					"radius": 86
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 209,
+						"cooldownMs": 493
+					},
+					{
+						"projectileGroupId": 210,
+						"cooldownMs": 361
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "STRAFE",
+					"speed": 1.6,
+					"preferredRange": 72
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 209,
+						"cooldownMs": 235,
+						"burstCount": 2,
+						"burstDelayMs": 76
+					},
+					{
+						"projectileGroupId": 210,
+						"cooldownMs": 265,
+						"burstCount": 3,
+						"burstDelayMs": 114
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "CHASE",
+					"speed": 1.7
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 209,
+						"cooldownMs": 150,
+						"burstCount": 5,
+						"burstDelayMs": 85,
+						"angleOffsetPerBurst": 0.14
+					},
+					{
+						"projectileGroupId": 210,
+						"cooldownMs": 182,
+						"burstCount": 2,
+						"burstDelayMs": 73
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 124,
+		"name": "Marble Colossus",
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 0,
+		"col": 6,
+		"spriteSize": 16,
+		"size": 38,
+		"attackId": 211,
+		"xp": 80000,
+		"health": 187500,
+		"maxSpeed": 1.0,
+		"chaseRange": 348,
+		"attackRange": 800,
+		"stats": {
+			"hp": 187500,
+			"def": 50,
+			"dex": 38,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 375,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.2,
+					"radius": 132,
+					"direction": "CCW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 211,
+						"cooldownMs": 445
+					},
+					{
+						"projectileGroupId": 212,
+						"cooldownMs": 427
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.9,
+					"radius": 57,
+					"direction": "CW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 211,
+						"cooldownMs": 200,
+						"burstCount": 2,
+						"burstDelayMs": 94
+					},
+					{
+						"projectileGroupId": 212,
+						"cooldownMs": 225,
+						"burstCount": 4,
+						"burstDelayMs": 101
+					},
+					{
+						"projectileGroupId": 213,
+						"cooldownMs": 234,
+						"burstCount": 2,
+						"burstDelayMs": 120
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.8,
+					"chargeDistanceMin": 30,
+					"pauseMs": 250
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 211,
+						"cooldownMs": 150,
+						"burstCount": 4,
+						"burstDelayMs": 89,
+						"angleOffsetPerBurst": 0.22
+					},
+					{
+						"projectileGroupId": 212,
+						"cooldownMs": 150,
+						"burstCount": 4,
+						"burstDelayMs": 81,
+						"angleOffsetPerBurst": 0.21
+					},
+					{
+						"projectileGroupId": 213,
+						"cooldownMs": 150,
+						"burstCount": 4,
+						"burstDelayMs": 106,
+						"angleOffsetPerBurst": 0.3
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 125,
+		"name": "Oryx the Mad God 1",
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 0,
+		"col": 7,
+		"spriteSize": 16,
+		"size": 38,
+		"attackId": 214,
+		"xp": 25000,
+		"health": 80000,
+		"maxSpeed": 1.0,
+		"chaseRange": 329,
+		"attackRange": 640,
+		"stats": {
+			"hp": 80000,
+			"def": 45,
+			"dex": 35,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 160,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "FIGURE_EIGHT",
+					"speed": 1.4,
+					"radius": 96
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 214,
+						"cooldownMs": 354
+					},
+					{
+						"projectileGroupId": 215,
+						"cooldownMs": 477
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.9,
+					"radius": 54,
+					"direction": "CW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 214,
+						"cooldownMs": 200,
+						"burstCount": 3,
+						"burstDelayMs": 61
+					},
+					{
+						"projectileGroupId": 215,
+						"cooldownMs": 250,
+						"burstCount": 4,
+						"burstDelayMs": 112
+					},
+					{
+						"projectileGroupId": 216,
+						"cooldownMs": 200,
+						"burstCount": 4,
+						"burstDelayMs": 75
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "FLEE",
+					"speed": 1.9,
+					"fleeRange": 120
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 214,
+						"cooldownMs": 150,
+						"burstCount": 3,
+						"burstDelayMs": 56
+					},
+					{
+						"projectileGroupId": 215,
+						"cooldownMs": 164,
+						"burstCount": 4,
+						"burstDelayMs": 109
+					},
+					{
+						"projectileGroupId": 216,
+						"cooldownMs": 150,
+						"burstCount": 3,
+						"burstDelayMs": 61
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 126,
+		"name": "Oryx the Mad God 2",
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 1,
+		"col": 0,
+		"spriteSize": 16,
+		"size": 38,
+		"attackId": 217,
+		"xp": 50000,
+		"health": 100000,
+		"maxSpeed": 0.9,
+		"chaseRange": 376,
+		"attackRange": 560,
+		"stats": {
+			"hp": 100000,
+			"def": 60,
+			"dex": 44,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 200,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "FIGURE_EIGHT",
+					"speed": 1.2,
+					"radius": 70
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 217,
+						"cooldownMs": 500,
+						"burstCount": 3,
+						"burstDelayMs": 60
+					},
+					{
+						"projectileGroupId": 218,
+						"cooldownMs": 374
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.7,
+					"chargeDistanceMin": 50,
+					"pauseMs": 350
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 217,
+						"cooldownMs": 200,
+						"burstCount": 3,
+						"burstDelayMs": 79
+					},
+					{
+						"projectileGroupId": 218,
+						"cooldownMs": 200,
+						"burstCount": 3,
+						"burstDelayMs": 77
+					},
+					{
+						"projectileGroupId": 219,
+						"cooldownMs": 223,
+						"burstCount": 2,
+						"burstDelayMs": 100
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "FLEE",
+					"speed": 2.2,
+					"fleeRange": 120
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 217,
+						"cooldownMs": 150,
+						"burstCount": 4,
+						"burstDelayMs": 71
+					},
+					{
+						"projectileGroupId": 218,
+						"cooldownMs": 150,
+						"burstCount": 5,
+						"burstDelayMs": 88,
+						"angleOffsetPerBurst": 0.16
+					},
+					{
+						"projectileGroupId": 219,
+						"cooldownMs": 192,
+						"burstCount": 4,
+						"burstDelayMs": 70,
+						"angleOffsetPerBurst": 0.18
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 127,
+		"name": "Skull Shrine",
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 1,
+		"col": 1,
+		"spriteSize": 16,
+		"size": 38,
+		"attackId": 220,
+		"xp": 25000,
+		"health": 45000,
+		"maxSpeed": 0.9,
+		"chaseRange": 357,
+		"attackRange": 768,
+		"stats": {
+			"hp": 45000,
+			"def": 40,
+			"dex": 45,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 90,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "FIGURE_EIGHT",
+					"speed": 1.3,
+					"radius": 83
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 220,
+						"cooldownMs": 453,
+						"shotCount": 9,
+						"spreadAngle": 0.32
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "ORBIT",
+					"speed": 1.6,
+					"radius": 70,
+					"direction": "CW"
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 220,
+						"cooldownMs": 329,
+						"shotCount": 9,
+						"spreadAngle": 0.43
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "FLEE",
+					"speed": 2.1,
+					"fleeRange": 120
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 220,
+						"cooldownMs": 150,
+						"shotCount": 9,
+						"spreadAngle": 0.39,
+						"burstCount": 3,
+						"burstDelayMs": 110
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 128,
+		"name": "Thessal the Mermaid Goddess",
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 1,
+		"col": 2,
+		"spriteSize": 16,
+		"size": 38,
+		"attackId": 221,
+		"xp": 30000,
+		"health": 51750,
+		"maxSpeed": 1.3,
+		"chaseRange": 321,
+		"attackRange": 672,
+		"stats": {
+			"hp": 51750,
+			"def": 60,
+			"dex": 32,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 103,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "ANCHOR",
+					"speed": 1.2,
+					"anchorRadius": 40
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 221,
+						"cooldownMs": 538
+					},
+					{
+						"projectileGroupId": 222,
+						"cooldownMs": 362
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.6,
+					"chargeDistanceMin": 50,
+					"pauseMs": 350
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 221,
+						"cooldownMs": 200,
+						"burstCount": 2,
+						"burstDelayMs": 99
+					},
+					{
+						"projectileGroupId": 222,
+						"cooldownMs": 326,
+						"burstCount": 4,
+						"burstDelayMs": 87
+					},
+					{
+						"projectileGroupId": 223,
+						"cooldownMs": 280,
+						"burstCount": 3,
+						"burstDelayMs": 108
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 2.2,
+					"chargeDistanceMin": 30,
+					"pauseMs": 250
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 221,
+						"cooldownMs": 150,
+						"burstCount": 4,
+						"burstDelayMs": 81
+					},
+					{
+						"projectileGroupId": 222,
+						"cooldownMs": 150,
+						"burstCount": 3,
+						"burstDelayMs": 99,
+						"angleOffsetPerBurst": 0.12
+					},
+					{
+						"projectileGroupId": 223,
+						"cooldownMs": 150,
+						"burstCount": 5,
+						"burstDelayMs": 61
+					}
+				]
+			}
+		]
+	},
+	{
+		"enemyId": 129,
+		"name": "Void Entity",
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 1,
+		"col": 3,
+		"spriteSize": 16,
+		"size": 38,
+		"attackId": 224,
+		"xp": 80000,
+		"health": 300000,
+		"maxSpeed": 1.2,
+		"chaseRange": 362,
+		"attackRange": 800,
+		"stats": {
+			"hp": 300000,
+			"def": 60,
+			"dex": 42,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 600,
+			"wis": 0
+		},
+		"phases": [
+			{
+				"name": "default",
+				"hpThreshold": 1.0,
+				"movement": {
+					"type": "FIGURE_EIGHT",
+					"speed": 1.2,
+					"radius": 67
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 224,
+						"cooldownMs": 342,
+						"burstCount": 2,
+						"burstDelayMs": 110
+					},
+					{
+						"projectileGroupId": 225,
+						"cooldownMs": 494,
+						"burstCount": 2,
+						"burstDelayMs": 77
+					}
+				]
+			},
+			{
+				"name": "enraged",
+				"hpThreshold": 0.5,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 1.8,
+					"chargeDistanceMin": 50,
+					"pauseMs": 350
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 224,
+						"cooldownMs": 200,
+						"burstCount": 4,
+						"burstDelayMs": 112
+					},
+					{
+						"projectileGroupId": 225,
+						"cooldownMs": 238,
+						"burstCount": 3,
+						"burstDelayMs": 94
+					},
+					{
+						"projectileGroupId": 226,
+						"cooldownMs": 200,
+						"burstCount": 2,
+						"burstDelayMs": 79
+					}
+				]
+			},
+			{
+				"name": "desperate",
+				"hpThreshold": 0.25,
+				"movement": {
+					"type": "CHARGE",
+					"speed": 2.1,
+					"chargeDistanceMin": 30,
+					"pauseMs": 250
+				},
+				"attacks": [
+					{
+						"projectileGroupId": 224,
+						"cooldownMs": 171,
+						"burstCount": 3,
+						"burstDelayMs": 63
+					},
+					{
+						"projectileGroupId": 225,
+						"cooldownMs": 150,
+						"burstCount": 5,
+						"burstDelayMs": 89
+					},
+					{
+						"projectileGroupId": 226,
+						"cooldownMs": 150,
+						"burstCount": 3,
+						"burstDelayMs": 63
+					}
+				]
+			}
+		]
+	}
+]
