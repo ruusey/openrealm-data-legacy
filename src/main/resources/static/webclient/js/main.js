@@ -2221,20 +2221,40 @@ function processInput(dt) {
             const cx = local.pos.x + halfSize;
             const cy = local.pos.y + halfSize;
             const baseAngle = -(Math.atan2(world.y - cy, world.x - cx) - Math.PI / 2);
-            // Server's two ability paths:
-            //   has-effect + damage → spawn at PLAYER pos, base angle = playerToCursor
-            //   damage-only         → spawn at CURSOR pos, angle = projectile.angle (no base)
-            // We approximate the same split client-side.
+            // Mirror the server's two ability paths from RealmManagerServer.handleUseAbility:
+            //   has-effect + damage  → angle = playerToCursor + proj.angle
+            //                          source defaults to PLAYER, but per-projectile
+            //                          positionMode != TARGET_PLAYER overrides to CURSOR.
+            //   damage-only          → angle = proj.angle (raw), source = CURSOR.
+            // (Wizard spell hits this first branch with positionMode=2 ABSOLUTE on every
+            // projectile — the previous client logic always spawned at the player there,
+            // producing phantom bullets at the wrong location that even masked the real
+            // server bullets via the angle-matched dedup in handleLoad.)
+            // POS_MODE 0 = TARGET_PLAYER; anything else (1=RELATIVE, 2=ABSOLUTE) means cursor.
             const hasEffect = !!(ability.effect && ability.effect.effectId);
-            const spawnAtCursor = !hasEffect;
             const shootSeq = ++projectileCounter;
             for (let pi = 0; pi < pg.projectiles.length; pi++) {
                 const proj = pg.projectiles[pi];
                 const projAngleOffset = parseFloat(proj.angle) || 0;
                 const localId = -(shootSeq * 100 + pi);
-                const startX = spawnAtCursor ? (world.x - halfSize) : (cx - halfSize);
-                const startY = spawnAtCursor ? (world.y - halfSize) : (cy - halfSize);
-                const finalAngle = spawnAtCursor ? projAngleOffset : (baseAngle + projAngleOffset);
+
+                let startX, startY, finalAngle;
+                if (hasEffect) {
+                    const targetsPlayer = (proj.positionMode == null) || (proj.positionMode === 0);
+                    if (targetsPlayer) {
+                        startX = cx - halfSize;
+                        startY = cy - halfSize;
+                    } else {
+                        startX = world.x - halfSize;
+                        startY = world.y - halfSize;
+                    }
+                    finalAngle = baseAngle + projAngleOffset;
+                } else {
+                    startX = world.x - halfSize;
+                    startY = world.y - halfSize;
+                    finalAngle = projAngleOffset;
+                }
+
                 game.bullets.set(localId, {
                     id: localId,
                     projectileId: projGroupId,

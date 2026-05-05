@@ -41,6 +41,12 @@ set "OPENREALM_DATA_LOCAL=%~dp0"
 if "%OPENREALM_DATA_LOCAL:~-1%"=="\" set "OPENREALM_DATA_LOCAL=%OPENREALM_DATA_LOCAL:~0,-1%"
 set "OPENREALM_LOCAL=%OPENREALM_DATA_LOCAL%\..\openrealm"
 
+:: USERPROFILE doesn't propagate cleanly when cmd is invoked from MSYS/Git
+:: Bash via `cmd //c`, leaving KEY_GCN expanding to "\Documents\..." (invalid).
+:: Fall back to a few known sources so this script works no matter who launches it.
+if not defined USERPROFILE if defined HOMEDRIVE if defined HOMEPATH set "USERPROFILE=%HOMEDRIVE%%HOMEPATH%"
+if not defined USERPROFILE if defined USERNAME set "USERPROFILE=C:\Users\%USERNAME%"
+
 set "KEY_GCN=%USERPROFILE%\Documents\GitHub\global-compute.net\src\main\resources\gcn.rsa"
 set "KEY_EU=%USERPROFILE%\Documents\GitHub\global-compute.net\src\main\resources\openrealm-eu.rsa"
 
@@ -53,9 +59,27 @@ set "EU_WEST_2_IP=51.24.13.231"
 set "US_EAST_1_IP=100.55.103.226"
 set "ADMIN_PORT=8088"
 
-:: ── Pre-flight: SSH keys must exist ──────────────────────────────────────────
+:: ── Pre-flight diagnostics ──────────────────────────────────────────────────
+:: Loud echoes at startup so a future "host blank / key blank" failure shows
+:: which variable didn't resolve, instead of just dying silently.
+echo [pre-flight] USERPROFILE=%USERPROFILE%
+echo [pre-flight] KEY_GCN=%KEY_GCN%
+echo [pre-flight] PROD_DATA_IP=%PROD_DATA_IP%
+echo [pre-flight] US_EAST_1_IP=%US_EAST_1_IP%
+echo [pre-flight] OPENREALM_DATA_LOCAL=%OPENREALM_DATA_LOCAL%
+echo [pre-flight] OPENREALM_LOCAL=%OPENREALM_LOCAL%
+
+if "%KEY_GCN%"=="" (
+    echo ERROR: KEY_GCN is empty - USERPROFILE did not resolve.
+    echo        Set USERPROFILE explicitly or run from cmd.exe directly.
+    exit /b 2
+)
 if not exist "%KEY_GCN%" (
     echo ERROR: SSH key not found: %KEY_GCN%
+    exit /b 2
+)
+if "%PROD_DATA_IP%"=="" (
+    echo ERROR: PROD_DATA_IP is empty - script is corrupted or var was cleared.
     exit /b 2
 )
 if not exist "%KEY_EU%" (
