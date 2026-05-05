@@ -2202,10 +2202,58 @@ function processInput(dt) {
         }
     }
 
-    // Ability (right click)
+    // Ability (right click). Predict bullets locally — without prediction,
+    // an ability fired during a slow tick can spawn server-side and die
+    // entirely between two LoadPackets, so the player never sees their
+    // ability projectile even though it dealt damage. This mirrors the
+    // weapon-shot prediction above; mismatches with the server (cooldown,
+    // MP gating, etc.) self-correct within a tick or two via UnloadPacket.
     if (input.wantsAbility() && !isMouseOverHud && renderer) {
         const world = renderer.getWorldCoords(input.mouseX, input.mouseY, game);
         network.sendUseAbility(game.playerId, world.x, world.y);
+
+        const local = game.getLocalPlayer();
+        const ability = game.inventory && game.inventory.length > 1 ? game.inventory[1] : null;
+        const projGroupId = (ability && ability.damage) ? ability.damage.projectileGroupId : 0;
+        const pg = projGroupId ? game.projectileGroups[projGroupId] : null;
+        if (local && pg && pg.projectiles && pg.projectiles.length > 0) {
+            const halfSize = (local.size || 28) / 2;
+            const cx = local.pos.x + halfSize;
+            const cy = local.pos.y + halfSize;
+            const baseAngle = -(Math.atan2(world.y - cy, world.x - cx) - Math.PI / 2);
+            // Server's two ability paths:
+            //   has-effect + damage → spawn at PLAYER pos, base angle = playerToCursor
+            //   damage-only         → spawn at CURSOR pos, angle = projectile.angle (no base)
+            // We approximate the same split client-side.
+            const hasEffect = !!(ability.effect && ability.effect.effectId);
+            const spawnAtCursor = !hasEffect;
+            const shootSeq = ++projectileCounter;
+            for (let pi = 0; pi < pg.projectiles.length; pi++) {
+                const proj = pg.projectiles[pi];
+                const projAngleOffset = parseFloat(proj.angle) || 0;
+                const localId = -(shootSeq * 100 + pi);
+                const startX = spawnAtCursor ? (world.x - halfSize) : (cx - halfSize);
+                const startY = spawnAtCursor ? (world.y - halfSize) : (cy - halfSize);
+                const finalAngle = spawnAtCursor ? projAngleOffset : (baseAngle + projAngleOffset);
+                game.bullets.set(localId, {
+                    id: localId,
+                    projectileId: projGroupId,
+                    pos: { x: startX, y: startY },
+                    angle: finalAngle,
+                    magnitude: proj.magnitude || 3,
+                    range: proj.range || 400,
+                    size: proj.size || 16,
+                    damage: 0,
+                    amplitude: proj.amplitude || 0,
+                    frequency: proj.frequency || 0,
+                    flags: proj.flags || [],
+                    invert: (proj.flags || []).includes(13),
+                    _traveled: 0,
+                    _clientCreatedTime: Date.now(),
+                    _predicted: true
+                });
+            }
+        }
     }
 
     // ESC = Open/close the in-game options menu. (Used to instant-return to

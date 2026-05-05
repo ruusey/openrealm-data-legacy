@@ -1389,6 +1389,15 @@ export class GameState {
             // in RealmManagerServer.java exactly.
             const isPlayerBullet = b._predicted || (b.flags && b.flags.includes(ProjectileFlag.PLAYER_PROJECTILE));
             if (!isPlayerBullet) continue;
+            // Once a non-pierce bullet has predicted a hit, stop running new
+            // hit checks against it — but DON'T remove it from the bullets
+            // map. The renderer needs to keep drawing it until the natural
+            // range/lifetime expiration so the player sees their projectile
+            // even when enemies are crowded right on top of them. (Previous
+            // code deleted on first hit, which at high enemy density meant
+            // the bullet hit + got removed in the same frame it was spawned,
+            // before the renderer ran — invisible shots.)
+            if (b._consumed) continue;
             // Pierce flag: bullet hits every enemy on its path. Mirrors the
             // server's PASS_THROUGH_ENEMIES handling — _hitEnemyIds tracks
             // which enemies this bullet has already damaged so a single bullet
@@ -1434,7 +1443,12 @@ export class GameState {
                         // keep flying — don't break, the bullet may overlap
                         // multiple enemies in this same tick
                     } else {
-                        this.bullets.delete(id);
+                        // Mark as consumed so we never re-predict damage from
+                        // this bullet, but leave it in the map so it renders.
+                        // The server's UnloadPacket will remove it eventually,
+                        // and the natural range / 10s lifetime will catch any
+                        // case the unload doesn't reach.
+                        b._consumed = true;
                         break;
                     }
                 }
