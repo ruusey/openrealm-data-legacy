@@ -2,9 +2,9 @@
 setlocal EnableDelayedExpansion
 :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 :: Pull live game-data + sprite-sheet edits from PROD back into this repo so
-:: they can be reviewed and committed. See pull-data.sh for the workflow
-:: rationale (repo-wins-everything: deploys clobber live edits, so you must
-:: pull-back before redeploying if you want to keep them).
+:: they can be reviewed and committed. Deploys are seed-only-if-missing so
+:: live edits survive redeploys automatically — this script is only needed
+:: when you want to land live edits in version control.
 ::
 :: Usage: pull-data.bat
 :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::

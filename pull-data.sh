@@ -8,11 +8,12 @@
 #      /opt/openrealm-data/{data,sprites} on the prod EC2 box.
 #   2. Run `./pull-data.sh` to scp those dirs into this repo's
 #      src/main/resources/{data,entity}.
-#   3. `git diff` to review, commit what you want, then run deploy-remote.bat
-#      to roll the committed state back out.
+#   3. `git diff` to review, commit what you want.
 #
-# Without this round-trip step, the next deploy would clobber the live edits
-# with whatever is in git (repo-wins-everything).
+# Deploys are seed-only-if-missing — editor saves survive a redeploy by
+# default, so this round-trip is only needed when you want to land live
+# edits in version control. To force-push a repo file over a live one,
+# ssh to the host and delete the live copy before deploying.
 #
 # Usage: ./pull-data.sh [host-ip] [ssh-key]
 #   defaults: 98.95.5.4   ~/Documents/GitHub/global-compute.net/src/main/resources/gcn.rsa

@@ -12,11 +12,13 @@ setlocal EnableDelayedExpansion
 ::      - copy jar, restart service, run setup-nginx.sh
 ::      - bootstrap OPENREALM_RELOAD_TOKEN in /opt/openrealm-data/env
 ::        (preserves existing token across redeploys)
-::   2. EU-WEST-2 + US-EAST-1 game servers
+::   2. US-EAST-1 game server (EU decommissioned)
 ::      - SCP openrealm, mvn clean package
 ::      - copy shaded jar
 ::      - upsert OPENREALM_RELOAD_TOKEN + OPENREALM_ADMIN_PORT in /opt/openrealm/env
 ::      - restart service
+::      To bring EU back: re-add the deploy_game_server "EU-WEST-2" call in the
+::      "all" branch and pass the EU IP to wire_game_servers_into_data.
 ::   3. After all game servers, write OPENREALM_GAME_SERVERS on the data
 ::      server pointing at every deployed game server's /admin/reloadGameData
 ::      and restart openrealm-data so PublishController picks it up.
@@ -76,11 +78,9 @@ if "%TARGET%"=="all" (
     if !errorlevel! neq 0 goto :fail
     call :fetch_reload_token
     if !errorlevel! neq 0 goto :fail
-    call :deploy_game_server "EU-WEST-2" "%EU_WEST_2_IP%" "%KEY_EU%"
-    if !errorlevel! neq 0 goto :fail
     call :deploy_game_server "US-EAST-1" "%US_EAST_1_IP%" "%KEY_GCN%"
     if !errorlevel! neq 0 goto :fail
-    call :wire_game_servers_into_data "%EU_WEST_2_IP%" "%US_EAST_1_IP%"
+    call :wire_game_servers_into_data "%US_EAST_1_IP%"
     if !errorlevel! neq 0 goto :fail
 ) else if "%TARGET%"=="data" (
     call :deploy_data
@@ -129,7 +129,7 @@ if !errorlevel! neq 0 ( popd & echo     ERROR: tar failed & exit /b 1 )
 popd
 
 echo     Clearing remote %UP_REMOTE%...
-ssh %SSH_OPTS% -i "%UP_KEY%" %SSH_USER%@%UP_IP% "rm -rf %UP_REMOTE%; mkdir -p %UP_REMOTE%"
+ssh %SSH_OPTS% -i "%UP_KEY%" %SSH_USER%@%UP_IP% "sudo rm -rf %UP_REMOTE%; mkdir -p %UP_REMOTE%"
 if !errorlevel! neq 0 ( echo     ERROR: remote clear failed & exit /b 1 )
 
 echo     Uploading %UP_NAME% to %UP_REMOTE%...
@@ -164,9 +164,12 @@ echo     Building openrealm-data (mvn clean package)...
 ssh %SSH_OPTS% -i "%KEY_GCN%" %SSH_USER%@%PROD_DATA_IP% "mvn -B clean package -DskipTests -f /home/ec2-user/openrealm-data/pom.xml"
 if !errorlevel! neq 0 ( echo     ERROR: openrealm-data build failed & exit /b 1 )
 
-echo     Syncing repo game-data + sprites to /opt/openrealm-data...
-ssh %SSH_OPTS% -i "%KEY_GCN%" %SSH_USER%@%PROD_DATA_IP% "sudo mkdir -p /opt/openrealm-data/data /opt/openrealm-data/sprites && sudo cp -f /home/ec2-user/openrealm-data/src/main/resources/data/*.json /opt/openrealm-data/data/ && sudo cp -f /home/ec2-user/openrealm-data/src/main/resources/entity/*.png /opt/openrealm-data/sprites/"
-if !errorlevel! neq 0 ( echo     ERROR: data/sprite sync failed & exit /b 1 )
+echo     Seeding NEW game-data + sprite files only (preserving live edits)...
+:: cp -n (no-clobber) so editor saves on the live host survive deploys.
+:: Only brand-new JSONs/PNGs in the repo get copied. To force-push a
+:: repo file over a live one, ssh in and delete it on the host first.
+ssh %SSH_OPTS% -i "%KEY_GCN%" %SSH_USER%@%PROD_DATA_IP% "sudo mkdir -p /opt/openrealm-data/data /opt/openrealm-data/sprites && sudo cp -n /home/ec2-user/openrealm-data/src/main/resources/data/*.json /opt/openrealm-data/data/ 2>/dev/null; sudo cp -n /home/ec2-user/openrealm-data/src/main/resources/entity/*.png /opt/openrealm-data/sprites/ 2>/dev/null; true"
+if !errorlevel! neq 0 ( echo     ERROR: data/sprite seed failed & exit /b 1 )
 
 echo     Bootstrapping OPENREALM_RELOAD_TOKEN in /opt/openrealm-data/env...
 :: Generate a token if one isn't already present, then ensure the data-dir
@@ -182,21 +185,35 @@ echo     Setting up nginx HTTPS reverse proxy...
 ssh %SSH_OPTS% -i "%KEY_GCN%" %SSH_USER%@%PROD_DATA_IP% "chmod +x /home/ec2-user/openrealm-data/setup-nginx.sh; sudo /home/ec2-user/openrealm-data/setup-nginx.sh"
 if !errorlevel! neq 0 ( echo     WARNING: nginx setup had errors ^(may need manual certbot run^) )
 
+:: Reset errorlevel so the nginx warning doesn't poison subsequent calls
+cmd /c "exit /b 0"
+
 echo     PROD_Data-Service deployed.
 exit /b 0
 
 :: ── Read OPENREALM_RELOAD_TOKEN from data server into RELOAD_TOKEN var ───────
+:: Uses a temp file rather than `for /f` backticks because `for /f` invokes
+:: a child cmd /c that re-parses the line and mangles `-o key=value` flags
+:: in SSH_OPTS (OpenSSH then errors: "no argument after stricthostkeychecking").
 :fetch_reload_token
 echo.
 echo Fetching OPENREALM_RELOAD_TOKEN from data server...
 set "RELOAD_TOKEN="
-for /f "usebackq delims=" %%T in (`ssh %SSH_OPTS% -i "%KEY_GCN%" %SSH_USER%@%PROD_DATA_IP% "sudo grep OPENREALM_RELOAD_TOKEN= /opt/openrealm-data/env | cut -d= -f2-"`) do set "RELOAD_TOKEN=%%T"
+set "TOKEN_TMP=%TEMP%\openrealm-reload-token.txt"
+del /q "%TOKEN_TMP%" 2>nul
+ssh %SSH_OPTS% -i "%KEY_GCN%" %SSH_USER%@%PROD_DATA_IP% "sudo grep OPENREALM_RELOAD_TOKEN= /opt/openrealm-data/env | cut -d= -f2-" > "%TOKEN_TMP%"
+if !errorlevel! neq 0 (
+    echo     ERROR: ssh to data server failed while fetching token.
+    exit /b 1
+)
+set /p RELOAD_TOKEN=<"%TOKEN_TMP%"
+del /q "%TOKEN_TMP%" 2>nul
 if "!RELOAD_TOKEN!"=="" (
     echo     ERROR: could not read OPENREALM_RELOAD_TOKEN from data server.
     echo            Run "deploy-remote.bat data" first to generate it.
     exit /b 1
 )
-echo     Token loaded ^(length=^!RELOAD_TOKEN:~0,8^!...^).
+echo     Token loaded ^(prefix=!RELOAD_TOKEN:~0,8!...^).
 exit /b 0
 
 :: ── Deploy: Game server (generic) ────────────────────────────────────────────
@@ -247,13 +264,12 @@ echo     %GS_NAME% deployed.
 exit /b 0
 
 :: ── Wire game servers into the data server's OPENREALM_GAME_SERVERS env ─────
-:: %1 = EU IP, %2 = US IP
+:: %1 = US IP (EU decommissioned; add back as a 2nd arg + comma when restored)
 :wire_game_servers_into_data
-set "EU_IP=%~1"
-set "US_IP=%~2"
+set "US_IP=%~1"
 echo.
 echo Wiring game servers into data service OPENREALM_GAME_SERVERS...
-set "GS_LIST=eu-west=http://%EU_IP%:%ADMIN_PORT%/admin/reloadGameData,us-east=http://%US_IP%:%ADMIN_PORT%/admin/reloadGameData"
+set "GS_LIST=us-east=http://%US_IP%:%ADMIN_PORT%/admin/reloadGameData"
 ssh %SSH_OPTS% -i "%KEY_GCN%" %SSH_USER%@%PROD_DATA_IP% "sudo bash -c 'F=/opt/openrealm-data/env; sed -i \"/^OPENREALM_GAME_SERVERS=/d\" \"$F\"; echo OPENREALM_GAME_SERVERS=%GS_LIST% >> \"$F\"; chmod 600 \"$F\"; systemctl restart openrealm-data'"
 if !errorlevel! neq 0 ( echo     ERROR: failed to wire game servers in data env & exit /b 1 )
 echo     OPENREALM_GAME_SERVERS=%GS_LIST%
