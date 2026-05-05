@@ -25,4 +25,12 @@ public class EnchantmentDto implements Serializable {
     private Byte pixelX;
     private Byte pixelY;
     private Integer pixelColor;
+    // Generalized typed-effect fields (match server EnchantmentDto). Null on
+    // legacy persisted records — the server defaults effectType=STAT_DELTA and
+    // copies statId/deltaValue into param1/magnitude when reconstructing the
+    // GameItem so legacy enchantments behave identically under the new pipeline.
+    private Byte effectType;
+    private Byte param1;
+    private Short magnitude;
+    private Integer durationMs;
 }

@@ -143,7 +143,7 @@
 		"name": "Inferno_Demon",
 		"announceMessage": "The undefeatable %s has spawned",
 		"defeatMessage": "What? My Inferno Demon? HOW!?",
-		"timeoutMessage": "You fools are not yet ready to face my Inferno Demon. LMK when ur maxed.",
+		"timeoutMessage": "You fools are not yet ready to face .",
 		"bossEnemyId": 26,
 		"eventMultiplier": 4,
 		"setPieceId": 8,

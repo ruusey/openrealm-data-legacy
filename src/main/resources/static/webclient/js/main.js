@@ -3126,6 +3126,10 @@ function updateGroundLootUI() {
                     tierEl.textContent = `T${item.tier}`;
                     div.appendChild(tierEl);
                 }
+                // Rarity ring on the slot itself so the player can scan inventory
+                // for high-rarity gear without hovering. Defaults to common when absent.
+                const rIdx = item.rarity == null ? 0 : item.rarity;
+                if (rIdx > 0) div.classList.add(`slot-rarity-${rIdx}`);
             }
             const lbl = document.createElement('span');
             lbl.className = 'slot-label';

@@ -20,6 +20,78 @@ export const StatusEffect = {
 
 export const CLASS_NAMES = ['Rogue', 'Archer', 'Wizard', 'Priest', 'Warrior', 'Knight', 'Paladin', 'Assassin', 'Necromancer', 'Mystic', 'Trickster', 'Sorcerer', 'Huntress', 'Ninja'];
 
+// Rarity tiers (mirror Java Rarity enum). gemSlots controls how many gems an
+// item of this rarity can hold. Tooltip + Forge UI key off this list.
+export const RARITY_NAMES = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythical'];
+export const RARITY_GEM_SLOTS = [1, 2, 3, 4, 5, 6];
+
+// Mirror server Stats column order: 0=VIT 1=WIS 2=HP 3=MP 4=ATT 5=DEF 6=SPD 7=DEX.
+// Used for affix/enchantment labels.
+export const STAT_LABELS = ['VIT', 'WIS', 'HP', 'MP', 'ATT', 'DEF', 'SPD', 'DEX'];
+
+// StatusEffect names (for ON_HIT_EFFECT gem tooltip text). Indexed by id.
+const STATUS_EFFECT_NAMES = {
+    0: 'Invisible', 1: 'Healing', 2: 'Paralyzed', 3: 'Stunned', 4: 'Speedy',
+    5: 'Healed', 6: 'Invincible', 8: 'None', 9: 'Teleported', 11: 'Dazed',
+    14: 'Damaging', 15: 'Stasis', 16: 'Cursed', 17: 'Poisoned',
+    18: 'Armored', 19: 'Berserk', 21: 'Slowed', 22: 'Armor Broken'
+};
+
+const ENCH_COLORS = {
+    0: '#C81F1F', 1: '#3F6CFF', 2: '#F0A3A3', 3: '#A070D8',
+    4: '#C850DC', 5: '#1A1A1A', 6: '#5FD06F', 7: '#F08C2C'
+};
+
+const GEM_EFFECT_COLORS = {
+    2: '#FFD700', 3: '#FF4040', 4: '#A040FF', 5: '#40FF80', 6: '#FFA000'
+};
+
+/** Plain-text description of an enchantment, e.g. "+1 ATT", "+10% Wisdom",
+ *  "+1 Projectile", "Slowed on hit (1.5s)", "5% Lifesteal", "10% Crit". */
+export function describeEnchantment(e) {
+    if (!e) return '';
+    const eff = e.effectType == null ? 0 : e.effectType;
+    switch (eff) {
+        case 0: { // STAT_DELTA
+            const sid = e.param1 != null ? e.param1 : e.statId;
+            const mag = e.magnitude != null && e.magnitude !== 0 ? e.magnitude : (e.deltaValue || 0);
+            const sign = mag > 0 ? '+' : '';
+            return `${sign}${mag} ${STAT_LABELS[sid] || '?'}`;
+        }
+        case 1: { // STAT_SCALE
+            const sign = e.magnitude > 0 ? '+' : '';
+            return `${sign}${e.magnitude}% ${STAT_LABELS[e.param1] || '?'} Scaling`;
+        }
+        case 2: return `+${e.magnitude} Projectile${e.magnitude === 1 ? '' : 's'}`;
+        case 3: return `+${e.magnitude}% Projectile Damage`;
+        case 4: {
+            const eff = STATUS_EFFECT_NAMES[e.param1] || `Effect ${e.param1}`;
+            const ms = e.durationMs || 0;
+            return `${eff} on hit (${(ms / 1000).toFixed(1)}s)`;
+        }
+        case 5: return `${e.magnitude}% Lifesteal`;
+        case 6: return `${e.magnitude}% Crit Chance`;
+        default: return `Unknown effect ${eff}`;
+    }
+}
+
+/** Color used for the dot indicator next to an enchantment line. */
+export function enchColor(e) {
+    if (!e) return '#FFFFFF';
+    const eff = e.effectType == null ? 0 : e.effectType;
+    if (eff === 0 || eff === 1) {
+        const sid = e.param1 != null ? e.param1 : e.statId;
+        return ENCH_COLORS[sid] || '#FFFFFF';
+    }
+    return GEM_EFFECT_COLORS[eff] || '#FFFFFF';
+}
+
+/** Describe a gem item's pending effect (used in gem tooltips before forging). */
+export function describeGemEffect(effectType, param1, magnitude, durationMs) {
+    if (effectType == null || effectType < 0) return null;
+    return describeEnchantment({ effectType, param1, magnitude, durationMs, statId: param1, deltaValue: magnitude });
+}
+
 // Circle-collision radius factor for projectile vs entity hit detection.
 // radius = sprite_size * BULLET_HIT_RADIUS_FACTOR. Mirrors GlobalConstants.HIT_RADIUS_FACTOR
 // in the Java server — keep these two values in sync or hits will desync.
@@ -444,15 +516,21 @@ export class GameState {
             {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         const parts = [];
         const name = item.name || def.name || 'Unknown Item';
+        const rarityIdx = item.rarity == null ? 0 : item.rarity;
+        const rarityName = RARITY_NAMES[rarityIdx] || 'Common';
+        const rarityClass = `it-rarity-${rarityIdx}`;
         const tierClass = item.tier >= 0 ? `it-name-tier-${Math.min(item.tier, 5)}` : '';
-        parts.push(`<div class="it-name ${tierClass}">${esc(name)}</div>`);
+        // Item name uses the rarity color so the player's eye lands on it first.
+        parts.push(`<div class="it-name ${rarityClass} ${tierClass}">${esc(name)}</div>`);
         const subtitleBits = [];
+        // Lead the subtitle with rarity — top-of-mind for the player.
+        subtitleBits.push(`<span class="${rarityClass}">${rarityName}</span>`);
         if (item.tier >= 0) subtitleBits.push(`Tier ${item.tier}`);
         const cls = item.targetClass;
-        if (cls >= 0 && cls < CLASS_NAMES.length) subtitleBits.push(CLASS_NAMES[cls]);
+        if (cls >= 0 && cls < CLASS_NAMES.length) subtitleBits.push(esc(CLASS_NAMES[cls]));
         if (item.consumable) subtitleBits.push('Consumable');
         if (subtitleBits.length) {
-            parts.push(`<div class="it-subtitle">${subtitleBits.map(esc).join(' · ')}</div>`);
+            parts.push(`<div class="it-subtitle">${subtitleBits.join(' · ')}</div>`);
         }
         const desc = item.description || def.description;
         if (desc) parts.push(`<div class="it-desc">${esc(desc)}</div>`);
@@ -473,19 +551,44 @@ export class GameState {
             }
             if (cells.length) parts.push(`<div class="it-stats">${cells.join('')}</div>`);
         }
-        if (item.enchantments && item.enchantments.length > 0) {
-            const statLabel = ['VIT','WIS','HP','MP','ATT','DEF','SPD','DEX'];
-            // Group by statId so 5 +1 DEX shows as one "+5 DEX" pip.
-            const totals = new Map();
-            for (const e of item.enchantments) {
-                totals.set(e.statId, (totals.get(e.statId) || 0) + (e.deltaValue || 1));
+        // Random attribute-modifier affixes ("of the Bear: +2 VIT"). Surface
+        // them as a distinct line above the gem block so the player can see
+        // both the rolled affix and the gem'd enhancements.
+        if (item.attributeModifiers && item.attributeModifiers.length > 0) {
+            const modLabels = item.attributeModifiers.map(m => {
+                const sign = m.deltaValue > 0 ? '+' : '';
+                const cls = m.deltaValue > 0 ? 'it-mod-pos' : 'it-mod-neg';
+                const stat = STAT_LABELS[m.statId] || '?';
+                return `<span class="${cls}">${sign}${m.deltaValue} ${esc(stat)}</span>`;
+            }).join(' · ');
+            parts.push(`<div class="it-modifiers"><span class="it-mod-header">Affix:</span> ${modLabels}</div>`);
+        }
+        // Gem template: items in the "gem" category describe their effect so
+        // the player knows what they're forging into a piece before they spend
+        // essence. Drawn even when the item itself can't be enchanted.
+        if (def.category === 'gem' || item.category === 'gem') {
+            const effectDesc = describeGemEffect(item.gemEffectType ?? def.gemEffectType,
+                item.gemParam1 ?? def.gemParam1, item.gemMagnitude ?? def.gemMagnitude,
+                item.gemDurationMs ?? def.gemDurationMs);
+            if (effectDesc) {
+                parts.push(`<div class="it-gem-effect"><span class="it-mod-header">Gem Effect:</span> ${esc(effectDesc)}</div>`);
             }
-            const rows = Array.from(totals, ([statId, sum]) =>
-                `<span class="it-ench-pip">+${sum} ${esc(statLabel[statId] || '?')}</span>`
-            ).join('');
+        }
+        // Forged enchantments: render each gem on its own line with a readable
+        // effect description, capped by the item's rarity-derived slot count.
+        const slotCap = (RARITY_GEM_SLOTS[rarityIdx] || 1);
+        if (item.enchantments && item.enchantments.length > 0) {
+            const lines = item.enchantments.map(e => {
+                const text = describeEnchantment(e);
+                return `<div class="it-ench-line"><span class="it-ench-dot" style="background:${enchColor(e)}"></span>${esc(text)}</div>`;
+            }).join('');
             parts.push(
-                `<div class="it-ench"><div class="it-ench-header">Forged (${item.enchantments.length}/5)</div>` +
-                `<div class="it-ench-list">${rows}</div></div>`);
+                `<div class="it-ench"><div class="it-ench-header">Forged (${item.enchantments.length}/${slotCap})</div>` +
+                `<div class="it-ench-list">${lines}</div></div>`);
+        } else if (item.targetSlot >= 0 && item.targetSlot <= 3) {
+            // Empty equipment: surface available slots so the player knows the
+            // ceiling on this rarity even before they forge anything in.
+            parts.push(`<div class="it-ench it-ench-empty">Forge slots: 0/${slotCap}</div>`);
         }
         if (item.stackable && (item.stackCount || 1) > 1) {
             parts.push(`<div class="it-stack">Stack ×${item.stackCount}<span class="it-stack-max">/${item.maxStack}</span></div>`);

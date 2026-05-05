@@ -665,9 +665,20 @@ public class PlayerDataService {
             for (final EnchantmentDto e : dto.getEnchantments()) {
                 if (e == null) continue;
                 ench.add(new EnchantmentEntity(e.getStatId(), e.getDeltaValue(),
-                        e.getPixelX(), e.getPixelY(), e.getPixelColor()));
+                        e.getPixelX(), e.getPixelY(), e.getPixelColor(),
+                        e.getEffectType(), e.getParam1(), e.getMagnitude(), e.getDurationMs()));
             }
             entity.setEnchantments(ench);
+        }
+        entity.setRarity(dto.getRarity());
+        if (dto.getAttributeModifiers() != null && !dto.getAttributeModifiers().isEmpty()) {
+            final java.util.List<com.openrealm.data.entity.AttributeModifierEntity> mods =
+                    new ArrayList<>(dto.getAttributeModifiers().size());
+            for (final com.openrealm.data.dto.AttributeModifierDto m : dto.getAttributeModifiers()) {
+                if (m == null) continue;
+                mods.add(new com.openrealm.data.entity.AttributeModifierEntity(m.getStatId(), m.getDeltaValue()));
+            }
+            entity.setAttributeModifiers(mods);
         }
         return entity;
     }
@@ -686,9 +697,20 @@ public class PlayerDataService {
             for (final EnchantmentEntity e : entity.getEnchantments()) {
                 if (e == null) continue;
                 ench.add(new EnchantmentDto(e.getStatId(), e.getDeltaValue(),
-                        e.getPixelX(), e.getPixelY(), e.getPixelColor()));
+                        e.getPixelX(), e.getPixelY(), e.getPixelColor(),
+                        e.getEffectType(), e.getParam1(), e.getMagnitude(), e.getDurationMs()));
             }
             dto.setEnchantments(ench);
+        }
+        dto.setRarity(entity.getRarity());
+        if (entity.getAttributeModifiers() != null && !entity.getAttributeModifiers().isEmpty()) {
+            final java.util.List<com.openrealm.data.dto.AttributeModifierDto> mods =
+                    new ArrayList<>(entity.getAttributeModifiers().size());
+            for (final com.openrealm.data.entity.AttributeModifierEntity m : entity.getAttributeModifiers()) {
+                if (m == null) continue;
+                mods.add(new com.openrealm.data.dto.AttributeModifierDto(m.getStatId(), m.getDeltaValue()));
+            }
+            dto.setAttributeModifiers(mods);
         }
         return dto;
     }

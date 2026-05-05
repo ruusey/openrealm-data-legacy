@@ -28,4 +28,8 @@ public class GameItemRefDto extends TemporalDto {
 	private String itemUuid;
 	private Integer stackCount;
 	private List<EnchantmentDto> enchantments;
+	// Per-instance rarity (0..5). Null on legacy records — server defaults to
+	// COMMON, with a one-time bump to fit existing enchantment count.
+	private Byte rarity;
+	private List<AttributeModifierDto> attributeModifiers;
 }

@@ -16,12 +16,39 @@ const STAT_COLOR_ARGB = [
 const STAT_LABEL = ['VIT','WIS','HP','MP','ATT','DEF','SPD','DEX'];
 const SLOT_LABEL = ['Weapon','Ability','Armor','Ring'];
 
-const MAX_ENCHANTMENTS = 5;
+// Hard ceiling — actual cap per item is rarity-driven via slotsForItem(). Kept
+// as a sanity floor matching the server's MAX_ENCHANTMENTS_PER_ITEM constant.
+const MAX_ENCHANTMENTS = 6;
+const RARITY_GEM_SLOTS_LOCAL = [1, 2, 3, 4, 5, 6];
+function slotsForItem(item) {
+    if (!item) return MAX_ENCHANTMENTS;
+    const idx = item.rarity == null ? 0 : item.rarity;
+    return RARITY_GEM_SLOTS_LOCAL[Math.min(Math.max(0, idx), RARITY_GEM_SLOTS_LOCAL.length - 1)];
+}
 const ESSENCE_PER_FORGE = 50;
 // Universal essence: one non-stackable item subs for 50 of any typed essence.
 // Server enforces; client mirrors so the cost preview is accurate.
 const UNIVERSAL_ESSENCE_ITEM_ID = 820;
 const isUniversalEssence = (it) => it && it.itemId === UNIVERSAL_ESSENCE_ITEM_ID;
+
+/** Human-readable effect preview for a gem item in the Forge cost line. */
+function gemEffectPreview(gem) {
+    if (!gem) return '';
+    const eff = gem.gemEffectType;
+    const p1 = gem.gemParam1;
+    const mag = gem.gemMagnitude;
+    const dur = gem.gemDurationMs;
+    switch (eff) {
+        case 0: return `+${mag} ${STAT_LABEL[p1] || '?'}`;
+        case 1: return `+${mag}% ${STAT_LABEL[p1] || '?'} Scaling`;
+        case 2: return `+${mag} Projectile${mag === 1 ? '' : 's'}`;
+        case 3: return `+${mag}% Projectile Damage`;
+        case 4: return `Status on hit (${(dur / 1000).toFixed(1)}s)`;
+        case 5: return `${mag}% Lifesteal`;
+        case 6: return `${mag}% Crit Chance`;
+        default: return gem.name || 'Unknown gem';
+    }
+}
 
 let _game = null;
 let _network = null;
@@ -115,8 +142,8 @@ export function tryForgeDrop(srcSlotIdx, zone) {
         return true;
     }
     if (zone === 'crystal') {
-        if (item.category !== 'crystal') {
-            flashStatus('That isn\'t a crystal.');
+        if (item.category !== 'crystal' && item.category !== 'gem') {
+            flashStatus('That isn\'t a crystal or gem.');
             return true;
         }
         _state.crystalSlot = srcSlotIdx;
@@ -188,10 +215,10 @@ function refreshUi() {
     let canForge = true;
     const issues = [];
     if (!target) { canForge = false; issues.push('Pick an item.'); }
-    if (target && (target.enchantments?.length || 0) >= MAX_ENCHANTMENTS) {
-        canForge = false; issues.push('Max enchantments reached.');
+    if (target && (target.enchantments?.length || 0) >= slotsForItem(target)) {
+        canForge = false; issues.push(`Max gem slots (${slotsForItem(target)}) reached for this rarity.`);
     }
-    if (!crystal) { canForge = false; issues.push('Pick a Crystal.'); }
+    if (!crystal) { canForge = false; issues.push('Pick a Crystal or Gem.'); }
     if (!essence) { canForge = false; issues.push('Pick Essence.'); }
     if (target && essence && !isUniversalEssence(essence) && essence.forgeSlotId !== target.targetSlot) {
         canForge = false;
@@ -208,7 +235,10 @@ function refreshUi() {
     if (status) {
         if (target) {
             const enchN = target.enchantments?.length || 0;
-            status.innerHTML = `<b>${target.name}</b> &nbsp; Enchantments: ${enchN}/${MAX_ENCHANTMENTS}`;
+            const slotCap = slotsForItem(target);
+            const rarityIdx = target.rarity == null ? 0 : target.rarity;
+            const RARITY = ['Common','Uncommon','Rare','Epic','Legendary','Mythical'];
+            status.innerHTML = `<b>${target.name}</b> · <span class="forge-rarity-${rarityIdx}">${RARITY[rarityIdx] || 'Common'}</span> &nbsp; Gem Slots: ${enchN}/${slotCap}`;
         } else {
             status.textContent = issues[0] || 'Drag an item to begin.';
         }
@@ -216,11 +246,18 @@ function refreshUi() {
     if (cost) {
         if (target && crystal && essence) {
             const ok = canForge ? 'ok' : 'bad';
-            const stat = STAT_LABEL[crystal.forgeStatId] || '?';
+            const isGem = crystal.category === 'gem';
+            const crystalLabel = isGem
+                ? `<span class="${ok}">${crystal.name}</span>`
+                : `<span class="${ok}">${STAT_LABEL[crystal.forgeStatId] || '?'} Crystal</span>`;
             const essenceText = isUniversalEssence(essence)
                 ? `1 <span class="${ok}">Universal Essence</span>`
                 : `${ESSENCE_PER_FORGE} <span class="${ok}">${SLOT_LABEL[essence.forgeSlotId] || '?'} Essence</span>`;
-            cost.innerHTML = `Cost: 1 <span class="${ok}">${stat} Crystal</span> + ${essenceText} &rarr; +1 ${stat}`;
+            // Effect preview line so the player sees what they'll forge into the item.
+            const effectPreview = isGem
+                ? gemEffectPreview(crystal)
+                : `+1 ${STAT_LABEL[crystal.forgeStatId] || '?'}`;
+            cost.innerHTML = `Cost: 1 ${crystalLabel} + ${essenceText} &rarr; ${effectPreview}`;
         } else {
             cost.textContent = '';
         }

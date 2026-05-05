@@ -925,12 +925,17 @@ export class GameRenderer {
             buf.push(r);
         }
         for (const [id, enemy] of gameState.enemies) {
-            // Skip dead enemies. Server's UnloadPacket can lag under heavy
-            // load (1000+ enemy stress test), leaving zero-HP corpses in the
-            // map for several seconds. Client-side predicted hits set
-            // health=0 immediately — hide them right away so the screen
-            // doesn't fill with phantom sprites waiting to be unloaded.
-            if (enemy.maxHealth > 0 && enemy.health <= 0) continue;
+            // Invariant: derendered ↔ not in state. If an enemy's HP reached
+            // zero (server-confirmed or client-predicted), evict it from the
+            // map here instead of just skipping the draw — that left "dead
+            // but still tracked" entries when an UnloadPacket lagged or, in
+            // the trap case, never came at all. The next LoadPacket will
+            // re-introduce the enemy with corrected HP if the prediction
+            // was wrong.
+            if (enemy.maxHealth > 0 && enemy.health <= 0) {
+                gameState.enemies.delete(id);
+                continue;
+            }
             const r = this._acquireSortRec();
             r.type = 2; r.data = enemy; r.id = id;
             r.y = enemy.pos.y + (enemy.size || 32);
