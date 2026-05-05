@@ -3550,8 +3550,9 @@ document.addEventListener('touchcancel', cleanupDrag);
 // --- Chat ---
 const CHAT_ROLE_COLORS = {
     'sysadmin': '#ff4040',
-    'admin':    '#c8a86e',
-    'mod':      '#a040c0',
+    'admin':    '#4080e0',
+    'mod':      '#40c040',
+    'editor':   '#a040c0',
     'demo':     '#cccccc',
 };
 const CHAT_NAME_COLORS = {

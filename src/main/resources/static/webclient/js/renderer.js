@@ -994,19 +994,21 @@ export class GameRenderer {
         bulletGfx.clear();
         let bulletCount = 0;
 
-        for (const [id, bullet] of gameState.bullets) {
-            if (bulletCount >= MAX_RENDERED_BULLETS) break;
+        // drawBullet returns true if the slot was consumed (so we count it
+        // toward the cap), false if the bullet was off-screen / hidden.
+        const drawBullet = (id, bullet) => {
+            if (bulletCount >= MAX_RENDERED_BULLETS) return false;
 
             if (hideOtherPlayerBullets && bullet.flags
                     && bullet.flags.includes(ProjectileFlag.PLAYER_PROJECTILE)) {
                 const isMine = bullet._predicted
                         || (bullet.srcEntityId !== undefined && bullet.srcEntityId === localPlayerId);
-                if (!isMine) continue;
+                if (!isMine) return false;
             }
 
             const sx = bullet.pos.x * SCALE;
             const sy = bullet.pos.y * SCALE;
-            if (Math.abs(sx - camX) > halfW || Math.abs(sy - camY) > halfH) continue;
+            if (Math.abs(sx - camX) > halfW || Math.abs(sy - camY) > halfH) return false;
 
             const size = (bullet.size || 4) * SCALE;
             const projGroup = gameState.projectileGroups[bullet.projectileId];
@@ -1032,12 +1034,34 @@ export class GameRenderer {
                 const angleOffset = projGroup ? parseAngleTemplate(projGroup.angleOffset) : 0;
                 spr.rotation = -bullet.angle + tfAngle + (angleOffset > 0 ? angleOffset : 0);
                 spr.visible = true;
-                this.entityLayer.addChild(spr); // re-parent (was unparented by removeChildren above)
+                this.entityLayer.addChild(spr);
             } else {
                 bulletGfx.beginFill(0xffff80);
                 bulletGfx.drawCircle(sx + size / 2, sy + size / 2, size / 3);
                 bulletGfx.endFill();
             }
+            return true;
+        };
+
+        // Two-pass render so the player's own bullets are NEVER crowded out
+        // of the 200-slot render cap by hundreds of enemy bullets — without
+        // this, when 200+ enemy bullets land in the bullets Map before the
+        // player shoots, predicted player bullets sit at index 201+ and
+        // never render. Pass 1: player projectiles (predicted + own). Pass 2:
+        // everything else, fills remaining slots.
+        for (const [id, bullet] of gameState.bullets) {
+            if (bulletCount >= MAX_RENDERED_BULLETS) break;
+            const isPlayerBullet = bullet._predicted
+                    || (bullet.flags && bullet.flags.includes(ProjectileFlag.PLAYER_PROJECTILE));
+            if (!isPlayerBullet) continue;
+            drawBullet(id, bullet);
+        }
+        for (const [id, bullet] of gameState.bullets) {
+            if (bulletCount >= MAX_RENDERED_BULLETS) break;
+            const isPlayerBullet = bullet._predicted
+                    || (bullet.flags && bullet.flags.includes(ProjectileFlag.PLAYER_PROJECTILE));
+            if (isPlayerBullet) continue;
+            drawBullet(id, bullet);
         }
         // Hide the unused tail of the bullet pool.
         for (let i = bulletCount; i < this._bulletPool.length; i++) {
@@ -1260,12 +1284,14 @@ export class GameRenderer {
         const eCxWorld = ePosX + halfSize + eSmoothX;
         const eCyWorld = ePosY + halfSize + eSmoothY;
 
-        // Player name above bars (other players only).
+        // Player name above bars. Render for local player too — admins/mods
+        // need to see their own role badge (otherwise they only see the
+        // chat color, not their on-character tag).
         // Pooled in _textContainer (screen-space) instead of inside `bb`, so the
         // Text instance survives the per-frame entityLayer destroy and we don't
         // leak <canvas> via PIXI.utils.BaseTextureCache.
         let iconAnchorY = barY - 2;
-        if (!isLocal) {
+        {
             const name = player.name || CLASS_NAMES[classId] || 'Player';
             const nameColor = GameRenderer.getNameColorHex(player.chatRole);
             // The original offset was inside the billboarded `bb` whose local Y
@@ -3125,11 +3151,12 @@ export class GameRenderer {
      */
     static getNameColorHex(chatRole) {
         switch (chatRole) {
-            case 'sysadmin': return 0xff4040;
-            case 'admin':    return 0xc8a86e;
-            case 'mod':      return 0xa040c0;
-            case 'demo':     return 0xcccccc;
-            default:         return 0x4080e0;
+            case 'sysadmin': return 0xff4040; // red
+            case 'admin':    return 0x4080e0; // blue
+            case 'mod':      return 0x40c040; // green
+            case 'editor':   return 0xa040c0; // purple
+            case 'demo':     return 0xcccccc; // gray
+            default:         return 0xeeeeee; // off-white (was blue — moved to admin)
         }
     }
 
@@ -3139,10 +3166,11 @@ export class GameRenderer {
     static getNameColorCSS(chatRole) {
         switch (chatRole) {
             case 'sysadmin': return '#ff4040';
-            case 'admin':    return '#c8a86e';
-            case 'mod':      return '#a040c0';
+            case 'admin':    return '#4080e0';
+            case 'mod':      return '#40c040';
+            case 'editor':   return '#a040c0';
             case 'demo':     return '#cccccc';
-            default:         return '#4080e0';
+            default:         return '#eeeeee';
         }
     }
 }
