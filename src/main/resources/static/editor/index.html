@@ -43,6 +43,8 @@
       <label>Grid W: <input type="number" id="gridSize" min="1" max="128" value="8" style="width:60px"></label>
       <label>H: <input type="number" id="gridHeight" min="0" max="128" value="8" style="width:60px" title="0 = same as width"></label>
       <button id="saveBtn" class="btn-save" disabled>Save All</button>
+      <button id="publishBtn" class="btn-pick" style="background:#384d2e;border-color:#5a7a48" title="Push the current saved data to the live game servers">Publish</button>
+      <button id="manageSheetsBtn" class="btn-pick" title="Upload or delete sprite sheets">Sheets...</button>
       <span id="saveStatus"></span>
       <button id="logoutBtn" style="margin-left:auto;background:#533;color:#fcc;border:1px solid #744;padding:4px 12px;border-radius:3px;cursor:pointer;font-size:12px;">Logout</button>
     </div>
@@ -906,6 +908,34 @@
       </div>
     </div>
     <canvas id="simCanvas" style="flex:1;background:#0a0a12;cursor:crosshair;"></canvas>
+  </div>
+</div>
+<!-- Sprite Sheet Management Modal -->
+<div id="sheetsOverlay" class="picker-overlay" style="display:none">
+  <div class="picker-modal" style="width:780px;max-width:95vw">
+    <div class="picker-header">
+      <h3>Sprite Sheets</h3>
+      <button id="sheetsCloseBtn" class="tg-remove" style="font-size:20px">&times;</button>
+    </div>
+    <div style="padding:10px 12px;border-bottom:1px solid #333;background:#0e0c12">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <label style="font-size:11px;color:#aaa;display:flex;align-items:center;gap:6px">
+          PNG file: <input type="file" id="sheetUploadInput" accept="image/png">
+        </label>
+        <label style="font-size:11px;color:#aaa;display:flex;align-items:center;gap:6px">
+          Save as: <input type="text" id="sheetUploadName" placeholder="(use original filename)" style="width:200px;font-size:11px">
+        </label>
+        <label style="font-size:11px;color:#aaa;display:flex;align-items:center;gap:4px">
+          <input type="checkbox" id="sheetUploadOverwrite"> Overwrite if exists
+        </label>
+        <button id="sheetUploadBtn" class="btn-add">Upload</button>
+        <span id="sheetUploadStatus" style="font-size:11px"></span>
+      </div>
+      <div style="font-size:10px;color:#666;margin-top:4px">
+        PNG only. Filename: letters/digits/dot/dash/underscore. Max 16MB.
+      </div>
+    </div>
+    <div id="sheetsList" style="overflow-y:auto;max-height:60vh;padding:8px"></div>
   </div>
 </div>
 <script src="editor.js"></script>

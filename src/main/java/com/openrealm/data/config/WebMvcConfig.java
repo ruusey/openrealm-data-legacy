@@ -19,6 +19,10 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
 	@Override
 	public void addInterceptors(InterceptorRegistry registry) {
-		registry.addInterceptor(this.accessFilter).addPathPatterns("/data/**", "/admin/**");
+		// /gamedata/** is included so @AdminRestricted on save/upload/reload
+		// endpoints is actually enforced — without this, those endpoints
+		// only required *some* logged-in user (PlayerIdentityFilter).
+		registry.addInterceptor(this.accessFilter)
+			.addPathPatterns("/data/**", "/admin/**", "/gamedata/**");
 	}
 }

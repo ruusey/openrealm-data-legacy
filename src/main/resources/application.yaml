@@ -1,6 +1,10 @@
 spring:
   web:
     resources:
+      # Resource handlers are wired explicitly in ExternalDataConfig so the
+      # external file dirs take precedence over the bundled classpath copies.
+      # The classpath entries below are kept as a no-op fallback for any path
+      # that bypasses the explicit handler.
       static-locations: classpath:data/, classpath:entity/, classpath:ui/, classpath:static/
       cache:
         cachecontrol:
@@ -16,6 +20,10 @@ spring:
   main:
     web-environment: false
     allow-bean-definition-overriding: true
+  servlet:
+    multipart:
+      max-file-size: 16MB
+      max-request-size: 16MB
 server:
   error:
     include-stacktrace: never
@@ -25,6 +33,22 @@ server:
   port: ${DATA_PORT:80}
   servlet:
     context-path: /
+
+# Externalized game-data + sprite-sheet directories. Editor saves and sprite
+# uploads write here; Spring serves /game-data/** and /entity/** from these
+# paths first (see ExternalDataConfig). On EC2 deploys these are populated
+# from the repo by deploy.sh / deploy-remote.bat.
+openrealm:
+  data-dir:    ${OPENREALM_DATA_DIR:/opt/openrealm-data/data}
+  sprites-dir: ${OPENREALM_SPRITES_DIR:/opt/openrealm-data/sprites}
+  # Comma-separated list of "name=url" pairs the publish flow POSTs to
+  # for live reload. The game server side needs to expose the URL listed
+  # here (e.g. POST http://gameserver:8088/admin/reloadGameData). Empty
+  # by default — set via OPENREALM_GAME_SERVERS env var on the data service.
+  game-servers: ${OPENREALM_GAME_SERVERS:}
+  # Shared secret sent as X-Reload-Token to game-server reload endpoints.
+  # Must match the OPENREALM_RELOAD_TOKEN env var on every game server.
+  reload-token: ${OPENREALM_RELOAD_TOKEN:}
 logging:
   pattern:
     console: '%d{HH:mm:ss.SSS} %-5level- %msg%n'

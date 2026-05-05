@@ -50,38 +50,23 @@ function authHeaders() {
   return h;
 }
 
-const SPRITE_SHEETS = [
-  // Core game sheets
-  'rotmg-tiles-all.png','rotmg-tiles.png','rotmg-tiles-1.png','rotmg-tiles-2.png',
-  'rotmg-misc.png','rotmg-items.png','rotmg-items-1.png',
-  'rotmg-projectiles.png','rotmg-abilities.png',
-  'rotmg-bosses.png','rotmg-bosses-1.png',
-  'rotmg-classes-0.png','rotmg-classes-1.png','rotmg-classes-2.png','rotmg-classes-3.png',
-  // Lofi sheets
-  'lofiEnvironment2.png','lofiEnvironment3.png',
-  'lofiObj2.png','lofiObj3.png','lofiObjBig.png',
-  'lofiProjs.png','lofiProjectiles.png',
-  'lofi_dungeon_features.png',
-  // New variable-size sheets
-  'lofiWorld.png','lofiBosses16x16.png','lofiBosses16x20.png','lofiCharacter10x10.png',
-  // Character sheets
-  'chars8x8rBeach.png','chars8x8rHero2.png',
-  'chars16x16dEncounters.png','chars16x16dEncounters2.png',
-  // Dungeon sheets
-  'd1Chars16x16r.png','d2LofiObj.png','d3Chars8x8r.png','d3LofiObj.png',
-  'archbishopObjects16x16.png','autumnNexusObjects16x16.png',
-  'battleOryxObjects8x8.png',
-  'crystalCaveChars16x16.png','crystalCaveObjects8x8.png',
-  'cursedLibraryChars16x16.png','cursedLibraryChars8x8.png','cursedLibraryObjects8x8.png',
-  'epicHiveChars8x8.png',
-  'fungalCavernObjects8x8.png',
-  'lairOfDraconisChars8x8.png','lairOfDraconisObjects8x8.png',
-  'lostHallsObjects8x8.png','magicWoodsObjects8x8.png','mountainTempleObjects8x8.png',
-  'oryxHordeChars16x16.png','oryxHordeChars8x8.png',
-  'secludedThicketChars16x16.png','summerNexusObjects8x8.png',
-  // OpenRealm custom sheets
-  'openrealm-items.png','openrealm-classes.png','openrealm-bosses.png',
-];
+// Sprite-sheet list is loaded at runtime from /gamedata/sprites so editors
+// can upload new PNGs without a code change. See loadSpriteSheets().
+let SPRITE_SHEETS = [];
+let SPRITE_SHEET_META = []; // [{name, width, height, sizeBytes, modifiedAt}, ...]
+
+async function loadSpriteSheets() {
+  try {
+    const res = await fetch(`/gamedata/sprites`, { headers: authHeaders() });
+    if (!res.ok) throw new Error(res.statusText);
+    SPRITE_SHEET_META = await res.json();
+    SPRITE_SHEETS = SPRITE_SHEET_META.map(s => s.name);
+  } catch (e) {
+    console.warn('Failed to fetch sprite manifest, falling back to empty list', e);
+    SPRITE_SHEET_META = [];
+    SPRITE_SHEETS = [];
+  }
+}
 
 let tiles = [];
 let terrains = [];
@@ -137,7 +122,7 @@ let realmEvents = [];
 let selectedRealmEvent = null;
 let dirtyRealmEvents = false;
 let animPickingFrame = null; // {animName, frameIdx} when picking a frame from the sheet
-let currentSheet = SPRITE_SHEETS[0];
+let currentSheet = null; // assigned after loadSpriteSheets() runs
 let gridSize = 8;
 let gridHeight = 0; // 0 = same as gridSize
 function getGridH() { return gridHeight > 0 ? gridHeight : gridSize; }
@@ -188,10 +173,27 @@ const applyBtn = document.getElementById('applyBtn');
 const deleteTileBtn = document.getElementById('deleteTileBtn');
 const goToSheetBtn = document.getElementById('goToSheetBtn');
 
+// Optimistic-concurrency tokens. Filename -> last-known mtime millis.
+// The save call sends this back as If-Unmodified-Since-Mtime so the server
+// can 409 if someone else saved the same file between our load and our save.
+let mtimes = {};
+
+async function loadMtimes() {
+  try {
+    const res = await fetch(`/gamedata/mtimes`, { headers: authHeaders() });
+    if (!res.ok) return;
+    mtimes = (await res.json()) || {};
+  } catch (e) { /* best-effort */ }
+}
+
 // ========== INIT ==========
 async function init() {
+  // Sprite manifest must load before populateSheetSelect / loadImages so the
+  // sheet dropdowns and Image() preloads use the runtime list.
+  await loadSpriteSheets();
+  if (SPRITE_SHEETS.length > 0) currentSheet = SPRITE_SHEETS[0];
   populateSheetSelect();
-  await Promise.all([loadTiles(), loadTerrains(), loadItems(), loadProjGroups(), loadMaps(), loadEnemies(), loadLootData(), loadAnimations(), loadClassMasks(), loadPortals(), loadSetPieces(), loadRealmEvents(), loadImages()]);
+  await Promise.all([loadMtimes(), loadTiles(), loadTerrains(), loadItems(), loadProjGroups(), loadMaps(), loadEnemies(), loadLootData(), loadAnimations(), loadClassMasks(), loadPortals(), loadSetPieces(), loadRealmEvents(), loadImages()]);
   renderSheet();
   renderTileList();
   renderTerrainList();
@@ -209,16 +211,61 @@ async function init() {
   enhanceWithDropdown('enemyAttackId', projGroupOptions);
   enhanceWithDropdown('dpWallTile', tileOptions);
   enhanceWithDropdown('dpBossEnemy', enemyOptions);
+  enhanceWithDropdown('reBossId', enemyOptions);
+  enhanceWithDropdown('reSetPieceId', setpieceOptions);
+  enhanceWithDropdown('effectId', effectOptions);
+  // Dungeon graph nodes are loaded lazily; once available, add the picker.
+  ensureDungeonNodes().then(() => {
+    enhanceWithDropdown('portalTargetNodeId', dungeonNodeOptions, { stringId: true, inputWidth: '120px' });
+  });
+
+  // Tile interaction: free-form string but suggest known values via datalist.
+  attachInteractionDatalist();
+  // Realm-event zones: free-form CSV but suggest known values via datalist.
+  attachZoneDatalist();
 }
 
+function attachInteractionDatalist() {
+  const known = ['forge', 'chest', 'shop', 'altar'];
+  for (const id of ['detailInteraction', 'quickTileInteraction']) {
+    const input = document.getElementById(id);
+    if (!input || input._dlAttached) continue;
+    input._dlAttached = true;
+    const dl = document.createElement('datalist');
+    dl.id = id + '_dl';
+    for (const v of known) dl.appendChild(new Option(v, v));
+    input.setAttribute('list', dl.id);
+    input.parentElement.appendChild(dl);
+  }
+}
+
+function attachZoneDatalist() {
+  const input = document.getElementById('reZones');
+  if (!input || input._dlAttached) return;
+  input._dlAttached = true;
+  const dl = document.createElement('datalist');
+  dl.id = 'reZones_dl';
+  // Datalist suggestions are per-token; the input is comma-separated so the
+  // datalist still gives reasonable autocomplete on the trailing token.
+  for (const z of knownZones()) dl.appendChild(new Option(z, z));
+  input.setAttribute('list', dl.id);
+  input.parentElement.appendChild(dl);
+}
+
+// IDs of every <select> in the editor that shows the sprite-sheet list.
+const SHEET_SELECT_IDS = ['sheetSelect', 'detailSprite', 'itemSprite', 'pgSprite',
+  'enemySprite', 'pgDetailSprite', 'portalSprite', 'animSpriteKey'];
+
 function populateSheetSelect() {
-  SPRITE_SHEETS.forEach(name => {
-    sheetSelect.appendChild(new Option(name, name));
-    ['detailSprite', 'itemSprite', 'pgSprite', 'enemySprite', 'pgDetailSprite', 'portalSprite'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.appendChild(new Option(name, name));
-    });
-  });
+  // Idempotent rebuild so we can call this after an upload/delete.
+  for (const id of SHEET_SELECT_IDS) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const prev = el.value;
+    el.innerHTML = '';
+    SPRITE_SHEETS.forEach(name => el.appendChild(new Option(name, name)));
+    if (SPRITE_SHEETS.includes(prev)) el.value = prev;
+  }
 }
 
 async function loadTiles() {
@@ -921,13 +968,20 @@ const EFFECT_NAMES = {
 
 // Searchable dropdown picker for ID fields.
 // `options` = [{id, label}], `onSelect` = callback(id), `currentVal` = pre-selected id
-function createSearchableSelect(options, onSelect, currentVal, placeholder) {
+function createSearchableSelect(optionsOrFn, onSelect, currentVal, placeholder) {
+  // Accept either a static array or a function. A function lets newly-added
+  // records show up automatically (e.g. after addEnemy/addItem) without
+  // having to rebuild the picker.
+  const getOptions = typeof optionsOrFn === 'function'
+    ? optionsOrFn
+    : () => optionsOrFn;
   const wrapper = document.createElement('div');
   wrapper.style.cssText = 'position:relative;display:inline-block';
   const input = document.createElement('input');
   input.type = 'text'; input.placeholder = placeholder || 'Search...';
   input.style.cssText = 'width:160px;font-size:11px;padding:2px 4px;background:#1a1820;color:#e0d8c8;border:1px solid #333';
-  const cur = options.find(o => o.id === currentVal);
+  const initialOpts = getOptions();
+  const cur = initialOpts.find(o => o.id === currentVal);
   if (cur) input.value = cur.label;
   const list = document.createElement('div');
   list.style.cssText = 'display:none;position:absolute;top:100%;left:0;z-index:999;max-height:200px;overflow-y:auto;background:#1a1820;border:1px solid #555;width:240px';
@@ -936,6 +990,7 @@ function createSearchableSelect(options, onSelect, currentVal, placeholder) {
     list.innerHTML = '';
     const lower = (filter || '').toLowerCase();
     let count = 0;
+    const options = getOptions();
     for (const opt of options) {
       if (lower && !opt.label.toLowerCase().includes(lower) && !String(opt.id).includes(lower)) continue;
       if (++count > 50) break;
@@ -1042,18 +1097,60 @@ function enemyOptions() { return enemies.map(e => ({id: e.enemyId, label: `[${e.
 function projGroupOptions() { return [{id: -1, label: '[-1] None/Scripted'}, ...projGroups.map(g => ({id: g.projectileGroupId, label: `[${g.projectileGroupId}] PG ${g.projectileGroupId}`}))]; }
 function tileOptions() { return tiles.map(t => ({id: t.tileId, label: `[${t.tileId}] ${t.name || 'Tile ' + t.tileId}`})); }
 function lootGroupOptions() { return lootGroups.map(g => ({id: g.lootGroupId, label: `[${g.lootGroupId}] ${g.name || 'Group ' + g.lootGroupId}`})); }
+function setpieceOptions() {
+  return [{id: -1, label: '[-1] (none)'}, ...setpieces.map(s => ({id: s.setPieceId ?? s.id, label: `[${s.setPieceId ?? s.id}] ${s.name || 'Unnamed'}`}))];
+}
+function portalOptions() {
+  return portals.map(p => ({id: p.portalId, label: `[${p.portalId}] ${p.name || 'Portal ' + p.portalId}`}));
+}
+function effectOptions() {
+  // EFFECT_NAMES is the canonical id→name map for status effects.
+  return [{id: 0, label: '[0] (none)'},
+    ...Object.entries(EFFECT_NAMES)
+      .sort((a, b) => parseInt(a[0]) - parseInt(b[0]))
+      .map(([id, name]) => ({id: parseInt(id), label: `[${id}] ${name}`}))];
+}
+// Dungeon-graph node IDs are strings, not ints — we load the graph lazily.
+let _dungeonNodes = null;
+async function ensureDungeonNodes() {
+  if (_dungeonNodes !== null) return;
+  try {
+    const res = await fetch(`${BASE}/dungeon-graph.json`);
+    const arr = res.ok ? await res.json() : [];
+    _dungeonNodes = Array.isArray(arr) ? arr : [];
+  } catch (e) { _dungeonNodes = []; }
+}
+function dungeonNodeOptions() {
+  if (!_dungeonNodes) return [{id: '', label: '(loading…)'}];
+  return [{id: '', label: '(none)'},
+    ..._dungeonNodes.map(n => ({id: n.nodeId, label: `${n.nodeId}${n.name ? ' — ' + n.name : ''}`}))];
+}
+// Union of known zone names from terrains + realm-events. Used as a datalist
+// rather than a hard select since zones are free-form strings.
+function knownZones() {
+  const set = new Set();
+  for (const t of terrains || []) for (const z of (t.zones || [])) set.add(z);
+  for (const ev of realmEvents || []) for (const z of (ev.allowedZones || [])) set.add(z);
+  return Array.from(set).sort();
+}
 
-// Enhance a number input by adding a searchable dropdown next to it.
+// Enhance a number-or-text input by adding a searchable dropdown next to it.
 // The hidden input keeps working for data read/write; the dropdown sets its value.
-function enhanceWithDropdown(inputId, optionsFn) {
+// `optionsFn` is re-evaluated lazily (createSearchableSelect re-reads it on
+// each search), so newly-added records appear without rebuilding the picker.
+function enhanceWithDropdown(inputId, optionsFn, opts) {
   const input = document.getElementById(inputId);
   if (!input || input._enhanced) return;
   input._enhanced = true;
-  input.style.width = '50px';
-  const picker = createSearchableSelect(optionsFn(), (id) => {
+  input.style.width = (opts && opts.inputWidth) || '50px';
+  const isStringId = !!(opts && opts.stringId);
+  const currentVal = isStringId ? input.value : parseInt(input.value);
+  // Pass optionsFn directly so the picker re-evaluates options on every
+  // search and reflects newly-added enemies/items/etc.
+  const picker = createSearchableSelect(optionsFn, (id) => {
     input.value = id;
     input.dispatchEvent(new Event('change'));
-  }, parseInt(input.value), 'Search...');
+  }, currentVal, (opts && opts.placeholder) || 'Search...');
   input.parentElement.appendChild(picker);
 }
 
@@ -3233,26 +3330,45 @@ function renderEnemyLootSection(enemy) {
   addRow.append(addGroupBtn, addItemBtn);
   container.appendChild(addRow);
 
-  // Portal drops
-  if (lt.portalDrops && Object.keys(lt.portalDrops).length > 0) {
-    const portalH = document.createElement('h4'); portalH.textContent = 'Portal Drops'; portalH.style.margin = '8px 0 4px';
-    container.appendChild(portalH);
-    Object.entries(lt.portalDrops).forEach(([portalId, prob]) => {
-      const row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;gap:4px;padding:2px 0;font-size:12px';
-      const label = document.createElement('span'); label.style.cssText = 'flex:1;color:#8080e0';
-      label.textContent = `Portal ${portalId}`;
-      const probInput = document.createElement('input');
-      probInput.type = 'number'; probInput.step = '0.01'; probInput.min = '0'; probInput.max = '1';
-      probInput.value = prob; probInput.style.cssText = 'width:55px;font-size:11px';
-      probInput.addEventListener('change', () => {
-        lt.portalDrops[portalId] = parseFloat(probInput.value) || 0;
-        markDirty('lootTables');
-      });
-      row.append(label, probInput);
-      container.appendChild(row);
+  // Portal drops — always show the section so editors can add new entries
+  // even when none exist yet. Resolves portal id -> name when possible.
+  const portalH = document.createElement('h4'); portalH.textContent = 'Portal Drops'; portalH.style.margin = '8px 0 4px';
+  container.appendChild(portalH);
+  if (!lt.portalDrops) lt.portalDrops = {};
+  Object.entries(lt.portalDrops).forEach(([portalId, prob]) => {
+    const portal = portals.find(p => String(p.portalId) === String(portalId));
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:4px;padding:2px 0;font-size:12px';
+    const label = document.createElement('span'); label.style.cssText = 'flex:1;color:#8080e0';
+    label.textContent = `Portal ${portalId}${portal ? ' — ' + portal.name : ''}`;
+    const probInput = document.createElement('input');
+    probInput.type = 'number'; probInput.step = '0.01'; probInput.min = '0'; probInput.max = '1';
+    probInput.value = prob; probInput.style.cssText = 'width:55px;font-size:11px';
+    probInput.addEventListener('change', () => {
+      lt.portalDrops[portalId] = parseFloat(probInput.value) || 0;
+      markDirty('lootTables');
     });
-  }
+    const rmBtn = document.createElement('button');
+    rmBtn.className = 'tg-remove'; rmBtn.textContent = '×';
+    rmBtn.addEventListener('click', () => {
+      delete lt.portalDrops[portalId];
+      markDirty('lootTables');
+      renderEnemyLootSection(enemy);
+    });
+    row.append(label, probInput, rmBtn);
+    container.appendChild(row);
+  });
+  const addPortalBtn = document.createElement('button');
+  addPortalBtn.className = 'btn-add'; addPortalBtn.textContent = '+ Portal';
+  addPortalBtn.style.cssText = 'font-size:10px;padding:2px 6px;margin-top:4px';
+  addPortalBtn.addEventListener('click', () => {
+    showPickerDialog('Select Portal', portalOptions, (pid) => {
+      lt.portalDrops[pid] = 0.05;
+      markDirty('lootTables');
+      renderEnemyLootSection(enemy);
+    });
+  });
+  container.appendChild(addPortalBtn);
 }
 
 // ========== CLASS DYE MASKS ==========
@@ -4540,12 +4656,48 @@ function renderMinionWaves() {
   if (!container || !selectedRealmEvent) return;
   container.innerHTML = '';
   const waves = selectedRealmEvent.minionWaves || [];
+
+  function mkNum(label, val, onChange, step) {
+    const lbl = document.createElement('label');
+    lbl.style.cssText = 'font-size:10px;color:#aaa;display:flex;flex-direction:column;gap:1px';
+    const span = document.createElement('span'); span.textContent = label; lbl.appendChild(span);
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.value = val ?? 0;
+    if (step) inp.step = step;
+    inp.style.cssText = 'width:64px;font-size:11px;background:#12101a;color:#e0d8c8;border:1px solid #333;padding:2px 4px';
+    inp.addEventListener('change', () => onChange(parseFloat(inp.value)));
+    lbl.appendChild(inp);
+    return lbl;
+  }
+
   waves.forEach((w, i) => {
-    const enemyName = enemies.find(e => e.enemyId === w.enemyId);
     const div = document.createElement('div');
-    div.style.cssText = 'background:#1a1a2e;padding:6px;border-radius:4px;margin-bottom:4px;font-size:11px';
-    div.innerHTML = `<b>Wave ${i + 1}</b> @${Math.round(w.triggerHpPercent * 100)}% HP: ${w.count}x enemy#${w.enemyId}${enemyName ? ' (' + enemyName.name + ')' : ''} hp×${w.eventMultiplier} offset=${w.offset}px `
-      + `<button onclick="removeWave(${i})" style="font-size:10px;color:#f66;background:none;border:1px solid #f66;padding:1px 4px;cursor:pointer">X</button>`;
+    div.style.cssText = 'background:#1a1a2e;padding:6px;border-radius:4px;margin-bottom:6px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;font-size:11px';
+    const badge = document.createElement('span');
+    badge.style.cssText = 'color:#c8a86e;font-weight:600;align-self:center';
+    badge.textContent = '#' + (i + 1);
+
+    // Enemy picker (was raw int field).
+    const enemyLabel = document.createElement('label');
+    enemyLabel.style.cssText = 'font-size:10px;color:#aaa;display:flex;flex-direction:column;gap:1px';
+    const enemySpan = document.createElement('span'); enemySpan.textContent = 'Enemy';
+    enemyLabel.appendChild(enemySpan);
+    enemyLabel.appendChild(createSearchableSelect(enemyOptions, (id) => {
+      w.enemyId = id; markDirty('realmEvents');
+    }, w.enemyId, 'Pick enemy…'));
+
+    div.append(badge, enemyLabel,
+      mkNum('Trigger HP%', w.triggerHpPercent ?? 0.5, v => { w.triggerHpPercent = v; markDirty('realmEvents'); }, '0.05'),
+      mkNum('Count', w.count ?? 1, v => { w.count = Math.max(1, Math.floor(v)); markDirty('realmEvents'); }),
+      mkNum('HP×', w.eventMultiplier ?? 1, v => { w.eventMultiplier = v; markDirty('realmEvents'); }, '0.1'),
+      mkNum('Offset px', w.offset ?? 128, v => { w.offset = Math.floor(v); markDirty('realmEvents'); })
+    );
+
+    const rm = document.createElement('button');
+    rm.textContent = 'X'; rm.style.cssText = 'font-size:10px;color:#f66;background:none;border:1px solid #f66;padding:1px 6px;cursor:pointer;align-self:center';
+    rm.addEventListener('click', () => removeWave(i));
+    div.appendChild(rm);
+
     container.appendChild(div);
   });
 }
@@ -4638,9 +4790,8 @@ function _downloadJson(filename, data, indent) {
 }
 
 async function saveAll() {
-  const isLocal = _isLocalhost();
   saveBtn.disabled = true;
-  saveStatus.textContent = isLocal ? 'Saving...' : 'Downloading...';
+  saveStatus.textContent = 'Saving...';
   saveStatus.style.color = '#ff0';
 
   // Map of dirty flag -> { endpoint, filename, data, indent, dirtyRef }
@@ -4664,18 +4815,33 @@ async function saveAll() {
     const results = [];
     for (const sec of sections) {
       if (!sec.dirty()) continue;
-      if (isLocal) {
-        // Local dev: save to filesystem via server endpoint
-        const res = await fetch(sec.endpoint, {
-          method: 'PUT',
-          headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-          body: JSON.stringify(sec.data, null, sec.indent)
-        });
-        if (!res.ok) throw new Error(sec.label + ': ' + res.statusText);
-      } else {
-        // Production: download file to user's machine
-        _downloadJson(sec.filename, sec.data, sec.indent);
+      const headers = { ...authHeaders(), 'Content-Type': 'application/json' };
+      // Optimistic concurrency: send the mtime we last loaded so the server
+      // can 409 if someone else wrote this file in the meantime.
+      if (mtimes[sec.filename] != null && mtimes[sec.filename] >= 0) {
+        headers['If-Unmodified-Since-Mtime'] = String(mtimes[sec.filename]);
       }
+      const res = await fetch(sec.endpoint, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(sec.data, null, sec.indent)
+      });
+      if (res.status === 409) {
+        const msg = `${sec.label}: file changed on the server since you loaded it.\n\n`
+          + `Reload to get the latest copy? (your unsaved edits will be lost)`;
+        if (confirm(msg)) {
+          window.location.reload();
+          return;
+        }
+        throw new Error(sec.label + ': stale write rejected (409)');
+      }
+      if (!res.ok) throw new Error(sec.label + ': ' + res.statusText);
+      // Update our mtime token from the server's response so subsequent
+      // saves in the same session don't false-positive on staleness.
+      try {
+        const body = await res.json();
+        if (body && body.mtime != null) mtimes[sec.filename] = body.mtime;
+      } catch (e) { /* response body is informational only */ }
       sec.clear();
       results.push(sec.label);
     }
@@ -4683,9 +4849,7 @@ async function saveAll() {
       saveStatus.textContent = 'Nothing to save';
       saveStatus.style.color = '#aaa';
     } else {
-      saveStatus.textContent = isLocal
-        ? `Saved ${results.join(', ')}!`
-        : `Downloaded ${results.join(', ')}!`;
+      saveStatus.textContent = `Saved ${results.join(', ')}!`;
       saveStatus.style.color = '#8f8';
     }
   } catch (e) {
@@ -4815,10 +4979,8 @@ function bindEvents() {
   document.getElementById('terrainSearch').addEventListener('input', (e) => renderTerrainList(e.target.value));
 
   saveBtn.addEventListener('click', saveAll);
-  // Show download vs save label based on environment
-  if (!_isLocalhost()) {
-    saveBtn.textContent = 'Download All';
-  }
+  bindSheetManager();
+  bindPublishButton();
   addTileBtn.addEventListener('click', addTile);
   deleteTileBtn.addEventListener('click', deleteTile);
   applyBtn.addEventListener('click', applyDetail);
@@ -5591,5 +5753,158 @@ document.getElementById('simAttackSelect').addEventListener('change', () => {
   const atk = (phase && phase.attacks || [])[atkIdx];
   if (atk) SIM._loadAttack(atk);
 });
+
+// ========== SPRITE SHEET MANAGER ==========
+function bindSheetManager() {
+  const btn = document.getElementById('manageSheetsBtn');
+  const overlay = document.getElementById('sheetsOverlay');
+  const closeBtn = document.getElementById('sheetsCloseBtn');
+  const uploadBtn = document.getElementById('sheetUploadBtn');
+  if (!btn || !overlay) return;
+
+  btn.addEventListener('click', () => {
+    renderSheetManager();
+    overlay.style.display = 'flex';
+  });
+  closeBtn.addEventListener('click', () => { overlay.style.display = 'none'; });
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.style.display = 'none'; });
+  uploadBtn.addEventListener('click', uploadSheet);
+}
+
+async function uploadSheet() {
+  const fileInput = document.getElementById('sheetUploadInput');
+  const nameInput = document.getElementById('sheetUploadName');
+  const overwriteCb = document.getElementById('sheetUploadOverwrite');
+  const status = document.getElementById('sheetUploadStatus');
+  status.textContent = '';
+  status.style.color = '#aaa';
+
+  const file = fileInput.files && fileInput.files[0];
+  if (!file) { status.textContent = 'Pick a PNG first.'; status.style.color = '#f88'; return; }
+
+  const name = (nameInput.value || '').trim();
+  const fd = new FormData();
+  fd.append('file', file);
+  if (name) fd.append('name', name);
+  fd.append('overwrite', overwriteCb.checked ? 'true' : 'false');
+
+  status.textContent = 'Uploading...'; status.style.color = '#ff0';
+  try {
+    const headers = {};
+    if (editorSessionToken) headers['Authorization'] = editorSessionToken;
+    const res = await fetch(`/gamedata/sprites`, { method: 'POST', headers, body: fd });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error((body && (body.reason || body.message)) || res.statusText);
+    status.textContent = `Uploaded ${body.name} (${body.sizeBytes} bytes).`;
+    status.style.color = '#8f8';
+    fileInput.value = ''; nameInput.value = '';
+    // Refresh manifest, sheet selects, and preloaded Image() cache.
+    await loadSpriteSheets();
+    populateSheetSelect();
+    await reloadOneSheet(body.name);
+    renderSheetManager();
+  } catch (e) {
+    status.textContent = 'Error: ' + e.message;
+    status.style.color = '#f88';
+  }
+}
+
+async function reloadOneSheet(name) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => { images[name] = img; resolve(); };
+    img.onerror = resolve;
+    // Cache-bust so the browser fetches the freshly-uploaded bytes.
+    img.src = `${BASE}/${name}?t=${Date.now()}`;
+  });
+}
+
+function renderSheetManager() {
+  const list = document.getElementById('sheetsList');
+  if (!list) return;
+  list.innerHTML = '';
+  if (!SPRITE_SHEET_META || SPRITE_SHEET_META.length === 0) {
+    list.innerHTML = '<div style="color:#888;padding:20px;text-align:center">No sheets yet — upload one above.</div>';
+    return;
+  }
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px';
+  for (const meta of SPRITE_SHEET_META) {
+    const card = document.createElement('div');
+    card.style.cssText = 'background:#181420;border:1px solid #2a2030;border-radius:4px;padding:6px;font-size:11px;color:#bbb;display:flex;flex-direction:column;gap:4px;align-items:center';
+    const thumb = document.createElement('img');
+    thumb.src = `${BASE}/${meta.name}?t=${meta.modifiedAt || ''}`;
+    thumb.style.cssText = 'max-width:160px;max-height:120px;background:#0a080c;image-rendering:pixelated;border:1px solid #2a2030';
+    thumb.loading = 'lazy';
+    const nameRow = document.createElement('div');
+    nameRow.style.cssText = 'word-break:break-all;text-align:center;color:#c8a86e;font-size:10px';
+    nameRow.textContent = meta.name;
+    const dimRow = document.createElement('div');
+    dimRow.style.cssText = 'color:#666;font-size:10px';
+    dimRow.textContent = `${meta.width}x${meta.height}px · ${(meta.sizeBytes/1024).toFixed(1)} KB`;
+    const delBtn = document.createElement('button');
+    delBtn.className = 'btn-delete';
+    delBtn.textContent = 'Delete';
+    delBtn.style.cssText = 'font-size:10px;padding:2px 8px';
+    delBtn.addEventListener('click', () => deleteSheet(meta.name));
+    card.append(thumb, nameRow, dimRow, delBtn);
+    grid.appendChild(card);
+  }
+  list.appendChild(grid);
+}
+
+async function deleteSheet(name) {
+  if (!confirm(`Archive sprite sheet "${name}"?\n\nThe file is moved to .archive/ on the server, not hard-deleted.`)) return;
+  try {
+    const res = await fetch(`/gamedata/sprites/${encodeURIComponent(name)}`, {
+      method: 'DELETE', headers: authHeaders()
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error((body && (body.reason || body.message)) || res.statusText);
+    await loadSpriteSheets();
+    populateSheetSelect();
+    delete images[name];
+    renderSheetManager();
+  } catch (e) {
+    alert('Failed to delete: ' + e.message);
+  }
+}
+
+// ========== PUBLISH ==========
+function bindPublishButton() {
+  const btn = document.getElementById('publishBtn');
+  if (!btn) return;
+  btn.addEventListener('click', publishLive);
+}
+
+async function publishLive() {
+  // Refuse to publish while there are unsaved edits — saves are local until
+  // they hit the server, so publishing without saving would push stale data.
+  const dirty = [dirtyTiles, dirtyTerrains, dirtyItems, dirtyProjGroups, dirtyMaps,
+    dirtyEnemies, dirtyLootGroups, dirtyLootTables, dirtyAnimations, dirtyClassMasks,
+    dirtyPortals, dirtySetPieces, dirtyRealmEvents].some(Boolean);
+  if (dirty) {
+    if (!confirm('You have unsaved edits. Publish only pushes saved data — continue anyway?')) return;
+  }
+  if (!confirm('Publish saved data to the live game servers?\n\n'
+    + 'This reloads in-memory game data on the data service AND every game\n'
+    + 'server. Players in-game may briefly experience inconsistent state.')) return;
+
+  const status = document.getElementById('saveStatus');
+  status.textContent = 'Publishing...'; status.style.color = '#ff0';
+  try {
+    const res = await fetch(`/gamedata/publish`, { method: 'POST', headers: authHeaders() });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error((body && (body.reason || body.message)) || res.statusText);
+    const msg = body && body.servers
+      ? `Published. Reloaded: ${body.servers.map(s => s.name + (s.ok ? '' : ' (FAIL)')).join(', ')}`
+      : 'Published.';
+    status.textContent = msg; status.style.color = '#8f8';
+  } catch (e) {
+    status.textContent = 'Publish failed: ' + e.message;
+    status.style.color = '#f88';
+  }
+}
 
 init();
