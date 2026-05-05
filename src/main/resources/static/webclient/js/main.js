@@ -1678,6 +1678,14 @@ function setupNetworkHandlers() {
         console.log(`[GAME] LoadMap: realmId=${data.realmId}, mapId=${data.mapId}, ` +
             `size=${data.mapWidth}x${data.mapHeight}, tiles=${data.tiles.length}, ` +
             `realmChanged=${realmChanged}`);
+        // Tile data for the new realm has arrived — clear the awaiting flag
+        // so the transition screen can dismiss even if the local player's
+        // teleport ObjectMovePacket gets dropped or arrives out of order.
+        // Previously the screen could stay grey forever when ObjectMove was
+        // missed, since that was the only signal that flipped the flag.
+        if (realmChanged && game.awaitingRealmTransition) {
+            game.awaitingRealmTransition = false;
+        }
         game.handleLoadMap(data);
         if (renderer) {
             renderer.updateTileSize(data.mapId);
@@ -2806,6 +2814,10 @@ function updateInventoryUI() {
 // ---- Realm Transition Screen ----
 const TRANSITION_DURATION_MS = 2000;
 const TRANSITION_FADE_MS = 400;
+// Hard ceiling: even if the awaiting flag is stuck (no ObjectMove + no
+// LoadMap from the new realm), force-dismiss after this elapses so the
+// player isn't stranded on a grey screen.
+const TRANSITION_MAX_MS = 6000;
 let _transitionAnimFrame = 0;
 let _transitionAnimMs = 0;
 let _transitionLastFrameTime = 0;
@@ -2835,7 +2847,7 @@ function updateTransitionScreen() {
     if (!el || el.style.display === 'none') return;
 
     const elapsed = Date.now() - game.transitionStartTime;
-    const dataReady = !game.awaitingRealmTransition;
+    const dataReady = !game.awaitingRealmTransition || elapsed >= TRANSITION_MAX_MS;
 
     // Update zone name when available
     const zoneEl = document.getElementById('transition-zone');

@@ -327,6 +327,12 @@ export class GameState {
 
     // Clear state for realm transition (matches Java Realm.loadMap)
     prepareRealmTransition() {
+        // Re-entry guard: if a transition is already in flight, don't reset
+        // its start time. Without this, a stray re-trigger (e.g. holding F2
+        // near a portal, or a bogus auto-portal proximity hit caused by a
+        // mispredicted player position) would restart the timer and keep
+        // the screen up indefinitely instead of letting it dismiss.
+        if (this.transitionActive) return;
         this.bullets.clear();
         this.enemies.clear();
         this.lootContainers.clear();
