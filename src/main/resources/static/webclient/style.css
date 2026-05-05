@@ -42,6 +42,26 @@ html, body {
 }
 .login-box h1 { font-size: 36px; color: #c8a86e; margin-bottom: 4px; letter-spacing: 2px; }
 .subtitle { color: #887868; margin-bottom: 24px; font-size: 14px; }
+/* Brand logo — pixel-art icon used in place of the wordmark text on the
+   login screen, char-select header, and realm transition overlay. The
+   pixelated render mode keeps the chunky pixels crisp at any size. The
+   subtle drop-shadow gives the same warm glow the old letter-spaced
+   #transition-title had, so the brand reads as the same "OpenRealm"
+   regardless of which surface it lands on. */
+.brand-logo {
+    display: block;
+    width: 240px;
+    max-width: 80%;
+    height: auto;
+    margin: 0 auto 12px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    filter: drop-shadow(0 0 12px rgba(200, 168, 110, 0.35));
+}
+.brand-logo-compact {
+    width: 180px;
+    margin: 0 auto 16px;
+}
 .form-group { margin-bottom: 16px; text-align: left; }
 .form-group label { display: block; margin-bottom: 4px; font-size: 13px; color: #a89888; }
 .form-group input, .form-group select {
@@ -1678,6 +1698,19 @@ body.forge-open #ground-loot-panel { z-index: 200; }
     text-transform: uppercase;
     margin-bottom: 30px;
     text-shadow: 0 0 20px rgba(200, 168, 110, 0.5);
+}
+/* Loading screen logo — sized so the wordmark sits where the text title
+   used to. Same pixelated rendering + glow as the .brand-logo elsewhere
+   so the logo reads consistent across login / char-select / loading. */
+#transition-logo {
+    display: block;
+    width: 360px;
+    max-width: 70vw;
+    height: auto;
+    margin: 0 auto 30px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    filter: drop-shadow(0 0 18px rgba(200, 168, 110, 0.5));
 }
 
 #transition-zone {

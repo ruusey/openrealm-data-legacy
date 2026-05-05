@@ -20,6 +20,27 @@ header {
   flex-shrink: 0;
 }
 header h1 { font-size: 16px; color: #e94560; white-space: nowrap; }
+/* Brand logos: pixel-art OpenRealm wordmark used on the editor login gate
+   (full-size, replaces the title text) and the app header (compact, sits
+   beside the "Editor" subtitle and tab strip). Keep image-rendering
+   pixelated so the chunky pixels stay crisp at every size. */
+.brand-logo {
+  display: block;
+  width: 220px;
+  max-width: 80%;
+  height: auto;
+  margin: 0 auto 16px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 0 12px rgba(200, 168, 110, 0.35));
+}
+.header-logo {
+  height: 32px;
+  width: auto;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
 
 .tabs { display: flex; gap: 4px; }
 .tab {
