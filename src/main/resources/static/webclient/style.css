@@ -22,7 +22,13 @@ html, body {
 }
 
 .screen { display: none; width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
-.screen.active { display: flex; align-items: center; justify-content: center; overflow-y: auto; }
+/* Top-anchor the login / char-select screens with a small breathing-room
+   pad. Vertical centering left ~30% of empty space above the login box
+   on tall desktop monitors and also clipped tall char-select content
+   above the viewport — flex-start fixes both. The min-height + auto
+   margin combo still vertically centers when the content is shorter
+   than the viewport on small phones. */
+.screen.active { display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 40px 16px; }
 /* body has touch-action: none for the game canvas. The login + character
    select screens need to scroll on mobile, so re-enable vertical pan and
    momentum scrolling for them specifically. */
