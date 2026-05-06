@@ -847,27 +847,51 @@ function hideEquipmentTooltip() {
 // OPEN_FAME_STORE packet (server resends after each successful purchase).
 // ────────────────────────────────────────────────────────────────────────
 
-// Fame cost per item — must match ServerFameStoreHelper.DYE_FAME_COST. Kept
-// here only for displaying the price/disable state; the server is what
-// actually charges and rejects underfunded purchases.
-const FAME_STORE_DYE_COST = 500;
+// Per-tier fame costs. MUST stay in sync with ServerFameStoreHelper:
+//   DYE_FAME_COST     = 500
+//   CRYSTAL_FAME_COST = 1000
+//   GEM_FAME_COST     = 5000
+// The server is authoritative; these values are display-only so the
+// player can see the price and we can disable the Buy button when the
+// balance is too low.
+const FAME_STORE_DYE_COST     = 500;
+const FAME_STORE_CRYSTAL_COST = 1000;
+const FAME_STORE_GEM_COST     = 5000;
+
+/** Fame cost for a given fame-shop item def. Falls back to the dye
+ *  price for unrecognized categories so a future cosmetic addition
+ *  doesn't price at zero. */
+function fameStoreCostFor(def) {
+    if (!def) return FAME_STORE_DYE_COST;
+    switch (def.category) {
+        case 'crystal': return FAME_STORE_CRYSTAL_COST;
+        case 'gem':     return FAME_STORE_GEM_COST;
+        case 'dye':
+        default:        return FAME_STORE_DYE_COST;
+    }
+}
+
 let _fameStoreCurrentBalance = 0;
 let _fameStoreInitialized = false;
 
 function _fameStoreItemList() {
-    // Fame-shop items: dyes (cosmetic) + enchantment crystals
-    // (forge-fodder, items 808–815). Both categories cost the same flat
-    // 500 fame per item — server-side gating in ServerFameStoreHelper.
+    // Fame-shop items, grouped:
+    //   dyes      (cosmetic, items 821–828)
+    //   crystals  (forge fodder, items 808–815)
+    //   gems      (endgame power-ups, items 830–836)
     if (!game.itemData) return [];
     const list = [];
     for (const def of Object.values(game.itemData)) {
         if (!def) continue;
-        if (def.category === 'dye' || def.category === 'crystal') list.push(def);
+        if (def.category === 'dye' || def.category === 'crystal' || def.category === 'gem') {
+            list.push(def);
+        }
     }
-    // Group dyes first, then crystals; itemId-asc within each group.
+    // Group dyes → crystals → gems; itemId-asc within each group.
+    const groupOrder = (cat) => cat === 'dye' ? 0 : cat === 'crystal' ? 1 : 2;
     list.sort((a, b) => {
-        const ca = a.category === 'dye' ? 0 : 1;
-        const cb = b.category === 'dye' ? 0 : 1;
+        const ca = groupOrder(a.category);
+        const cb = groupOrder(b.category);
         if (ca !== cb) return ca - cb;
         return (a.itemId || 0) - (b.itemId || 0);
     });
@@ -904,14 +928,15 @@ function renderFameStoreList() {
 
         const info = document.createElement('div');
         info.className = 'fame-store-info';
+        const cost = fameStoreCostFor(def);
         info.innerHTML = `<div class="fame-store-name">${def.name || ('Item ' + def.itemId)}</div>
-                          <div class="fame-store-cost">✦ ${FAME_STORE_DYE_COST} Fame</div>`;
+                          <div class="fame-store-cost">✦ ${cost} Fame</div>`;
         row.appendChild(info);
 
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = 'Buy';
-        btn.disabled = _fameStoreCurrentBalance < FAME_STORE_DYE_COST;
+        btn.disabled = _fameStoreCurrentBalance < cost;
         btn.addEventListener('click', () => {
             if (game.playerId == null) return;
             _setFameStoreStatus('Purchasing…', '');
