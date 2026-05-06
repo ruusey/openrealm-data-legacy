@@ -822,6 +822,28 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
 .tooltip-stat { font-size: 12px; }
 .tooltip-hp { color: #e06060; }
 .tooltip-mp { color: #6080e0; }
+/* Equipment row — 4 slots in a tidy strip under the HP/MP rows. Empty
+ * slots render as bordered placeholders so the layout doesn't shift if
+ * a player isn't fully geared. */
+.tooltip-equip-row {
+    margin-top: 6px; padding-top: 6px;
+    border-top: 1px solid #3a2a38;
+    display: flex; gap: 4px;
+}
+.tooltip-equip-slot {
+    width: 24px; height: 24px;
+    background: #0e0a0c; border: 1px solid #3a2a38;
+    border-radius: 3px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+}
+.tooltip-equip-empty { background: transparent; border-style: dashed; }
+.tooltip-equip-icon {
+    width: 24px; height: 24px;
+    image-rendering: pixelated;
+    transform: scale(1.5); transform-origin: top left;
+    background-repeat: no-repeat;
+}
+.tooltip-equip-id { color: #887868; font-size: 9px; }
 
 /* Player Context Menu */
 #player-context-menu {
@@ -845,7 +867,7 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
 #chat-panel {
     position: absolute;
     bottom: 10px; left: 10px;
-    width: 360px;
+    width: 480px;
     pointer-events: auto;
     z-index: 10;
 }
@@ -858,6 +880,12 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
     padding: 6px 8px;
     font-size: 12px;
     line-height: 1.5;
+}
+/* Hanging indent: wrapped continuation rows are inset so each message's
+   first line stays flush left and is easy to scan apart from its body. */
+#chat-messages > div {
+    padding-left: 1.5em;
+    text-indent: -1.5em;
 }
 #chat-messages .msg-system { color: #c8a86e; }
 #chat-messages .msg-player { color: #e0d8c8; }

@@ -137,16 +137,46 @@ function showPlayerTooltip(player, game, renderer) {
     const hp = player.health || '?';
     const maxHp = player.maxHealth || '?';
     const mp = player.stats?.mp || '?';
+    const maxMp = player.maxMana || player.stats?.mp || '?';
 
+    // Equipment row — slots 0..3 of the player's inventory. Server's
+    // UpdatePacket.fromPlayerWithoutInventory now carries the 4 equip
+    // slots even for nearby-player broadcasts so we have data to show
+    // here. Each slot renders the item sprite if itemDefs has it,
+    // otherwise an empty bordered tile so the layout stays stable.
     let equipHtml = '';
-    // If this player has equipment data from UpdatePacket, show it
-    // (other players' inventory isn't sent — we only have what we can see)
+    if (Array.isArray(player.inventory) && player.inventory.length > 0) {
+        const cells = [];
+        for (let i = 0; i < 4; i++) {
+            const it = player.inventory[i];
+            if (it && it.itemId >= 0) {
+                const def = game.itemDefs ? game.itemDefs[it.itemId] : null;
+                const name = (def && def.name) || '#' + it.itemId;
+                let cell = '<div class="tooltip-equip-slot" title="' + escHtml(name) + '">';
+                if (def && def.sprite) {
+                    // Inline a sprite-clipped div using the same sheet/cell
+                    // coords the inventory icons use.
+                    cell += '<div class="tooltip-equip-icon" '
+                          + 'style="background-image:url(/game-data/' + def.sprite.spriteKey + ');'
+                          + 'background-position:-' + (def.sprite.col * 16) + 'px -' + (def.sprite.row * 16) + 'px;'
+                          + 'background-size:auto;"></div>';
+                } else {
+                    cell += '<span class="tooltip-equip-id">#' + it.itemId + '</span>';
+                }
+                cell += '</div>';
+                cells.push(cell);
+            } else {
+                cells.push('<div class="tooltip-equip-slot tooltip-equip-empty"></div>');
+            }
+        }
+        equipHtml = '<div class="tooltip-equip-row">' + cells.join('') + '</div>';
+    }
 
     tip.innerHTML = `
         <div class="tooltip-name">${escHtml(player.name || cls)}</div>
         <div class="tooltip-class">${cls}</div>
         <div class="tooltip-stat tooltip-hp">HP: ${hp}/${maxHp}</div>
-        <div class="tooltip-stat tooltip-mp">MP: ${mp}</div>
+        <div class="tooltip-stat tooltip-mp">MP: ${mp}/${maxMp}</div>
         ${equipHtml}
     `;
     document.getElementById('hud').appendChild(tip);

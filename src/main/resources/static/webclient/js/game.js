@@ -981,6 +981,14 @@ export class GameState {
             // players, so dye changes wouldn't otherwise reach the renderer
             // until the player un/re-loaded).
             if (packet.dyeId !== undefined) player.dyeId = packet.dyeId;
+            // Equipment for remote players: server's stripped UpdatePacket
+            // (UpdatePacket.fromPlayerWithoutInventory) now ships the 4
+            // equipment slots so the hover tooltip / inspect panel can
+            // render their gear. Backpack is still stripped to save
+            // bandwidth — only slots 0..3 are populated here.
+            if (packet.inventory && packet.inventory.length > 0) {
+                player.inventory = packet.inventory;
+            }
         }
         const enemy = this.enemies.get(packet.playerId);
         if (enemy) {
