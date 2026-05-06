@@ -289,7 +289,18 @@ public class AccountService {
             AccountAuthEntity auth = this.authRepo.findByAccountGuid(account.getAccountGuid());
             String txtPassword = request.getPassword();
             if (SHAValidate.validatePassword(txtPassword, auth.getPassword())) {
-                this.refreshSession(auth);
+                // Reuse the existing session token if it's still valid.
+                // Calling refreshSession unconditionally meant any second
+                // /admin/account/login for the same account (e.g. the game
+                // server's doLoginRemote on character connect) minted a
+                // new token and invalidated the one the native client had
+                // already persisted to disk. Result: every relaunch saw
+                // "Invalid token" because the data service had a different
+                // token than the client's session.json. Only mint fresh
+                // when the stored token is missing / expired.
+                if (auth.isExpiredOrEmpty()) {
+                    this.refreshSession(auth);
+                }
                 return SessionTokenDto.builder().expires(auth.getTokenExpires()).accountGuid(account.getAccountGuid())
                         .token(auth.getSessionToken()).build();
             }
