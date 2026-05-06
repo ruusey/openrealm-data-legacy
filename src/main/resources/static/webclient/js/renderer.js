@@ -648,11 +648,19 @@ export class GameRenderer {
         const camY = gameState.cameraY;
         const angle = gameState.cameraAngle || 0;
 
-        // World layer: pivot at player center (cameraX/Y is top-left), centered on screen, rotated
+        // World layer: pivot at player center, centered on the actual
+        // playable area (everything NOT covered by the HUD sidebar). The
+        // HUD width is read live from the DOM so the math works for both
+        // desktop (300 px panel) and mobile (clamp(100 px, 16vw, 140 px)
+        // per the @media (max-width:900px) block in style.css). Chat is
+        // pinned to the bottom-left and only blocks the lower-left
+        // corner — it doesn't symmetrically shrink the playable area, so
+        // we leave Y centered.
+        const playable = this._computePlayableCenter(screenW, screenH);
         const localPlayer = gameState.getLocalPlayer();
         const playerHalf = ((localPlayer?.size || PLAYER_SIZE) / 2) * SCALE;
         this.worldLayer.pivot.set(Math.round(camX * SCALE + playerHalf), Math.round(camY * SCALE + playerHalf));
-        this.worldLayer.position.set(Math.round(screenW / 2), Math.round(screenH / 2));
+        this.worldLayer.position.set(Math.round(playable.cx), Math.round(playable.cy));
         this.worldLayer.rotation = angle;
 
         // Clear UI layer (damage text, etc.) - keep healthbar graphics, the
@@ -3107,9 +3115,14 @@ export class GameRenderer {
         const screenH = this.app.screen.height;
         const angle = gameState.cameraAngle || 0;
 
-        // Offset from screen center
-        const dx = screenX - screenW / 2;
-        const dy = screenY - screenH / 2;
+        // Inverse of worldToScreen — uses the SAME playable-area center
+        // so screen → world maps to the same world point that
+        // worldToScreen would map back to. Keeps mouse-aim aligned with
+        // the visible cursor position, regardless of HUD width.
+        const playable = this._computePlayableCenter(screenW, screenH);
+
+        const dx = screenX - playable.cx;
+        const dy = screenY - playable.cy;
 
         // Un-rotate by camera angle to get world-space offset
         const cos = Math.cos(-angle);
@@ -3124,6 +3137,42 @@ export class GameRenderer {
         return {
             x: gameState.cameraX + halfSize + worldDx,
             y: gameState.cameraY + halfSize + worldDy
+        };
+    }
+
+    /**
+     * Compute the screen-space center of the visible playable area —
+     * everything NOT covered by the right-side HUD panel. Reads the
+     * actual #hud DOM element width so the result is correct for the
+     * desktop 300 px layout, the mobile clamp(100 px, 16vw, 140 px)
+     * layout, AND any custom CSS the user might apply. The chat panel
+     * is bottom-left only and doesn't symmetrically shrink the visible
+     * area, so we leave Y at screenH/2.
+     *
+     * Returns {cx, cy, w, h} in screen pixels.
+     */
+    _computePlayableCenter(screenW, screenH) {
+        let hudReserved = 0;
+        try {
+            const hud = document.getElementById('hud');
+            if (hud) {
+                const r = hud.getBoundingClientRect();
+                if (r.width > 0) {
+                    // r.right is the HUD's right edge in viewport coords.
+                    // Reserve everything from r.left → r.right so the
+                    // playable area is [0, r.left]. (HUD's right margin
+                    // is implicitly handled because we only care about
+                    // its LEFT edge.)
+                    hudReserved = Math.max(0, screenW - r.left);
+                }
+            }
+        } catch (_) { /* DOM not ready / SSR — fall back to canvas center */ }
+        const playableW = Math.max(0, screenW - hudReserved);
+        return {
+            cx: playableW / 2,
+            cy: screenH / 2,
+            w: playableW,
+            h: screenH
         };
     }
 
@@ -3145,9 +3194,15 @@ export class GameRenderer {
         const cos = Math.cos(angle);
         const sin = Math.sin(angle);
 
+        // Must mirror worldLayer.position EXACTLY — name labels and
+        // status icons live in _textContainer (raw screen-space), so they
+        // don't get the worldLayer translation for free. Compute the same
+        // playable-area center so labels track sprites.
+        const playable = this._computePlayableCenter(screenW, screenH);
+
         return {
-            x: screenW / 2 + dx * cos - dy * sin,
-            y: screenH / 2 + dx * sin + dy * cos
+            x: playable.cx + dx * cos - dy * sin,
+            y: playable.cy + dx * sin + dy * cos
         };
     }
 

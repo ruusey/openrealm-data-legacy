@@ -120,6 +120,7 @@
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <button id="terrainBackBtn" class="btn-pick" style="padding:3px 8px">&larr; Back</button>
           <h3 id="terrainTitle" style="margin:0">Terrain</h3>
+          <button id="deleteTerrainBtn" class="btn-delete" style="margin-left:auto">Delete</button>
         </div>
         <div class="detail-grid" style="margin-bottom:8px">
           <label>Dimensions: <span id="terrainDims"></span></label>
@@ -276,8 +277,24 @@
             <div id="staticPortalList" style="max-height:180px;overflow-y:auto"></div>
           </div>
 
+          <!-- Static SetPieces (tracked, non-destructive placement) -->
+          <div style="margin-top:8px;border-top:1px solid #333;padding-top:8px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <h4 style="margin:0">Static SetPieces</h4>
+              <button id="mapPlaceSetPieceBtn" class="btn-add" style="padding:2px 10px;font-size:11px">+ Place SetPiece</button>
+              <button id="mapCancelPlaceSpBtn" class="btn-pick" style="padding:2px 10px;font-size:11px;display:none">Cancel</button>
+              <span id="mapSetPiecePlaceInfo" style="color:#c8a86e;font-size:11px"></span>
+            </div>
+            <div id="staticSetPieceList" style="max-height:180px;overflow-y:auto"></div>
+            <div style="font-size:10px;color:#666;margin-top:4px">
+              These set-pieces are tracked entities (move/delete supported). Use the toolbar's
+              <b>Stamp SetPiece</b> button instead if you want to bake tiles in destructively.
+            </div>
+          </div>
+
           <div class="detail-actions" style="margin-top:6px">
             <button id="applyMapBtn" class="btn-apply">Apply Map Changes</button>
+            <button id="deleteMapBtn" class="btn-delete">Delete Map</button>
           </div>
         </div>
       </div>
@@ -382,6 +399,7 @@
           <button id="applyItemBtn" class="btn-apply">Apply</button>
           <button id="pickItemSpriteBtn" class="btn-pick">Pick Sprite</button>
           <button id="goToItemSheetBtn" class="btn-pick">Go to Sheet</button>
+          <button id="deleteItemBtn" class="btn-delete">Delete</button>
         </div>
       </div>
 
@@ -555,6 +573,7 @@
 
       <div class="detail-actions" style="margin-top:8px">
         <button id="applyAnimBtn" class="btn-apply">Apply</button>
+        <button id="deleteAnimBtn" class="btn-delete">Delete</button>
       </div>
     </div>
   </div>
@@ -711,6 +730,7 @@
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
           <button id="spBackBtn" class="btn-pick" style="padding:2px 10px">&larr; Back to list</button>
           <h3 style="margin:0">SetPiece Detail</h3>
+          <button id="deleteSpBtn" class="btn-delete" style="margin-left:auto">Delete</button>
         </div>
         <div class="detail-grid">
           <label>ID: <input type="number" id="spId" readonly></label>
@@ -787,6 +807,7 @@
         <div id="reWaves"></div>
         <div class="detail-actions" style="margin-top:8px">
           <button onclick="applyRealmEvent()" class="btn-apply">Apply</button>
+          <button id="deleteRealmEventBtn" class="btn-delete">Delete</button>
         </div>
       </div>
     </div>
@@ -852,6 +873,18 @@
       <button id="enemyPickerCloseBtn" class="tg-remove" style="font-size:20px">&times;</button>
     </div>
     <div class="picker-list" id="enemyPickerList"></div>
+  </div>
+</div>
+
+<!-- SetPiece Picker Modal -->
+<div id="setPiecePickerOverlay" class="picker-overlay" style="display:none">
+  <div class="picker-modal">
+    <div class="picker-header">
+      <h3>Select a SetPiece</h3>
+      <input type="text" id="setPiecePickerSearch" placeholder="Search set-pieces...">
+      <button id="setPiecePickerCloseBtn" class="tg-remove" style="font-size:20px">&times;</button>
+    </div>
+    <div class="picker-list" id="setPiecePickerList"></div>
   </div>
 </div>
 <!-- Projectile Simulator Modal -->

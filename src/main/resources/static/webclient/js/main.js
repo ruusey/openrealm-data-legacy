@@ -2184,27 +2184,48 @@ function processInput(dt) {
                 const cx = local.pos.x + halfSize;
                 const cy = local.pos.y + halfSize;
                 const baseAngle = -(Math.atan2(world.y - cy, world.x - cx) - Math.PI / 2);
+                // Mirror the server's symmetric multishot fan. Without this,
+                // the +1 Projectile gem made the server fire 2 bullets at
+                // [-0.06, +0.06] but the client predicted only 1 bullet at
+                // [0], so neither server bullet matched the prediction's
+                // angle in the dedup window — the player saw 1 predicted
+                // shot PLUS 2 server shots = 3 visible bullets per click.
+                let extraProjectiles = 0;
+                if (weapon && weapon.enchantments) {
+                    for (const ench of weapon.enchantments) {
+                        if (ench && ench.effectType === 2 /* PROJECTILE_COUNT */) {
+                            extraProjectiles += (ench.magnitude || 0);
+                        }
+                    }
+                }
+                const SPREAD = 0.12;  // matches ServerGameLogic.shoot()
+                const totalBullets = 1 + extraProjectiles;
+                let bulletIdx = 0;
                 for (let pi = 0; pi < pg.projectiles.length; pi++) {
                     const proj = pg.projectiles[pi];
-                    const projAngle = baseAngle + (parseFloat(proj.angle) || 0);
-                    const localId = -(shootSeq * 100 + pi);
-                    game.bullets.set(localId, {
-                        id: localId,
-                        projectileId: projGroupId,
-                        pos: { x: cx - halfSize, y: cy - halfSize },
-                        angle: projAngle,
-                        magnitude: proj.magnitude || 3,
-                        range: proj.range || 400,
-                        size: proj.size || 16,
-                        damage: 0,
-                        amplitude: proj.amplitude || 0,
-                        frequency: proj.frequency || 0,
-                        flags: proj.flags || [],
-                        invert: (proj.flags || []).includes(13),
-                        _traveled: 0,
-                        _clientCreatedTime: Date.now(),
-                        _predicted: true
-                    });
+                    const projBaseAngle = baseAngle + (parseFloat(proj.angle) || 0);
+                    for (let i = 0; i < totalBullets; i++) {
+                        const deltaA = (i - (totalBullets - 1) / 2) * SPREAD;
+                        const projAngle = projBaseAngle + deltaA;
+                        const localId = -(shootSeq * 100 + bulletIdx++);
+                        game.bullets.set(localId, {
+                            id: localId,
+                            projectileId: projGroupId,
+                            pos: { x: cx - halfSize, y: cy - halfSize },
+                            angle: projAngle,
+                            magnitude: proj.magnitude || 3,
+                            range: proj.range || 400,
+                            size: proj.size || 16,
+                            damage: 0,
+                            amplitude: proj.amplitude || 0,
+                            frequency: proj.frequency || 0,
+                            flags: proj.flags || [],
+                            invert: (proj.flags || []).includes(13),
+                            _traveled: 0,
+                            _clientCreatedTime: Date.now(),
+                            _predicted: true
+                        });
+                    }
                 }
             }
         }

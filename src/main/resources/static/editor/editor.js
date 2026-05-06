@@ -788,14 +788,19 @@ function addTileToTerrain() {
 }
 
 // ========== ITEMS EDITOR ==========
-function drawSpritePreview(canvas, spriteKey, row, col) {
+// Optional spriteSize/spriteHeight let callers pass the item's own saved
+// dimensions. Falling back to global gridSize was the source of the
+// "all previews follow the currently-edited sprite-sheet's W/H" bug — the
+// shared global was getting mutated by the sprite-sheet inputs.
+function drawSpritePreview(canvas, spriteKey, row, col, spriteSize, spriteHeight) {
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const img = images[spriteKey];
   if (!img) return;
-  const ss = gridSize;
-  ctx.drawImage(img, col * ss, row * ss, ss, ss, 0, 0, canvas.width, canvas.height);
+  const sw = spriteSize || gridSize;
+  const sh = spriteHeight || sw;
+  ctx.drawImage(img, col * sw, row * sh, sw, sh, 0, 0, canvas.width, canvas.height);
 }
 
 function addItem() {
@@ -824,7 +829,7 @@ function renderItemList(filter = '') {
     const row = document.createElement('div');
     row.className = 'tile-row' + (selectedItem && selectedItem.itemId === item.itemId ? ' selected' : '');
     const cvs = document.createElement('canvas'); cvs.width = 28; cvs.height = 28;
-    drawSpritePreview(cvs, item.spriteKey, item.row, item.col);
+    drawSpritePreview(cvs, item.spriteKey, item.row, item.col, item.spriteSize, item.spriteHeight);
     const id = document.createElement('span'); id.className = 'tile-id'; id.textContent = item.itemId;
     const name = document.createElement('span'); name.className = 'tile-name'; name.textContent = item.name;
     const tier = document.createElement('span'); tier.style.cssText = 'color:#888;font-size:11px';
@@ -1233,7 +1238,7 @@ function showProjGroupDetail(group) {
   document.getElementById('pgAngleOffset').value = group.angleOffset || '';
 
   const cvs = document.getElementById('pgPreviewCanvas');
-  drawSpritePreview(cvs, group.spriteKey, group.row || 0, group.col || 0);
+  drawSpritePreview(cvs, group.spriteKey, group.row || 0, group.col || 0, group.spriteSize, group.spriteHeight);
 
   renderProjList(group);
 }
@@ -1345,7 +1350,7 @@ function applyProjGroup() {
   g.angleOffset = document.getElementById('pgAngleOffset').value || undefined;
   markDirty('projGroups');
   const cvs = document.getElementById('pgPreviewCanvas');
-  drawSpritePreview(cvs, g.spriteKey, g.row, g.col);
+  drawSpritePreview(cvs, g.spriteKey, g.row, g.col, g.spriteSize, g.spriteHeight);
 }
 
 // ========== ENEMIES EDITOR ==========
@@ -1784,7 +1789,7 @@ function renderPgTabList(filter) {
     const row = document.createElement('div');
     row.className = 'tile-row' + (selectedPgTab && selectedPgTab.projectileGroupId === group.projectileGroupId ? ' selected' : '');
     const cvs = document.createElement('canvas'); cvs.width = 32; cvs.height = 32;
-    drawSpritePreview(cvs, group.spriteKey, group.row || 0, group.col || 0);
+    drawSpritePreview(cvs, group.spriteKey, group.row || 0, group.col || 0, group.spriteSize, group.spriteHeight);
     const id = document.createElement('span'); id.className = 'tile-id'; id.textContent = group.projectileGroupId;
     const info = document.createElement('span'); info.className = 'tile-name';
     info.textContent = (group.spriteKey || '?') + ' r' + (group.row||0) + 'c' + (group.col||0);
@@ -1837,7 +1842,7 @@ function updatePgTabPreview() {
   const spriteKey = document.getElementById('pgDetailSprite').value;
   const row = parseInt(document.getElementById('pgDetailRow').value) || 0;
   const col = parseInt(document.getElementById('pgDetailCol').value) || 0;
-  drawSpritePreview(cvs, spriteKey, row, col);
+  drawSpritePreview(cvs, spriteKey, row, col, selectedPgTab.spriteSize, selectedPgTab.spriteHeight);
   document.getElementById('pgDetailPreviewLabel').textContent = '[' + spriteKey + ' @ r' + row + ' c' + col + ']';
 }
 
@@ -2047,7 +2052,9 @@ function showMapDetail(m) {
     renderStaticSpawnList();
     renderSpawnPointList();
     renderStaticPortalList();
+    renderStaticSetPieceList();
     cancelPlaceEnemy();
+    cancelPlaceSetPiece();
   } else if (type === 'dungeon') {
     dungeonEditor.style.display = 'block';
     showDungeonParams(m);
@@ -2285,6 +2292,7 @@ function drawMapOverlay() {
   drawEnemySpawnsOnOverlay();
   drawSpawnPointsOnOverlay();
   drawStaticPortalsOnOverlay();
+  drawStaticSetPiecesOnOverlay();
 }
 
 // ========== PLAYER SPAWN POINTS ==========
@@ -2695,6 +2703,215 @@ function drawEnemySpawnsOnOverlay() {
   });
 }
 
+// ========== STATIC SET-PIECES (tracked, non-destructive) ==========
+// Distinct from the destructive "Stamp SetPiece" tool above: these placements
+// are kept as discrete records `{ setPieceId, x, y }` on the map, so they can
+// be moved/deleted without losing the original tile data underneath.
+let placingSetPiece = false;
+let placingSetPieceId = -1;
+let movingSetPieceIdx = -1;
+let setPiecePickerCb = null;
+
+function openSetPiecePicker(onSelect) {
+  setPiecePickerCb = onSelect;
+  document.getElementById('setPiecePickerOverlay').style.display = 'flex';
+  const search = document.getElementById('setPiecePickerSearch');
+  search.value = '';
+  renderSetPiecePickerList('');
+  search.focus();
+}
+
+function closeSetPiecePicker() {
+  document.getElementById('setPiecePickerOverlay').style.display = 'none';
+  setPiecePickerCb = null;
+}
+
+function renderSetPiecePickerList(filter) {
+  const list = document.getElementById('setPiecePickerList');
+  list.innerHTML = '';
+  const lower = (filter || '').toLowerCase();
+  setpieces.forEach(sp => {
+    if (lower && !(sp.name || '').toLowerCase().includes(lower) && !String(sp.setPieceId).includes(lower)) return;
+    const row = document.createElement('div');
+    row.className = 'picker-row';
+    const id = document.createElement('span'); id.className = 'tile-id'; id.textContent = sp.setPieceId;
+    const name = document.createElement('span'); name.className = 'tile-name'; name.textContent = sp.name || '(unnamed)';
+    const dim = document.createElement('span');
+    dim.style.cssText = 'color:#888;font-size:11px';
+    dim.textContent = `${sp.width}×${sp.height}`;
+    row.append(id, name, dim);
+    row.addEventListener('click', () => { if (setPiecePickerCb) setPiecePickerCb(sp); closeSetPiecePicker(); });
+    list.appendChild(row);
+  });
+}
+
+function startPlaceSetPiece() {
+  if (!selectedMap || !selectedMap.data) { alert('Select a static map first'); return; }
+  openSetPiecePicker((sp) => {
+    placingSetPiece = true;
+    placingSetPieceId = sp.setPieceId;
+    document.getElementById('mapPlaceSetPieceBtn').style.display = 'none';
+    document.getElementById('mapCancelPlaceSpBtn').style.display = '';
+    document.getElementById('mapSetPiecePlaceInfo').textContent =
+      `Click map to place: ${sp.name} (${sp.width}×${sp.height})`;
+    document.getElementById('mapOverlayCanvas').style.cursor = 'crosshair';
+  });
+}
+
+function cancelPlaceSetPiece() {
+  placingSetPiece = false;
+  placingSetPieceId = -1;
+  movingSetPieceIdx = -1;
+  const btn = document.getElementById('mapPlaceSetPieceBtn');
+  const cancel = document.getElementById('mapCancelPlaceSpBtn');
+  const info = document.getElementById('mapSetPiecePlaceInfo');
+  if (btn) btn.style.display = '';
+  if (cancel) cancel.style.display = 'none';
+  if (info) info.textContent = '';
+  const overlay = document.getElementById('mapOverlayCanvas');
+  if (overlay) overlay.style.cursor = '';
+}
+
+function placeStaticSetPieceOnMap(e) {
+  if (!selectedMap) return;
+  const canvas = document.getElementById('mapOverlayCanvas');
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const col = Math.floor((e.clientX - rect.left) * scaleX / MAP_TILE_PX);
+  const row = Math.floor((e.clientY - rect.top) * scaleY / MAP_TILE_PX);
+  if (row < 0 || row >= selectedMap.height || col < 0 || col >= selectedMap.width) return;
+  const pixelX = col * selectedMap.tileSize;
+  const pixelY = row * selectedMap.tileSize;
+
+  // Move existing entry
+  if (movingSetPieceIdx >= 0 && selectedMap.staticSetPieces && movingSetPieceIdx < selectedMap.staticSetPieces.length) {
+    selectedMap.staticSetPieces[movingSetPieceIdx].x = pixelX;
+    selectedMap.staticSetPieces[movingSetPieceIdx].y = pixelY;
+    movingSetPieceIdx = -1;
+    cancelPlaceSetPiece();
+    markDirty('maps');
+    renderStaticSetPieceList();
+    drawMapOverlay();
+    return;
+  }
+
+  if (!placingSetPiece) return;
+  if (!selectedMap.staticSetPieces) selectedMap.staticSetPieces = [];
+  selectedMap.staticSetPieces.push({ setPieceId: placingSetPieceId, x: pixelX, y: pixelY });
+  markDirty('maps');
+  cancelPlaceSetPiece();
+  renderStaticSetPieceList();
+  drawMapOverlay();
+}
+
+function moveStaticSetPiece(idx) {
+  if (!selectedMap || !selectedMap.staticSetPieces) return;
+  movingSetPieceIdx = idx;
+  const entry = selectedMap.staticSetPieces[idx];
+  const sp = entry ? setpieces.find(s => s.setPieceId === entry.setPieceId) : null;
+  document.getElementById('mapSetPiecePlaceInfo').textContent =
+    `Click map to move ${sp ? sp.name : 'SetPiece'} to new location`;
+  document.getElementById('mapOverlayCanvas').style.cursor = 'crosshair';
+  document.getElementById('mapCancelPlaceSpBtn').style.display = '';
+}
+
+function removeStaticSetPiece(idx) {
+  if (!selectedMap || !selectedMap.staticSetPieces) return;
+  if (movingSetPieceIdx === idx) movingSetPieceIdx = -1;
+  selectedMap.staticSetPieces.splice(idx, 1);
+  markDirty('maps');
+  renderStaticSetPieceList();
+  drawMapOverlay();
+}
+
+function renderStaticSetPieceList() {
+  const container = document.getElementById('staticSetPieceList');
+  if (!container) return;
+  container.innerHTML = '';
+  if (!selectedMap) return;
+  const list = selectedMap.staticSetPieces || [];
+  if (list.length === 0) {
+    container.innerHTML = '<span style="color:#666;font-size:12px">No set-pieces. Click "+ Place SetPiece" to add one.</span>';
+    return;
+  }
+  list.forEach((entry, idx) => {
+    const sp = setpieces.find(s => s.setPieceId === entry.setPieceId);
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:6px;padding:3px 4px;border-bottom:1px solid #222';
+    const id = document.createElement('span');
+    id.style.cssText = 'font-size:11px;color:#888;min-width:22px';
+    id.textContent = `#${entry.setPieceId}`;
+    const name = document.createElement('span');
+    name.style.cssText = 'flex:1;font-size:12px;color:#ccc';
+    name.textContent = sp ? sp.name : `SetPiece ${entry.setPieceId} (missing)`;
+    const dim = document.createElement('span');
+    dim.style.cssText = 'font-size:11px;color:#888';
+    dim.textContent = sp ? `${sp.width}×${sp.height}` : '';
+    const pos = document.createElement('span');
+    pos.style.cssText = 'font-size:11px;color:#888';
+    const ts = selectedMap.tileSize || 32;
+    pos.textContent = `[${Math.round(entry.x / ts)},${Math.round(entry.y / ts)}]`;
+    const moveBtn = document.createElement('button');
+    moveBtn.className = 'btn-pick'; moveBtn.textContent = 'Move';
+    moveBtn.style.cssText = 'font-size:9px;padding:1px 6px';
+    moveBtn.addEventListener('click', () => moveStaticSetPiece(idx));
+    const rmBtn = document.createElement('button');
+    rmBtn.className = 'tg-remove'; rmBtn.textContent = '×';
+    rmBtn.addEventListener('click', () => removeStaticSetPiece(idx));
+    row.append(id, name, dim, pos, moveBtn, rmBtn);
+    container.appendChild(row);
+  });
+}
+
+/** Render set-piece footprints + sprite previews on the overlay so the user
+ *  can see placement at a glance. We draw a translucent fill per tile that
+ *  the set-piece's data covers, plus a cyan border around the bounding box. */
+function drawStaticSetPiecesOnOverlay() {
+  if (!selectedMap || !selectedMap.staticSetPieces || selectedMap.staticSetPieces.length === 0) return;
+  const ctx = document.getElementById('mapOverlayCanvas').getContext('2d');
+  const tileSize = selectedMap.tileSize || 32;
+
+  selectedMap.staticSetPieces.forEach(entry => {
+    const sp = setpieces.find(s => s.setPieceId === entry.setPieceId);
+    if (!sp) return;
+    const baseCol = entry.x / tileSize;
+    const baseRow = entry.y / tileSize;
+    const px = baseCol * MAP_TILE_PX;
+    const py = baseRow * MAP_TILE_PX;
+    const w = sp.width * MAP_TILE_PX;
+    const h = sp.height * MAP_TILE_PX;
+    // Translucent fill over occupied cells (read from setpiece's layer data)
+    const data = sp.data || {};
+    ctx.fillStyle = 'rgba(0, 200, 255, 0.18)';
+    for (const layerKey of Object.keys(data)) {
+      const layerData = data[layerKey];
+      if (!Array.isArray(layerData)) continue;
+      for (let dy = 0; dy < sp.height; dy++) {
+        const rowArr = layerData[dy];
+        if (!rowArr) continue;
+        for (let dx = 0; dx < sp.width; dx++) {
+          if (rowArr[dx] && rowArr[dx] > 0) {
+            ctx.fillRect(px + dx * MAP_TILE_PX, py + dy * MAP_TILE_PX, MAP_TILE_PX, MAP_TILE_PX);
+          }
+        }
+      }
+    }
+    // Bounding box outline
+    ctx.strokeStyle = '#0cf';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(px + 0.5, py + 0.5, w - 1, h - 1);
+    // Label in top-left corner
+    const label = sp.name || ('SP ' + entry.setPieceId);
+    ctx.font = '10px sans-serif';
+    const tw = ctx.measureText(label).width + 6;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+    ctx.fillRect(px + 1, py + 1, tw, 12);
+    ctx.fillStyle = '#0cf';
+    ctx.fillText(label, px + 4, py + 11);
+  });
+}
+
 let stampingSetPiece = null; // SetPiece model being stamped, or null
 
 function fillMapLayer() {
@@ -2764,6 +2981,7 @@ function mapCanvasClick(e) {
   if (placingSpawnPoint) { placeSpawnPointOnMap(e); return; }
   if (placingPortal) { placePortalOnMap(e); return; }
   if (placingEnemy) { placeEnemyOnMap(e); return; }
+  if (placingSetPiece || movingSetPieceIdx >= 0) { placeStaticSetPieceOnMap(e); return; }
   if (!selectedMap || !selectedMap.data || mapBrushTileId < 0) return;
   const canvas = document.getElementById('mapOverlayCanvas');
   const rect = canvas.getBoundingClientRect();
@@ -3929,7 +4147,7 @@ function renderPortalList(filter) {
     const row = document.createElement('div');
     row.className = 'tile-row' + (selectedPortal && selectedPortal.portalId === p.portalId ? ' selected' : '');
     const cvs = document.createElement('canvas'); cvs.width = 28; cvs.height = 28;
-    drawSpritePreview(cvs, p.spriteKey, p.row || 0, p.col || 0);
+    drawSpritePreview(cvs, p.spriteKey, p.row || 0, p.col || 0, p.spriteSize, p.spriteHeight);
     const id = document.createElement('span'); id.className = 'tile-id'; id.textContent = p.portalId;
     const name = document.createElement('span'); name.className = 'tile-name'; name.textContent = p.portalName;
     const mapName = maps.find(m => m.mapId === p.mapId);
@@ -3976,7 +4194,8 @@ function updatePortalPreview() {
   const spriteKey = document.getElementById('portalSprite').value;
   const row = parseInt(document.getElementById('portalRow').value) || 0;
   const col = parseInt(document.getElementById('portalCol').value) || 0;
-  drawSpritePreview(cvs, spriteKey, row, col);
+  const sp = selectedPortal || {};
+  drawSpritePreview(cvs, spriteKey, row, col, sp.spriteSize, sp.spriteHeight);
 }
 
 function applyPortalDetail() {
@@ -4016,6 +4235,91 @@ function deletePortal() {
   document.getElementById('portalCount').textContent = portals.length;
   markDirty('portals');
   deselectPortal();
+}
+
+// ========== DELETE HELPERS (items, maps, animations, setpieces, realm events, terrains) ==========
+// The data service POSTs the entire array on save, so deletion is purely
+// local: drop the entry, mark dirty, refresh the UI. No DELETE endpoint needed.
+
+function deleteItem() {
+  if (!selectedItem) return;
+  if (!confirm(`Delete item ${selectedItem.itemId} (${selectedItem.name})?`)) return;
+  items = items.filter(i => i.itemId !== selectedItem.itemId);
+  const cnt = document.getElementById('itemCount');
+  if (cnt) cnt.textContent = items.length;
+  markDirty('items');
+  deselectItem();
+}
+
+function deleteMap() {
+  if (!selectedMap) return;
+  if (!confirm(`Delete map ${selectedMap.mapId} (${selectedMap.mapName})? Static spawns, portals, and set-pieces on this map will be lost.`)) return;
+  // Refuse if any portals point at this map — would orphan them silently.
+  const inbound = portals.filter(p => p.mapId === selectedMap.mapId);
+  if (inbound.length > 0) {
+    const names = inbound.map(p => `#${p.portalId} ${p.portalName}`).join(', ');
+    if (!confirm(`${inbound.length} portal(s) target this map: ${names}. Delete anyway? Those portals will point at a missing map.`)) return;
+  }
+  maps = maps.filter(m => m.mapId !== selectedMap.mapId);
+  const cnt = document.getElementById('mapCount');
+  if (cnt) cnt.textContent = maps.length;
+  markDirty('maps');
+  deselectMap();
+}
+
+function deleteAnimation() {
+  if (!selectedAnim) return;
+  const label = (selectedAnim.className || 'class') + ' / ' + (selectedAnim.spriteKey || '?');
+  if (!confirm(`Delete animation set "${label}"?`)) return;
+  animations = animations.filter(a => a !== selectedAnim);
+  const cnt = document.getElementById('animCount');
+  if (cnt) cnt.textContent = animations.length;
+  markDirty('animations');
+  deselectAnim();
+}
+
+function deleteSetPiece() {
+  if (!selectedSetPiece) return;
+  const id = selectedSetPiece.setPieceId;
+  if (!confirm(`Delete set-piece ${id} (${selectedSetPiece.name})? Any maps placing this set-piece will silently lose it on next reload.`)) return;
+  setpieces = setpieces.filter(s => s.setPieceId !== id);
+  const cnt = document.getElementById('spCount');
+  if (cnt) cnt.textContent = setpieces.length;
+  markDirty('setpieces');
+  deselectSetPiece();
+}
+
+function deleteRealmEventEntry() {
+  if (!selectedRealmEvent) return;
+  const ev = selectedRealmEvent;
+  if (!confirm(`Delete realm event ${ev.eventId} (${ev.name})?`)) return;
+  realmEvents = realmEvents.filter(e => e.eventId !== ev.eventId);
+  const cnt = document.getElementById('reCount');
+  if (cnt) cnt.textContent = realmEvents.length;
+  selectedRealmEvent = null;
+  const detail = document.getElementById('reDetail');
+  if (detail) detail.style.display = 'none';
+  markDirty('realmEvents');
+  renderRealmEventList(document.getElementById('reSearch') ? document.getElementById('reSearch').value : '');
+}
+
+function deleteTerrain() {
+  if (!selectedTerrain) return;
+  const tid = selectedTerrain.terrainId;
+  // Refuse if any maps reference this terrain — silently breaking procedural
+  // generation is a worse failure mode than blocking deletion.
+  const usingMaps = maps.filter(m => m.terrainId === tid);
+  if (usingMaps.length > 0) {
+    const names = usingMaps.map(m => `${m.mapId}:${m.mapName}`).join(', ');
+    alert(`Cannot delete terrain ${tid}: it is used by ${usingMaps.length} map(s): ${names}.\n\nReassign or delete those maps first.`);
+    return;
+  }
+  if (!confirm(`Delete terrain ${tid} (${selectedTerrain.name})?`)) return;
+  terrains = terrains.filter(t => t.terrainId !== tid);
+  const cnt = document.getElementById('terrainCount');
+  if (cnt) cnt.textContent = terrains.length;
+  markDirty('terrains');
+  deselectTerrain();
 }
 
 // ========== SET PIECES ==========
@@ -5100,6 +5404,28 @@ function bindEvents() {
   document.getElementById('applyMapBtn').addEventListener('click', () => { markDirty('maps'); });
   document.getElementById('mapPlaceEnemyBtn').addEventListener('click', startPlaceEnemy);
   document.getElementById('mapCancelPlaceBtn').addEventListener('click', cancelPlaceEnemy);
+  // Static set-piece placement (tracked, non-destructive)
+  document.getElementById('mapPlaceSetPieceBtn').addEventListener('click', startPlaceSetPiece);
+  document.getElementById('mapCancelPlaceSpBtn').addEventListener('click', cancelPlaceSetPiece);
+  document.getElementById('setPiecePickerCloseBtn').addEventListener('click', closeSetPiecePicker);
+  document.getElementById('setPiecePickerSearch').addEventListener('input', (e) => renderSetPiecePickerList(e.target.value));
+  document.getElementById('setPiecePickerOverlay').addEventListener('click', (e) => {
+    if (e.target.id === 'setPiecePickerOverlay') closeSetPiecePicker();
+  });
+
+  // Delete buttons for resources that previously lacked one. The save endpoint
+  // (POST of the full array) treats omitted entries as deleted, so deletion is
+  // purely local: remove from the in-memory array, mark dirty, refresh UI.
+  const wireDelete = (btnId, fn) => {
+    const el = document.getElementById(btnId);
+    if (el) el.addEventListener('click', fn);
+  };
+  wireDelete('deleteItemBtn', deleteItem);
+  wireDelete('deleteMapBtn', deleteMap);
+  wireDelete('deleteAnimBtn', deleteAnimation);
+  wireDelete('deleteSpBtn', deleteSetPiece);
+  wireDelete('deleteRealmEventBtn', deleteRealmEventEntry);
+  wireDelete('deleteTerrainBtn', deleteTerrain);
   document.getElementById('applyDungeonBtn').addEventListener('click', applyDungeonParams);
   document.getElementById('dpAddFloorTileBtn').addEventListener('click', addDungeonFloorTile);
   document.getElementById('dpWallTile').addEventListener('change', updateDpWallTilePreview);
