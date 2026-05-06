@@ -2013,12 +2013,24 @@ function screenDirFlagsToWorldVector(flags, cameraAngle) {
 // would otherwise all see the un-deducted mana and pass the gate,
 // queuing N sends for a single allowed cast. Deducting immediately
 // keeps the gate honest until the next UpdatePacket reconciles.
+// Client-side cooldown matching the server's 1s ability gate. Without this,
+// spam-clicking right-click within a single round-trip queued N sends for
+// the single allowed cast — the server rejects the extras silently but the
+// client still spawned predicted projectiles for each, and abilities whose
+// item def has no .effect (so cost==0) had no mana gate either, letting
+// them fire effectively unlimited until the server reply caught up.
+const ABILITY_COOLDOWN_MS = 1000;
+let _lastAbilityCastMs = 0;
+
 function tryUseAbility(tx, ty) {
     if (!game.playerId) return false;
+    const now = Date.now();
+    if (now - _lastAbilityCastMs < ABILITY_COOLDOWN_MS) return false;
     const ability = game.inventory && game.inventory.length > 1 ? game.inventory[1] : null;
     const cost = (ability && ability.effect) ? (ability.effect.mpCost || 0) : 0;
     if (cost > 0 && game.mana < cost) return false;
     network.sendUseAbility(game.playerId, tx, ty);
+    _lastAbilityCastMs = now;
     if (cost > 0) game.mana = Math.max(0, game.mana - cost);
     return true;
 }
