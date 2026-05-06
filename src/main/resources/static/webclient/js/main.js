@@ -1567,7 +1567,7 @@ async function startGame() {
     setDoubleTapHandler((screenX, screenY) => {
         if (!game.playerId || !renderer) return;
         const world = renderer.getWorldCoords(screenX, screenY, game);
-        network.sendUseAbility(game.playerId, world.x, world.y);
+        tryUseAbility(world.x, world.y);
     });
 
     // Start game loop
@@ -1997,6 +1997,32 @@ function screenDirFlagsToWorldVector(flags, cameraAngle) {
     return { vx: dx * c - dy * s, vy: dx * s + dy * c };
 }
 
+// Cast the equipped ability (slot 1) at world coords (tx, ty) iff the
+// player has enough MP. Returns true on success (packet sent + mana
+// optimistically deducted), false if the cast was suppressed.
+//
+// Why this exists: previously the right-click handler called
+// network.sendUseAbility unconditionally and predicted projectile
+// spawn locally. The server *does* enforce MP gating, so the cast was
+// silently rejected when out of mana — but the client still drew the
+// predicted bullets for a brief window before they were unloaded, and
+// the player saw "I'm casting!" feedback that wasn't real. Gating the
+// send (and the prediction) up-front fixes the false feedback loop.
+//
+// Optimistic mana deduction: spam-clicks within a single round-trip
+// would otherwise all see the un-deducted mana and pass the gate,
+// queuing N sends for a single allowed cast. Deducting immediately
+// keeps the gate honest until the next UpdatePacket reconciles.
+function tryUseAbility(tx, ty) {
+    if (!game.playerId) return false;
+    const ability = game.inventory && game.inventory.length > 1 ? game.inventory[1] : null;
+    const cost = (ability && ability.effect) ? (ability.effect.mpCost || 0) : 0;
+    if (cost > 0 && game.mana < cost) return false;
+    network.sendUseAbility(game.playerId, tx, ty);
+    if (cost > 0) game.mana = Math.max(0, game.mana - cost);
+    return true;
+}
+
 // --- Input Processing ---
 function processInput(dt) {
     const local = game.getLocalPlayer();
@@ -2235,17 +2261,23 @@ function processInput(dt) {
     // an ability fired during a slow tick can spawn server-side and die
     // entirely between two LoadPackets, so the player never sees their
     // ability projectile even though it dealt damage. This mirrors the
-    // weapon-shot prediction above; mismatches with the server (cooldown,
-    // MP gating, etc.) self-correct within a tick or two via UnloadPacket.
+    // weapon-shot prediction above; cooldown / pos mismatches with the
+    // server still self-correct within a tick or two via UnloadPacket.
+    // MP cost is gated up-front in tryUseAbility so an out-of-mana cast
+    // never reaches the server and never spawns predicted projectiles
+    // (without that, the player would see ghost shots that the server
+    // refused to fire).
     if (input.wantsAbility() && !isMouseOverHud && renderer) {
         const world = renderer.getWorldCoords(input.mouseX, input.mouseY, game);
-        network.sendUseAbility(game.playerId, world.x, world.y);
-
+        // tryUseAbility returns false on insufficient mana (or no ability
+        // equipped). On false we skip both the network send and the
+        // local prediction below, but stay in processInput so the rest
+        // of the input pipeline (ESC, F1/F2, hotbar) still ticks.
         const local = game.getLocalPlayer();
         const ability = game.inventory && game.inventory.length > 1 ? game.inventory[1] : null;
         const projGroupId = (ability && ability.damage) ? ability.damage.projectileGroupId : 0;
         const pg = projGroupId ? game.projectileGroups[projGroupId] : null;
-        if (local && pg && pg.projectiles && pg.projectiles.length > 0) {
+        if (tryUseAbility(world.x, world.y) && local && pg && pg.projectiles && pg.projectiles.length > 0) {
             const halfSize = (local.size || 28) / 2;
             const cx = local.pos.x + halfSize;
             const cy = local.pos.y + halfSize;
@@ -3813,7 +3845,7 @@ document.getElementById('mobile-ability-btn')?.addEventListener('click', () => {
     if (!local) return;
     // Use ability toward the center of screen (default target)
     const world = renderer.getWorldCoords(window.innerWidth / 2, window.innerHeight / 2, game);
-    network.sendUseAbility(game.playerId, world.x, world.y);
+    tryUseAbility(world.x, world.y);
 });
 
 document.getElementById('mobile-vault-btn')?.addEventListener('click', () => {
