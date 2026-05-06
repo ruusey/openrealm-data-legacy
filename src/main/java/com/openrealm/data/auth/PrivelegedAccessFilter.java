@@ -1,5 +1,8 @@
 package com.openrealm.data.auth;
 
+import java.lang.reflect.Method;
+import java.util.Arrays;
+
 import javax.annotation.Priority;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -52,12 +55,12 @@ public class PrivelegedAccessFilter implements HandlerInterceptor {
         }
         
         final HandlerMethod handlerMethod = (HandlerMethod) handler;
-        final java.lang.reflect.Method method = handlerMethod.getMethod();
+        final Method method = handlerMethod.getMethod();
         final AdminRestricted restriction = method.getDeclaredAnnotation(AdminRestricted.class);
         if (restriction != null) {
             final String authedUuid = response.getHeader("Account-Uuid");
             final AccountProvision[] required = restriction.provisions();
-            log.info("User {} accessing restricted endpoint (requires any of {})...", authedUuid, java.util.Arrays.toString(required));
+            log.info("User {} accessing restricted endpoint (requires any of {})...", authedUuid, Arrays.toString(required));
             AccountDto account = this.accountService.getAccountByGuid(authedUuid);
             if (account != null && account.hasAccess(required)) {
                 return true;

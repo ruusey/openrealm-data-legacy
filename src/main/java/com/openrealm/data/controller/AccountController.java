@@ -1,7 +1,9 @@
 package com.openrealm.data.controller;
 
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.openrealm.data.auth.PlayerIdentityFilter;
 import com.openrealm.data.dto.PingResponseDto;
 import com.openrealm.data.dto.auth.AccountDto;
+import com.openrealm.data.dto.auth.AccountProvision;
 import com.openrealm.data.dto.auth.CreateTokenRequestDto;
 import com.openrealm.data.dto.auth.CreateTokenResponseDto;
 import com.openrealm.data.dto.auth.LoginRequestDto;
@@ -167,8 +170,8 @@ public class AccountController {
             final boolean isGuest = account.isGuest();
             if (isGuest) {
                 // Guest/demo accounts get OPENREALM_DEMO provision instead of OPENREALM_PLAYER
-                account.setAccountProvisions(java.util.Arrays.asList(
-                    com.openrealm.data.dto.auth.AccountProvision.OPENREALM_DEMO));
+                account.setAccountProvisions(Arrays.asList(
+                    AccountProvision.OPENREALM_DEMO));
             }
             final AccountEntity created = isGuest
                 ? this.openRealmAccounts.registerGuestAccount(account)
@@ -198,10 +201,10 @@ public class AccountController {
     }
 
     @RequestMapping(value = "/admin/account/password", method = RequestMethod.POST, produces = { "application/json" })
-    public ResponseEntity<?> changePassword(final HttpServletRequest request, @RequestBody final java.util.Map<String, String> body) {
+    public ResponseEntity<?> changePassword(final HttpServletRequest request, @RequestBody final Map<String, String> body) {
         ResponseEntity<?> res = null;
         try {
-            final com.openrealm.data.dto.auth.AccountDto caller = this.authFilter.getAuthedUser(request);
+            final AccountDto caller = this.authFilter.getAuthedUser(request);
             if (caller == null) throw new Exception("Not authenticated");
             this.openRealmAccounts.changePassword(caller.getAccountGuid(), body.get("currentPassword"), body.get("newPassword"));
             res = ApiUtils.buildSuccess("Password changed successfully");

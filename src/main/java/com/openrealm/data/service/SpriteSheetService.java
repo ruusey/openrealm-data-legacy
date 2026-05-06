@@ -1,6 +1,7 @@
 package com.openrealm.data.service;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,6 +12,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -85,7 +87,7 @@ public class SpriteSheetService {
 				.filter(p -> p.getFileName().toString().toLowerCase().endsWith(".png"))
 				.sorted()
 				.forEach(p -> {
-					Map<String, Object> entry = new java.util.LinkedHashMap<>();
+					Map<String, Object> entry = new LinkedHashMap<>();
 					entry.put("name", p.getFileName().toString());
 					int[] dims = readPngDims(p);
 					entry.put("width", dims[0]);
@@ -165,7 +167,7 @@ public class SpriteSheetService {
 	 * image. PNG IHDR is at bytes 16..23 (big-endian width then height).
 	 */
 	private static int[] readPngDims(Path p) {
-		try (java.io.InputStream in = Files.newInputStream(p)) {
+		try (InputStream in = Files.newInputStream(p)) {
 			byte[] head = new byte[24];
 			int read = 0;
 			while (read < head.length) {

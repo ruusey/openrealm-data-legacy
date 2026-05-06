@@ -1,5 +1,8 @@
 package com.openrealm.data.controller;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,7 +69,7 @@ public class SpriteController {
 			String actor = req.getHeader("Account-Uuid");
 			byte[] bytes = file.getBytes();
 			long mtime = spriteService.save(filename, bytes, overwrite, actor);
-			java.util.Map<String, Object> body = new java.util.LinkedHashMap<>();
+			Map<String, Object> body = new LinkedHashMap<>();
 			body.put("name", filename);
 			body.put("mtime", mtime);
 			body.put("sizeBytes", bytes.length);
@@ -84,7 +87,7 @@ public class SpriteController {
 		try {
 			String actor = req.getHeader("Account-Uuid");
 			spriteService.delete(filename, actor);
-			java.util.Map<String, Object> body = new java.util.LinkedHashMap<>();
+			Map<String, Object> body = new LinkedHashMap<>();
 			body.put("name", filename);
 			body.put("archived", true);
 			return ApiUtils.buildSuccess(body);

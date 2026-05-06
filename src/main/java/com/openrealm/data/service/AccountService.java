@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.text.MessageFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -193,9 +194,9 @@ public class AccountService {
             }
 
             // All new registrations get OPENREALM_PLAYER provision and TRIAL subscription
-            account.setAccountProvisions(java.util.Arrays.asList(AccountProvision.OPENREALM_PLAYER));
+            account.setAccountProvisions(Arrays.asList(AccountProvision.OPENREALM_PLAYER));
             if (account.getAccountSubscriptions() == null || account.getAccountSubscriptions().isEmpty()) {
-                account.setAccountSubscriptions(java.util.Arrays.asList(AccountSubscription.TRIAL));
+                account.setAccountSubscriptions(Arrays.asList(AccountSubscription.TRIAL));
             }
 
             AccountEntity accountEntity = this.saveAccountDetails(account);
@@ -228,7 +229,7 @@ public class AccountService {
 
             // Guest accounts get OPENREALM_DEMO provision (already set by controller)
             if (account.getAccountSubscriptions() == null || account.getAccountSubscriptions().isEmpty()) {
-                account.setAccountSubscriptions(java.util.Arrays.asList(AccountSubscription.TRIAL));
+                account.setAccountSubscriptions(Arrays.asList(AccountSubscription.TRIAL));
             }
 
             AccountEntity accountEntity = this.saveAccountDetails(account);
@@ -250,10 +251,10 @@ public class AccountService {
     public void changePassword(String accountGuid, String currentPassword, String newPassword) throws Exception {
         AccountAuthEntity auth = this.authRepo.findByAccountGuid(accountGuid);
         if (auth == null) throw new Exception("Account not found");
-        if (!com.openrealm.data.util.SHAValidate.validatePassword(currentPassword, auth.getPassword())) {
+        if (!SHAValidate.validatePassword(currentPassword, auth.getPassword())) {
             throw new Exception("Current password is incorrect");
         }
-        String newHash = com.openrealm.data.util.SHAHash.generateStrongPasswordHash(newPassword);
+        String newHash = SHAHash.generateStrongPasswordHash(newPassword);
         auth.setPassword(newHash);
         this.authRepo.save(auth);
     }

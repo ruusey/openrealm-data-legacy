@@ -5,9 +5,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -23,6 +25,7 @@ import org.springframework.stereotype.Service;
 import com.openrealm.data.auth.PlayerIdentityFilter;
 import com.openrealm.data.dto.auth.AccountDto;
 import com.openrealm.data.dto.auth.AccountProvision;
+import com.openrealm.data.dto.AttributeModifierDto;
 import com.openrealm.data.dto.CharacterDto;
 import com.openrealm.data.dto.CharacterStatsDto;
 import com.openrealm.data.dto.LeaderboardEntryDto;
@@ -30,6 +33,7 @@ import com.openrealm.data.dto.ChestDto;
 import com.openrealm.data.dto.EnchantmentDto;
 import com.openrealm.data.dto.GameItemRefDto;
 import com.openrealm.data.dto.PlayerAccountDto;
+import com.openrealm.data.entity.AttributeModifierEntity;
 import com.openrealm.data.entity.EnchantmentEntity;
 import com.openrealm.data.entity.CharacterEntity;
 import com.openrealm.data.entity.CharacterStatsEntity;
@@ -44,6 +48,7 @@ import com.openrealm.data.repository.auth.AccountRepository;
 import com.openrealm.game.contants.CharacterClass;
 import com.openrealm.game.data.GameDataManager;
 import com.openrealm.game.entity.item.GameItem;
+import com.openrealm.game.model.CharacterClassModel;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -185,14 +190,14 @@ public class PlayerDataService {
                 fame = GameDataManager.EXPERIENCE_LVLS.getBaseFame(statsDto.getXp());
             }
             if (GameDataManager.CHARACTER_CLASSES != null && classId != null) {
-                final com.openrealm.game.model.CharacterClassModel model = GameDataManager.CHARACTER_CLASSES.get(classId);
+                final CharacterClassModel model = GameDataManager.CHARACTER_CLASSES.get(classId);
                 if (model != null) className = model.getClassName();
             }
 
             // Map equipment items (slots 0-3)
             final List<GameItemRefDto> equipment = new ArrayList<>();
             if (ch.getItems() != null) {
-                for (com.openrealm.data.entity.GameItemRefEntity item : ch.getItems()) {
+                for (GameItemRefEntity item : ch.getItems()) {
                     if (item.getSlotIdx() != null && item.getSlotIdx() < 4) {
                         equipment.add(this.mapper.map(item, GameItemRefDto.class));
                     }
@@ -632,7 +637,7 @@ public class PlayerDataService {
                 final ChestEntity ce = src.getPlayerVault().get(i);
                 final ChestDto cd = dst.getPlayerVault().get(i);
                 if (ce != null && cd != null && ce.getItems() != null) {
-                    final java.util.Set<GameItemRefDto> rebuilt = new java.util.HashSet<>();
+                    final Set<GameItemRefDto> rebuilt = new HashSet<>();
                     for (final GameItemRefEntity ie : ce.getItems()) {
                         final GameItemRefDto id = toItemDto(ie);
                         if (id != null) rebuilt.add(id);
@@ -661,7 +666,7 @@ public class PlayerDataService {
         entity.setItemUuid(dto.getItemUuid());
         entity.setStackCount(dto.getStackCount() != null ? dto.getStackCount() : Integer.valueOf(1));
         if (dto.getEnchantments() != null && !dto.getEnchantments().isEmpty()) {
-            final java.util.List<EnchantmentEntity> ench = new ArrayList<>(dto.getEnchantments().size());
+            final List<EnchantmentEntity> ench = new ArrayList<>(dto.getEnchantments().size());
             for (final EnchantmentDto e : dto.getEnchantments()) {
                 if (e == null) continue;
                 ench.add(new EnchantmentEntity(e.getStatId(), e.getDeltaValue(),
@@ -672,11 +677,11 @@ public class PlayerDataService {
         }
         entity.setRarity(dto.getRarity());
         if (dto.getAttributeModifiers() != null && !dto.getAttributeModifiers().isEmpty()) {
-            final java.util.List<com.openrealm.data.entity.AttributeModifierEntity> mods =
+            final List<AttributeModifierEntity> mods =
                     new ArrayList<>(dto.getAttributeModifiers().size());
-            for (final com.openrealm.data.dto.AttributeModifierDto m : dto.getAttributeModifiers()) {
+            for (final AttributeModifierDto m : dto.getAttributeModifiers()) {
                 if (m == null) continue;
-                mods.add(new com.openrealm.data.entity.AttributeModifierEntity(m.getStatId(), m.getDeltaValue()));
+                mods.add(new AttributeModifierEntity(m.getStatId(), m.getDeltaValue()));
             }
             entity.setAttributeModifiers(mods);
         }
@@ -693,7 +698,7 @@ public class PlayerDataService {
         dto.setItemUuid(entity.getItemUuid());
         dto.setStackCount(entity.getStackCount() != null ? entity.getStackCount() : Integer.valueOf(1));
         if (entity.getEnchantments() != null && !entity.getEnchantments().isEmpty()) {
-            final java.util.List<EnchantmentDto> ench = new ArrayList<>(entity.getEnchantments().size());
+            final List<EnchantmentDto> ench = new ArrayList<>(entity.getEnchantments().size());
             for (final EnchantmentEntity e : entity.getEnchantments()) {
                 if (e == null) continue;
                 ench.add(new EnchantmentDto(e.getStatId(), e.getDeltaValue(),
@@ -704,11 +709,11 @@ public class PlayerDataService {
         }
         dto.setRarity(entity.getRarity());
         if (entity.getAttributeModifiers() != null && !entity.getAttributeModifiers().isEmpty()) {
-            final java.util.List<com.openrealm.data.dto.AttributeModifierDto> mods =
+            final List<AttributeModifierDto> mods =
                     new ArrayList<>(entity.getAttributeModifiers().size());
-            for (final com.openrealm.data.entity.AttributeModifierEntity m : entity.getAttributeModifiers()) {
+            for (final AttributeModifierEntity m : entity.getAttributeModifiers()) {
                 if (m == null) continue;
-                mods.add(new com.openrealm.data.dto.AttributeModifierDto(m.getStatId(), m.getDeltaValue()));
+                mods.add(new AttributeModifierDto(m.getStatId(), m.getDeltaValue()));
             }
             dto.setAttributeModifiers(mods);
         }

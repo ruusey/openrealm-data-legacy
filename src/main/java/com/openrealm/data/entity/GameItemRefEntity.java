@@ -1,5 +1,7 @@
 package com.openrealm.data.entity;
 
+import java.util.List;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.TypeAlias;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -27,11 +29,11 @@ public class GameItemRefEntity extends TemporalEntity {
 	private Integer slotIdx;
 	private String itemUuid;
 	private Integer stackCount;
-	private java.util.List<EnchantmentEntity> enchantments;
+	private List<EnchantmentEntity> enchantments;
 	// Rarity (0..5; null = legacy COMMON). Server promotes legacy items with
 	// >1 enchantment on load to keep their gems within the rarity slot cap.
 	private Byte rarity;
-	private java.util.List<AttributeModifierEntity> attributeModifiers;
+	private List<AttributeModifierEntity> attributeModifiers;
 
 	public static GameItemRefEntity from(final int targetIndex, final int itemId) {
 		return GameItemRefEntity.builder().itemUuid(PlayerDataService.randomUuid()).slotIdx(targetIndex).itemId(itemId).stackCount(1).build();

@@ -1,5 +1,8 @@
 package com.openrealm.data.controller;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,7 +61,7 @@ public class GameDataController {
 	@AdminRestricted(provisions = { AccountProvision.OPENREALM_EDITOR })
 	public ResponseEntity<?> getAllMtimes(final HttpServletRequest request) {
 		try {
-			java.util.Map<String, Long> map = new java.util.LinkedHashMap<>();
+			Map<String, Long> map = new LinkedHashMap<>();
 			for (String f : new String[] {
 				"tiles.json", "terrains.json", "game-items.json", "projectile-groups.json",
 				"enemies.json", "maps.json", "loot-groups.json", "loot-tables.json",
@@ -201,7 +204,7 @@ public class GameDataController {
 		try {
 			String actor = req != null ? req.getHeader("Account-Uuid") : null;
 			long mtime = fileService.save(filename, json, expected, actor);
-			java.util.Map<String, Object> body = new java.util.LinkedHashMap<>();
+			Map<String, Object> body = new LinkedHashMap<>();
 			body.put("file", filename);
 			body.put("mtime", mtime);
 			return ApiUtils.buildSuccess(body);
