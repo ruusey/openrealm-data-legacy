@@ -2,10 +2,12 @@ package com.openrealm.data;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 import com.openrealm.game.data.GameDataManager;
 
 @SpringBootApplication
+@EnableScheduling
 public class OpenRealmDataApplication {
 
 	public static void main(String[] args) throws Exception {

@@ -49,6 +49,23 @@ openrealm:
   # Shared secret sent as X-Reload-Token to game-server reload endpoints.
   # Must match the OPENREALM_RELOAD_TOKEN env var on every game server.
   reload-token: ${OPENREALM_RELOAD_TOKEN:}
+  # Per-IP rate limiting + tiered ban registry (RateLimitFilter / IpBanRegistry).
+  # Loopback and TRUSTED_HOSTS bypass the filter. Static / game-data paths are
+  # exempt. Auth endpoints (login / register / password / token) get the tighter
+  # bucket. Set enabled=false to disable the whole subsystem.
+  rate-limit:
+    enabled:                  ${OPENREALM_RATE_LIMIT_ENABLED:true}
+    trust-forwarded-for:      ${OPENREALM_RATE_LIMIT_TRUST_XFF:false}
+    general-capacity:         ${OPENREALM_RATE_LIMIT_GENERAL_CAP:120}
+    general-refill-seconds:   60
+    auth-capacity:            ${OPENREALM_RATE_LIMIT_AUTH_CAP:10}
+    auth-refill-seconds:      60
+    violations-for-temp-ban:  5
+    violation-window-seconds: 300
+    temp-ban-seconds:         900
+    temp-bans-for-long-ban:   3
+    escalation-window-seconds: 86400
+    long-ban-seconds:         86400
 logging:
   pattern:
     console: '%d{HH:mm:ss.SSS} %-5level- %msg%n'
