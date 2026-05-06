@@ -101,6 +101,26 @@ button.secondary:hover { background: #4a3a48; }
 .register-link { font-size: 13px; color: #887868; margin-top: 12px; }
 .register-link a { color: #c8a86e; text-decoration: none; }
 .register-link a:hover { text-decoration: underline; }
+/* Desktop-client download nudge above the discord row. Same border styling
+   so the two links sit visually together as a "external links" footer. */
+.desktop-link {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #3a2a38;
+    text-align: center;
+    font-size: 13px;
+    color: #887868;
+}
+.desktop-link a {
+    color: #c8a86e;
+    text-decoration: none;
+    margin-left: 6px;
+    transition: color 0.2s;
+}
+.desktop-link a:hover { color: #e0c898; }
+/* Discord row directly under desktop-link — drop its top border since
+   .desktop-link now owns the divider. */
+.desktop-link + .discord-link { margin-top: 8px; padding-top: 0; border-top: none; }
 .discord-link { margin-top: 20px; padding-top: 16px; border-top: 1px solid #3a2a38; }
 .discord-link a { display: inline-flex; align-items: center; gap: 8px; color: #7289da; text-decoration: none; font-size: 13px; transition: color 0.2s; }
 .discord-link a:hover { color: #99aab5; }
