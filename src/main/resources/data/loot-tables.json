@@ -15,7 +15,9 @@
 			"group:38": 0.06,
 			"group:1": 0.04,
 			"shardAny:1-3": 0.85,
-			"essenceAny:2-5": 0.95
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -44,7 +46,9 @@
 			"group:38": 0.06,
 			"group:1": 0.04,
 			"shardAny:1-3": 0.85,
-			"essenceAny:2-5": 0.95
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -73,7 +77,9 @@
 			"group:38": 0.06,
 			"group:1": 0.04,
 			"shardAny:1-3": 0.85,
-			"essenceAny:2-5": 0.95
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -102,7 +108,9 @@
 			"group:38": 0.06,
 			"group:1": 0.04,
 			"shardAny:1-3": 0.85,
-			"essenceAny:2-5": 0.95
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -131,7 +139,9 @@
 			"group:38": 0.06,
 			"group:1": 0.04,
 			"shardAny:1-3": 0.85,
-			"essenceAny:2-5": 0.95
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -156,7 +166,9 @@
 			"group:34": 0.15,
 			"group:37": 0.08,
 			"item:296": 0.2,
-			"item:297": 0.2
+			"item:297": 0.2,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -176,7 +188,9 @@
 			"group:20": 0.15,
 			"group:33": 0.25,
 			"item:296": 0.2,
-			"item:297": 0.2
+			"item:297": 0.2,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -196,7 +210,9 @@
 			"group:24": 0.15,
 			"group:25": 0.08,
 			"group:35": 0.12,
-			"group:37": 0.1
+			"group:37": 0.1,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -223,7 +239,8 @@
 			"group:37": 0.1,
 			"group:1": 0.04,
 			"shardAny:1-2": 0.45,
-			"essenceAny:1-3": 0.7
+			"essenceAny:1-3": 0.7,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -250,7 +267,8 @@
 			"group:37": 0.1,
 			"group:1": 0.04,
 			"shardAny:1-2": 0.45,
-			"essenceAny:1-3": 0.7
+			"essenceAny:1-3": 0.7,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -278,7 +296,8 @@
 			"group:38": 0.06,
 			"group:1": 0.04,
 			"shardAny:1-2": 0.45,
-			"essenceAny:1-3": 0.7
+			"essenceAny:1-3": 0.7,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -302,7 +321,9 @@
 			"group:20": 0.05,
 			"group:37": 0.04,
 			"group:34": 0.06,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -339,7 +360,11 @@
 			"item:166": 0.03,
 			"item:277": 0.03,
 			"group:40": 0.1,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -364,7 +389,9 @@
 			"group:20": 0.15,
 			"group:33": 0.25,
 			"item:296": 0.2,
-			"item:297": 0.2
+			"item:297": 0.2,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -413,7 +440,11 @@
 			"item:89": 0.05,
 			"item:158": 0.05,
 			"item:159": 0.05,
-			"group:32": 1
+			"group:32": 1,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		}
 	},
 	{
@@ -426,7 +457,8 @@
 			"group:33": 0.06,
 			"item:296": 0.2,
 			"item:297": 0.2,
-			"essenceAny:1-2": 0.18
+			"essenceAny:1-2": 0.18,
+			"shardAny:1-3": 0.85
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -445,7 +477,8 @@
 			"group:33": 0.06,
 			"item:296": 0.2,
 			"item:297": 0.2,
-			"essenceAny:1-2": 0.18
+			"essenceAny:1-2": 0.18,
+			"shardAny:1-3": 0.85
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -464,7 +497,8 @@
 			"group:20": 0.05,
 			"group:37": 0.04,
 			"group:34": 0.06,
-			"essenceAny:1-2": 0.18
+			"essenceAny:1-2": 0.18,
+			"shardAny:1-3": 0.85
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -486,7 +520,8 @@
 			"group:20": 0.05,
 			"group:37": 0.04,
 			"group:34": 0.06,
-			"essenceAny:1-2": 0.18
+			"essenceAny:1-2": 0.18,
+			"shardAny:1-3": 0.85
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -510,7 +545,9 @@
 			"group:38": 0.04,
 			"group:35": 0.06,
 			"group:1": 0.04,
-			"essenceAny:1-2": 0.18
+			"essenceAny:1-2": 0.18,
+			"shardAny:1-3": 0.85,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -535,7 +572,9 @@
 			"group:38": 0.04,
 			"group:35": 0.06,
 			"group:1": 0.04,
-			"essenceAny:1-2": 0.18
+			"essenceAny:1-2": 0.18,
+			"shardAny:1-3": 0.85,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -567,7 +606,9 @@
 			"item:158": 0.02,
 			"item:159": 0.02,
 			"group:1": 0.04,
-			"essenceAny:1-2": 0.18
+			"essenceAny:1-2": 0.18,
+			"shardAny:1-3": 0.85,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -592,7 +633,9 @@
 			"group:37": 0.04,
 			"group:34": 0.06,
 			"group:1": 0.04,
-			"essenceAny:1-2": 0.18
+			"essenceAny:1-2": 0.18,
+			"shardAny:1-3": 0.85,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -625,7 +668,9 @@
 			"item:277": 0.01,
 			"group:1": 0.04,
 			"shardAny:1-2": 0.45,
-			"essenceAny:1-3": 0.7
+			"essenceAny:1-3": 0.7,
+			"group:41": 0.04,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -660,7 +705,9 @@
 			"item:277": 0.01,
 			"group:1": 0.04,
 			"shardAny:1-2": 0.45,
-			"essenceAny:1-3": 0.7
+			"essenceAny:1-3": 0.7,
+			"group:41": 0.04,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -695,7 +742,9 @@
 			"item:277": 0.01,
 			"group:1": 0.04,
 			"shardAny:1-2": 0.45,
-			"essenceAny:1-3": 0.7
+			"essenceAny:1-3": 0.7,
+			"group:41": 0.1,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -728,7 +777,9 @@
 			"group:35": 0.08,
 			"group:36": 0.05,
 			"shardAny:1-2": 0.45,
-			"essenceAny:1-3": 0.7
+			"essenceAny:1-3": 0.7,
+			"group:41": 0.04,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -753,7 +804,8 @@
 			"group:33": 0.25,
 			"item:296": 0.2,
 			"item:297": 0.2,
-			"essenceAny:1-2": 0.18
+			"essenceAny:1-2": 0.18,
+			"shardAny:1-3": 0.85
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -773,7 +825,9 @@
 			"group:22": 0.1,
 			"group:34": 0.15,
 			"group:37": 0.08,
-			"essenceAny:1-2": 0.18
+			"essenceAny:1-2": 0.18,
+			"shardAny:1-3": 0.85,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -794,7 +848,8 @@
 			"group:18": 0.15,
 			"group:19": 0.1,
 			"group:32": 1,
-			"essenceAny:1-2": 0.18
+			"essenceAny:1-2": 0.18,
+			"shardAny:1-3": 0.85
 		}
 	},
 	{
@@ -806,7 +861,8 @@
 			"group:18": 0.15,
 			"group:19": 0.1,
 			"group:32": 1,
-			"essenceAny:1-2": 0.18
+			"essenceAny:1-2": 0.18,
+			"shardAny:1-3": 0.85
 		}
 	},
 	{
@@ -820,7 +876,8 @@
 			"group:1": 0.1,
 			"item:296": 0.2,
 			"item:297": 0.2,
-			"essenceAny:1-2": 0.18
+			"essenceAny:1-2": 0.18,
+			"shardAny:1-3": 0.85
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -838,7 +895,8 @@
 			"group:18": 0.15,
 			"group:19": 0.1,
 			"group:32": 1,
-			"essenceAny:1-2": 0.18
+			"essenceAny:1-2": 0.18,
+			"shardAny:1-3": 0.85
 		}
 	},
 	{
@@ -862,7 +920,8 @@
 			"item:277": 0.01,
 			"group:1": 0.1,
 			"shardAny:1-2": 0.45,
-			"essenceAny:1-3": 0.7
+			"essenceAny:1-3": 0.7,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -896,7 +955,9 @@
 			"item:277": 0.01,
 			"group:1": 0.1,
 			"shardAny:1-2": 0.45,
-			"essenceAny:1-3": 0.7
+			"essenceAny:1-3": 0.7,
+			"group:41": 0.04,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -929,7 +990,9 @@
 			"group:36": 0.05,
 			"item:277": 0.01,
 			"shardAny:1-2": 0.45,
-			"essenceAny:1-3": 0.7
+			"essenceAny:1-3": 0.7,
+			"group:41": 0.04,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -962,7 +1025,9 @@
 			"group:36": 0.05,
 			"item:277": 0.01,
 			"shardAny:1-2": 0.45,
-			"essenceAny:1-3": 0.7
+			"essenceAny:1-3": 0.7,
+			"group:41": 0.04,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -995,7 +1060,9 @@
 			"group:36": 0.05,
 			"item:277": 0.01,
 			"shardAny:1-2": 0.45,
-			"essenceAny:1-3": 0.7
+			"essenceAny:1-3": 0.7,
+			"group:41": 0.04,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -1028,7 +1095,9 @@
 			"group:36": 0.05,
 			"item:277": 0.01,
 			"shardAny:1-2": 0.45,
-			"essenceAny:1-3": 0.7
+			"essenceAny:1-3": 0.7,
+			"group:41": 0.1,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -1053,7 +1122,9 @@
 			"group:20": 0.15,
 			"group:33": 0.25,
 			"item:296": 0.2,
-			"item:297": 0.2
+			"item:297": 0.2,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -1074,7 +1145,10 @@
 			"group:22": 0.1,
 			"group:34": 0.15,
 			"group:37": 0.08,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -1099,7 +1173,10 @@
 			"group:25": 0.08,
 			"group:35": 0.12,
 			"group:37": 0.1,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -1124,7 +1201,10 @@
 			"group:25": 0.08,
 			"group:35": 0.12,
 			"group:37": 0.1,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"7": 0.15,
@@ -1145,7 +1225,10 @@
 			"group:25": 0.08,
 			"group:35": 0.12,
 			"group:37": 0.1,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"7": 0.15,
@@ -1163,7 +1246,10 @@
 			"group:21": 0.18,
 			"group:22": 0.1,
 			"group:34": 0.15,
-			"group:37": 0.08
+			"group:37": 0.08,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -1186,7 +1272,9 @@
 			"group:25": 0.05,
 			"group:39": 0.04,
 			"group:36": 0.06,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		}
 	},
 	{
@@ -1202,7 +1290,10 @@
 			"group:25": 0.08,
 			"group:35": 0.12,
 			"group:37": 0.1,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -1233,7 +1324,10 @@
 			"item:89": 0.02,
 			"item:158": 0.02,
 			"item:159": 0.02,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -1266,7 +1360,11 @@
 			"item:158": 0.02,
 			"item:159": 0.02,
 			"item:277": 0.01,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -1291,7 +1389,9 @@
 			"group:20": 0.15,
 			"group:33": 0.25,
 			"item:296": 0.2,
-			"item:297": 0.2
+			"item:297": 0.2,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -1310,7 +1410,9 @@
 			"group:21": 0.18,
 			"group:22": 0.1,
 			"group:34": 0.15,
-			"group:37": 0.08
+			"group:37": 0.08,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -1335,7 +1437,9 @@
 			"group:25": 0.08,
 			"group:35": 0.12,
 			"group:37": 0.1,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -1357,7 +1461,9 @@
 			"group:21": 0.18,
 			"group:22": 0.1,
 			"group:34": 0.15,
-			"group:37": 0.08
+			"group:37": 0.08,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -1383,7 +1489,9 @@
 			"group:35": 0.1,
 			"group:36": 0.04,
 			"group:38": 0.06,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -1410,7 +1518,9 @@
 			"group:35": 0.1,
 			"group:36": 0.04,
 			"group:38": 0.06,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -1436,7 +1546,9 @@
 			"group:25": 0.08,
 			"group:35": 0.12,
 			"group:37": 0.1,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.15,
@@ -1458,7 +1570,9 @@
 			"group:35": 0.1,
 			"group:36": 0.04,
 			"group:38": 0.06,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -1485,7 +1599,9 @@
 			"group:35": 0.1,
 			"group:36": 0.04,
 			"group:38": 0.06,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"8": 0.13,
@@ -1508,7 +1624,10 @@
 			"group:35": 0.1,
 			"group:36": 0.04,
 			"group:38": 0.06,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -1534,7 +1653,11 @@
 			"group:30": 0.2,
 			"group:35": 0.15,
 			"group:36": 0.05,
-			"group:32": 1
+			"group:32": 1,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -1560,7 +1683,11 @@
 			"group:30": 0.2,
 			"group:35": 0.15,
 			"group:36": 0.05,
-			"group:1": 0.1
+			"group:1": 0.1,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04,
+			"group:42": 0.03
 		}
 	},
 	{
@@ -1574,7 +1701,11 @@
 			"group:30": 0.3,
 			"group:35": 0.2,
 			"group:36": 0.08,
-			"group:32": 1
+			"group:32": 1,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.03
 		}
 	},
 	{
@@ -1588,7 +1719,11 @@
 			"group:30": 0.3,
 			"group:35": 0.2,
 			"group:36": 0.08,
-			"group:32": 1
+			"group:32": 1,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.03
 		}
 	},
 	{
@@ -1608,14 +1743,22 @@
 			"item:89": 0.1,
 			"item:158": 0.1,
 			"item:159": 0.1,
-			"group:32": 1
+			"group:32": 1,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		}
 	},
 	{
 		"enemyId": 69,
 		"drops": {
 			"group:0": 1,
-			"group:40": 0.1
+			"group:40": 0.1,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {}
 	},
@@ -1629,7 +1772,9 @@
 			"group:19": 0.06,
 			"group:33": 0.07,
 			"item:296": 0.2,
-			"item:297": 0.2
+			"item:297": 0.2,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -1646,7 +1791,9 @@
 			"group:5": 0.05,
 			"group:18": 0.08,
 			"group:19": 0.06,
-			"group:33": 0.05
+			"group:33": 0.05,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -1666,7 +1813,9 @@
 			"group:5": 0.03,
 			"group:18": 0.06,
 			"group:19": 0.07,
-			"group:33": 0.1
+			"group:33": 0.1,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -1688,7 +1837,9 @@
 			"group:19": 0.06,
 			"group:33": 0.08,
 			"item:296": 0.2,
-			"item:297": 0.2
+			"item:297": 0.2,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -1707,7 +1858,9 @@
 			"group:19": 0.06,
 			"group:33": 0.09,
 			"item:296": 0.2,
-			"item:297": 0.2
+			"item:297": 0.2,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -1726,7 +1879,9 @@
 			"group:19": 0.07,
 			"group:33": 0.11,
 			"item:296": 0.2,
-			"item:297": 0.2
+			"item:297": 0.2,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -1745,7 +1900,9 @@
 			"group:19": 0.07,
 			"group:33": 0.08,
 			"item:296": 0.2,
-			"item:297": 0.2
+			"item:297": 0.2,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -1764,7 +1921,9 @@
 			"group:19": 0.05,
 			"group:33": 0.08,
 			"item:296": 0.2,
-			"item:297": 0.2
+			"item:297": 0.2,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -1781,7 +1940,9 @@
 			"group:5": 0.03,
 			"group:18": 0.07,
 			"group:19": 0.06,
-			"group:33": 0.06
+			"group:33": 0.06,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -1801,7 +1962,9 @@
 			"group:5": 0.03,
 			"group:18": 0.09,
 			"group:19": 0.05,
-			"group:33": 0.08
+			"group:33": 0.08,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -1823,7 +1986,9 @@
 			"group:19": 0.03,
 			"group:33": 0.11,
 			"item:296": 0.2,
-			"item:297": 0.2
+			"item:297": 0.2,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -1840,7 +2005,9 @@
 			"group:5": 0.03,
 			"group:18": 0.09,
 			"group:19": 0.03,
-			"group:33": 0.08
+			"group:33": 0.08,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -1862,7 +2029,9 @@
 			"group:19": 0.07,
 			"group:33": 0.07,
 			"item:296": 0.2,
-			"item:297": 0.2
+			"item:297": 0.2,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.04,
@@ -1881,7 +2050,10 @@
 			"group:21": 0.12,
 			"group:22": 0.09,
 			"group:34": 0.16,
-			"group:37": 0.09
+			"group:37": 0.09,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -1905,7 +2077,9 @@
 			"group:22": 0.06,
 			"group:34": 0.1,
 			"group:37": 0.05,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -1930,7 +2104,9 @@
 			"group:22": 0.09,
 			"group:34": 0.16,
 			"group:37": 0.06,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -1955,7 +2131,9 @@
 			"group:22": 0.1,
 			"group:34": 0.12,
 			"group:37": 0.06,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -1980,7 +2158,9 @@
 			"group:22": 0.08,
 			"group:34": 0.13,
 			"group:37": 0.09,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"11": 0.13
@@ -1996,7 +2176,9 @@
 			"group:21": 0.1,
 			"group:22": 0.09,
 			"group:34": 0.15,
-			"group:37": 0.07
+			"group:37": 0.07,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -2018,7 +2200,10 @@
 			"group:21": 0.18,
 			"group:22": 0.07,
 			"group:34": 0.15,
-			"group:37": 0.09
+			"group:37": 0.09,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -2043,7 +2228,9 @@
 			"group:22": 0.06,
 			"group:34": 0.16,
 			"group:37": 0.09,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -2068,7 +2255,10 @@
 			"group:22": 0.07,
 			"group:34": 0.14,
 			"group:37": 0.06,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -2093,7 +2283,9 @@
 			"group:22": 0.09,
 			"group:34": 0.13,
 			"group:37": 0.08,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -2118,7 +2310,9 @@
 			"group:22": 0.1,
 			"group:34": 0.12,
 			"group:37": 0.09,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -2141,7 +2335,9 @@
 			"group:21": 0.11,
 			"group:22": 0.06,
 			"group:34": 0.14,
-			"group:37": 0.05
+			"group:37": 0.05,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -2165,7 +2361,9 @@
 			"group:22": 0.08,
 			"group:34": 0.14,
 			"group:37": 0.08,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -2190,7 +2388,10 @@
 			"group:22": 0.1,
 			"group:34": 0.13,
 			"group:37": 0.07,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -2215,7 +2416,10 @@
 			"group:22": 0.06,
 			"group:34": 0.15,
 			"group:37": 0.08,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -2240,7 +2444,9 @@
 			"group:22": 0.1,
 			"group:34": 0.14,
 			"group:37": 0.04,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -2265,7 +2471,9 @@
 			"group:22": 0.08,
 			"group:34": 0.17,
 			"group:37": 0.04,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -2290,7 +2498,9 @@
 			"group:22": 0.08,
 			"group:34": 0.13,
 			"group:37": 0.06,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -2313,7 +2523,9 @@
 			"group:21": 0.16,
 			"group:22": 0.08,
 			"group:34": 0.11,
-			"group:37": 0.05
+			"group:37": 0.05,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"6": 0.03,
@@ -2337,7 +2549,9 @@
 			"group:22": 0.08,
 			"group:34": 0.15,
 			"group:37": 0.06,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -2362,7 +2576,9 @@
 			"group:22": 0.1,
 			"group:34": 0.16,
 			"group:37": 0.07,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -2387,7 +2603,9 @@
 			"group:22": 0.06,
 			"group:34": 0.17,
 			"group:37": 0.07,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -2412,7 +2630,9 @@
 			"group:22": 0.08,
 			"group:34": 0.12,
 			"group:37": 0.08,
-			"group:1": 0.04
+			"group:1": 0.04,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"7": 0.025,
@@ -2437,7 +2657,11 @@
 			"group:24": 0.17,
 			"group:25": 0.06,
 			"group:35": 0.12,
-			"group:37": 0.08
+			"group:37": 0.08,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2463,7 +2687,11 @@
 			"group:24": 0.18,
 			"group:25": 0.11,
 			"group:35": 0.15,
-			"group:37": 0.08
+			"group:37": 0.08,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2489,7 +2717,11 @@
 			"group:24": 0.14,
 			"group:25": 0.07,
 			"group:35": 0.15,
-			"group:37": 0.08
+			"group:37": 0.08,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2515,7 +2747,10 @@
 			"group:24": 0.16,
 			"group:25": 0.11,
 			"group:35": 0.13,
-			"group:37": 0.11
+			"group:37": 0.11,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2541,7 +2776,11 @@
 			"group:24": 0.16,
 			"group:25": 0.07,
 			"group:35": 0.16,
-			"group:37": 0.07
+			"group:37": 0.07,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2567,7 +2806,10 @@
 			"group:24": 0.14,
 			"group:25": 0.09,
 			"group:35": 0.15,
-			"group:37": 0.07
+			"group:37": 0.07,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2593,7 +2835,9 @@
 			"group:24": 0.15,
 			"group:25": 0.07,
 			"group:35": 0.14,
-			"group:37": 0.09
+			"group:37": 0.09,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2619,7 +2863,11 @@
 			"group:24": 0.14,
 			"group:25": 0.11,
 			"group:35": 0.14,
-			"group:37": 0.06
+			"group:37": 0.06,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2645,7 +2893,9 @@
 			"group:24": 0.12,
 			"group:25": 0.09,
 			"group:35": 0.16,
-			"group:37": 0.08
+			"group:37": 0.08,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2671,7 +2921,11 @@
 			"group:24": 0.11,
 			"group:25": 0.07,
 			"group:35": 0.12,
-			"group:37": 0.1
+			"group:37": 0.1,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2697,7 +2951,11 @@
 			"group:24": 0.11,
 			"group:25": 0.08,
 			"group:35": 0.12,
-			"group:37": 0.1
+			"group:37": 0.1,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.04,
+			"group:42": 0.03
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2725,7 +2983,11 @@
 			"group:28": 0.04,
 			"group:35": 0.1,
 			"group:36": 0.04,
-			"group:38": 0.06
+			"group:38": 0.06,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {
 			"8": 0.12,
@@ -2746,7 +3008,11 @@
 			"group:28": 0.1,
 			"group:35": 0.13,
 			"group:36": 0.08,
-			"group:38": 0.09
+			"group:38": 0.09,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2774,7 +3040,11 @@
 			"group:28": 0.08,
 			"group:35": 0.09,
 			"group:36": 0.06,
-			"group:38": 0.08
+			"group:38": 0.08,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {
 			"12": 0.12,
@@ -2795,7 +3065,11 @@
 			"group:28": 0.04,
 			"group:35": 0.11,
 			"group:36": 0.07,
-			"group:38": 0.08
+			"group:38": 0.08,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2823,7 +3097,11 @@
 			"group:28": 0.06,
 			"group:35": 0.09,
 			"group:36": 0.06,
-			"group:38": 0.05
+			"group:38": 0.05,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2851,7 +3129,11 @@
 			"group:28": 0.06,
 			"group:35": 0.11,
 			"group:36": 0.06,
-			"group:38": 0.06
+			"group:38": 0.06,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2879,7 +3161,11 @@
 			"group:28": 0.06,
 			"group:35": 0.1,
 			"group:36": 0.05,
-			"group:38": 0.06
+			"group:38": 0.06,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {
 			"9": 0.13,
@@ -2900,7 +3186,11 @@
 			"group:28": 0.09,
 			"group:35": 0.12,
 			"group:36": 0.03,
-			"group:38": 0.05
+			"group:38": 0.05,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {
 			"9": 0.14,
@@ -2921,7 +3211,11 @@
 			"group:28": 0.05,
 			"group:35": 0.14,
 			"group:36": 0.04,
-			"group:38": 0.09
+			"group:38": 0.09,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {
 			"12": 0.13,
@@ -2942,7 +3236,11 @@
 			"group:28": 0.08,
 			"group:35": 0.09,
 			"group:36": 0.08,
-			"group:38": 0.07
+			"group:38": 0.07,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {
 			"8": 0.02,
@@ -2970,7 +3268,11 @@
 			"group:28": 0.06,
 			"group:35": 0.12,
 			"group:36": 0.06,
-			"group:38": 0.07
+			"group:38": 0.07,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {
 			"9": 0.13,
@@ -2991,7 +3293,11 @@
 			"group:28": 0.08,
 			"group:35": 0.09,
 			"group:36": 0.08,
-			"group:38": 0.09
+			"group:38": 0.09,
+			"shardAny:1-3": 0.85,
+			"essenceAny:2-5": 0.95,
+			"group:41": 0.1,
+			"group:42": 0.08
 		},
 		"portalDrops": {
 			"12": 0.13,
