@@ -293,14 +293,37 @@ document.getElementById('guest-btn').addEventListener('click', async (e) => {
 });
 
 // --- Character sprite sheets (preloaded for character select) ---
+// Lazy cache keyed by sheet name without .png suffix. Populated by both the
+// legacy preloader (kept for fast first-paint of vanilla classes) and the
+// runtime ensure-loader, which fetches any new sheet referenced by an
+// animation in animations.json — so a 16x16 custom class sheet works on the
+// home screen without a code change.
 const _charSpriteSheets = {};
-(function preloadClassSprites() {
-    for (let i = 0; i < 4; i++) {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.src = api.getSpriteUrl(`rotmg-classes-${i}.png`);
-        img.onload = () => { _charSpriteSheets[`rotmg-classes-${i}`] = img; };
+const _charSpriteSheetPending = {}; // key -> Promise<HTMLImageElement>
+
+function _ensureCharSpriteSheet(sheetKey, redraw) {
+    if (!sheetKey) return null;
+    if (_charSpriteSheets[sheetKey]) return _charSpriteSheets[sheetKey];
+    if (!_charSpriteSheetPending[sheetKey]) {
+        _charSpriteSheetPending[sheetKey] = new Promise((resolve) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                _charSpriteSheets[sheetKey] = img;
+                resolve(img);
+                if (typeof redraw === 'function') {
+                    try { redraw(); } catch (e) { /* swallow — caller is best-effort */ }
+                }
+            };
+            img.onerror = () => { resolve(null); };
+            img.src = api.getSpriteUrl(`${sheetKey}.png`);
+        });
     }
+    return null; // caller should fall back this frame; redraw fires when ready
+}
+
+(function preloadClassSprites() {
+    for (let i = 0; i < 4; i++) _ensureCharSpriteSheet(`rotmg-classes-${i}`);
 })();
 
 // --- Character Select & Management ---
@@ -328,21 +351,33 @@ function drawClassIcon(canvas, classId, dyeId) {
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const anim = _animDataByClass[classId];
-    let frame, sheetKey;
+    let frame, sheetKey, animSpriteSize, animSpriteHeight;
     if (anim && anim.animations && anim.animations.idle_front) {
         frame = anim.animations.idle_front.frames[0];
         sheetKey = anim.spriteKey.replace('.png', '');
+        animSpriteSize = anim.spriteSize || 8;
+        animSpriteHeight = anim.spriteHeight || animSpriteSize;
     } else {
-        // Fallback: legacy side-idle
+        // Fallback: legacy side-idle on the bundled class sheet.
         const sheetIdx = Math.floor(classId / 3);
         const localRow = (classId % 3) * 4;
         frame = { row: localRow, col: 0 };
         sheetKey = `rotmg-classes-${sheetIdx}`;
+        animSpriteSize = 8;
+        animSpriteHeight = 8;
     }
-    const img = _charSpriteSheets[sheetKey];
-    if (!img) return;
+    // Tag the canvas so a late-arriving sheet load can find this canvas to
+    // re-render it (see preloadCharSelectData).
+    canvas.setAttribute('data-class-icon', String(classId));
+    canvas.setAttribute('data-dye-id', String(dyeId || 0));
+    let img = _charSpriteSheets[sheetKey];
+    if (!img) {
+        // Trigger lazy load + redraw when ready. Bail this frame.
+        _ensureCharSpriteSheet(sheetKey, () => drawClassIcon(canvas, classId, dyeId));
+        return;
+    }
 
-    const SPRITE_W = 8, SPRITE_H = 8;
+    const SPRITE_W = animSpriteSize, SPRITE_H = animSpriteHeight;
     const dye = (dyeId && dyeId > 0 && game.dyeAssets) ? game.dyeAssets[dyeId] : null;
     const maskKey = `${classId}:${frame.row}:${frame.col}`;
     const maskFrame = (dye && game.classMaskFrameIndex) ? game.classMaskFrameIndex[maskKey] : null;
@@ -442,6 +477,26 @@ async function preloadCharSelectData() {
         _animDataByClass = {};
         if (Array.isArray(animData)) {
             animData.forEach(a => { if (a.objectType === 'player') _animDataByClass[a.objectId] = a; });
+        }
+        // Discover every sheet referenced by a player animation and kick off
+        // an Image() load. Without this, custom class sheets (e.g. uploaded
+        // 16x16 art) never enter _charSpriteSheets and the character-select
+        // icon canvas comes up blank.
+        const seen = new Set();
+        for (const a of Object.values(_animDataByClass)) {
+            if (!a || !a.spriteKey) continue;
+            const k = a.spriteKey.replace('.png', '');
+            if (seen.has(k)) continue;
+            seen.add(k);
+            _ensureCharSpriteSheet(k, () => {
+                // Re-render any visible character cards so a late-arriving
+                // sheet paints in. Cheap — just iterates the existing DOM.
+                document.querySelectorAll('canvas[data-class-icon]').forEach(cvs => {
+                    const cid = parseInt(cvs.getAttribute('data-class-icon'));
+                    const did = parseInt(cvs.getAttribute('data-dye-id') || '0');
+                    if (!Number.isNaN(cid)) drawClassIcon(cvs, cid, did);
+                });
+            });
         }
     } catch (e) { /* non-critical */ }
     try {

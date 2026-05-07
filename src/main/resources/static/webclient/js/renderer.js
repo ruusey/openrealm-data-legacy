@@ -1092,7 +1092,11 @@ export class GameRenderer {
 
     renderPlayer(player, angle, isLocal, gameState, e) {
         const collisionSize = (player.size || PLAYER_SIZE) * SCALE;
-        const size = PLAYER_RENDER_SIZE * SCALE;
+        // Scale visual size proportionally with collision size so /size
+        // resizes the rendered character. Default 28→32 ratio (1.143×) is
+        // preserved when player.size is at its baseline.
+        const sizeScale = (player.size || PLAYER_SIZE) / PLAYER_SIZE;
+        const size = PLAYER_RENDER_SIZE * sizeScale * SCALE;
         const renderOffset = (size - collisionSize) / 2;
         const px = isLocal && player._renderX !== undefined ? player._renderX : player.pos.x;
         const py = isLocal && player._renderY !== undefined ? player._renderY : player.pos.y;
