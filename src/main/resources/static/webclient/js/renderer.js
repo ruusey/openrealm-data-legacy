@@ -445,13 +445,20 @@ export class GameRenderer {
         }
     }
 
-    // Extract a sprite region from a sprite sheet
-    getRegion(textureKey, col, row, w = BASE_SPRITE_SIZE, h = BASE_SPRITE_SIZE) {
-        // Normalize key: strip .png suffix to match loaded texture keys
+    // Extract a sprite region from a sprite sheet.
+    // (col, row) is the top-left CELL on the sheet's grid; (w, h) is the
+    // actual slice size. cellW/cellH default to w/h so existing call sites
+    // (where frame size = cell size) are unchanged. They differ for
+    // animation frames whose width/height override the sheet default —
+    // e.g., an attack frame whose weapon overhangs the body cell. In that
+    // case caller passes the per-frame (w, h) but the sheet's (cellW, cellH)
+    // for the col/row → pixel math.
+    getRegion(textureKey, col, row, w = BASE_SPRITE_SIZE, h = BASE_SPRITE_SIZE,
+              cellW = w, cellH = h) {
         const key = textureKey.replace('.png', '');
         const tex = this.textures[key];
         if (!tex) return null;
-        const rect = new PIXI.Rectangle(col * w, row * h, w, h);
+        const rect = new PIXI.Rectangle(col * cellW, row * cellH, w, h);
         return new PIXI.Texture(tex.baseTexture, rect);
     }
 
@@ -466,39 +473,45 @@ export class GameRenderer {
      * later. For solid-color dyes we hue-shift each masked pixel toward the
      * dye color while preserving the original luminance, so shading stays.
      */
-    getDyedRegion(textureKey, classId, col, row, w, h, dyeId, gameState) {
-        if (!dyeId || dyeId === 0) return this.getRegion(textureKey, col, row, w, h);
+    getDyedRegion(textureKey, classId, col, row, w, h, dyeId, gameState,
+                  cellW = w, cellH = h) {
+        if (!dyeId || dyeId === 0) return this.getRegion(textureKey, col, row, w, h, cellW, cellH);
         const dye = gameState && gameState.dyeAssets && gameState.dyeAssets[dyeId];
-        if (!dye) return this.getRegion(textureKey, col, row, w, h);
+        if (!dye) return this.getRegion(textureKey, col, row, w, h, cellW, cellH);
+        // Mask is keyed by CELL (row, col). For wider/taller frames the mask
+        // only covers the body portion; the iteration below naturally skips
+        // extension pixels because frame.mask[y] is undefined past cellH and
+        // maskRow[x] undefined past cellW — extension stays unmodified.
         const frameKey = `${classId}:${row}:${col}`;
         const frame = gameState && gameState.classMaskFrameIndex && gameState.classMaskFrameIndex[frameKey];
-        if (!frame || !frame.mask) return this.getRegion(textureKey, col, row, w, h);
+        if (!frame || !frame.mask) return this.getRegion(textureKey, col, row, w, h, cellW, cellH);
 
         if (!this._dyeTexCache) this._dyeTexCache = {};
-        const cacheKey = `${classId}:${row}:${col}:${dyeId}`;
+        // Cache key includes dimensions so different-sized frames at the same
+        // (row, col) don't collide.
+        const cacheKey = `${classId}:${row}:${col}:${w}:${h}:${dyeId}`;
         if (this._dyeTexCache[cacheKey]) return this._dyeTexCache[cacheKey];
 
         const key = textureKey.replace('.png', '');
         const tex = this.textures[key];
         if (!tex) return null;
         const src = tex.baseTexture.resource && tex.baseTexture.resource.source;
-        if (!src) return this.getRegion(textureKey, col, row, w, h);
+        if (!src) return this.getRegion(textureKey, col, row, w, h, cellW, cellH);
 
-        // Render the source cell into an offscreen canvas at 1:1 so we can
-        // sample/edit pixels.
+        // Render the actual frame slice (w × h) into an offscreen canvas at
+        // 1:1 so we can sample/edit pixels.
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
         const ctx = canvas.getContext('2d');
         ctx.imageSmoothingEnabled = false;
         try {
-            ctx.drawImage(src, col * w, row * h, w, h, 0, 0, w, h);
+            ctx.drawImage(src, col * cellW, row * cellH, w, h, 0, 0, w, h);
         } catch (e) {
-            // Possible cross-origin canvas taint — bail to original.
-            return this.getRegion(textureKey, col, row, w, h);
+            return this.getRegion(textureKey, col, row, w, h, cellW, cellH);
         }
         let imgData;
         try { imgData = ctx.getImageData(0, 0, w, h); }
-        catch (e) { return this.getRegion(textureKey, col, row, w, h); }
+        catch (e) { return this.getRegion(textureKey, col, row, w, h, cellW, cellH); }
         const pixels = imgData.data;
         // Solid-color path: HSL hue/sat shift on every masked pixel that
         // isn't transparent. Future dye types ("pattern", "gradient") branch
@@ -1141,8 +1154,17 @@ export class GameRenderer {
             } else {
                 fIdx = 0;
             }
-            row = frames[fIdx].row;
-            frameCol = frames[fIdx].col;
+            const _f = frames[fIdx];
+            row = _f.row;
+            frameCol = _f.col;
+            // Per-frame width/height override → set override → sheet default.
+            // Lets a wide attack frame extend past the body cell without
+            // re-exporting the sheet. Captured here so the draw block below
+            // can scale the rendered sprite proportionally.
+            var _setFrameW = anim.spriteWidth  > 0 ? anim.spriteWidth  : 0;
+            var _setFrameH = anim.spriteHeight > 0 ? anim.spriteHeight : 0;
+            var _frameW    = _f.spriteWidth    > 0 ? _f.spriteWidth    : 0;
+            var _frameH    = _f.spriteHeight   > 0 ? _f.spriteHeight   : 0;
         } else {
             // Legacy fallback
             const sheetIdx = Math.floor(classId / 3);
@@ -1176,18 +1198,37 @@ export class GameRenderer {
             e.cachedShadowSize = size;
         }
 
-        const spW = animDef?.spriteSize || BASE_SPRITE_SIZE;
-        const spH = animDef?.spriteHeight || spW;
+        const cellW = animDef?.spriteSize || BASE_SPRITE_SIZE;
+        const cellH = animDef?.spriteHeight || cellW;
+        // Resolve frame slice size with the documented fallback chain:
+        //   frame → set → sheet-default (cellW/cellH).
+        // _setFrameW/H and _frameW/H are filled in by the data-driven branch
+        // above; legacy fallback path leaves them 0 so we use cellW/cellH.
+        const fw = (typeof _frameW === 'number' && _frameW > 0) ? _frameW
+                : ((typeof _setFrameW === 'number' && _setFrameW > 0) ? _setFrameW : cellW);
+        const fh = (typeof _frameH === 'number' && _frameH > 0) ? _frameH
+                : ((typeof _setFrameH === 'number' && _setFrameH > 0) ? _setFrameH : cellH);
+        const drawW = size * (fw / cellW);
+        const drawH = size * (fh / cellH);
         const playerDyeId = isLocal ? (gameState.dyeId || player.dyeId || 0) : (player.dyeId || 0);
         const tex = playerDyeId
-            ? this.getDyedRegion(sheetKey, classId, frameCol, row, spW, spH, playerDyeId, gameState)
-            : this.getRegion(sheetKey, frameCol, row, spW, spH);
+            ? this.getDyedRegion(sheetKey, classId, frameCol, row, fw, fh, playerDyeId, gameState, cellW, cellH)
+            : this.getRegion(sheetKey, frameCol, row, fw, fh, cellW, cellH);
         if (tex) {
             const flipX = player.facing === 'left';
             const spr = e.body;
             if (e.cachedTex !== tex) { spr.texture = tex; e.cachedTex = tex; }
-            spr.x = lx; spr.y = ly;
-            spr.width = size; spr.height = size;
+            // Body anchor: bottom-left of frame stays at (lx, ly + size).
+            // Wider frames extend RIGHT in unflipped facing, LEFT when flipped
+            // (pure mirror — the mirrored sprite still occupies the body cell
+            // bounds horizontally, with extension on the opposite side).
+            // Taller frames extend UP from the body bottom.
+            const _bodyBottomY = ly + size;
+            const sx_unflipped = lx;
+            const sx_flipped   = lx + size - drawW;     // shift left so body's mirrored RIGHT edge stays at lx + size
+            spr.x = flipX ? sx_flipped : sx_unflipped;
+            spr.y = _bodyBottomY - drawH;
+            spr.width = drawW; spr.height = drawH;
             // PIXI's width setter PRESERVES the sign of scale.x. So once we
             // mirror the sprite (negative scale.x for flipX), `width = size`
             // does NOT restore positive scale on the next frame — we must
