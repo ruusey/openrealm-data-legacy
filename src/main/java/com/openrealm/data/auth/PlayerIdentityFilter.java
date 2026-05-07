@@ -14,6 +14,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.openrealm.data.config.AuthAuditLog;
 import com.openrealm.data.dto.auth.AccountDto;
 import com.openrealm.data.entity.auth.AccountAuthEntity;
 import com.openrealm.data.entity.auth.AccountTokenEntity;
@@ -32,13 +33,16 @@ public class PlayerIdentityFilter extends OncePerRequestFilter {
     private AccountAuthRepository accountAuthRepo;
     private AccountTokenRepository accountTokenRepo;
     private AccountService accountService;
+    private AuthAuditLog auditLog;
 
     public PlayerIdentityFilter(@Autowired final AccountAuthRepository accountAuthRepo,
             @Autowired final AccountTokenRepository accountTokenRepo,
-            @Autowired final AccountService accountService) {
+            @Autowired final AccountService accountService,
+            @Autowired final AuthAuditLog auditLog) {
         this.accountAuthRepo = accountAuthRepo;
         this.accountTokenRepo = accountTokenRepo;
         this.accountService = accountService;
+        this.auditLog = auditLog;
     }
 
     @Override
@@ -76,19 +80,30 @@ public class PlayerIdentityFilter extends OncePerRequestFilter {
                 authedUser = this.accountAuthRepo.findBySessionToken(authToken);
             }
         } catch (Exception e) {
-            //log.error("Failed to extract auth data from {}s request. Reason: {}",request.getRemoteAddr(), e.getMessage());
+            log.warn("[AUTH-REJECT] missing/bad Authorization header path={} ip={} xff={} ua={} reason={}",
+                    request.getServletPath(), request.getRemoteAddr(),
+                    request.getHeader("X-Forwarded-For"),
+                    request.getHeader("User-Agent"), e.getMessage());
+            this.auditLog.record("AUTH-REJECT", request.getRemoteAddr(),
+                    request.getHeader("X-Forwarded-For"), request.getServletPath(),
+                    "missing/bad Authorization: " + e.getMessage());
             response.sendError(401, e.getMessage());
             return;
         }
         if (authedUser != null && !authedUser.isExpiredOrEmpty()) {
             response.setHeader("Account-Uuid", authedUser.getAccountGuid());
-            // response.setHeader("Authorization", authedUser.getSessionToken());
             filterChain.doFilter(request, response);
         } else if (systemToken != null) {
             response.setHeader("Account-Uuid", authedUser.getAccountGuid());
-            // response.setHeader("Authorization", systemToken.getToken());
             filterChain.doFilter(request, response);
         } else {
+            log.warn("[AUTH-REJECT] invalid token path={} ip={} xff={} ua={}",
+                    request.getServletPath(), request.getRemoteAddr(),
+                    request.getHeader("X-Forwarded-For"),
+                    request.getHeader("User-Agent"));
+            this.auditLog.record("AUTH-REJECT", request.getRemoteAddr(),
+                    request.getHeader("X-Forwarded-For"), request.getServletPath(),
+                    "invalid token");
             response.sendError(401, "Authorization is invalid.");
         }
     }

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenRealm SysAdmin</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="login-view" class="view">
+        <div class="login-card">
+            <h1>OpenRealm SysAdmin</h1>
+            <p class="subtitle">Authorized personnel only.</p>
+            <div class="form-row">
+                <label>Email</label>
+                <input id="login-email" type="email" autocomplete="username">
+            </div>
+            <div class="form-row">
+                <label>Password</label>
+                <input id="login-password" type="password" autocomplete="current-password">
+            </div>
+            <button id="login-submit" class="primary">Sign in</button>
+            <div id="login-error" class="error-banner hidden"></div>
+        </div>
+    </div>
+
+    <div id="app-view" class="view hidden">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-glyph">&#9876;</span>
+                <span>SysAdmin</span>
+            </div>
+            <nav>
+                <button class="nav-item active" data-section="accounts">Accounts</button>
+                <button class="nav-item" data-section="bans">IP Bans</button>
+                <button class="nav-item" data-section="audit">Audit Log</button>
+            </nav>
+            <div class="who">
+                <div id="who-name">&mdash;</div>
+                <div id="who-email" class="muted"></div>
+                <button id="logout-btn" class="ghost">Sign out</button>
+            </div>
+        </aside>
+
+        <main class="content">
+            <section id="section-accounts" class="section active">
+                <header>
+                    <h2>Accounts</h2>
+                    <div class="toolbar">
+                        <input id="account-search" type="text" placeholder="Search by email, name, or guid">
+                        <button id="account-search-btn">Search</button>
+                    </div>
+                </header>
+                <div class="split">
+                    <div class="results">
+                        <table id="accounts-table">
+                            <thead>
+                                <tr><th>Email</th><th>Name</th><th>GUID</th><th>Provisions</th></tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div id="account-detail" class="detail empty">
+                        <p class="muted">Select an account to manage.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-bans" class="section">
+                <header>
+                    <h2>IP Bans</h2>
+                    <div class="toolbar">
+                        <button id="bans-refresh">Refresh</button>
+                    </div>
+                </header>
+                <table id="bans-table">
+                    <thead>
+                        <tr><th>IP</th><th>Level</th><th>Expires</th><th>Reason</th><th></th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div class="card">
+                    <h3>Add manual ban</h3>
+                    <div class="form-grid">
+                        <label>IP <input id="ban-ip" type="text"></label>
+                        <label>Duration (minutes) <input id="ban-duration" type="number" value="60"></label>
+                        <label>Reason <input id="ban-reason" type="text" value="manual"></label>
+                    </div>
+                    <button id="ban-add" class="primary">Apply ban</button>
+                </div>
+            </section>
+
+            <section id="section-audit" class="section">
+                <header>
+                    <h2>Audit Log</h2>
+                    <div class="toolbar">
+                        <label class="ghost-label"><input id="audit-auto" type="checkbox" checked> auto-refresh</label>
+                        <button id="audit-refresh">Refresh now</button>
+                    </div>
+                </header>
+                <table id="audit-table">
+                    <thead>
+                        <tr><th>Time</th><th>Kind</th><th>IP</th><th>Path</th><th>Message</th><th></th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="scripts.js"></script>
+</body>
+</html>

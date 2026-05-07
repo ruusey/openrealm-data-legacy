@@ -3,20 +3,25 @@ package com.openrealm.data.config;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * In-memory ban list with two-tier escalation (temp → long). Keyed by
- * client IP. Counters and bans live only in the JVM; restart wipes them.
+ * In-memory ban list with two-tier escalation (temp → long) plus a
+ * sysadmin-controlled MANUAL tier. Keyed by client IP.
  *
  * <p>Single node only. If we ever scale out the data service, replace the
  * backing maps with a Redis-backed implementation (or front everything
@@ -27,24 +32,23 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class IpBanRegistry {
 
+    public static final String LEVEL_TEMP = "TEMP";
+    public static final String LEVEL_LONG = "LONG";
+    public static final String LEVEL_MANUAL = "MANUAL";
+
     private final RateLimitProperties props;
 
-    /** Per-IP rolling window of violation timestamps (epoch millis). */
     private final Map<String, Deque<Long>> violations = new ConcurrentHashMap<>();
 
-    /** Per-IP rolling window of temp-ban timestamps, used to escalate. */
     private final Map<String, Deque<Long>> tempBanHistory = new ConcurrentHashMap<>();
 
-    /** Active bans: IP → expiry instant. */
-    private final Map<String, Instant> bans = new ConcurrentHashMap<>();
+    /** Active bans: IP → record (expiry + reason + level). */
+    private final Map<String, BanRecord> bans = new ConcurrentHashMap<>();
 
-    /**
-     * @return seconds remaining on the active ban, or 0 if not banned.
-     */
     public long remainingBanSeconds(String ip) {
-        Instant until = bans.get(ip);
-        if (until == null) return 0L;
-        long remaining = Duration.between(Instant.now(), until).getSeconds();
+        BanRecord rec = bans.get(ip);
+        if (rec == null) return 0L;
+        long remaining = Duration.between(Instant.now(), rec.getExpiresAt()).getSeconds();
         if (remaining <= 0L) {
             bans.remove(ip);
             return 0L;
@@ -56,10 +60,6 @@ public class IpBanRegistry {
         return remainingBanSeconds(ip) > 0L;
     }
 
-    /**
-     * Record a 429 against this IP. May promote to a temp or long ban
-     * depending on rolling violation counts.
-     */
     public void recordViolation(String ip) {
         long now = System.currentTimeMillis();
         long windowMs = props.getViolationWindowSeconds() * 1000L;
@@ -89,23 +89,63 @@ public class IpBanRegistry {
             }
             if (bansWindow.size() >= props.getTempBansForLongBan()) {
                 banSeconds = props.getLongBanSeconds();
-                level = "LONG";
+                level = LEVEL_LONG;
                 bansWindow.clear();
             } else {
                 banSeconds = props.getTempBanSeconds();
-                level = "TEMP";
+                level = LEVEL_TEMP;
             }
         }
         Instant until = Instant.ofEpochMilli(nowMillis).plusSeconds(banSeconds);
-        bans.put(ip, until);
+        bans.put(ip, new BanRecord(until, "rate-limit escalation", level));
         log.warn("[RATE-LIMIT] {} ban applied to {} for {}s (until {})", level, ip, banSeconds, until);
     }
 
-    /** Periodic prune so abusive IPs that go quiet don't pile up forever. */
+    /**
+     * Add (or refresh) a manual ban. Manual bans persist until either their
+     * TTL elapses or {@link #unban(String)} is called.
+     */
+    public void manualBan(String ip, long durationSeconds, String reason) {
+        if (ip == null || ip.isEmpty()) return;
+        long secs = durationSeconds <= 0 ? props.getLongBanSeconds() : durationSeconds;
+        Instant until = Instant.now().plusSeconds(secs);
+        bans.put(ip, new BanRecord(until, reason == null ? "manual" : reason, LEVEL_MANUAL));
+        log.warn("[MANUAL-BAN] applied to {} for {}s (until {}) reason={}", ip, secs, until, reason);
+    }
+
+    /** Remove an active ban and clear escalation counters for the IP. */
+    public boolean unban(String ip) {
+        boolean removed = bans.remove(ip) != null;
+        violations.remove(ip);
+        tempBanHistory.remove(ip);
+        if (removed) {
+            log.warn("[UNBAN] cleared ban for {}", ip);
+        }
+        return removed;
+    }
+
+    public List<IpBanInfo> listBans() {
+        Instant now = Instant.now();
+        List<IpBanInfo> out = new ArrayList<>(bans.size());
+        for (Map.Entry<String, BanRecord> e : bans.entrySet()) {
+            BanRecord r = e.getValue();
+            long remaining = Duration.between(now, r.getExpiresAt()).getSeconds();
+            if (remaining <= 0) continue;
+            out.add(IpBanInfo.builder()
+                    .ip(e.getKey())
+                    .expiresAt(r.getExpiresAt())
+                    .remainingSeconds(remaining)
+                    .reason(r.getReason())
+                    .level(r.getLevel())
+                    .build());
+        }
+        return out;
+    }
+
     @Scheduled(fixedDelay = 5 * 60_000L)
     public void cleanup() {
         Instant now = Instant.now();
-        bans.entrySet().removeIf(e -> e.getValue().isBefore(now));
+        bans.entrySet().removeIf(e -> e.getValue().getExpiresAt().isBefore(now));
 
         long violationCutoff = System.currentTimeMillis() - props.getViolationWindowSeconds() * 1000L;
         prune(violations, violationCutoff);
@@ -126,5 +166,14 @@ public class IpBanRegistry {
                 if (q.isEmpty()) it.remove();
             }
         }
+    }
+
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class BanRecord {
+        private Instant expiresAt;
+        private String reason;
+        private String level;
     }
 }

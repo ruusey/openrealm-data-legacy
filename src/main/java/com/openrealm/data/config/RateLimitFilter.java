@@ -54,6 +54,7 @@ public class RateLimitFilter implements Filter {
 
     private final RateLimitProperties props;
     private final IpBanRegistry banRegistry;
+    private final AuthAuditLog auditLog;
 
     private final Map<String, Bucket> generalBuckets = new ConcurrentHashMap<>();
     private final Map<String, Bucket> authBuckets = new ConcurrentHashMap<>();
@@ -85,6 +86,8 @@ public class RateLimitFilter implements Filter {
         long banRemaining = banRegistry.remainingBanSeconds(ip);
         if (banRemaining > 0L) {
             log.debug("[RATE-LIMIT] blocked banned ip={} uri={} remaining={}s", ip, uri, banRemaining);
+            auditLog.record("RATE-LIMIT", ip, httpReq.getHeader("X-Forwarded-For"), uri,
+                    "blocked banned ip remaining=" + banRemaining + "s");
             reject(httpRes, HttpServletResponse.SC_FORBIDDEN, banRemaining,
                     "{\"error\":\"banned\",\"retryAfterSeconds\":" + banRemaining + "}");
             return;
@@ -98,6 +101,17 @@ public class RateLimitFilter implements Filter {
         ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
         if (probe.isConsumed()) {
             chain.doFilter(req, res);
+            // 404-storm detector: vuln scanners hammer for /.env, /wp-config,
+            // /.git/credentials, etc. Real clients almost never 404 — every
+            // 404 from a non-trusted IP is a violation, riding the existing
+            // 5-in-5min escalation in IpBanRegistry to a TEMP ban.
+            if (httpRes.getStatus() == 404) {
+                banRegistry.recordViolation(ip);
+                log.warn("[404-STORM] ip={} uri={} ua={}", ip, uri,
+                        httpReq.getHeader("User-Agent"));
+                auditLog.record("404-STORM", ip, httpReq.getHeader("X-Forwarded-For"), uri,
+                        "ua=" + httpReq.getHeader("User-Agent"));
+            }
             return;
         }
 
@@ -105,6 +119,8 @@ public class RateLimitFilter implements Filter {
         banRegistry.recordViolation(ip);
         log.warn("[RATE-LIMIT] 429 ip={} uri={} bucket={} retryAfter={}s",
                 ip, uri, auth ? "auth" : "general", retryAfter);
+        auditLog.record("RATE-LIMIT", ip, httpReq.getHeader("X-Forwarded-For"), uri,
+                "429 bucket=" + (auth ? "auth" : "general") + " retryAfter=" + retryAfter + "s");
         reject(httpRes, 429, retryAfter,
                 "{\"error\":\"rate_limited\",\"retryAfterSeconds\":" + retryAfter + "}");
     }

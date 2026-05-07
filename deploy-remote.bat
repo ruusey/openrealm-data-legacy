@@ -198,7 +198,7 @@ if !errorlevel! neq 0 ( echo     ERROR: data/sprite seed failed & exit /b 1 )
 echo     Bootstrapping OPENREALM_RELOAD_TOKEN in /opt/openrealm-data/env...
 :: Generate a token if one isn't already present, then ensure the data-dir
 :: env vars are set. Idempotent — reruns preserve the existing token.
-ssh %SSH_OPTS% -i "%KEY_GCN%" %SSH_USER%@%PROD_DATA_IP% "sudo bash -c 'F=/opt/openrealm-data/env; touch \"$F\"; if ! grep -q ^OPENREALM_RELOAD_TOKEN= \"$F\"; then echo OPENREALM_RELOAD_TOKEN=$(openssl rand -hex 32) >> \"$F\"; fi; if ! grep -q ^OPENREALM_DATA_DIR= \"$F\"; then echo OPENREALM_DATA_DIR=/opt/openrealm-data/data >> \"$F\"; fi; if ! grep -q ^OPENREALM_SPRITES_DIR= \"$F\"; then echo OPENREALM_SPRITES_DIR=/opt/openrealm-data/sprites >> \"$F\"; fi; chmod 600 \"$F\"'"
+ssh %SSH_OPTS% -i "%KEY_GCN%" %SSH_USER%@%PROD_DATA_IP% "sudo bash -c 'F=/opt/openrealm-data/env; touch \"$F\"; if ! grep -q ^OPENREALM_RELOAD_TOKEN= \"$F\"; then echo OPENREALM_RELOAD_TOKEN=$(openssl rand -hex 32) >> \"$F\"; fi; if ! grep -q ^OPENREALM_DATA_DIR= \"$F\"; then echo OPENREALM_DATA_DIR=/opt/openrealm-data/data >> \"$F\"; fi; if ! grep -q ^OPENREALM_SPRITES_DIR= \"$F\"; then echo OPENREALM_SPRITES_DIR=/opt/openrealm-data/sprites >> \"$F\"; fi; if ! grep -q ^OPENREALM_RATE_LIMIT_TRUST_XFF= \"$F\"; then echo OPENREALM_RATE_LIMIT_TRUST_XFF=true >> \"$F\"; fi; chmod 600 \"$F\"'"
 if !errorlevel! neq 0 ( echo     ERROR: env bootstrap failed & exit /b 1 )
 
 echo     Deploying openrealm-data.jar and restarting service...

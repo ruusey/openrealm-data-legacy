@@ -52,12 +52,20 @@ public class RequestTimingFilter implements Filter {
                     final long elapsedMs = (System.nanoTime() - t0) / 1_000_000L;
                     final int status = httpRes.getStatus();
                     final String method = httpReq.getMethod();
-                    if (elapsedMs >= SLOW_THRESHOLD_MS) {
-                        log.warn("[DATA-CALL] {} {} -> {} in {} ms (slow)",
-                                method, uri, status, elapsedMs);
+                    final String ip = clientIp(httpReq);
+                    if (status == 404) {
+                        // 404 storms are vuln-scanner fingerprints — log at WARN
+                        // with IP so they stand out and grep-by-IP works directly.
+                        log.warn("[DATA-CALL] {} {} -> 404 ip={} xff={} ua={}",
+                                method, uri, ip,
+                                httpReq.getHeader("X-Forwarded-For"),
+                                httpReq.getHeader("User-Agent"));
+                    } else if (elapsedMs >= SLOW_THRESHOLD_MS) {
+                        log.warn("[DATA-CALL] {} {} -> {} in {} ms ip={} (slow)",
+                                method, uri, status, elapsedMs, ip);
                     } else {
-                        log.info("[DATA-CALL] {} {} -> {} in {} ms",
-                                method, uri, status, elapsedMs);
+                        log.info("[DATA-CALL] {} {} -> {} in {} ms ip={}",
+                                method, uri, status, elapsedMs, ip);
                     }
                 }
             }
@@ -80,5 +88,14 @@ public class RequestTimingFilter implements Filter {
                 || uri.startsWith("/font/")
                 || uri.startsWith("/actuator/")
                 || uri.equals("/favicon.ico");
+    }
+
+    private static String clientIp(HttpServletRequest req) {
+        final String xff = req.getHeader("X-Forwarded-For");
+        if (xff != null && !xff.isEmpty()) {
+            int comma = xff.indexOf(',');
+            return (comma > 0 ? xff.substring(0, comma) : xff).trim();
+        }
+        return req.getRemoteAddr();
     }
 }

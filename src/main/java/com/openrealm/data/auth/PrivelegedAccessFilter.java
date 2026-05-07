@@ -13,6 +13,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
+import com.openrealm.data.config.AuthAuditLog;
 import com.openrealm.data.dto.auth.AccountDto;
 import com.openrealm.data.dto.auth.AccountProvision;
 import com.openrealm.data.service.AccountService;
@@ -27,10 +28,13 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class PrivelegedAccessFilter implements HandlerInterceptor {
     private final transient AccountService accountService;
+    private final transient AuthAuditLog auditLog;
 
-    
-    public PrivelegedAccessFilter(@Autowired final AccountService accountService) {
+
+    public PrivelegedAccessFilter(@Autowired final AccountService accountService,
+            @Autowired final AuthAuditLog auditLog) {
         this.accountService = accountService;
+        this.auditLog = auditLog;
     }
 
     @Override
@@ -54,6 +58,12 @@ public class PrivelegedAccessFilter implements HandlerInterceptor {
             return true;
         }
         
+        // WHY: static resources resolve to ResourceHttpRequestHandler, not a
+        // HandlerMethod — the dashboard html/js/css under /admin/<slug>/ would
+        // crash a hard cast. Only enforce annotations on real controller methods.
+        if (!(handler instanceof HandlerMethod)) {
+            return true;
+        }
         final HandlerMethod handlerMethod = (HandlerMethod) handler;
         final Method method = handlerMethod.getMethod();
         final AdminRestricted restriction = method.getDeclaredAnnotation(AdminRestricted.class);
@@ -65,6 +75,14 @@ public class PrivelegedAccessFilter implements HandlerInterceptor {
             if (account != null && account.hasAccess(required)) {
                 return true;
             }
+            log.warn("[ADMIN-REJECT] insufficient provisions path={} requiredAny={} accountUuid={} ip={} xff={} ua={}",
+                    request.getServletPath(), Arrays.toString(required), authedUuid,
+                    request.getRemoteAddr(),
+                    request.getHeader("X-Forwarded-For"),
+                    request.getHeader("User-Agent"));
+            this.auditLog.record("ADMIN-REJECT", request.getRemoteAddr(),
+                    request.getHeader("X-Forwarded-For"), request.getServletPath(),
+                    "insufficient provisions accountUuid=" + authedUuid + " requiredAny=" + Arrays.toString(required));
             response.setStatus(401);
             return false;
         } else {
