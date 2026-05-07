@@ -1552,9 +1552,25 @@ async function startGame() {
         console.error('Failed to load game data:', e);
     }
 
-    // Load sprite sheets
+    // Load sprite sheets — union of the hardcoded baseline (HUD chrome,
+    // legacy bundled art) and every spriteKey referenced by the loaded
+    // game-data JSONs. This matches the native client's
+    // GameSpriteManager.collectAllSpriteKeys() so newly-uploaded sheets
+    // (e.g. a 16x16 class sheet added via the editor) are auto-discovered
+    // without a code change here.
     statusEl.textContent = 'Loading sprites...';
-    for (const sheet of SPRITE_SHEETS) {
+    const spriteSheetSet = new Set(SPRITE_SHEETS);
+    const _addKey = (k) => { if (k && typeof k === 'string') spriteSheetSet.add(k); };
+    const _walkSpriteKey = (obj) => { if (obj && obj.spriteKey) _addKey(obj.spriteKey); };
+    Object.values(game.tileData || {}).forEach(_walkSpriteKey);
+    Object.values(game.enemyData || {}).forEach(_walkSpriteKey);
+    Object.values(game.itemData || {}).forEach(_walkSpriteKey);
+    Object.values(game.portalData || {}).forEach(_walkSpriteKey);
+    Object.values(game.projectileGroups || {}).forEach(_walkSpriteKey);
+    Object.values(game.lootContainerDefs || {}).forEach(_walkSpriteKey);
+    Object.values(game.animations || {}).forEach(_walkSpriteKey);
+    Object.values(game.dyeAssets || {}).forEach(_walkSpriteKey);
+    for (const sheet of spriteSheetSet) {
         const key = sheet.replace('.png', '');
         await renderer.loadTexture(key, api.getSpriteUrl(sheet));
     }
