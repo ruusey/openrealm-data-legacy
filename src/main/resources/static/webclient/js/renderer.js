@@ -1263,7 +1263,9 @@ export class GameRenderer {
             // Wading: lazy-allocate the mask Graphics once, reuse across frames.
             if (wading) {
                 const sinkOffset = size * wadingClip;
-                spr.y = ly + sinkOffset;
+                // Sink the body, but preserve the drawH-aware anchor so a
+                // tall attack frame doesn't yank the body down too far.
+                spr.y = (_bodyBottomY - drawH) + sinkOffset;
                 if (!e.mask) {
                     e.mask = new PIXI.Graphics();
                     bb.addChild(e.mask);
@@ -1284,17 +1286,19 @@ export class GameRenderer {
             }
 
             // Update outline sprites (4 cardinal-offset tinted copies).
-            // Mirror via anchor + negative scale.x like the original
-            // addSpriteWithOutline; the position stays at lx + ox in both
-            // orientations (the anchor change is what reflects the sprite).
-            // scale.x sign must be applied every frame — see body comment.
+            // Each outline must use the SAME draw rect + anchor position as
+            // the body — otherwise wide/tall attack frames render with the
+            // body at its scaled/shifted position but the 4 outlines at the
+            // legacy `size × size` rect, painting black silhouette artifacts
+            // where the body extension lives. We just mirror spr.x/spr.y/
+            // spr.width/spr.height with the +ox/+oy pixel offset added.
             for (let i = 0; i < 4; i++) {
                 const ox = OUTLINE_OFFSETS[i][0], oy = OUTLINE_OFFSETS[i][1];
                 const ol = e.outlines[i];
                 if (ol.texture !== tex) ol.texture = tex;
-                ol.width = size; ol.height = size;
-                ol.x = lx + ox;
-                ol.y = (wading ? spr.y : ly) + oy;
+                ol.width = drawW; ol.height = drawH;
+                ol.x = spr.x + ox;
+                ol.y = spr.y + oy;
                 if (flipX) ol.anchor.set(1, 0);
                 else       ol.anchor.set(0, 0);
                 ol.scale.x = flipX ? -Math.abs(ol.scale.x) : Math.abs(ol.scale.x);
