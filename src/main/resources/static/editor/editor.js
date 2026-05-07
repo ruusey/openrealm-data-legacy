@@ -208,6 +208,7 @@ async function init() {
   renderSetPieceList();
   renderRealmEventList();
   bindEvents();
+  bindSpriteHeightHints();
 
   // Enhance manual ID inputs with searchable dropdowns
   enhanceWithDropdown('dmgProjGroup', projGroupOptions);
@@ -458,6 +459,7 @@ function showDetail(tile) {
   document.getElementById('detailCol').value = tile.col;
   document.getElementById('detailSpriteSize').value = tile.spriteSize || 8;
   document.getElementById('detailSpriteHeight').value = tile.spriteHeight || 0;
+  refreshSpriteHeightHint('detailSpriteSize', 'detailSpriteHeight');
   document.getElementById('detailSize').value = tile.size || 32;
   document.getElementById('detailCollision').checked = !!(tile.data && tile.data.hasCollision);
   document.getElementById('detailSlows').checked = !!(tile.data && tile.data.slows);
@@ -803,6 +805,45 @@ function addTileToTerrain() {
 // dimensions. Falling back to global gridSize was the source of the
 // "all previews follow the currently-edited sprite-sheet's W/H" bug — the
 // shared global was getting mutated by the sprite-sheet inputs.
+// Render a "→ NNpx" helper next to a Sprite H input so 0 visibly resolves to
+// the W value. Pass the W input id and H input id; the hint span is expected
+// to have id `${hId}Hint`. Call with no args to refresh every known pair.
+const SPRITE_HEIGHT_HINT_PAIRS = [
+  ['detailSpriteSize',     'detailSpriteHeight'],
+  ['itemSpriteSize',       'itemSpriteHeight'],
+  ['enemySpriteSize',      'enemySpriteHeight'],
+  ['pgSpriteSize',         'pgSpriteHeight'],
+  ['pgDetailSpriteSize',   'pgDetailSpriteHeight'],
+  ['portalSpriteSize',     'portalSpriteHeight'],
+  ['lcSpriteSize',         'lcSpriteHeight'],
+  ['animSpriteSize',       'animSpriteHeight'],
+];
+function refreshSpriteHeightHint(wId, hId) {
+  const wEl = document.getElementById(wId);
+  const hEl = document.getElementById(hId);
+  const hintEl = document.getElementById(hId + 'Hint');
+  if (!wEl || !hEl || !hintEl) return;
+  const w = parseInt(wEl.value) || 0;
+  const h = parseInt(hEl.value) || 0;
+  hintEl.textContent = h === 0 ? `(auto → ${w}px)` : '';
+}
+function refreshAllSpriteHeightHints() {
+  for (const [wId, hId] of SPRITE_HEIGHT_HINT_PAIRS) refreshSpriteHeightHint(wId, hId);
+}
+function bindSpriteHeightHints() {
+  for (const [wId, hId] of SPRITE_HEIGHT_HINT_PAIRS) {
+    const wEl = document.getElementById(wId);
+    const hEl = document.getElementById(hId);
+    if (!wEl || !hEl) continue;
+    const update = () => refreshSpriteHeightHint(wId, hId);
+    wEl.addEventListener('input', update);
+    wEl.addEventListener('change', update);
+    hEl.addEventListener('input', update);
+    hEl.addEventListener('change', update);
+  }
+  refreshAllSpriteHeightHints();
+}
+
 function drawSpritePreview(canvas, spriteKey, row, col, spriteSize, spriteHeight) {
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
@@ -881,6 +922,7 @@ function showItemDetail(item) {
   document.getElementById('itemCol').value = item.col || 0;
   document.getElementById('itemSpriteSize').value = item.spriteSize || 8;
   document.getElementById('itemSpriteHeight').value = item.spriteHeight || 0;
+  refreshSpriteHeightHint('itemSpriteSize', 'itemSpriteHeight');
   document.getElementById('itemTier').value = item.tier || 0;
   document.getElementById('itemSlot').value = item.targetSlot != null ? item.targetSlot : -1;
   document.getElementById('itemClass').value = item.targetClass != null ? item.targetClass : -4;
@@ -1252,6 +1294,7 @@ function showProjGroupDetail(group) {
   document.getElementById('pgCol').value = group.col || 0;
   document.getElementById('pgSpriteSize').value = group.spriteSize || 8;
   document.getElementById('pgSpriteHeight').value = group.spriteHeight || 0;
+  refreshSpriteHeightHint('pgSpriteSize', 'pgSpriteHeight');
   document.getElementById('pgAngleOffset').value = group.angleOffset || '';
 
   const cvs = document.getElementById('pgPreviewCanvas');
@@ -1432,6 +1475,7 @@ function showEnemyDetail(enemy) {
     document.getElementById('enemyCol').value = enemy.col || 0;
     document.getElementById('enemySpriteSize').value = enemy.spriteSize || 8;
     document.getElementById('enemySpriteHeight').value = enemy.spriteHeight || 0;
+    refreshSpriteHeightHint('enemySpriteSize', 'enemySpriteHeight');
     document.getElementById('enemySize').value = enemy.size || 32;
     document.getElementById('enemyAttackId').value = enemy.attackId != null ? enemy.attackId : -1;
     // Show context for attackId: -1 = scripted, >= 0 = projectile group
@@ -1852,6 +1896,7 @@ function showPgTabDetail(group) {
   document.getElementById('pgDetailCol').value = group.col || 0;
   document.getElementById('pgDetailSpriteSize').value = group.spriteSize || 8;
   document.getElementById('pgDetailSpriteHeight').value = group.spriteHeight || 0;
+  refreshSpriteHeightHint('pgDetailSpriteSize', 'pgDetailSpriteHeight');
   document.getElementById('pgDetailAngleOffset').value = group.angleOffset || '';
   updatePgTabPreview();
   renderPgTabProjList(group);
@@ -3214,6 +3259,7 @@ function showAnimDetail(a) {
   });
   document.getElementById('animSpriteSize').value = a.spriteSize || 8;
   document.getElementById('animSpriteHeight').value = a.spriteHeight || 0;
+  refreshSpriteHeightHint('animSpriteSize', 'animSpriteHeight');
   renderAnimSets(a);
   updateAnimPreview(a);
 }
@@ -3674,6 +3720,21 @@ function _cmEnsureEntry(classId) {
     classMasks.push(entry);
     classMasks.sort((a, b) => (a.classId ?? 0) - (b.classId ?? 0));
   }
+  // If the animation's spriteSize changed since this mask entry was last saved
+  // (e.g. user upgraded a class from 8×8 to 16×16 art), the mask arrays no
+  // longer match the source cell. Update entry metadata + clear stale masks
+  // so the user is prompted to repaint at the new resolution.
+  let resizedCount = 0;
+  if (entry.spriteSize !== ss) {
+    entry.spriteSize = ss;
+    if (entry.frames) {
+      for (const f of entry.frames) {
+        if (f.mask) f.mask = Array.from({ length: sh }, () => new Array(ss).fill(0));
+      }
+      resizedCount = entry.frames.length;
+    }
+  }
+  entry.spriteKey = canonFrames[0].spriteKey;
   // Migrate any legacy single-mask entries (from the older single-frame
   // schema) into frames[0] so existing data keeps working.
   if (entry.mask && (!entry.frames || entry.frames.length === 0)) {
@@ -3687,7 +3748,8 @@ function _cmEnsureEntry(classId) {
   if (!entry.frames) entry.frames = [];
   // Reconcile against the canonical frame list — add any missing frames with
   // a blank mask, update animKeys on existing ones (animations may have been
-  // edited since last save).
+  // edited since last save). Also handle frames whose mask dimensions drifted
+  // out of sync (mid-flight spriteSize changes).
   const existingByKey = new Map(entry.frames.map(f => [f.row + '_' + f.col, f]));
   const merged = [];
   for (const cf of canonFrames) {
@@ -3698,10 +3760,22 @@ function _cmEnsureEntry(classId) {
       frame = { row: cf.row, col: cf.col, animKeys: cf.animKeys, mask };
     } else {
       frame.animKeys = cf.animKeys; // refresh
+      // Defensive resize if mask dimensions don't match the current ss/sh.
+      const maskH = frame.mask?.length || 0;
+      const maskW = (frame.mask && frame.mask[0]) ? frame.mask[0].length : 0;
+      if (maskH !== sh || maskW !== ss) {
+        frame.mask = Array.from({ length: sh }, () => new Array(ss).fill(0));
+      }
     }
     merged.push(frame);
   }
   entry.frames = merged;
+  if (resizedCount > 0) {
+    // Mark dirty so the cleared masks persist; the user can save right away
+    // and start repainting at the new resolution.
+    markDirty('classMasks');
+    console.warn(`[class-masks] class ${classId}: cleared ${resizedCount} mask(s) — animation spriteSize changed to ${ss}×${sh}, repaint required.`);
+  }
   return entry;
 }
 
@@ -4212,6 +4286,7 @@ function showPortalDetail(p) {
   document.getElementById('portalCol').value = p.col || 0;
   document.getElementById('portalSpriteSize').value = p.spriteSize || 8;
   document.getElementById('portalSpriteHeight').value = p.spriteHeight || 0;
+  refreshSpriteHeightHint('portalSpriteSize', 'portalSpriteHeight');
   updatePortalPreview();
   // Enhance target map with dropdown
   enhanceWithDropdown('portalMapId', mapOptions);
@@ -4329,6 +4404,7 @@ function showLootContainerDetail(lc) {
   document.getElementById('lcCol').value = lc.col || 0;
   document.getElementById('lcSpriteSize').value = lc.spriteSize || 8;
   document.getElementById('lcSpriteHeight').value = lc.spriteHeight || 0;
+  refreshSpriteHeightHint('lcSpriteSize', 'lcSpriteHeight');
   updateLcPreview();
 }
 

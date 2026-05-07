@@ -85,7 +85,7 @@
           <label>Row: <input type="number" id="detailRow" min="0"></label>
           <label>Col: <input type="number" id="detailCol" min="0"></label>
           <label>Sprite W: <input type="number" id="detailSpriteSize" min="1" max="128" value="8" style="width:70px"></label>
-          <label>Sprite H: <input type="number" id="detailSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"></label>
+          <label>Sprite H: <input type="number" id="detailSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"> <small id="detailSpriteHeightHint" style="color:#888;font-size:10px;margin-left:4px"></small></label>
           <label>Size: <input type="number" id="detailSize" value="32"></label>
         </div>
         <div class="detail-flags">
@@ -324,7 +324,7 @@
           <label>Row: <input type="number" id="itemRow" min="0"></label>
           <label>Col: <input type="number" id="itemCol" min="0"></label>
           <label>Sprite W: <input type="number" id="itemSpriteSize" min="1" max="128" value="8" style="width:70px"></label>
-          <label>Sprite H: <input type="number" id="itemSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"></label>
+          <label>Sprite H: <input type="number" id="itemSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"> <small id="itemSpriteHeightHint" style="color:#888;font-size:10px;margin-left:4px"></small></label>
           <label>Tier: <input type="number" id="itemTier" min="0"></label>
           <label>Slot: <input type="number" id="itemSlot" min="-1"></label>
           <label>Class: <input type="number" id="itemClass"></label>
@@ -422,7 +422,7 @@
           <label>Row: <input type="number" id="pgRow" min="0"></label>
           <label>Col: <input type="number" id="pgCol" min="0"></label>
           <label>Sprite W: <input type="number" id="pgSpriteSize" min="1" max="128" value="8" style="width:70px"></label>
-          <label>Sprite H: <input type="number" id="pgSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"></label>
+          <label>Sprite H: <input type="number" id="pgSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"> <small id="pgSpriteHeightHint" style="color:#888;font-size:10px;margin-left:4px"></small></label>
           <label>Angle Offset: <input type="text" id="pgAngleOffset" placeholder="e.g. {{PI/4}}"></label>
         </div>
         <div class="detail-preview">
@@ -463,7 +463,7 @@
                 <label>Row: <input type="number" id="enemyRow" min="0"></label>
                 <label>Col: <input type="number" id="enemyCol" min="0"></label>
                 <label>Sprite W: <input type="number" id="enemySpriteSize" min="1" max="128" value="8" style="width:70px"></label>
-                <label>Sprite H: <input type="number" id="enemySpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"></label>
+                <label>Sprite H: <input type="number" id="enemySpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"> <small id="enemySpriteHeightHint" style="color:#888;font-size:10px;margin-left:4px"></small></label>
                 <label>Render Size: <input type="number" id="enemySize" min="8"></label>
                 <label>Attack ID: <input type="number" id="enemyAttackId">
                     <span id="attackIdInfo" style="font-size:10px;color:#888"></span>
@@ -531,7 +531,7 @@
                 <label>Row: <input type="number" id="pgDetailRow" min="0"></label>
                 <label>Col: <input type="number" id="pgDetailCol" min="0"></label>
                 <label>Sprite W: <input type="number" id="pgDetailSpriteSize" min="1" max="128" value="8" style="width:70px"></label>
-                <label>Sprite H: <input type="number" id="pgDetailSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"></label>
+                <label>Sprite H: <input type="number" id="pgDetailSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"> <small id="pgDetailSpriteHeightHint" style="color:#888;font-size:10px;margin-left:4px"></small></label>
                 <label>Angle Offset: <input type="text" id="pgDetailAngleOffset" placeholder="e.g. {{PI/4}}"></label>
             </div>
             <div class="detail-preview">
@@ -572,7 +572,7 @@
         <label>Type: <input type="text" id="animObjType" readonly></label>
         <label>Sprite: <select id="animSpriteKey"></select></label>
         <label>Sprite W: <input type="number" id="animSpriteSize" min="1" max="128" value="8" style="width:70px"></label>
-        <label>Sprite H: <input type="number" id="animSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"></label>
+        <label>Sprite H: <input type="number" id="animSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"> <small id="animSpriteHeightHint" style="color:#888;font-size:10px;margin-left:4px"></small></label>
       </div>
       <div class="detail-preview" style="margin:6px 0">
         <span>Preview:</span>
@@ -687,7 +687,7 @@
         <label>Row: <input type="number" id="portalRow" min="0"></label>
         <label>Col: <input type="number" id="portalCol" min="0"></label>
         <label>Sprite W: <input type="number" id="portalSpriteSize" min="1" max="128" value="8" style="width:70px"></label>
-        <label>Sprite H: <input type="number" id="portalSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"></label>
+        <label>Sprite H: <input type="number" id="portalSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"> <small id="portalSpriteHeightHint" style="color:#888;font-size:10px;margin-left:4px"></small></label>
         <canvas id="portalPreviewCanvas" width="48" height="48" style="background:#12101a;border:1px solid #333;border-radius:4px"></canvas>
         <button id="pickPortalSpriteBtn" class="btn-pick">Pick Sprite</button>
       </div>
@@ -723,7 +723,7 @@
         <label>Row: <input type="number" id="lcRow" min="0"></label>
         <label>Col: <input type="number" id="lcCol" min="0"></label>
         <label>Sprite W: <input type="number" id="lcSpriteSize" min="1" max="128" value="8" style="width:70px"></label>
-        <label>Sprite H: <input type="number" id="lcSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"></label>
+        <label>Sprite H: <input type="number" id="lcSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"> <small id="lcSpriteHeightHint" style="color:#888;font-size:10px;margin-left:4px"></small></label>
         <canvas id="lcPreviewCanvas" width="48" height="48" style="background:#12101a;border:1px solid #333;border-radius:4px"></canvas>
         <button id="pickLcSpriteBtn" class="btn-pick">Pick Sprite</button>
       </div>
