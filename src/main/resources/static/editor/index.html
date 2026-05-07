@@ -32,6 +32,7 @@
       <button class="tab" data-tab="enemies">Enemies</button>
       <button class="tab" data-tab="projgroups">Projectiles</button>
       <button class="tab" data-tab="lootgroups">Loot</button>
+      <button class="tab" data-tab="lootcontainers">Loot Bags</button>
       <button class="tab" data-tab="animations">Animations</button>
       <button class="tab" data-tab="classmasks">Class Dyes</button>
       <button class="tab" data-tab="portals">Portals</button>
@@ -83,6 +84,8 @@
           <label>Sprite: <select id="detailSprite"></select></label>
           <label>Row: <input type="number" id="detailRow" min="0"></label>
           <label>Col: <input type="number" id="detailCol" min="0"></label>
+          <label>Sprite W: <input type="number" id="detailSpriteSize" min="1" max="128" value="8" style="width:70px"></label>
+          <label>Sprite H: <input type="number" id="detailSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"></label>
           <label>Size: <input type="number" id="detailSize" value="32"></label>
         </div>
         <div class="detail-flags">
@@ -320,6 +323,8 @@
           <label>Sprite: <select id="itemSprite"></select></label>
           <label>Row: <input type="number" id="itemRow" min="0"></label>
           <label>Col: <input type="number" id="itemCol" min="0"></label>
+          <label>Sprite W: <input type="number" id="itemSpriteSize" min="1" max="128" value="8" style="width:70px"></label>
+          <label>Sprite H: <input type="number" id="itemSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"></label>
           <label>Tier: <input type="number" id="itemTier" min="0"></label>
           <label>Slot: <input type="number" id="itemSlot" min="-1"></label>
           <label>Class: <input type="number" id="itemClass"></label>
@@ -416,6 +421,8 @@
           <label>Sprite: <select id="pgSprite"></select></label>
           <label>Row: <input type="number" id="pgRow" min="0"></label>
           <label>Col: <input type="number" id="pgCol" min="0"></label>
+          <label>Sprite W: <input type="number" id="pgSpriteSize" min="1" max="128" value="8" style="width:70px"></label>
+          <label>Sprite H: <input type="number" id="pgSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"></label>
           <label>Angle Offset: <input type="text" id="pgAngleOffset" placeholder="e.g. {{PI/4}}"></label>
         </div>
         <div class="detail-preview">
@@ -523,6 +530,8 @@
                 <label>Sprite: <select id="pgDetailSprite"></select></label>
                 <label>Row: <input type="number" id="pgDetailRow" min="0"></label>
                 <label>Col: <input type="number" id="pgDetailCol" min="0"></label>
+                <label>Sprite W: <input type="number" id="pgDetailSpriteSize" min="1" max="128" value="8" style="width:70px"></label>
+                <label>Sprite H: <input type="number" id="pgDetailSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"></label>
                 <label>Angle Offset: <input type="text" id="pgDetailAngleOffset" placeholder="e.g. {{PI/4}}"></label>
             </div>
             <div class="detail-preview">
@@ -677,12 +686,50 @@
         <label>Sheet: <select id="portalSprite"></select></label>
         <label>Row: <input type="number" id="portalRow" min="0"></label>
         <label>Col: <input type="number" id="portalCol" min="0"></label>
+        <label>Sprite W: <input type="number" id="portalSpriteSize" min="1" max="128" value="8" style="width:70px"></label>
+        <label>Sprite H: <input type="number" id="portalSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"></label>
         <canvas id="portalPreviewCanvas" width="48" height="48" style="background:#12101a;border:1px solid #333;border-radius:4px"></canvas>
         <button id="pickPortalSpriteBtn" class="btn-pick">Pick Sprite</button>
       </div>
       <div style="margin-top:8px;display:flex;gap:8px">
         <button id="applyPortalBtn" class="btn-apply">Apply</button>
         <button id="deletePortalBtn" class="btn-delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loot Containers Tab -->
+  <div class="panel tile-panel" id="lootcontainersTab" style="display:none">
+    <div class="tile-header">
+      <h2>Loot Bags (<span id="lcCount">0</span>)</h2>
+      <input type="text" id="lcSearch" placeholder="Search loot bags...">
+      <button id="addLcBtn" class="btn-add" style="margin-left:8px">+ New Bag</button>
+    </div>
+    <div class="tile-list" id="lcListView"></div>
+
+    <div class="item-detail" id="lcDetail" style="display:none">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <button id="lcBackBtn" class="btn-pick">&laquo; Back</button>
+        <h3 id="lcTitle" style="margin:0"></h3>
+      </div>
+      <div class="detail-grid">
+        <label>Tier ID: <input type="number" id="lcTierId"></label>
+        <label>Name: <input type="text" id="lcName"></label>
+        <label><input type="checkbox" id="lcFullSize"> Full Size (renders at full tile vs. half)</label>
+      </div>
+      <h4>Sprite</h4>
+      <div class="detail-grid">
+        <label>Sheet: <select id="lcSprite"></select></label>
+        <label>Row: <input type="number" id="lcRow" min="0"></label>
+        <label>Col: <input type="number" id="lcCol" min="0"></label>
+        <label>Sprite W: <input type="number" id="lcSpriteSize" min="1" max="128" value="8" style="width:70px"></label>
+        <label>Sprite H: <input type="number" id="lcSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"></label>
+        <canvas id="lcPreviewCanvas" width="48" height="48" style="background:#12101a;border:1px solid #333;border-radius:4px"></canvas>
+        <button id="pickLcSpriteBtn" class="btn-pick">Pick Sprite</button>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:8px">
+        <button id="applyLcBtn" class="btn-apply">Apply</button>
+        <button id="deleteLcBtn" class="btn-delete">Delete</button>
       </div>
     </div>
   </div>

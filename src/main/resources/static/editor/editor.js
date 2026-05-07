@@ -108,6 +108,9 @@ let cmIsErasing = false;
 let portals = [];
 let selectedPortal = null;
 let dirtyPortals = false;
+let lootContainers = [];
+let selectedLootContainer = null;
+let dirtyLootContainers = false;
 let setpieces = [];
 let selectedSetPiece = null;
 let dirtySetPieces = false;
@@ -193,7 +196,7 @@ async function init() {
   await loadSpriteSheets();
   if (SPRITE_SHEETS.length > 0) currentSheet = SPRITE_SHEETS[0];
   populateSheetSelect();
-  await Promise.all([loadMtimes(), loadTiles(), loadTerrains(), loadItems(), loadProjGroups(), loadMaps(), loadEnemies(), loadLootData(), loadAnimations(), loadClassMasks(), loadPortals(), loadSetPieces(), loadRealmEvents(), loadImages()]);
+  await Promise.all([loadMtimes(), loadTiles(), loadTerrains(), loadItems(), loadProjGroups(), loadMaps(), loadEnemies(), loadLootData(), loadLootContainers(), loadAnimations(), loadClassMasks(), loadPortals(), loadSetPieces(), loadRealmEvents(), loadImages()]);
   renderSheet();
   renderTileList();
   renderTerrainList();
@@ -254,7 +257,7 @@ function attachZoneDatalist() {
 
 // IDs of every <select> in the editor that shows the sprite-sheet list.
 const SHEET_SELECT_IDS = ['sheetSelect', 'detailSprite', 'itemSprite', 'pgSprite',
-  'enemySprite', 'pgDetailSprite', 'portalSprite', 'animSpriteKey'];
+  'enemySprite', 'pgDetailSprite', 'portalSprite', 'animSpriteKey', 'lcSprite'];
 
 function populateSheetSelect() {
   // Idempotent rebuild so we can call this after an upload/delete.
@@ -403,7 +406,8 @@ function drawTilePreview(canvas, tile) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const img = images[tile.spriteKey];
   if (!img) return;
-  const ss = gridSize, sh = getGridH();
+  const ss = tile.spriteSize || gridSize;
+  const sh = tile.spriteHeight || ss;
   ctx.drawImage(img, tile.col * ss, tile.row * sh, ss, sh, 0, 0, canvas.width, canvas.height);
 }
 
@@ -452,6 +456,8 @@ function showDetail(tile) {
   document.getElementById('detailSprite').value = tile.spriteKey;
   document.getElementById('detailRow').value = tile.row;
   document.getElementById('detailCol').value = tile.col;
+  document.getElementById('detailSpriteSize').value = tile.spriteSize || 8;
+  document.getElementById('detailSpriteHeight').value = tile.spriteHeight || 0;
   document.getElementById('detailSize').value = tile.size || 32;
   document.getElementById('detailCollision').checked = !!(tile.data && tile.data.hasCollision);
   document.getElementById('detailSlows').checked = !!(tile.data && tile.data.slows);
@@ -469,8 +475,11 @@ function updatePreview() {
   const spriteKey = document.getElementById('detailSprite').value;
   const row = parseInt(document.getElementById('detailRow').value) || 0;
   const col = parseInt(document.getElementById('detailCol').value) || 0;
-  drawTilePreview(cvs, { spriteKey, row, col });
-  document.getElementById('previewLabel').textContent = `[${spriteKey} @ r${row} c${col}]`;
+  const ss = parseInt(document.getElementById('detailSpriteSize').value) || 8;
+  const shRaw = parseInt(document.getElementById('detailSpriteHeight').value) || 0;
+  drawTilePreview(cvs, { spriteKey, row, col, spriteSize: ss, spriteHeight: shRaw });
+  const sizeLbl = (shRaw && shRaw !== ss) ? `${ss}x${shRaw}px` : `${ss}px`;
+  document.getElementById('previewLabel').textContent = `[${spriteKey} @ r${row} c${col} ${sizeLbl}]`;
 }
 
 function applyDetail() {
@@ -481,6 +490,8 @@ function applyDetail() {
   tile.spriteKey = document.getElementById('detailSprite').value;
   tile.row = parseInt(document.getElementById('detailRow').value) || 0;
   tile.col = parseInt(document.getElementById('detailCol').value) || 0;
+  tile.spriteSize = parseInt(document.getElementById('detailSpriteSize').value) || 8;
+  tile.spriteHeight = parseInt(document.getElementById('detailSpriteHeight').value) || 0;
   tile.size = parseInt(document.getElementById('detailSize').value) || 32;
   if (!tile.data) tile.data = {};
   tile.data.hasCollision = document.getElementById('detailCollision').checked ? 1 : 0;
@@ -868,6 +879,8 @@ function showItemDetail(item) {
   document.getElementById('itemSprite').value = item.spriteKey || '';
   document.getElementById('itemRow').value = item.row || 0;
   document.getElementById('itemCol').value = item.col || 0;
+  document.getElementById('itemSpriteSize').value = item.spriteSize || 8;
+  document.getElementById('itemSpriteHeight').value = item.spriteHeight || 0;
   document.getElementById('itemTier').value = item.tier || 0;
   document.getElementById('itemSlot').value = item.targetSlot != null ? item.targetSlot : -1;
   document.getElementById('itemClass').value = item.targetClass != null ? item.targetClass : -4;
@@ -912,6 +925,8 @@ function applyItemDetail() {
   item.spriteKey = document.getElementById('itemSprite').value;
   item.row = parseInt(document.getElementById('itemRow').value) || 0;
   item.col = parseInt(document.getElementById('itemCol').value) || 0;
+  item.spriteSize = parseInt(document.getElementById('itemSpriteSize').value) || 8;
+  item.spriteHeight = parseInt(document.getElementById('itemSpriteHeight').value) || 0;
   item.tier = parseInt(document.getElementById('itemTier').value) || 0;
   item.targetSlot = parseInt(document.getElementById('itemSlot').value);
   item.targetClass = parseInt(document.getElementById('itemClass').value);
@@ -1235,6 +1250,8 @@ function showProjGroupDetail(group) {
   document.getElementById('pgSprite').value = group.spriteKey || '';
   document.getElementById('pgRow').value = group.row || 0;
   document.getElementById('pgCol').value = group.col || 0;
+  document.getElementById('pgSpriteSize').value = group.spriteSize || 8;
+  document.getElementById('pgSpriteHeight').value = group.spriteHeight || 0;
   document.getElementById('pgAngleOffset').value = group.angleOffset || '';
 
   const cvs = document.getElementById('pgPreviewCanvas');
@@ -1347,6 +1364,8 @@ function applyProjGroup() {
   g.spriteKey = document.getElementById('pgSprite').value;
   g.row = parseInt(document.getElementById('pgRow').value) || 0;
   g.col = parseInt(document.getElementById('pgCol').value) || 0;
+  g.spriteSize = parseInt(document.getElementById('pgSpriteSize').value) || 8;
+  g.spriteHeight = parseInt(document.getElementById('pgSpriteHeight').value) || 0;
   g.angleOffset = document.getElementById('pgAngleOffset').value || undefined;
   markDirty('projGroups');
   const cvs = document.getElementById('pgPreviewCanvas');
@@ -1831,6 +1850,8 @@ function showPgTabDetail(group) {
   document.getElementById('pgDetailSprite').value = group.spriteKey || '';
   document.getElementById('pgDetailRow').value = group.row || 0;
   document.getElementById('pgDetailCol').value = group.col || 0;
+  document.getElementById('pgDetailSpriteSize').value = group.spriteSize || 8;
+  document.getElementById('pgDetailSpriteHeight').value = group.spriteHeight || 0;
   document.getElementById('pgDetailAngleOffset').value = group.angleOffset || '';
   updatePgTabPreview();
   renderPgTabProjList(group);
@@ -1842,8 +1863,11 @@ function updatePgTabPreview() {
   const spriteKey = document.getElementById('pgDetailSprite').value;
   const row = parseInt(document.getElementById('pgDetailRow').value) || 0;
   const col = parseInt(document.getElementById('pgDetailCol').value) || 0;
-  drawSpritePreview(cvs, spriteKey, row, col, selectedPgTab.spriteSize, selectedPgTab.spriteHeight);
-  document.getElementById('pgDetailPreviewLabel').textContent = '[' + spriteKey + ' @ r' + row + ' c' + col + ']';
+  const ss = parseInt(document.getElementById('pgDetailSpriteSize').value) || 8;
+  const shRaw = parseInt(document.getElementById('pgDetailSpriteHeight').value) || 0;
+  drawSpritePreview(cvs, spriteKey, row, col, ss, shRaw || ss);
+  const sizeLbl = (shRaw && shRaw !== ss) ? `${ss}x${shRaw}px` : `${ss}px`;
+  document.getElementById('pgDetailPreviewLabel').textContent = `[${spriteKey} @ r${row} c${col} ${sizeLbl}]`;
 }
 
 function renderPgTabProjList(group) {
@@ -1914,6 +1938,8 @@ function applyPgTabDetail() {
   g.spriteKey = document.getElementById('pgDetailSprite').value;
   g.row = parseInt(document.getElementById('pgDetailRow').value) || 0;
   g.col = parseInt(document.getElementById('pgDetailCol').value) || 0;
+  g.spriteSize = parseInt(document.getElementById('pgDetailSpriteSize').value) || 8;
+  g.spriteHeight = parseInt(document.getElementById('pgDetailSpriteHeight').value) || 0;
   g.angleOffset = document.getElementById('pgDetailAngleOffset').value || undefined;
   markDirty('projGroups');
   updatePgTabPreview();
@@ -4184,6 +4210,8 @@ function showPortalDetail(p) {
   document.getElementById('portalSprite').value = p.spriteKey || '';
   document.getElementById('portalRow').value = p.row || 0;
   document.getElementById('portalCol').value = p.col || 0;
+  document.getElementById('portalSpriteSize').value = p.spriteSize || 8;
+  document.getElementById('portalSpriteHeight').value = p.spriteHeight || 0;
   updatePortalPreview();
   // Enhance target map with dropdown
   enhanceWithDropdown('portalMapId', mapOptions);
@@ -4194,8 +4222,11 @@ function updatePortalPreview() {
   const spriteKey = document.getElementById('portalSprite').value;
   const row = parseInt(document.getElementById('portalRow').value) || 0;
   const col = parseInt(document.getElementById('portalCol').value) || 0;
-  const sp = selectedPortal || {};
-  drawSpritePreview(cvs, spriteKey, row, col, sp.spriteSize, sp.spriteHeight);
+  const ssEl = document.getElementById('portalSpriteSize');
+  const shEl = document.getElementById('portalSpriteHeight');
+  const ss = ssEl ? (parseInt(ssEl.value) || 8) : 8;
+  const sh = shEl ? (parseInt(shEl.value) || 0) : 0;
+  drawSpritePreview(cvs, spriteKey, row, col, ss, sh || ss);
 }
 
 function applyPortalDetail() {
@@ -4209,6 +4240,8 @@ function applyPortalDetail() {
   p.spriteKey = document.getElementById('portalSprite').value;
   p.row = parseInt(document.getElementById('portalRow').value) || 0;
   p.col = parseInt(document.getElementById('portalCol').value) || 0;
+  p.spriteSize = parseInt(document.getElementById('portalSpriteSize').value) || 8;
+  p.spriteHeight = parseInt(document.getElementById('portalSpriteHeight').value) || 0;
   markDirty('portals');
   document.getElementById('portalTitle').textContent = `Portal ${p.portalId}: ${p.portalName}`;
   updatePortalPreview();
@@ -4235,6 +4268,131 @@ function deletePortal() {
   document.getElementById('portalCount').textContent = portals.length;
   markDirty('portals');
   deselectPortal();
+}
+
+// ========== LOOT CONTAINERS ==========
+async function loadLootContainers() {
+  try {
+    const res = await fetch(`${BASE}/loot-containers.json`);
+    if (!res.ok) { lootContainers = []; return; }
+    const data = await res.json();
+    lootContainers = Array.isArray(data) ? data : [];
+    lootContainers.sort((a, b) => a.tierId - b.tierId);
+  } catch (e) { lootContainers = []; }
+  document.getElementById('lcCount').textContent = lootContainers.length;
+}
+
+function renderLcList(filter = '') {
+  const container = document.getElementById('lcListView');
+  container.innerHTML = '';
+  const lower = (filter || '').toLowerCase();
+  lootContainers.forEach(lc => {
+    if (lower && !(lc.name || '').toLowerCase().includes(lower) && !String(lc.tierId).includes(lower)) return;
+    const row = document.createElement('div');
+    row.className = 'tile-row' + (selectedLootContainer && selectedLootContainer.tierId === lc.tierId ? ' selected' : '');
+
+    const cvs = document.createElement('canvas'); cvs.width = 32; cvs.height = 32;
+    drawSpritePreview(cvs, lc.spriteKey, lc.row || 0, lc.col || 0, lc.spriteSize, lc.spriteHeight);
+
+    const id = document.createElement('span'); id.className = 'tile-id'; id.textContent = lc.tierId;
+    const name = document.createElement('span'); name.className = 'tile-name'; name.textContent = lc.name || '(unnamed)';
+    row.append(cvs, id, name);
+    row.addEventListener('click', () => selectLootContainer(lc));
+    container.appendChild(row);
+  });
+  document.getElementById('lcCount').textContent = lootContainers.length;
+}
+
+function selectLootContainer(lc) {
+  selectedLootContainer = lc;
+  document.getElementById('lcListView').style.display = 'none';
+  document.querySelector('#lootcontainersTab .tile-header').style.display = 'none';
+  showLootContainerDetail(lc);
+}
+
+function deselectLootContainer() {
+  selectedLootContainer = null;
+  document.getElementById('lcDetail').style.display = 'none';
+  document.getElementById('lcListView').style.display = '';
+  document.querySelector('#lootcontainersTab .tile-header').style.display = '';
+  renderLcList(document.getElementById('lcSearch').value);
+}
+
+function showLootContainerDetail(lc) {
+  document.getElementById('lcDetail').style.display = '';
+  document.getElementById('lcTitle').textContent = `${lc.name || 'Loot Bag'} (tier ${lc.tierId})`;
+  document.getElementById('lcTierId').value = lc.tierId;
+  document.getElementById('lcName').value = lc.name || '';
+  document.getElementById('lcFullSize').checked = !!lc.fullSize;
+  document.getElementById('lcSprite').value = lc.spriteKey || '';
+  document.getElementById('lcRow').value = lc.row || 0;
+  document.getElementById('lcCol').value = lc.col || 0;
+  document.getElementById('lcSpriteSize').value = lc.spriteSize || 8;
+  document.getElementById('lcSpriteHeight').value = lc.spriteHeight || 0;
+  updateLcPreview();
+}
+
+function updateLcPreview() {
+  const cvs = document.getElementById('lcPreviewCanvas');
+  const spriteKey = document.getElementById('lcSprite').value;
+  const row = parseInt(document.getElementById('lcRow').value) || 0;
+  const col = parseInt(document.getElementById('lcCol').value) || 0;
+  const ss = parseInt(document.getElementById('lcSpriteSize').value) || 8;
+  const shRaw = parseInt(document.getElementById('lcSpriteHeight').value) || 0;
+  drawSpritePreview(cvs, spriteKey, row, col, ss, shRaw || ss);
+}
+
+function applyLcDetail() {
+  if (!selectedLootContainer) return;
+  const lc = lootContainers.find(x => x.tierId === selectedLootContainer.tierId);
+  if (!lc) return;
+  // Tier ID is the primary key; allow editing but enforce uniqueness.
+  const newTierId = parseInt(document.getElementById('lcTierId').value);
+  if (!Number.isNaN(newTierId) && newTierId !== lc.tierId) {
+    if (lootContainers.some(other => other !== lc && other.tierId === newTierId)) {
+      alert(`Tier ID ${newTierId} already in use.`);
+      document.getElementById('lcTierId').value = lc.tierId;
+    } else {
+      lc.tierId = newTierId;
+      selectedLootContainer = lc;
+    }
+  }
+  lc.name = document.getElementById('lcName').value;
+  lc.fullSize = document.getElementById('lcFullSize').checked;
+  lc.spriteKey = document.getElementById('lcSprite').value;
+  lc.row = parseInt(document.getElementById('lcRow').value) || 0;
+  lc.col = parseInt(document.getElementById('lcCol').value) || 0;
+  lc.spriteSize = parseInt(document.getElementById('lcSpriteSize').value) || 8;
+  lc.spriteHeight = parseInt(document.getElementById('lcSpriteHeight').value) || 0;
+  lootContainers.sort((a, b) => a.tierId - b.tierId);
+  markDirty('lootContainers');
+  document.getElementById('lcTitle').textContent = `${lc.name || 'Loot Bag'} (tier ${lc.tierId})`;
+  updateLcPreview();
+  renderLcList(document.getElementById('lcSearch').value);
+}
+
+function addLootContainer() {
+  const maxId = lootContainers.reduce((m, lc) => Math.max(m, lc.tierId), -2);
+  const newLc = {
+    tierId: maxId + 1,
+    name: 'New_Bag_' + (maxId + 1),
+    spriteKey: 'rotmg-misc.png',
+    row: 9, col: 0,
+    spriteSize: 8,
+    fullSize: false
+  };
+  lootContainers.push(newLc);
+  lootContainers.sort((a, b) => a.tierId - b.tierId);
+  markDirty('lootContainers');
+  selectLootContainer(newLc);
+}
+
+function deleteLootContainer() {
+  if (!selectedLootContainer) return;
+  if (!confirm(`Delete loot bag tier ${selectedLootContainer.tierId} (${selectedLootContainer.name})?`)) return;
+  lootContainers = lootContainers.filter(lc => lc.tierId !== selectedLootContainer.tierId);
+  markDirty('lootContainers');
+  deselectLootContainer();
 }
 
 // ========== DELETE HELPERS (items, maps, animations, setpieces, realm events, terrains) ==========
@@ -5034,12 +5192,14 @@ function switchTab(tab) {
   document.getElementById('animationsTab').style.display = tab === 'animations' ? '' : 'none';
   document.getElementById('classmasksTab').style.display = tab === 'classmasks' ? '' : 'none';
   document.getElementById('portalsTab').style.display = tab === 'portals' ? '' : 'none';
+  document.getElementById('lootcontainersTab').style.display = tab === 'lootcontainers' ? '' : 'none';
   document.getElementById('setpiecesTab').style.display = tab === 'setpieces' ? '' : 'none';
   document.getElementById('realmeventsTab').style.display = tab === 'realmevents' ? '' : 'none';
   if (tab === 'lootgroups') renderLgList();
   if (tab === 'animations') renderAnimList();
   if (tab === 'classmasks') renderClassMaskList();
   if (tab === 'portals') renderPortalList();
+  if (tab === 'lootcontainers') renderLcList();
   if (tab === 'setpieces') renderSetPieceList();
   if (tab === 'realmevents') renderRealmEventList();
 }
@@ -5057,6 +5217,7 @@ function markDirty(which) {
   if (which === 'animations') dirtyAnimations = true;
   if (which === 'classMasks') dirtyClassMasks = true;
   if (which === 'portals') dirtyPortals = true;
+  if (which === 'lootContainers') dirtyLootContainers = true;
   if (which === 'setpieces') dirtySetPieces = true;
   if (which === 'realmEvents') dirtyRealmEvents = true;
   saveBtn.disabled = false;
@@ -5071,6 +5232,7 @@ function markDirty(which) {
   if (dirtyLootTables) parts.push('loot tables');
   if (dirtyAnimations) parts.push('animations');
   if (dirtyPortals) parts.push('portals');
+  if (dirtyLootContainers) parts.push('loot bags');
   if (dirtySetPieces) parts.push('set pieces');
   if (dirtyRealmEvents) parts.push('realm events');
   saveStatus.textContent = `(unsaved: ${parts.join(', ')})`;
@@ -5111,6 +5273,7 @@ async function saveAll() {
     { dirty: () => dirtyAnimations,  clear: () => { dirtyAnimations = false; },  endpoint: '/gamedata/animations',  filename: 'animations.json',   data: animations,  indent: '\t',  label: 'animations' },
     { dirty: () => dirtyClassMasks,  clear: () => { dirtyClassMasks = false; },  endpoint: '/gamedata/class-masks', filename: 'character-class-masks.json', data: classMasks, indent: '\t', label: 'class masks' },
     { dirty: () => dirtyPortals,     clear: () => { dirtyPortals = false; },     endpoint: '/gamedata/portals',     filename: 'portals.json',      data: portals,     indent: '\t',  label: 'portals' },
+    { dirty: () => dirtyLootContainers, clear: () => { dirtyLootContainers = false; }, endpoint: '/gamedata/file/loot-containers.json', filename: 'loot-containers.json', data: lootContainers, indent: '\t', label: 'loot bags' },
     { dirty: () => dirtySetPieces,   clear: () => { dirtySetPieces = false; },   endpoint: '/gamedata/setpieces',   filename: 'setpieces.json',    data: setpieces,   indent: '\t',  label: 'set pieces' },
     { dirty: () => dirtyRealmEvents, clear: () => { dirtyRealmEvents = false; }, endpoint: '/gamedata/realm-events', filename: 'realm-events.json', data: realmEvents, indent: '\t',  label: 'realm events' },
   ];
@@ -5218,6 +5381,8 @@ function bindEvents() {
       document.getElementById('detailRow').value = row;
       document.getElementById('detailCol').value = col;
       document.getElementById('detailSprite').value = currentSheet;
+      document.getElementById('detailSpriteSize').value = gridSize;
+      document.getElementById('detailSpriteHeight').value = gridHeight;
       updatePreview();
       applyDetail();
       pickBtn.classList.remove('active');
@@ -5226,6 +5391,8 @@ function bindEvents() {
       document.getElementById('itemRow').value = row;
       document.getElementById('itemCol').value = col;
       document.getElementById('itemSprite').value = currentSheet;
+      document.getElementById('itemSpriteSize').value = gridSize;
+      document.getElementById('itemSpriteHeight').value = gridHeight;
       applyItemDetail();
       document.getElementById('pickItemSpriteBtn').classList.remove('active');
       document.getElementById('pickItemSpriteBtn').textContent = 'Pick Sprite';
@@ -5244,6 +5411,8 @@ function bindEvents() {
       document.getElementById('pgDetailRow').value = row;
       document.getElementById('pgDetailCol').value = col;
       document.getElementById('pgDetailSprite').value = currentSheet;
+      document.getElementById('pgDetailSpriteSize').value = gridSize;
+      document.getElementById('pgDetailSpriteHeight').value = gridHeight;
       updatePgTabPreview();
       applyPgTabDetail();
       const btn = document.getElementById('pickPgSpriteBtn');
@@ -5253,9 +5422,22 @@ function bindEvents() {
       document.getElementById('portalRow').value = row;
       document.getElementById('portalCol').value = col;
       document.getElementById('portalSprite').value = currentSheet;
+      document.getElementById('portalSpriteSize').value = gridSize;
+      document.getElementById('portalSpriteHeight').value = gridHeight;
       updatePortalPreview();
       applyPortalDetail();
       const btn = document.getElementById('pickPortalSpriteBtn');
+      btn.classList.remove('active');
+      btn.textContent = 'Pick Sprite';
+    } else if (activeTab === 'lootcontainers' && selectedLootContainer) {
+      document.getElementById('lcRow').value = row;
+      document.getElementById('lcCol').value = col;
+      document.getElementById('lcSprite').value = currentSheet;
+      document.getElementById('lcSpriteSize').value = gridSize;
+      document.getElementById('lcSpriteHeight').value = gridHeight;
+      updateLcPreview();
+      applyLcDetail();
+      const btn = document.getElementById('pickLcSpriteBtn');
       btn.classList.remove('active');
       btn.textContent = 'Pick Sprite';
     } else if (activeTab === 'animations' && animPickingFrame) {
@@ -5296,7 +5478,7 @@ function bindEvents() {
     pickBtn.textContent = pickMode ? 'Click on Sheet...' : 'Pick from Sheet';
   });
 
-  ['detailRow', 'detailCol', 'detailSprite'].forEach(id => {
+  ['detailRow', 'detailCol', 'detailSprite', 'detailSpriteSize', 'detailSpriteHeight'].forEach(id => {
     document.getElementById(id).addEventListener('change', updatePreview);
     document.getElementById(id).addEventListener('input', updatePreview);
   });
@@ -5309,6 +5491,17 @@ function bindEvents() {
   document.getElementById('addItemBtn').addEventListener('click', addItem);
   document.getElementById('itemBackBtn').addEventListener('click', deselectItem);
   document.getElementById('applyItemBtn').addEventListener('click', applyItemDetail);
+  ['itemSprite', 'itemRow', 'itemCol', 'itemSpriteSize', 'itemSpriteHeight'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const handler = () => {
+      if (!selectedItem) return;
+      applyItemDetail();
+      renderItemList(document.getElementById('itemSearch').value);
+    };
+    el.addEventListener('change', handler);
+    el.addEventListener('input', handler);
+  });
   document.getElementById('viewProjGroupBtn').addEventListener('click', viewProjGroup);
   document.getElementById('editProjGroupTabBtn').addEventListener('click', () => {
     const pgId = parseInt(document.getElementById('dmgProjGroup').value);
@@ -5357,6 +5550,13 @@ function bindEvents() {
   document.getElementById('projGroupBackBtn').addEventListener('click', closeProjGroup);
   document.getElementById('applyProjGroupBtn').addEventListener('click', applyProjGroup);
   document.getElementById('addProjBtn').addEventListener('click', addProjectile);
+  ['pgSprite','pgRow','pgCol','pgSpriteSize','pgSpriteHeight'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const handler = () => { if (selectedProjGroup) applyProjGroup(); };
+    el.addEventListener('change', handler);
+    el.addEventListener('input', handler);
+  });
 
   // Maps
   document.getElementById('mapSearch').addEventListener('input', (e) => renderMapList(e.target.value));
@@ -5533,7 +5733,7 @@ function bindEvents() {
     const scroll = document.querySelector('.sheet-scroll');
     scroll.scrollTo({ left: px - scroll.clientWidth / 2, top: py - scroll.clientHeight / 2, behavior: 'smooth' });
   });
-  ['pgDetailRow','pgDetailCol','pgDetailSprite'].forEach(id => {
+  ['pgDetailRow','pgDetailCol','pgDetailSprite','pgDetailSpriteSize','pgDetailSpriteHeight'].forEach(id => {
     document.getElementById(id).addEventListener('change', updatePgTabPreview);
     document.getElementById(id).addEventListener('input', updatePgTabPreview);
   });
@@ -5592,9 +5792,31 @@ function bindEvents() {
     btn.classList.toggle('active', pickMode);
     btn.textContent = pickMode ? 'Click on Sheet...' : 'Pick Sprite';
   });
-  document.getElementById('portalSprite').addEventListener('change', updatePortalPreview);
-  document.getElementById('portalRow').addEventListener('change', updatePortalPreview);
-  document.getElementById('portalCol').addEventListener('change', updatePortalPreview);
+  ['portalSprite','portalRow','portalCol','portalSpriteSize','portalSpriteHeight'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('change', updatePortalPreview);
+    el.addEventListener('input', updatePortalPreview);
+  });
+
+  // Loot Containers
+  document.getElementById('lcSearch').addEventListener('input', (e) => renderLcList(e.target.value));
+  document.getElementById('addLcBtn').addEventListener('click', addLootContainer);
+  document.getElementById('lcBackBtn').addEventListener('click', deselectLootContainer);
+  document.getElementById('applyLcBtn').addEventListener('click', applyLcDetail);
+  document.getElementById('deleteLcBtn').addEventListener('click', deleteLootContainer);
+  document.getElementById('pickLcSpriteBtn').addEventListener('click', () => {
+    pickMode = !pickMode;
+    const btn = document.getElementById('pickLcSpriteBtn');
+    btn.classList.toggle('active', pickMode);
+    btn.textContent = pickMode ? 'Click on Sheet...' : 'Pick Sprite';
+  });
+  ['lcSprite','lcRow','lcCol','lcSpriteSize','lcSpriteHeight'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('change', updateLcPreview);
+    el.addEventListener('input', updateLcPreview);
+  });
 
   // Tile picker modal
   document.getElementById('pickerCloseBtn').addEventListener('click', closeTilePicker);
@@ -5611,7 +5833,7 @@ function bindEvents() {
   });
 
   window.addEventListener('beforeunload', (e) => {
-    if (dirtyTiles || dirtyTerrains || dirtyItems || dirtyProjGroups || dirtyMaps || dirtyEnemies || dirtyLootGroups || dirtyLootTables || dirtyAnimations) { e.preventDefault(); e.returnValue = ''; }
+    if (dirtyTiles || dirtyTerrains || dirtyItems || dirtyProjGroups || dirtyMaps || dirtyEnemies || dirtyLootGroups || dirtyLootTables || dirtyAnimations || dirtyPortals || dirtyLootContainers) { e.preventDefault(); e.returnValue = ''; }
   });
 
   // Resize handle drag

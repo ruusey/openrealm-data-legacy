@@ -1443,7 +1443,9 @@ export class GameRenderer {
 
         let tex = null;
         if (lootDef) {
-            tex = this.getRegion(lootDef.spriteKey.replace('.png', ''), lootDef.col, lootDef.row, BASE_SPRITE_SIZE, BASE_SPRITE_SIZE);
+            const lsw = lootDef.spriteSize || BASE_SPRITE_SIZE;
+            const lsh = lootDef.spriteHeight || lsw;
+            tex = this.getRegion(lootDef.spriteKey.replace('.png', ''), lootDef.col, lootDef.row, lsw, lsh);
         } else if (isChest) {
             tex = this.getRegion('rotmg-projectiles', 2, 0, BASE_SPRITE_SIZE, BASE_SPRITE_SIZE);
         } else {
