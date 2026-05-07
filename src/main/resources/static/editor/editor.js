@@ -3275,8 +3275,17 @@ function updateAnimPreview(a) {
   if (!img) return;
   const ss = a.spriteSize || 8;
   const sh = a.spriteHeight || ss;
+  // Per-frame override → set override → sheet default. Letterbox-fit so
+  // a wider/taller frame still reads correctly inside the 64x64 preview.
+  const setW = idle.spriteWidth  > 0 ? idle.spriteWidth  : 0;
+  const setH = idle.spriteHeight > 0 ? idle.spriteHeight : 0;
+  const fw = frame.spriteWidth  > 0 ? frame.spriteWidth  : (setW > 0 ? setW : ss);
+  const fh = frame.spriteHeight > 0 ? frame.spriteHeight : (setH > 0 ? setH : sh);
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(img, frame.col * ss, frame.row * sh, ss, sh, 0, 0, 64, 64);
+  const scale = Math.min(64 / fw, 64 / fh);
+  const drawW = fw * scale, drawH = fh * scale;
+  ctx.drawImage(img, frame.col * ss, frame.row * sh, fw, fh,
+                (64 - drawW) / 2, (64 - drawH) / 2, drawW, drawH);
 }
 
 function renderAnimSets(a) {
@@ -3341,9 +3350,18 @@ function renderAnimSets(a) {
       cvs.style.cssText = 'cursor:pointer;border:1px solid #444;image-rendering:pixelated';
       cvs.title = 'Click to pick from sprite sheet';
       const img = images[a.spriteKey];
+      // Per-frame size override — when present, slice with these
+      // dimensions so wide/tall attack frames preview correctly.
+      const fw = frame.spriteWidth  > 0 ? frame.spriteWidth  : ss;
+      const fh = frame.spriteHeight > 0 ? frame.spriteHeight : sh;
       if (img) {
         const ctx = cvs.getContext('2d'); ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(img, frame.col * ss, frame.row * sh, ss, sh, 0, 0, 32, 32);
+        // Letterbox: fit the (possibly non-square) frame into 32x32 without
+        // distortion, so a 16x8 frame still reads correctly in the preview.
+        const scale = Math.min(32 / fw, 32 / fh);
+        const drawW = fw * scale, drawH = fh * scale;
+        const dx = (32 - drawW) / 2, dy = (32 - drawH) / 2;
+        ctx.drawImage(img, frame.col * ss, frame.row * sh, fw, fh, dx, dy, drawW, drawH);
       }
       cvs.addEventListener('click', () => {
         // Switch to the correct sprite sheet and enter pick mode
@@ -3359,10 +3377,13 @@ function renderAnimSets(a) {
         scroll.scrollTo({ left: px - scroll.clientWidth / 2, top: py - scroll.clientHeight / 2, behavior: 'smooth' });
       });
 
-      // Row/Col labels
+      // Row/Col + size labels. Size is shown only when the frame overrides
+      // the sheet default — keeps the common case visually clean.
       const posLabel = document.createElement('span');
       posLabel.style.cssText = 'font-size:9px;color:#888';
-      posLabel.textContent = `r${frame.row} c${frame.col}`;
+      const sizeStr = (fw !== ss || fh !== sh) ? ` ${fw}×${fh}` : '';
+      posLabel.textContent = `r${frame.row} c${frame.col}${sizeStr}`;
+      posLabel.title = 'Drag a rectangle on the sheet to pick a wide/tall frame; hold Shift to disable grid snap';
 
       // Duration input
       const durInput = document.createElement('input');
@@ -5517,13 +5538,15 @@ function bindEvents() {
       btn.classList.remove('active');
       btn.textContent = 'Pick Sprite';
     } else if (activeTab === 'animations' && animPickingFrame) {
+      // Single-cell click path. The drag-rectangle handler below catches
+      // anything that moved more than 2 px on mousedown; this branch only
+      // fires for a true single-cell click, so it produces a frame with no
+      // width/height override (defaults to the sheet's spriteSize).
       const { anim, animName, frameIdx } = animPickingFrame;
-      // If picking from a different sheet, update the animation's spriteKey to match
       if (currentSheet !== anim.spriteKey) {
         anim.spriteKey = currentSheet;
         document.getElementById('animSpriteKey').value = currentSheet;
       }
-      // Also sync sprite size to current grid size
       anim.spriteSize = gridSize;
       anim.spriteHeight = gridHeight;
       document.getElementById('animSpriteSize').value = gridSize;
@@ -5536,6 +5559,128 @@ function bindEvents() {
     }
     pickMode = false;
   });
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Drag-rectangle selection for animation frame picking.
+  // Lets the user drag across multiple cells to pick a frame whose
+  // spriteWidth / spriteHeight differ from the sheet default — i.e., an
+  // attack frame whose weapon overhangs the body cell. Default snaps to
+  // the grid; hold Shift to disable snapping for free-pixel rectangles.
+  // ─────────────────────────────────────────────────────────────────────
+  let _dragSel = null;        // { startPxX, startPxY, snap, moved }
+  scrollEl.addEventListener('mousedown', (e) => {
+    if (!(activeTab === 'animations' && animPickingFrame)) return;
+    if (e.button !== 0) return;
+    const rect = sheetCanvas.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / SCALE;
+    const py = (e.clientY - rect.top)  / SCALE;
+    _dragSel = { startPxX: px, startPxY: py, curPxX: px, curPxY: py, snap: !e.shiftKey, moved: false };
+  });
+  scrollEl.addEventListener('mousemove', (e) => {
+    if (!_dragSel) return;
+    const rect = sheetCanvas.getBoundingClientRect();
+    _dragSel.curPxX = (e.clientX - rect.left) / SCALE;
+    _dragSel.curPxY = (e.clientY - rect.top)  / SCALE;
+    const dx = _dragSel.curPxX - _dragSel.startPxX;
+    const dy = _dragSel.curPxY - _dragSel.startPxY;
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) _dragSel.moved = true;
+    _drawDragSelOverlay();
+  });
+  scrollEl.addEventListener('mouseup', (e) => {
+    if (!_dragSel) return;
+    const sel = _dragSel;
+    _dragSel = null;
+    drawOverlay();    // wipe the in-progress selection rectangle
+    if (!sel.moved) return;     // no drag → let the click handler do the single-cell pick
+    if (!(activeTab === 'animations' && animPickingFrame)) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Resolve final rect in source pixels.
+    const ss = gridSize, sh = getGridH();
+    let x0 = Math.min(sel.startPxX, sel.curPxX);
+    let y0 = Math.min(sel.startPxY, sel.curPxY);
+    let x1 = Math.max(sel.startPxX, sel.curPxX);
+    let y1 = Math.max(sel.startPxY, sel.curPxY);
+    if (sel.snap) {
+      // Snap top-left DOWN to a cell origin and bottom-right UP to a cell
+      // boundary. Guarantees the rect spans whole cells and never zero.
+      x0 = Math.floor(x0 / ss) * ss;
+      y0 = Math.floor(y0 / sh) * sh;
+      x1 = Math.ceil (x1 / ss) * ss;
+      y1 = Math.ceil (y1 / sh) * sh;
+    } else {
+      x0 = Math.round(x0); y0 = Math.round(y0);
+      x1 = Math.round(x1); y1 = Math.round(y1);
+    }
+    const w = Math.max(1, x1 - x0);
+    const h = Math.max(1, y1 - y0);
+    const col = Math.floor(x0 / ss);
+    const row = Math.floor(y0 / sh);
+
+    const { anim, animName, frameIdx } = animPickingFrame;
+    if (currentSheet !== anim.spriteKey) {
+      anim.spriteKey = currentSheet;
+      document.getElementById('animSpriteKey').value = currentSheet;
+    }
+    anim.spriteSize = gridSize;
+    anim.spriteHeight = gridHeight;
+    document.getElementById('animSpriteSize').value = gridSize;
+    document.getElementById('animSpriteHeight').value = gridHeight;
+
+    // Only emit width/height when they differ from the sheet's default,
+    // so a "normal" 1x1 cell drag still produces a clean {row, col} frame.
+    const frame = { row, col };
+    if (w !== ss) frame.spriteWidth = w;
+    if (h !== sh) frame.spriteHeight = h;
+    anim.animations[animName].frames[frameIdx] = frame;
+    markDirty('animations');
+    renderAnimSets(anim);
+    updateAnimPreview(anim);
+    animPickingFrame = null;
+    pickMode = false;
+  });
+
+  /** Repaint the sheet overlay with a translucent rectangle showing the
+   *  current drag selection. Called from mousemove. */
+  function _drawDragSelOverlay() {
+    if (!_dragSel) return;
+    drawOverlay();    // restore grid + tile highlights
+    const ctx = sheetOverlay.getContext('2d');
+    const ss = gridSize, sh = getGridH();
+    let x0 = Math.min(_dragSel.startPxX, _dragSel.curPxX);
+    let y0 = Math.min(_dragSel.startPxY, _dragSel.curPxY);
+    let x1 = Math.max(_dragSel.startPxX, _dragSel.curPxX);
+    let y1 = Math.max(_dragSel.startPxY, _dragSel.curPxY);
+    if (_dragSel.snap) {
+      x0 = Math.floor(x0 / ss) * ss;
+      y0 = Math.floor(y0 / sh) * sh;
+      x1 = Math.ceil (x1 / ss) * ss;
+      y1 = Math.ceil (y1 / sh) * sh;
+    } else {
+      // Shift-drag: free-form, but still snap to whole source pixels so the
+      // live preview rect / size label match what gets committed on mouseup.
+      x0 = Math.round(x0); y0 = Math.round(y0);
+      x1 = Math.round(x1); y1 = Math.round(y1);
+    }
+    const sx = x0 * SCALE, sy = y0 * SCALE;
+    const sw = (x1 - x0) * SCALE, shh = (y1 - y0) * SCALE;
+    ctx.fillStyle = 'rgba(80, 220, 120, 0.25)';
+    ctx.fillRect(sx, sy, sw, shh);
+    ctx.strokeStyle = '#5cdc78';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(sx + 1, sy + 1, sw - 2, shh - 2);
+    // Live size label
+    const wPx = Math.max(1, x1 - x0);
+    const hPx = Math.max(1, y1 - y0);
+    const cellsW = (wPx / ss).toFixed((wPx % ss) ? 2 : 0);
+    const cellsH = (hPx / sh).toFixed((hPx % sh) ? 2 : 0);
+    ctx.fillStyle = 'rgba(0,0,0,0.75)';
+    ctx.fillRect(sx, sy - 16, 110, 14);
+    ctx.fillStyle = '#5cdc78';
+    ctx.font = '11px monospace';
+    ctx.fillText(`${wPx}×${hPx}px (${cellsW}×${cellsH})`, sx + 4, sy - 5);
+  }
 
   tileSearch.addEventListener('input', () => renderTileList(tileSearch.value));
   document.getElementById('terrainSearch').addEventListener('input', (e) => renderTerrainList(e.target.value));
