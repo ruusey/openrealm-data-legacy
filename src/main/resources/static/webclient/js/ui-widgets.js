@@ -353,12 +353,14 @@ function _reparentLegacyChildren() {
           tweaks: { position: 'absolute', top: '26px', left: '88px', right: '8px',
                     margin: '0', pointerEvents: 'auto', fontSize: '10px' } },
         { srcId: 'hud-bars',          panelRef: 'preview',
-          tweaks: { position: 'absolute', top: '46px', left: '88px', right: '8px',
+          tweaks: { position: 'absolute', top: '54px', left: '88px', right: '8px',
                     margin: '0', pointerEvents: 'auto' } },
-        // 8-stat grid lands inside the recessed dark square in panel.hud.main
-        // (the rect that previously held the player sprite). Mirrors native.
+        // 6-stat grid (HP/MP excluded — already shown as bars) in a SINGLE
+        // narrow column at the top of panel.hud.main's recessed square.
+        // Narrower (right:96 leaves an 80-px column) so it doesn't bleed
+        // into the adjacent equip slots.
         { srcId: 'stats-panel',       panelRef: 'main',
-          tweaks: { position: 'absolute', top: '24px', left: '64px', right: '64px',
+          tweaks: { position: 'absolute', top: '20px', left: '76px', right: '76px',
                     margin: '0', pointerEvents: 'auto', fontSize: '10px' } },
         { srcId: 'nearby-section',    panelRef: 'nearby',
           tweaks: { position: 'absolute', top: '8px', bottom: '8px',
@@ -436,13 +438,18 @@ function _attachReparentedDom() {
     // Default 3-col grid + 12 px font overflows; force 2 cols + 10 px font
     // with an explicit 12-px line-height so 4 rows clear ~48 px and stay
     // legible (9 px tipped into hard-to-read territory).
+    // Stats: SINGLE column of 6 rows (HP/MP excluded — they're already
+    // bars in the preview panel). Was 2 cols + spilled into the equip
+    // slots either side of the recessed square.
     const statsPanel = document.getElementById('stats-panel');
     if (statsPanel) {
-        statsPanel.style.gridTemplateColumns = '1fr 1fr';
+        statsPanel.style.gridTemplateColumns = '1fr';
         statsPanel.style.fontSize = '10px';
         statsPanel.style.lineHeight = '12px';
         statsPanel.style.padding = '4px 6px';
-        statsPanel.style.gap = '1px 6px';
+        statsPanel.style.gap = '1px 0';
+        statsPanel.style.background = 'transparent'; // chrome already provides bg
+        statsPanel.style.border = 'none';
         for (const row of statsPanel.querySelectorAll('.stat-row')) {
             row.style.fontSize = '10px';
             row.style.lineHeight = '12px';
