@@ -139,13 +139,15 @@ function _mountPanel(ref, componentId, anchor) {
 }
 
 function _resolveDependentPositions() {
-    // Right column: minimap (anchor at top:16) → main → invExt.
-    // Left column: preview (top:16) → nearby (below preview).
-    // (Chat is bottom-anchored; doesn't need stack resolution.)
+    // Two independent stacks — one per column. The previous version shared
+    // a single cursorTop across both, causing the RIGHT column (minimap +
+    // main) to start below the LEFT column's nearby panel. That's why the
+    // main inventory was appearing in the middle of the screen instead of
+    // anchored to the top-right.
     const stack = [
-        { ref: 'preview', startTop: 16 },
+        { ref: 'preview', startTop: 16 },          // LEFT column
         { ref: 'nearby',  below: 'preview' },
-        { ref: 'minimap', startTop: 16 },
+        { ref: 'minimap', startTop: 16 },          // RIGHT column resets here
         { ref: 'main',    below: 'minimap' },
         { ref: 'invExt',  below: 'main' },
     ];
@@ -153,7 +155,9 @@ function _resolveDependentPositions() {
     for (const item of stack) {
         const el = _panelEls[item.ref];
         if (!el) continue;
-        if (item.below) {
+        if (item.startTop != null) {
+            cursorTop = item.startTop;             // reset for a new column
+        } else if (item.below) {
             const ref = _panelEls[item.below];
             if (ref && ref.style.display !== 'none') {
                 const r = ref.getBoundingClientRect();
