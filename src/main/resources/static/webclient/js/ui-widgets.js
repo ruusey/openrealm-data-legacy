@@ -41,27 +41,27 @@ export async function mountSpriteHud() {
     const legacyHud = document.getElementById('hud');
     if (legacyHud) legacyHud.style.display = 'none';
 
-    // Layout (matches the native client + image.png reference):
-    //   LEFT  : preview (player + bars) → nearby → chat (top-down)
-    //   RIGHT : minimap → main inventory → loot ext (top-down)
-    //   BOTTOM-CENTER: hotbar with HP/MP potion ovals
-    _mountPanel('preview', 'panel.container.small', { left: 16, top: 16 });
-    _mountPanel('nearby',  'panel.container.small', { left: 16, top: 0 });    // resolved: preview.bottom + 8
-    _mountPanel('chat',    'panel.container.large', { left: 16, bottom: 16 });
-    // Smaller minimap container so panel.hud.main can sit visibly in the
-    // UPPER-right rather than getting shoved 260+ px down. The tall
-    // panel.container.large was pushing the inventory toward mid-screen.
-    _mountPanel('minimap', 'panel.container.small', { right: 16, top: 16 });
-    _mountPanel('main',    'panel.hud.main',        { right: 16, top: 0 });   // resolved: minimap.bottom + 8
-    _mountPanel('invExt',  'panel.hud.inv_ext',     { right: 16, top: 0, hidden: true });
-    _mountPanel('hotbar',  'panel.hud.equipment',   { centerX: 0,  bottom: 16 });
-    _mountPanel('hpPot',   'panel.hud.potion',      { bottom: 16 });          // x resolved from hotbar
-    _mountPanel('mpPot',   'panel.hud.potion',      { bottom: 16 });
+    // Layout (uses the new dedicated panels — names match the atlas
+    // components exactly):
+    //   LEFT  : playerInfo → chat (top-down)
+    //   RIGHT : minimap → equipStats → invOnly → invExt (top-down)
+    //   BOTTOM-CENTER: hotbar (panel.hud.equipment) with HP/MP potion ovals
+    _mountPanel('playerInfo', 'panel.hud.player_info',          { left: 16, top: 16 });
+    _mountPanel('nearby',     'panel.container.small',          { left: 16, top: 0 });    // top resolved: playerInfo.bottom + 8
+    _mountPanel('chat',       'panel.hud.chat',                 { left: 16, bottom: 16 });
+    _mountPanel('minimap',    'panel.container.small',          { right: 16, top: 16 });
+    _mountPanel('equipStats', 'panel.hud.equipment_with_stats', { right: 16, top: 0 });   // resolved: minimap.bottom + 8
+    _mountPanel('invOnly',    'panel.hud.inv_only',             { right: 16, top: 0 });   // resolved: equipStats.bottom + 8
+    _mountPanel('invExt',     'panel.hud.inv_ext',              { right: 16, top: 0, hidden: true });
+    _mountPanel('hotbar',     'panel.hud.equipment',            { centerX: 0,  bottom: 16 });
+    _mountPanel('hpPot',      'panel.hud.potion',               { bottom: 16 });          // x resolved from hotbar
+    _mountPanel('mpPot',      'panel.hud.potion',               { bottom: 16 });
 
-    _bindMainPanelChildren();
-    _bindHotbarSlots();
+    _bindPlayerInfoPanel();
+    _bindEquipStatsPanel();
+    _bindInvOnlyPanel();
     _bindLootExtSlots();
-    _bindPreviewPanelChildren();
+    _bindHotbarSlots();
     _attachReparentedDom();
 
     requestAnimationFrame(() => {
@@ -154,11 +154,12 @@ function _resolveDependentPositions() {
     // main inventory was appearing in the middle of the screen instead of
     // anchored to the top-right.
     const stack = [
-        { ref: 'preview', startTop: 16 },          // LEFT column
-        { ref: 'nearby',  below: 'preview' },
-        { ref: 'minimap', startTop: 16 },          // RIGHT column resets here
-        { ref: 'main',    below: 'minimap' },
-        { ref: 'invExt',  below: 'main' },
+        { ref: 'playerInfo', startTop: 16 },         // LEFT column (chat is bottom-anchored, no resolve)
+        { ref: 'nearby',     below: 'playerInfo' },
+        { ref: 'minimap',    startTop: 16 },         // RIGHT column resets here
+        { ref: 'equipStats', below: 'minimap' },
+        { ref: 'invOnly',    below: 'equipStats' },
+        { ref: 'invExt',     below: 'invOnly' },
     ];
     let cursorTop = 16;
     for (const item of stack) {
@@ -211,55 +212,75 @@ function _logPanelPositions() {
 }
 
 // -------------------------------------------------------------------
-// LEFT preview panel — player sprite + name + bars
+// panel.hud.player_info — class-sprite preview + name + HP/MP/Fame bars
 // -------------------------------------------------------------------
 
-function _bindPreviewPanelChildren() {
-    const root = _panelEls.preview;
-    if (!root) return;
-    // Player class-sprite canvas hugs the left edge of the preview chrome.
-    const cnv = document.createElement('canvas');
-    cnv.id = 'ui-atlas-player-canvas';
-    cnv.width  = 64;
-    cnv.height = 64;
-    Object.assign(cnv.style, {
-        position: 'absolute',
-        left: '12px', top: '50%',
-        width: '64px', height: '64px',
-        transform: 'translateY(-50%)',
-        imageRendering: 'pixelated',
-        pointerEvents: 'none',
-    });
-    root.appendChild(cnv);
-    _startPlayerSpriteLoop(cnv);
-}
-
-// -------------------------------------------------------------------
-// panel.hud.main children
-// -------------------------------------------------------------------
-
-function _bindMainPanelChildren() {
-    const root = _panelEls.main;
-    const panel = componentOf('panel.hud.main');
+function _bindPlayerInfoPanel() {
+    const root = _panelEls.playerInfo;
+    const panel = componentOf('panel.hud.player_info');
+    const playerRect = componentOf('panel.hud.player_info.player');
     if (!root || !panel) return;
     const s = getDisplayScale();
 
-    // panel.hud.main.player is the recessed dark square in the center —
-    // we DO NOT render the player sprite here (that lives in the LEFT
-    // preview panel now). Instead the stats grid + name/level get
-    // re-parented INTO this rect, so the dark square doubles as the
-    // stats display area. See _attachReparentedDom.
+    // Player class-sprite canvas. Sized + positioned from the
+    // panel.hud.player_info.player rect so it lands exactly inside the
+    // recessed preview square baked into the chrome art.
+    if (playerRect) {
+        const cnv = document.createElement('canvas');
+        cnv.id = 'ui-atlas-player-canvas';
+        cnv.width  = playerRect.w * s;
+        cnv.height = playerRect.h * s;
+        Object.assign(cnv.style, _localPosStyle(panel, playerRect, s));
+        cnv.style.position = 'absolute';
+        cnv.style.imageRendering = 'pixelated';
+        cnv.style.pointerEvents = 'none';
+        root.appendChild(cnv);
+        _startPlayerSpriteLoop(cnv);
+    }
+}
 
+// -------------------------------------------------------------------
+// panel.hud.equipment_with_stats — 1×4 equip slots + stats grid
+// -------------------------------------------------------------------
+
+function _bindEquipStatsPanel() {
+    const root = _panelEls.equipStats;
+    const panel = componentOf('panel.hud.equipment_with_stats');
+    if (!root || !panel) return;
+    const s = getDisplayScale();
+
+    // 4 equipment slot rects. Indices 0..3 = inventory equip slots —
+    // same backing items as the bottom-center hotbar.
     for (let i = 0; i < 4; i++) {
-        const eq = componentOf('panel.hud.main.equip.' + i);
+        const eq = componentOf('panel.hud.equipment_with_stats.' + i);
         if (!eq) continue;
         const slot = _makeSlot(panel, eq, s, i);
         _wireSlotInteractions(slot, i);
         root.appendChild(slot);
         _slotEls[i] = slot;
     }
+    // (#stats-panel content is reparented INTO panel.hud.equipment_with_stats.stats
+    //  via _attachReparentedDom — see tweaks list.)
+}
 
-    const cells = gridCells('panel.hud.main.grid');
+// -------------------------------------------------------------------
+// panel.hud.inv_only — 4×4 inventory grid (slots 4..19)
+// -------------------------------------------------------------------
+
+function _bindInvOnlyPanel() {
+    const root = _panelEls.invOnly;
+    const panel = componentOf('panel.hud.inv_only');
+    if (!root || !panel) {
+        console.warn('[ui-widgets] panel.hud.inv_only not in atlas — redeploy data-service?',
+            { hasPanel: !!panel, hasRoot: !!root });
+        return;
+    }
+    const s = getDisplayScale();
+    const cells = gridCells('panel.hud.inv_only.grid');
+    if (cells.length === 0) {
+        console.warn('[ui-widgets] panel.hud.inv_only.grid has no cells — atlas missing cols/rows/cellW/cellH/spacing fields');
+        return;
+    }
     for (let i = 0; i < cells.length; i++) {
         const cell = cells[i];
         const slot = document.createElement('div');
@@ -346,42 +367,53 @@ const _reparentTargets = []; // { srcId, panelRef, styleTweaks } pending placeme
 
 function _reparentLegacyChildren() {
     // List the elements we'll move. Actual move happens in _attachReparentedDom
-    // *after* the panels exist. Each entry's styleTweaks override the legacy
-    // CSS so the element fits cleanly inside the sprite panel.
+    // *after* the panels exist. Each tweak object pulls coordinates from
+    // the atlas component rect — so tweaks track the JSON automatically.
     _reparentTargets.length = 0;
+
+    // Helper: compute child-relative left/top/width/height from atlas rects.
+    const rect = (parentId, childId) => {
+        const p = componentOf(parentId);
+        const c = componentOf(childId);
+        if (!p || !c) return null;
+        const s = getDisplayScale();
+        return {
+            left: ((c.x - p.x) * s) + 'px',
+            top:  ((c.y - p.y) * s) + 'px',
+            width:  (c.w * s) + 'px',
+            height: (c.h * s) + 'px',
+        };
+    };
+
+    const rPlayerName = rect('panel.hud.player_info', 'panel.hud.player_info.player_name');
+    const rHp         = rect('panel.hud.player_info', 'panel.hud.player_info.hp');
+    const rMp         = rect('panel.hud.player_info', 'panel.hud.player_info.mp');
+    const rFame       = rect('panel.hud.player_info', 'panel.hud.player_info.fame');
+    const rStats      = rect('panel.hud.equipment_with_stats', 'panel.hud.equipment_with_stats.stats');
+    const rChatText   = rect('panel.hud.chat',                  'panel.hud.chat.text_area');
+    const rChatInput  = rect('panel.hud.chat',                  'panel.hud.chat.input_box');
+
     _reparentTargets.push(
-        // Minimap canvas — fills the panel interior, leaving 16px around
-        // for the chrome border.
+        // Minimap canvas — fills the small container interior with a small inset.
         { srcId: 'minimap-container', panelRef: 'minimap',
-          tweaks: { position: 'absolute', left: '16px', top: '16px',
-                    right: '16px', bottom: '16px', width: 'auto', height: 'auto',
+          tweaks: { position: 'absolute', left: '12px', top: '12px',
+                    right: '12px', bottom: '12px', width: 'auto', height: 'auto',
                     margin: '0', pointerEvents: 'auto' } },
-        // LEFT preview panel — name above bars, both right of the player
-        // class-sprite canvas (mounted in _bindPreviewPanelChildren).
-        { srcId: 'player-identity',   panelRef: 'preview',
-          tweaks: { position: 'absolute', top: '8px', left: '88px', right: '8px',
-                    margin: '0', borderBottom: 'none', padding: '0',
-                    pointerEvents: 'auto', fontSize: '12px' } },
-        // Badges no longer share the preview panel — they're moved to a
-        // floating element to the RIGHT of the preview. This frees up the
-        // preview's vertical real-estate so HP/MP/Fame bars can be taller.
-        { srcId: 'hud-badges',        panelRef: 'preview',
-          tweaks: { position: 'fixed', top: '16px', left: '272px',
-                    width: 'auto', height: 'auto',
-                    margin: '0', pointerEvents: 'auto',
-                    display: 'flex', flexDirection: 'column', gap: '4px',
-                    fontSize: '12px', zIndex: '9999' } },
-        { srcId: 'hud-bars',          panelRef: 'preview',
-          tweaks: { position: 'absolute', top: '32px', left: '88px', right: '8px',
-                    margin: '0', pointerEvents: 'auto' } },
-        // 6-stat grid (HP/MP excluded) in a SINGLE column. Positioned to
-        // sit BETWEEN the equip slots vertically (their top row is at
-        // sheet y=56→panel y=30 px, bottom row ends at y=142 px) and
-        // horizontally (NW slot ends at 68 px, NE starts at 172 px), so
-        // 96-px-wide column at top:34 doesn't bleed into the slots.
-        { srcId: 'stats-panel',       panelRef: 'main',
-          tweaks: { position: 'absolute', top: '34px', left: '72px', right: '72px',
-                    margin: '0', pointerEvents: 'auto', fontSize: '10px' } },
+        // Player name + level + class. Lands in the dedicated player_name rect.
+        { srcId: 'player-identity',   panelRef: 'playerInfo',
+          tweaks: rPlayerName ? Object.assign({
+                    position: 'absolute', margin: '0', borderBottom: 'none',
+                    padding: '0', pointerEvents: 'auto',
+                    fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden',
+                  }, rPlayerName) : null },
+        // 8-stat grid sits in equipment_with_stats.stats rect.
+        { srcId: 'stats-panel',       panelRef: 'equipStats',
+          tweaks: rStats ? Object.assign({
+                    position: 'absolute', margin: '0', pointerEvents: 'auto',
+                    fontSize: '11px', background: 'transparent', border: 'none',
+                    overflow: 'hidden',
+                  }, rStats) : null },
+        // Nearby-players list — fills the small panel between playerInfo and chat.
         { srcId: 'nearby-section',    panelRef: 'nearby',
           tweaks: { position: 'absolute', top: '8px', bottom: '8px',
                     left: '8px', right: '8px',
@@ -399,33 +431,83 @@ function _reparentLegacyChildren() {
                     margin: '0', border: 'none', background: 'transparent',
                     pointerEvents: 'auto', display: 'flex', alignItems: 'center',
                     justifyContent: 'center' } },
-        // Chat — inside the bottom-left small panel.
+        // Chat content — text_area (messages) + input_box rects from atlas.
         { srcId: 'chat-toggle',       panelRef: 'chat',
           tweaks: { position: 'absolute', top: '4px', right: '4px',
                     pointerEvents: 'auto', zIndex: '2' } },
         { srcId: 'chat-messages',     panelRef: 'chat',
-          tweaks: { position: 'absolute', left: '8px', right: '8px', top: '8px',
-                    bottom: '36px', height: 'auto',  // legacy CSS forces 140 px; auto lets top/bottom fill
-                    overflowY: 'auto', overflowX: 'hidden',
-                    margin: '0', padding: '4px 6px', background: 'transparent',
-                    border: 'none', borderRadius: '0',
-                    pointerEvents: 'auto', fontSize: '11px', color: '#cdb' } },
+          tweaks: rChatText ? Object.assign({
+                    position: 'absolute', overflowY: 'auto', overflowX: 'hidden',
+                    margin: '0', padding: '4px 6px',
+                    background: 'transparent', border: 'none', borderRadius: '0',
+                    pointerEvents: 'auto', fontSize: '11px', color: '#cdb',
+                  }, rChatText) : null },
         { srcId: 'chat-input',        panelRef: 'chat',
-          tweaks: { position: 'absolute', left: '8px', right: '8px', bottom: '6px',
-                    margin: '0', pointerEvents: 'auto',
+          tweaks: rChatInput ? Object.assign({
+                    position: 'absolute', margin: '0', pointerEvents: 'auto',
                     background: 'rgba(0,0,0,0.4)', color: '#e0d8c8',
-                    border: '1px solid #3a2a38', padding: '4px 6px',
-                    fontFamily: 'inherit', fontSize: '11px' } },
+                    border: '1px solid #3a2a38', padding: '2px 6px',
+                    fontFamily: 'inherit', fontSize: '11px',
+                  }, rChatInput) : null },
     );
+
+    // Stash the per-bar rects so _attachReparentedDom can apply them
+    // after #hud-bars is inserted (the legacy markup nests the three
+    // .bar-container children inside #hud-bars; we reparent the parent
+    // and then position each child individually).
+    _hpBarRect   = rHp;
+    _mpBarRect   = rMp;
+    _fameBarRect = rFame;
 }
+
+let _hpBarRect = null;
+let _mpBarRect = null;
+let _fameBarRect = null;
 
 function _attachReparentedDom() {
     for (const t of _reparentTargets) {
+        if (!t.tweaks) continue; // atlas component missing; skip
         const src = document.getElementById(t.srcId);
         const dst = _panelEls[t.panelRef];
         if (!src || !dst) continue;
         dst.appendChild(src);
         Object.assign(src.style, t.tweaks);
+    }
+
+    // The HP/MP/Fame bars get their own dedicated rects on the player_info
+    // panel. Reparent #hud-bars's three .bar-container children INTO the
+    // playerInfo panel directly and pin each to its rect from the atlas.
+    const hudBarsLegacy = document.getElementById('hud-bars');
+    const playerInfoPanel = _panelEls.playerInfo;
+    if (hudBarsLegacy && playerInfoPanel && _hpBarRect && _mpBarRect && _fameBarRect) {
+        const containers = Array.from(hudBarsLegacy.querySelectorAll('.bar-container'));
+        // Order in legacy markup: HP, MP, XP. Map to .hp / .mp / .fame rects.
+        const rects = [_hpBarRect, _mpBarRect, _fameBarRect];
+        for (let i = 0; i < containers.length && i < rects.length; i++) {
+            const bc = containers[i];
+            playerInfoPanel.appendChild(bc);
+            Object.assign(bc.style, rects[i]);
+            bc.style.position = 'absolute';
+            bc.style.margin = '0';
+            bc.style.padding = '0';
+            bc.style.border = 'none';
+            bc.style.background = 'transparent';
+            bc.style.borderRadius = '0';
+            bc.style.overflow = 'hidden';
+            bc.style.pointerEvents = 'auto';
+            // Inner .bar fills the container.
+            const inner = bc.querySelector('.bar');
+            if (inner) {
+                inner.style.height = '100%';
+                inner.style.borderRadius = '0';
+            }
+            const span = bc.querySelector('.bar span');
+            if (span) {
+                span.style.fontSize = '11px';
+                span.style.lineHeight = (parseFloat(rects[i].height) || 22) + 'px';
+            }
+        }
+        hudBarsLegacy.style.display = 'none';
     }
     // Hide the now-empty legacy chat panel — its chrome would otherwise
     // float at the bottom of the screen on top of nothing.
@@ -437,22 +519,8 @@ function _attachReparentedDom() {
     const legacyLoot = document.getElementById('ground-loot-panel');
     if (legacyLoot) legacyLoot.style.display = 'none';
 
-    // Bars: 24-px tall now that badges are out of the preview panel.
-    // Three bars at 24 + 4 spacing = 84 px, plus 24 px name = 108 px,
-    // comfortably inside the 148-px-tall preview chrome.
-    const hudBars = document.getElementById('hud-bars');
-    if (hudBars) {
-        hudBars.style.lineHeight = '24px';
-        for (const bc of hudBars.querySelectorAll('.bar-container')) {
-            bc.style.height = '24px';
-            bc.style.marginBottom = '4px';
-            bc.style.borderRadius = '3px';
-        }
-        for (const txt of hudBars.querySelectorAll('.bar span')) {
-            txt.style.fontSize = '12px';
-            txt.style.lineHeight = '24px';
-        }
-    }
+    // (Bar styling now happens INLINE during the bar-container reparent
+    //  loop above — each bar gets sized to its specific atlas rect.)
 
     // The XP/Fame bar text was "Lv 20 (12345 XP)" or similar. The user
     // wants ONLY the fame count once the player is past max level, so we
@@ -489,9 +557,13 @@ function _attachReparentedDom() {
     const chatToggle = document.getElementById('chat-toggle');
     if (chatToggle && !chatToggle.dataset._spriteHandler) {
         chatToggle.dataset._spriteHandler = '1';
-        chatToggle.addEventListener('click', () => {
+        chatToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
             const chatPanel = _panelEls.chat;
-            if (!chatPanel) return;
+            if (!chatPanel) {
+                console.warn('[ui-widgets] chat-toggle click but _panelEls.chat is null');
+                return;
+            }
             const wasCollapsed = chatPanel.dataset._collapsed === '1';
             if (wasCollapsed) {
                 chatPanel.style.display = '';
@@ -517,9 +589,14 @@ function _attachReparentedDom() {
                 // Bigger + more visible than the default 22×18 chat-toggle
                 // chrome — that was nearly invisible against the dark
                 // background once the chat panel disappeared.
+                // Explicit 'auto' (NOT '') for top/right because legacy
+                // CSS sets #chat-toggle { top: -20px; right: 0; } — empty
+                // string only clears the inline value, leaving the CSS
+                // rule applied → toggle was sticking to the top of the
+                // screen instead of bottom-left.
                 Object.assign(chatToggle.style, {
                     position: 'fixed', left: '16px', bottom: '16px',
-                    top: '', right: '', zIndex: '10000',
+                    top: 'auto', right: 'auto', zIndex: '10000',
                     pointerEvents: 'auto', cursor: 'pointer',
                     width: '44px', height: '34px',
                     background: '#1a1218', color: '#c8a86e',
@@ -542,20 +619,24 @@ function _attachReparentedDom() {
     // Stats: SINGLE column of 6 rows (HP/MP excluded — already shown as
     // bars in preview). Smaller font + overflow:hidden so a long bonus
     // value can't spill into the adjacent equip slots.
+    // Stats grid sits in equipment_with_stats.stats (114×32 sheet = 228×64
+    // screen at scale 2). 3 cols × 2 rows; tight font + minimal padding so
+    // "ATT 91 +16" doesn't get clipped on the rightmost column.
     const statsPanel = document.getElementById('stats-panel');
     if (statsPanel) {
-        statsPanel.style.gridTemplateColumns = '1fr';
+        statsPanel.style.gridTemplateColumns = '1fr 1fr 1fr';
         statsPanel.style.fontSize = '9px';
         statsPanel.style.lineHeight = '11px';
-        statsPanel.style.padding = '2px 4px';
-        statsPanel.style.gap = '1px 0';
-        statsPanel.style.background = 'transparent'; // chrome already provides bg
+        statsPanel.style.padding = '2px 2px';
+        statsPanel.style.gap = '1px 4px';
+        statsPanel.style.background = 'transparent';
         statsPanel.style.border = 'none';
         statsPanel.style.overflow = 'hidden';
         for (const row of statsPanel.querySelectorAll('.stat-row')) {
             row.style.fontSize = '9px';
             row.style.lineHeight = '11px';
             row.style.overflow = 'hidden';
+            row.style.whiteSpace = 'nowrap';
         }
     }
     // Unhide the moved children — they were hidden via the parent #hud's

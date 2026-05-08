@@ -2735,17 +2735,16 @@ function updateHUD() {
         const base = game.stats;
         const statHtml = (label, statKey, baseVal, compVal) => {
             const bonus = compVal - baseVal;
-            // Bonus rendered inline on the SAME line as the value; positive
-            // green, negative red. white-space:nowrap forces the bonus to
-            // stay on the value's line even when the column is narrow
-            // (was wrapping into a second row beneath the value, doubling
-            // the stat list's height).
-            let bonusStr = '';
-            if (bonus > 0) bonusStr = ` <span class="stat-bonus" style="color:#40c040;margin-left:4px;white-space:nowrap">+${bonus}</span>`;
-            else if (bonus < 0) bonusStr = ` <span class="stat-bonus" style="color:#e85050;margin-left:4px;white-space:nowrap">${bonus}</span>`;
+            // Inline bonus was getting clipped on the right side of the
+            // narrow stats grid. Now show ONLY the computed value, and
+            // attach a hover tooltip via title= that breaks down the math.
             const maxed = isMaxed(statKey, baseVal);
-            const color = maxed ? 'color:#c8a86e' : '';
-            return `<div class="stat-row" style="white-space:nowrap"><span class="stat-label">${label}</span><span class="stat-value" style="${color};white-space:nowrap">${compVal}${bonusStr}</span></div>`;
+            const valColor = maxed ? '#c8a86e' : (bonus > 0 ? '#40c040' : (bonus < 0 ? '#e85050' : ''));
+            const tooltip = bonus === 0
+                ? `${label}: ${compVal} (base ${baseVal})`
+                : `${label}: ${compVal} = ${baseVal} (base) ${bonus > 0 ? '+' : ''}${bonus} (equipment)`;
+            const colorStyle = valColor ? `color:${valColor}` : '';
+            return `<div class="stat-row" title="${tooltip}" style="white-space:nowrap;cursor:help"><span class="stat-label">${label}</span><span class="stat-value" style="${colorStyle};white-space:nowrap">${compVal}</span></div>`;
         };
         document.getElementById('stats-panel').innerHTML =
             statHtml('ATT', 'att', base.att, computed.att) +
