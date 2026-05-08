@@ -539,21 +539,23 @@ function _attachReparentedDom() {
     // Default 3-col grid + 12 px font overflows; force 2 cols + 10 px font
     // with an explicit 12-px line-height so 4 rows clear ~48 px and stay
     // legible (9 px tipped into hard-to-read territory).
-    // Stats: SINGLE column of 6 rows (HP/MP excluded — they're already
-    // bars in the preview panel). Was 2 cols + spilled into the equip
-    // slots either side of the recessed square.
+    // Stats: SINGLE column of 6 rows (HP/MP excluded — already shown as
+    // bars in preview). Smaller font + overflow:hidden so a long bonus
+    // value can't spill into the adjacent equip slots.
     const statsPanel = document.getElementById('stats-panel');
     if (statsPanel) {
         statsPanel.style.gridTemplateColumns = '1fr';
-        statsPanel.style.fontSize = '10px';
-        statsPanel.style.lineHeight = '12px';
-        statsPanel.style.padding = '4px 6px';
+        statsPanel.style.fontSize = '9px';
+        statsPanel.style.lineHeight = '11px';
+        statsPanel.style.padding = '2px 4px';
         statsPanel.style.gap = '1px 0';
         statsPanel.style.background = 'transparent'; // chrome already provides bg
         statsPanel.style.border = 'none';
+        statsPanel.style.overflow = 'hidden';
         for (const row of statsPanel.querySelectorAll('.stat-row')) {
-            row.style.fontSize = '10px';
-            row.style.lineHeight = '12px';
+            row.style.fontSize = '9px';
+            row.style.lineHeight = '11px';
+            row.style.overflow = 'hidden';
         }
     }
     // Unhide the moved children — they were hidden via the parent #hud's
