@@ -412,6 +412,36 @@ function _attachReparentedDom() {
     // inside the (hidden) #hud column.
     const legacyLoot = document.getElementById('ground-loot-panel');
     if (legacyLoot) legacyLoot.style.display = 'none';
+
+    // Shrink HP/MP/XP bars to fit inside the small preview chrome (148 px
+    // tall total; the bars share that vertical real-estate with name +
+    // fame/diff badges, so each bar can only be ~14-15 px before things
+    // overflow). Default .bar-container is 26 px.
+    const hudBars = document.getElementById('hud-bars');
+    if (hudBars) {
+        for (const bc of hudBars.querySelectorAll('.bar-container')) {
+            bc.style.height = '14px';
+            bc.style.marginBottom = '2px';
+            bc.style.borderRadius = '2px';
+        }
+        for (const txt of hudBars.querySelectorAll('.bar span')) {
+            txt.style.fontSize = '9px';
+        }
+    }
+
+    // Stats grid lives inside panel.hud.main's recessed center square (a
+    // ~110-px-wide band between the equip ring's left and right columns).
+    // Default 3-col grid + 12 px font overflows; force 2 cols + 9 px.
+    const statsPanel = document.getElementById('stats-panel');
+    if (statsPanel) {
+        statsPanel.style.gridTemplateColumns = '1fr 1fr';
+        statsPanel.style.fontSize = '9px';
+        statsPanel.style.padding = '4px 6px';
+        statsPanel.style.gap = '0px 6px';
+        for (const row of statsPanel.querySelectorAll('.stat-row')) {
+            row.style.fontSize = '9px';
+        }
+    }
     // Unhide the moved children — they were hidden via the parent #hud's
     // display:none, but they have inline style.display set elsewhere too.
     // Force display:'' via tweaks where needed. Above tweaks include flex
