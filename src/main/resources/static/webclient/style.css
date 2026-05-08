@@ -778,15 +778,23 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
     overflow-y: auto;
 }
 .nearby-player {
-    display: flex; align-items: center; gap: 4px;
+    display: flex; align-items: center; gap: 6px;
     padding: 2px 4px; border-radius: 2px; cursor: pointer;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; overflow: hidden;
+    pointer-events: auto;
 }
-.nearby-player:hover { background: #2a2030; color: #c8a86e; }
-.np-icon {
-    display: inline-block; width: 16px; height: 16px;
-    background: #3a2a48; border-radius: 2px; text-align: center;
-    font-size: 10px; line-height: 16px; color: #c8a86e; font-weight: bold;
+.nearby-player:hover { background: #2a2030; }
+.nearby-player canvas.np-icon {
+    width: 24px; height: 24px;
+    background: #1a1218;
+    border: 1px solid #3a2a38;
+    border-radius: 2px;
+    image-rendering: pixelated;
+    flex: 0 0 auto;
+}
+.nearby-player .np-name {
+    overflow: hidden; text-overflow: ellipsis;
+    font-size: 11px; line-height: 1.1;
 }
 
 /* Trade Request Popup — sits inside HUD sidebar below inventory/player list */
@@ -813,17 +821,45 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
 
 /* Player Tooltip */
 #player-tooltip {
-    position: absolute; bottom: 100%; right: 0;
+    position: fixed;
     background: #1a1218ee; border: 1px solid #4a3a58;
-    border-radius: 6px; padding: 10px 14px;
-    min-width: 160px; z-index: 20;
-    margin-bottom: 6px; pointer-events: none;
+    border-radius: 6px; padding: 10px 12px;
+    min-width: 180px; z-index: 10001;
+    pointer-events: none;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.55);
 }
-.tooltip-name { color: #c8a86e; font-weight: bold; font-size: 14px; }
-.tooltip-class { color: #887868; font-size: 11px; margin-bottom: 4px; }
-.tooltip-stat { font-size: 12px; }
+.tooltip-header {
+    display: flex; align-items: baseline; gap: 6px; margin-bottom: 2px;
+}
+.tooltip-name { font-weight: bold; font-size: 14px; }
+.tooltip-role { font-size: 10px; opacity: 0.9; }
+.tooltip-class { color: #887868; font-size: 11px; margin-bottom: 6px; }
+.tooltip-stat { font-size: 12px; line-height: 1.3; }
 .tooltip-hp { color: #e06060; }
 .tooltip-mp { color: #6080e0; }
+/* Equipment strip — mirrors the panel.hud.equipment 4-slot bar layout
+ * from the bottom-center hotbar: a thin recessed bar with 4 inset
+ * cells. Real atlas chrome would need a JS-computed background-size
+ * (sheet scaled to displayScale * naturalSize); the styled version here
+ * matches the visual silhouette and keeps the same 4-slot semantics. */
+.tooltip-equip-strip {
+    margin-top: 8px;
+    background: linear-gradient(#241820, #1a1218);
+    border: 1px solid #3a2a38;
+    border-radius: 4px;
+    padding: 4px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+}
+.tooltip-equip-cell {
+    width: 36px; height: 36px;
+    background-color: #0e0a0c;
+    border: 1px solid #3a2a38;
+    border-radius: 2px;
+    image-rendering: pixelated;
+}
+.tooltip-equip-empty { opacity: 0.4; }
 /* Equipment row — 4 slots in a tidy strip under the HP/MP rows. Empty
  * slots render as bordered placeholders so the layout doesn't shift if
  * a player isn't fully geared. */

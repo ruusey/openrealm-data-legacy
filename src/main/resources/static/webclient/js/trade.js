@@ -1,5 +1,6 @@
 // Trade system and nearby players UI module
 import { PacketWriters, PacketId } from './codec.js';
+import { GameRenderer } from './renderer.js';
 
 // Track trade-related UI state
 let tradeRequestFrom = null; // Name of player who sent us a trade request
@@ -105,81 +106,136 @@ export function updateNearbyPlayers(game, network, renderer, addChatMessage) {
         return;
     }
 
-    container.innerHTML = '';
+    // Diff against existing entries by player id so we don't blow away
+    // <canvas> sprites every 500ms (they need _drawClassIconWithDye to
+    // re-fire and that's expensive + flickers). Map keyed by playerId.
+    const existing = new Map();
+    for (const child of Array.from(container.children)) {
+        if (child.dataset && child.dataset.pid) existing.set(child.dataset.pid, child);
+    }
+    const seen = new Set();
+
+    container.innerHTML = ''; // re-append in correct order below
     for (const p of nearby) {
-        const cls = CLASS_NAMES[p.classId || 0] || '?';
-        const name = (p.name || cls).substring(0, 12);
-        const entry = document.createElement('div');
-        entry.className = 'nearby-player';
-        entry.innerHTML = `<span class="np-icon">${cls.charAt(0)}</span> ${escHtml(name)}`;
+        const pid = String(p.id != null ? p.id : p.shortId);
+        seen.add(pid);
+        let entry = existing.get(pid);
+        if (!entry) {
+            entry = document.createElement('div');
+            entry.className = 'nearby-player';
+            entry.dataset.pid = pid;
 
-        // Hover: show player tooltip
-        entry.addEventListener('mouseenter', () => showPlayerTooltip(p, game, renderer));
-        entry.addEventListener('mouseleave', hidePlayerTooltip);
+            const cnv = document.createElement('canvas');
+            cnv.className = 'np-icon';
+            cnv.width = 32;
+            cnv.height = 32;
+            entry.appendChild(cnv);
 
-        // Click: show context menu (trade/tp)
-        entry.addEventListener('click', (e) => {
-            e.stopPropagation();
-            showPlayerContextMenu(e, p, game, network, addChatMessage);
-        });
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'np-name';
+            entry.appendChild(nameSpan);
 
+            entry.addEventListener('mouseenter', () => showPlayerTooltip(p, game, renderer, entry));
+            entry.addEventListener('mouseleave', hidePlayerTooltip);
+            entry.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPlayerContextMenu(e, p, game, network, addChatMessage);
+            });
+        }
+
+        // Always refresh sprite + name color (class/dye/role can change live).
+        const cnv = entry.querySelector('.np-icon');
+        const nameSpan = entry.querySelector('.np-name');
+        if (cnv && typeof window.drawClassIcon === 'function') {
+            const classId = p.classId || 0;
+            const dyeId = p.dyeId || 0;
+            const key = classId + ':' + dyeId;
+            if (cnv.dataset.lastKey !== key) {
+                cnv.dataset.lastKey = key;
+                window.drawClassIcon(cnv, classId, dyeId);
+            }
+        }
+        if (nameSpan) {
+            const name = (p.name || CLASS_NAMES[p.classId || 0] || '?').substring(0, 14);
+            nameSpan.textContent = name;
+            nameSpan.style.color = GameRenderer.getNameColorCSS(p.chatRole);
+            // Bold for elevated roles so the colored name reads as a badge.
+            nameSpan.style.fontWeight = (p.chatRole === 'sysadmin' || p.chatRole === 'admin')
+                ? '700' : '600';
+        }
         container.appendChild(entry);
     }
 }
 
 // --- Player Tooltip (on hover) ---
-function showPlayerTooltip(player, game, renderer) {
+function showPlayerTooltip(player, game, renderer, anchorEl) {
     hidePlayerTooltip();
     const tip = document.createElement('div');
     tip.id = 'player-tooltip';
 
     const cls = CLASS_NAMES[player.classId || 0] || 'Unknown';
-    const hp = player.health || '?';
-    const maxHp = player.maxHealth || '?';
-    const mp = player.stats?.mp || '?';
+    const hp = player.health != null ? player.health : '?';
+    const maxHp = player.maxHealth || player.stats?.hp || '?';
+    const mp = player.mana != null ? player.mana : (player.stats?.mp || '?');
     const maxMp = player.maxMana || player.stats?.mp || '?';
-
-    // Equipment row — slots 0..3 of the player's inventory. Server's
-    // UpdatePacket.fromPlayerWithoutInventory now carries the 4 equip
-    // slots even for nearby-player broadcasts so we have data to show
-    // here. Each slot renders the item sprite if itemDefs has it,
-    // otherwise an empty bordered tile so the layout stays stable.
-    let equipHtml = '';
-    if (Array.isArray(player.inventory) && player.inventory.length > 0) {
-        const cells = [];
-        for (let i = 0; i < 4; i++) {
-            const it = player.inventory[i];
-            if (it && it.itemId >= 0) {
-                const def = game.itemDefs ? game.itemDefs[it.itemId] : null;
-                const name = (def && def.name) || '#' + it.itemId;
-                let cell = '<div class="tooltip-equip-slot" title="' + escHtml(name) + '">';
-                if (def && def.sprite) {
-                    // Inline a sprite-clipped div using the same sheet/cell
-                    // coords the inventory icons use.
-                    cell += '<div class="tooltip-equip-icon" '
-                          + 'style="background-image:url(/game-data/' + def.sprite.spriteKey + ');'
-                          + 'background-position:-' + (def.sprite.col * 16) + 'px -' + (def.sprite.row * 16) + 'px;'
-                          + 'background-size:auto;"></div>';
-                } else {
-                    cell += '<span class="tooltip-equip-id">#' + it.itemId + '</span>';
-                }
-                cell += '</div>';
-                cells.push(cell);
-            } else {
-                cells.push('<div class="tooltip-equip-slot tooltip-equip-empty"></div>');
-            }
+    // Level: derive from broadcast experience. UpdatePacket carries
+    // experience for every player so this is correct for nearby players,
+    // not just self.
+    let level = '?';
+    try {
+        if (player.experience != null && typeof game.getPlayerLevel === 'function') {
+            level = game.getPlayerLevel(player.experience);
         }
-        equipHtml = '<div class="tooltip-equip-row">' + cells.join('') + '</div>';
+    } catch (e) { /* leave as ? */ }
+
+    const nameColor = GameRenderer.getNameColorCSS(player.chatRole);
+    const roleBadge = player.chatRole && player.chatRole !== ''
+        ? `<span class="tooltip-role" style="color:${nameColor}">[${escHtml(player.chatRole)}]</span>`
+        : '';
+
+    // 4-slot equipment strip wrapped in panel.hud.equipment chrome (the
+    // small horizontal 4-slot bar in the atlas). The chrome is mounted
+    // by ui-widgets._mountEquipPanelInTooltip so the same sprite art
+    // matches the bottom-center hotbar visually.
+    let equipCellsHtml = '';
+    for (let i = 0; i < 4; i++) {
+        const it = (Array.isArray(player.inventory) && player.inventory[i]) || null;
+        if (it && it.itemId >= 0) {
+            const url = (typeof window.getItemSpriteUrl === 'function')
+                ? window.getItemSpriteUrl(it) : null;
+            const def = game.itemData ? game.itemData[it.itemId] : null;
+            const name = (def && def.name) || '#' + it.itemId;
+            const bg = url ? `background-image:url("${url}");background-size:contain;background-repeat:no-repeat;background-position:center;` : '';
+            equipCellsHtml += `<div class="tooltip-equip-cell" title="${escHtml(name)}" style="${bg}"></div>`;
+        } else {
+            equipCellsHtml += `<div class="tooltip-equip-cell tooltip-equip-empty"></div>`;
+        }
     }
 
     tip.innerHTML = `
-        <div class="tooltip-name">${escHtml(player.name || cls)}</div>
-        <div class="tooltip-class">${cls}</div>
+        <div class="tooltip-header">
+          <div class="tooltip-name" style="color:${nameColor}">${escHtml(player.name || cls)}</div>
+          ${roleBadge}
+        </div>
+        <div class="tooltip-class">Lv ${level} ${cls}</div>
         <div class="tooltip-stat tooltip-hp">HP: ${hp}/${maxHp}</div>
         <div class="tooltip-stat tooltip-mp">MP: ${mp}/${maxMp}</div>
-        ${equipHtml}
+        <div class="tooltip-equip-strip">${equipCellsHtml}</div>
     `;
     document.getElementById('hud').appendChild(tip);
+
+    // Position next to the entry rather than relative to the panel — the
+    // nearby panel itself is now a sprite chrome with `pointer-events:none`
+    // and the legacy `right:0; bottom:100%` rule placed the tooltip off the
+    // top-left of the screen.
+    if (anchorEl) {
+        const r = anchorEl.getBoundingClientRect();
+        tip.style.position = 'fixed';
+        tip.style.left = (r.right + 8) + 'px';
+        tip.style.top = r.top + 'px';
+        tip.style.right = 'auto';
+        tip.style.bottom = 'auto';
+    }
 }
 
 function hidePlayerTooltip() {

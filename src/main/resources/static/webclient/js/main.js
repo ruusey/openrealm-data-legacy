@@ -1979,6 +1979,7 @@ function setupNetworkHandlers() {
     // these on click/right-click/drag/hover. Same code path the legacy
     // #inv-slots / #equip-slots use; only the slot DOM differs.
     window.__game = game; // ui-widgets.js reads inventory from here
+    window.drawClassIcon = drawClassIcon; // trade.js nearby-list class sprites
     window.onSlotClick = onSlotClick;
     window.onSlotRightClick = onSlotRightClick;
     window.startDrag = startDrag;

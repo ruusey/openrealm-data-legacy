@@ -1663,11 +1663,13 @@ export class GameState {
         return this._parsedExpMap;
     }
 
-    // Matches Java ExperienceModel.getLevel()
-    getPlayerLevel() {
+    // Matches Java ExperienceModel.getLevel(). Defaults to local player's
+    // experience but can resolve any player by passing their exp value
+    // (used by the nearby-players hover tooltip).
+    getPlayerLevel(expOverride) {
         const map = this._getParsedExpMap();
         if (!map) return 1;
-        const exp = Number(this.experience);
+        const exp = Number(expOverride != null ? expOverride : this.experience);
         if (exp > this._maxExperience) return this._maxExpLevel + 1; // Level 20 (fame mode)
         let level = 1;
         for (const [lvl, range] of Object.entries(map)) {
