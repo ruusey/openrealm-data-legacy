@@ -17,12 +17,17 @@ let _uaSheetImg = null;       // HTMLImageElement of the current sheet
 let _uaZoom = 2;
 let _uaSnap = 28;
 let _uaShowLabels = true;
+let _uaShowGrids = true;
 let _uaSelectedId = null;     // id of the selected component, or null
 let _uaSearch = '';
 let _uaDrag = null;           // { x0, y0, x1, y1 } in sheet pixels while drawing
 let _uaMoving = null;         // { startX, startY, origX, origY } when dragging an existing rect
 let _uaResizing = null;       // { handle, startX, startY, orig: {x,y,w,h} }
 let _uaInited = false;
+// When true, the next mousedown ignores hit-testing and starts a new rect
+// even if it lands inside an existing component. Set by the "+ New (drag)"
+// button (one-shot) or held continuously while Alt is pressed.
+let _uaForceDraw = false;
 
 // Common component-id suggestions for the new-component prompt's datalist.
 const _UA_SUGGESTIONS = [
@@ -121,12 +126,17 @@ function _uaDrawOverlay() {
   ctx.imageSmoothingEnabled = false;
 
   for (const c of uiAtlasData.components) {
+    // Hide components flagged as grids (id ends in .grid OR has cols/rows)
+    // when the grid-visibility toggle is off — keeps the view clean while
+    // working on panel chrome.
+    const isGrid = (c.id && c.id.endsWith('.grid')) || (c.cols && c.rows);
+    if (isGrid && !_uaShowGrids) continue;
     const isSel = c.id === _uaSelectedId;
     const x = c.x * _uaZoom, y = c.y * _uaZoom;
     const w = c.w * _uaZoom, h = c.h * _uaZoom;
     ctx.lineWidth = isSel ? 2 : 1;
-    ctx.strokeStyle = isSel ? '#ffe066' : 'rgba(120,200,255,0.85)';
-    ctx.fillStyle = isSel ? 'rgba(255,224,102,0.10)' : 'rgba(120,200,255,0.06)';
+    ctx.strokeStyle = isSel ? '#ffe066' : '#7cf';
+    ctx.fillStyle = isSel ? 'rgba(255,224,102,0.18)' : 'rgba(120,200,255,0.14)';
     ctx.fillRect(x, y, w, h);
     ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
     if (_uaShowLabels) {
@@ -137,6 +147,26 @@ function _uaDrawOverlay() {
       ctx.fillRect(x, Math.max(0, y - 12), tw + 6, 12);
       ctx.fillStyle = isSel ? '#ffe066' : '#7cf';
       ctx.fillText(text, x + 3, Math.max(9, y - 3));
+    }
+    // Grid sub-cells — when a component declares cols/rows/cellW/cellH,
+    // overlay each individual slot rect so the user can verify the math
+    // visually. Cells are derived from the component's origin; we don't
+    // create per-cell components in the data.
+    if (c.cols && c.rows && c.cellW && c.cellH) {
+      const sp = c.spacing || 0;
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#ffaa00';
+      ctx.fillStyle = 'rgba(255,170,0,0.18)';
+      for (let r = 0; r < c.rows; r++) {
+        for (let col = 0; col < c.cols; col++) {
+          const cx = (c.x + col * (c.cellW + sp)) * _uaZoom;
+          const cy = (c.y + r   * (c.cellH + sp)) * _uaZoom;
+          const cw = c.cellW * _uaZoom;
+          const ch = c.cellH * _uaZoom;
+          ctx.fillRect(cx, cy, cw, ch);
+          ctx.strokeRect(cx + 0.5, cy + 0.5, cw - 1, ch - 1);
+        }
+      }
     }
     // Resize handles on the selected component
     if (isSel) {
@@ -306,7 +336,12 @@ function _uaBindCanvasEvents() {
   inp.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
     const { x, y } = _uaCanvasToSheet(e);
-    const hit = _uaHitTest(x, y);
+    // Shift- or Alt-drag (or one-shot from "+ New" button) forces draw-new
+    // even when clicking inside an existing rect — needed for nested
+    // children (e.g. drawing the inventory grid INSIDE panel.hud.main).
+    const force = _uaForceDraw || e.shiftKey || e.altKey;
+    _uaForceDraw = false; // consume the one-shot flag
+    const hit = force ? null : _uaHitTest(x, y);
     if (hit) {
       _uaSelect(hit.id);
       const c = uiAtlasData.components.find(o => o.id === hit.id);
@@ -357,8 +392,10 @@ function _uaBindCanvasEvents() {
         _uaDrawOverlay();
       }
     } else {
-      // Hover cursor
-      const hit = _uaHitTest(x, y);
+      // Hover cursor — Shift or Alt held shows crosshair so the user
+      // knows the next drag will create a new rect even over existing ones.
+      const force = _uaForceDraw || e.shiftKey || e.altKey;
+      const hit = force ? null : _uaHitTest(x, y);
       if (hit) {
         if (hit.handle === 'nw' || hit.handle === 'se') inp.style.cursor = 'nwse-resize';
         else if (hit.handle === 'ne' || hit.handle === 'sw') inp.style.cursor = 'nesw-resize';
@@ -459,6 +496,13 @@ function _uaBindControls() {
     _uaShowLabels = !!e.target.checked;
     _uaDrawOverlay();
   });
+  const showGridsEl = document.getElementById('uaShowGrids');
+  if (showGridsEl) {
+    showGridsEl.addEventListener('change', (e) => {
+      _uaShowGrids = !!e.target.checked;
+      _uaDrawOverlay();
+    });
+  }
   document.getElementById('uaCompSearch').addEventListener('input', (e) => {
     _uaSearch = e.target.value;
     _uaRenderList();
@@ -476,7 +520,14 @@ function _uaBindControls() {
     }
   });
   document.getElementById('uaAddBtn').addEventListener('click', () => {
-    alert('Click-drag on the sheet to define a new component rectangle.');
+    _uaForceDraw = true;
+    const s = document.getElementById('uaStatus');
+    if (s) {
+      const prev = s.textContent;
+      s.textContent = 'Draw-new armed — your next drag will create a new rect.';
+      s.style.color = '#9f9';
+      setTimeout(() => { _uaUpdateStatus(); }, 2500);
+    }
   });
   document.getElementById('uaDeleteBtn').addEventListener('click', () => {
     if (!_uaSelectedId) return;
@@ -521,17 +572,29 @@ function _uaBindControls() {
     const f = e.target.files[0];
     if (!f) return;
     const r = new FileReader();
-    r.onload = () => {
+    r.onload = async () => {
       try {
         const obj = JSON.parse(r.result);
         if (!Array.isArray(obj.components)) throw new Error('missing components[]');
         uiAtlasData = obj;
-        if (uiAtlasData.sheet) document.getElementById('uaSheetPath').value = uiAtlasData.sheet;
+        if (uiAtlasData.sheet) {
+          document.getElementById('uaSheetPath').value = uiAtlasData.sheet;
+          // Reload the sheet image in case the import points at a different
+          // file — also forces canvas resize so the overlay matches.
+          try { await _uaLoadSheet(uiAtlasData.sheet); } catch (_) { /* keep current sheet */ }
+        }
         _uaSelectedId = null;
         _uaMarkDirty();
+        _uaDrawSheet();   // resize canvases
         _uaRenderList();
         _uaRenderDetail();
-        _uaDrawOverlay();
+        _uaDrawOverlay(); // draw all imported rects + grid cells
+        const s = document.getElementById('uaStatus');
+        if (s) {
+          s.textContent = 'Imported ' + uiAtlasData.components.length + ' component(s).';
+          s.style.color = '#9f9';
+          setTimeout(_uaUpdateStatus, 2500);
+        }
       } catch (err) {
         alert('Import failed: ' + err.message);
       }

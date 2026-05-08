@@ -15,6 +15,12 @@ import { initTradeUI, updateNearbyPlayers } from './trade.js';
 import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js';
 import { Minimap } from './minimap.js';
 import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js';
+import { initUiAtlas } from './ui-atlas.js';
+
+// Boot the UI atlas loader as soon as the module evaluates. Fire-and-forget;
+// HUD widgets (mounted after startGame()) await initUiAtlas internally if
+// the load hasn't completed yet, but in practice it finishes during login.
+initUiAtlas().catch(e => console.warn('[ui-atlas] preload failed', e));
 
 // --- App State ---
 const api = new ApiClient();

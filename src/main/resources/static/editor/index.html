@@ -38,6 +38,7 @@
       <button class="tab" data-tab="portals">Portals</button>
       <button class="tab" data-tab="setpieces">SetPieces</button>
       <button class="tab" data-tab="realmevents">Events</button>
+      <button class="tab" data-tab="uiatlas">UI Atlas</button>
     </div>
     <div class="toolbar">
       <label>Sheet:
@@ -861,6 +862,86 @@
       </div>
     </div>
 
+  <!-- UI Atlas Tab — sprite-atlas annotator for the HUD redesign. Self-contained:
+       its own canvas (so the shared sheet panel on the left is hidden when this
+       tab is active). See ui-atlas.js. -->
+  <div class="panel" id="uiatlasTab" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+    <div style="display:flex;gap:10px;align-items:center;padding:8px 10px;background:#221820;border-bottom:1px solid #3a2a38;flex-wrap:wrap">
+      <h2 style="margin:0;font-size:14px">UI Atlas</h2>
+      <label style="font-size:11px;color:#aaa">Sheet:
+        <input type="text" id="uaSheetPath" value="Open_Realm_User_Interface_V1.png" style="width:280px;font-size:11px">
+      </label>
+      <button id="uaReloadBtn" class="btn-pick" style="padding:3px 10px">Reload Sheet</button>
+      <label style="font-size:11px;color:#aaa">Zoom:
+        <input type="number" id="uaZoom" min="1" max="8" step="1" value="2" style="width:50px;font-size:11px">x
+      </label>
+      <label style="font-size:11px;color:#aaa">Snap:
+        <select id="uaSnap" style="font-size:11px">
+          <option value="1">1px (none)</option>
+          <option value="4">4px</option>
+          <option value="8">8px</option>
+          <option value="28" selected>28px (slot stride)</option>
+        </select>
+      </label>
+      <label style="font-size:11px;color:#aaa;display:flex;align-items:center;gap:4px">
+        <input type="checkbox" id="uaShowLabels" checked> Labels
+      </label>
+      <label style="font-size:11px;color:#aaa;display:flex;align-items:center;gap:4px">
+        <input type="checkbox" id="uaShowGrids" checked> Grids
+      </label>
+      <span id="uaStatus" style="font-size:11px;color:#888;margin-left:auto"></span>
+    </div>
+
+    <div style="display:flex;flex:1;overflow:hidden">
+      <div id="uaCanvasWrap" style="flex:1;overflow:auto;background:#0a0a12;position:relative">
+        <div id="uaCanvasInner" style="position:relative;display:inline-block">
+          <canvas id="uaSheetCanvas" style="display:block;image-rendering:pixelated"></canvas>
+          <canvas id="uaOverlayCanvas" style="position:absolute;left:0;top:0;pointer-events:none"></canvas>
+          <canvas id="uaInputCanvas" style="position:absolute;left:0;top:0;cursor:crosshair"></canvas>
+        </div>
+      </div>
+
+      <div style="width:340px;border-left:1px solid #3a2a38;display:flex;flex-direction:column;background:#1a1218">
+        <div style="padding:8px 10px;border-bottom:1px solid #3a2a38;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <strong style="font-size:12px;color:#c8a86e">Components (<span id="uaCompCount">0</span>)</strong>
+          <input type="text" id="uaCompSearch" placeholder="Filter…" style="flex:1;min-width:80px;padding:3px 6px;background:#0e0c12;border:1px solid #3a2a38;color:#e0d8c8;font-size:11px">
+        </div>
+        <div id="uaCompList" style="flex:1;overflow-y:auto"></div>
+
+        <div id="uaCompDetail" style="border-top:1px solid #3a2a38;padding:8px 10px;display:none">
+          <h4 style="margin:0 0 6px 0;font-size:12px;color:#c8a86e">Selected</h4>
+          <label style="display:block;font-size:11px;margin-bottom:4px">ID:
+            <input type="text" id="uaDetailId" style="width:100%;padding:3px 6px;background:#0e0c12;border:1px solid #3a2a38;color:#e0d8c8;font-size:11px">
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px">
+            <label style="font-size:11px">x: <input type="number" id="uaDetailX" style="width:100%;font-size:11px"></label>
+            <label style="font-size:11px">y: <input type="number" id="uaDetailY" style="width:100%;font-size:11px"></label>
+            <label style="font-size:11px">w: <input type="number" id="uaDetailW" min="1" style="width:100%;font-size:11px"></label>
+            <label style="font-size:11px">h: <input type="number" id="uaDetailH" min="1" style="width:100%;font-size:11px"></label>
+          </div>
+          <label style="display:block;font-size:11px;margin-bottom:6px">Content inset:
+            <input type="number" id="uaDetailInset" min="0" placeholder="(default)" style="width:60px;font-size:11px">
+            <small style="color:#888">px</small>
+          </label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button id="uaDuplicateBtn" class="btn-pick" style="padding:3px 10px;font-size:11px">Duplicate</button>
+            <button id="uaDeleteBtn" class="btn-delete" style="padding:3px 10px;font-size:11px">Delete</button>
+          </div>
+          <div style="margin-top:6px;padding-top:6px;border-top:1px solid #2a2030;font-size:10px;color:#777">
+            Arrows: nudge 1px · Shift+Arrows: nudge by snap
+          </div>
+        </div>
+
+        <div style="border-top:1px solid #3a2a38;padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap">
+          <button id="uaAddBtn" class="btn-add" style="padding:3px 10px;font-size:11px">+ New (drag)</button>
+          <button id="uaExportBtn" class="btn-pick" style="padding:3px 10px;font-size:11px" title="Download ui-components.json">Export JSON</button>
+          <button id="uaImportBtn" class="btn-pick" style="padding:3px 10px;font-size:11px" title="Load JSON from file">Import JSON</button>
+          <input type="file" id="uaImportFile" accept="application/json" style="display:none">
+        </div>
+      </div>
+    </div>
+  </div>
+
   </div> <!-- .main -->
 </div> <!-- #app -->
 
@@ -1023,5 +1104,6 @@
   </div>
 </div>
 <script src="editor.js"></script>
+<script src="ui-atlas.js"></script>
 </body>
 </html>

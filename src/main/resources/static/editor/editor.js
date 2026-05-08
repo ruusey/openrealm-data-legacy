@@ -225,6 +225,11 @@ async function init() {
 
   // Tile interaction: free-form string but suggest known values via datalist.
   attachInteractionDatalist();
+
+  // UI Atlas — bind once, then load asynchronously. Failure is non-fatal.
+  if (typeof initUiAtlas === 'function') {
+    try { initUiAtlas(); } catch (e) { console.warn('UI Atlas init failed:', e); }
+  }
   // Realm-event zones: free-form CSV but suggest known values via datalist.
   attachZoneDatalist();
 }
@@ -5299,6 +5304,15 @@ function switchTab(tab) {
   if (tab === 'lootcontainers') renderLcList();
   if (tab === 'setpieces') renderSetPieceList();
   if (tab === 'realmevents') renderRealmEventList();
+
+  // UI Atlas owns its own canvas in the right-hand panel; hide the shared
+  // sheet panel + resize handle when active so it can use the full width.
+  document.getElementById('uiatlasTab').style.display = tab === 'uiatlas' ? 'flex' : 'none';
+  const _shared = document.querySelector('.sheet-panel');
+  const _handle = document.getElementById('resizeHandle');
+  if (_shared) _shared.style.display = tab === 'uiatlas' ? 'none' : '';
+  if (_handle) _handle.style.display = tab === 'uiatlas' ? 'none' : '';
+  if (tab === 'uiatlas' && typeof uiAtlasOnShow === 'function') uiAtlasOnShow();
 }
 
 // ========== SAVE ==========
@@ -5332,6 +5346,7 @@ function markDirty(which) {
   if (dirtyLootContainers) parts.push('loot bags');
   if (dirtySetPieces) parts.push('set pieces');
   if (dirtyRealmEvents) parts.push('realm events');
+  if (typeof dirtyUiAtlas !== 'undefined' && dirtyUiAtlas) parts.push('ui atlas');
   saveStatus.textContent = `(unsaved: ${parts.join(', ')})`;
   saveStatus.style.color = '#fa0';
 }
@@ -5373,6 +5388,7 @@ async function saveAll() {
     { dirty: () => dirtyLootContainers, clear: () => { dirtyLootContainers = false; }, endpoint: '/gamedata/file/loot-containers.json', filename: 'loot-containers.json', data: lootContainers, indent: '\t', label: 'loot bags' },
     { dirty: () => dirtySetPieces,   clear: () => { dirtySetPieces = false; },   endpoint: '/gamedata/setpieces',   filename: 'setpieces.json',    data: setpieces,   indent: '\t',  label: 'set pieces' },
     { dirty: () => dirtyRealmEvents, clear: () => { dirtyRealmEvents = false; }, endpoint: '/gamedata/realm-events', filename: 'realm-events.json', data: realmEvents, indent: '\t',  label: 'realm events' },
+    { dirty: () => (typeof dirtyUiAtlas !== 'undefined' && dirtyUiAtlas), clear: () => { if (typeof dirtyUiAtlas !== 'undefined') dirtyUiAtlas = false; }, endpoint: '/gamedata/file/ui-components.json', filename: 'ui-components.json', data: (typeof uiAtlasData !== 'undefined' ? uiAtlasData : null), indent: 2, label: 'ui atlas' },
   ];
 
   try {

@@ -67,7 +67,7 @@ public class GameDataController {
 				"enemies.json", "maps.json", "loot-groups.json", "loot-tables.json",
 				"loot-containers.json", "animations.json", "portals.json", "setpieces.json",
 				"realm-events.json", "character-class-masks.json", "character-classes.json",
-				"dungeon-graph.json", "dye-assets.json", "exp-levels.json"
+				"dungeon-graph.json", "dye-assets.json", "exp-levels.json", "ui-components.json"
 			}) {
 				map.put(f, fileService.getMtime(f));
 			}
