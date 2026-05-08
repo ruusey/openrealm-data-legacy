@@ -52,7 +52,8 @@ export async function mountSpriteHud() {
     _mountPanel('hotbar',  'panel.hud.equipment',   { centerX: 0,  bottom: 16 });
     _mountPanel('hpPot',   'panel.hud.potion',      { bottom: 16 });
     _mountPanel('mpPot',   'panel.hud.potion',      { bottom: 16 });
-    _mountPanel('chat',    'panel.container.small', { left: 16, bottom: 16 });
+    _mountPanel('chat',    'panel.container.large', { left: 16, bottom: 16 });
+    _mountPanel('nearby',  'panel.container.small', { left: 16, bottom: 0 });   // resolved post-mount: chat.top - 8
 
     _bindMainPanelChildren();
     _bindHotbarSlots();
@@ -159,6 +160,15 @@ function _resolveDependentPositions() {
         if (el.style.display !== 'none') {
             cursorTop = parseFloat(el.style.top) + el.getBoundingClientRect().height;
         }
+    }
+
+    // Position the nearby panel directly above the chat panel.
+    const chat = _panelEls.chat, nearby = _panelEls.nearby;
+    if (chat && nearby) {
+        const cr = chat.getBoundingClientRect();
+        const nr = nearby.getBoundingClientRect();
+        nearby.style.top    = (cr.top - 8 - nr.height) + 'px';
+        nearby.style.bottom = '';
     }
 
     const hot = _panelEls.hotbar, hp = _panelEls.hpPot, mp = _panelEls.mpPot;
@@ -343,10 +353,11 @@ function _reparentLegacyChildren() {
         { srcId: 'stats-panel',       panelRef: 'statsBot',
           tweaks: { position: 'absolute', top: '8px', left: '8px', right: '8px',
                     margin: '0', pointerEvents: 'auto', fontSize: '11px' } },
-        { srcId: 'nearby-section',    panelRef: 'statsBot',
-          tweaks: { position: 'absolute', bottom: '8px', left: '8px', right: '8px',
+        { srcId: 'nearby-section',    panelRef: 'nearby',
+          tweaks: { position: 'absolute', top: '8px', bottom: '8px',
+                    left: '8px', right: '8px',
                     margin: '0', pointerEvents: 'auto', fontSize: '11px',
-                    maxHeight: '40px', overflow: 'hidden' } },
+                    overflowY: 'auto', overflowX: 'hidden' } },
         // Potions — center inside the small oval panels, transparent to
         // let the sprite chrome show through.
         { srcId: 'hp-potion-slot',    panelRef: 'hpPot',
