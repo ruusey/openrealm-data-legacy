@@ -405,8 +405,10 @@ function _reparentLegacyChildren() {
                     pointerEvents: 'auto', zIndex: '2' } },
         { srcId: 'chat-messages',     panelRef: 'chat',
           tweaks: { position: 'absolute', left: '8px', right: '8px', top: '8px',
-                    bottom: '32px', overflowY: 'auto', overflowX: 'hidden',
-                    margin: '0', padding: '0', background: 'transparent',
+                    bottom: '36px', height: 'auto',  // legacy CSS forces 140 px; auto lets top/bottom fill
+                    overflowY: 'auto', overflowX: 'hidden',
+                    margin: '0', padding: '4px 6px', background: 'transparent',
+                    border: 'none', borderRadius: '0',
                     pointerEvents: 'auto', fontSize: '11px', color: '#cdb' } },
         { srcId: 'chat-input',        panelRef: 'chat',
           tweaks: { position: 'absolute', left: '8px', right: '8px', bottom: '6px',
