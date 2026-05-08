@@ -1,0 +1,10 @@
+{
+  "sheet": "Open_Realm_User_Interface_V1.png",
+  "displayScale": 2,
+  "iconScale": 2,
+  "contentInset": 4,
+  "components": [
+    { "id": "slot.inventory", "x": 0, "y": 0, "w": 28, "h": 28 }
+  ],
+  "layouts": []
+}

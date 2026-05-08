@@ -20,7 +20,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * In-memory ban list with two-tier escalation (temp → long) plus a
+ * In-memory ban list with two-tier escalation (temp -> long) plus a
  * sysadmin-controlled MANUAL tier. Keyed by client IP.
  *
  * <p>Single node only. If we ever scale out the data service, replace the
@@ -42,7 +42,7 @@ public class IpBanRegistry {
 
     private final Map<String, Deque<Long>> tempBanHistory = new ConcurrentHashMap<>();
 
-    /** Active bans: IP → record (expiry + reason + level). */
+    /** Active bans: IP -> record (expiry + reason + level). */
     private final Map<String, BanRecord> bans = new ConcurrentHashMap<>();
 
     public long remainingBanSeconds(String ip) {
