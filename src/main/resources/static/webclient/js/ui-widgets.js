@@ -414,32 +414,38 @@ function _attachReparentedDom() {
     if (legacyLoot) legacyLoot.style.display = 'none';
 
     // Shrink HP/MP/XP bars to fit inside the small preview chrome (148 px
-    // tall total; the bars share that vertical real-estate with name +
-    // fame/diff badges, so each bar can only be ~14-15 px before things
-    // overflow). Default .bar-container is 26 px.
+    // tall total). Each bar 14 px + 2 px margin = 16 px, three bars = 48 px,
+    // plus 18 px name + 18 px badges + ~10 px top padding = ~94 px content
+    // ≈ 64 % of the 148-px panel. Comfortable margin.
     const hudBars = document.getElementById('hud-bars');
     if (hudBars) {
+        hudBars.style.lineHeight = '14px';
         for (const bc of hudBars.querySelectorAll('.bar-container')) {
             bc.style.height = '14px';
             bc.style.marginBottom = '2px';
             bc.style.borderRadius = '2px';
         }
         for (const txt of hudBars.querySelectorAll('.bar span')) {
-            txt.style.fontSize = '9px';
+            txt.style.fontSize = '10px';
+            txt.style.lineHeight = '14px';
         }
     }
 
     // Stats grid lives inside panel.hud.main's recessed center square (a
     // ~110-px-wide band between the equip ring's left and right columns).
-    // Default 3-col grid + 12 px font overflows; force 2 cols + 9 px.
+    // Default 3-col grid + 12 px font overflows; force 2 cols + 10 px font
+    // with an explicit 12-px line-height so 4 rows clear ~48 px and stay
+    // legible (9 px tipped into hard-to-read territory).
     const statsPanel = document.getElementById('stats-panel');
     if (statsPanel) {
         statsPanel.style.gridTemplateColumns = '1fr 1fr';
-        statsPanel.style.fontSize = '9px';
+        statsPanel.style.fontSize = '10px';
+        statsPanel.style.lineHeight = '12px';
         statsPanel.style.padding = '4px 6px';
-        statsPanel.style.gap = '0px 6px';
+        statsPanel.style.gap = '1px 6px';
         for (const row of statsPanel.querySelectorAll('.stat-row')) {
-            row.style.fontSize = '9px';
+            row.style.fontSize = '10px';
+            row.style.lineHeight = '12px';
         }
     }
     // Unhide the moved children — they were hidden via the parent #hud's

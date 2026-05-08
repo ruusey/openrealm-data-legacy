@@ -1958,6 +1958,10 @@ function setupNetworkHandlers() {
     // Sprite-HUD player viewport — ui-widgets.js's playerView canvas calls
     // this every frame to redraw the local player's class sprite with
     // the current dye applied. Reuses drawClassIcon (idle-front frame).
+    // Static idle-front frame for the HUD preview — drawClassIcon already
+    // uses idle_front (not the live walk/attack frame) so it never mirrors
+    // the in-world animation. We also skip the redraw entirely when class
+    // + dye haven't changed; saves a per-frame canvas blit.
     window.renderHudPlayerSprite = (canvas) => {
         if (!canvas) return;
         const me = game.players?.get?.(game.playerId);
@@ -1965,6 +1969,9 @@ function setupNetworkHandlers() {
             ? me.classId
             : (selectedCharacter?.characterClass ?? 0);
         const dyeId = (game.dyeId != null) ? game.dyeId : (me?.dyeId ?? 0);
+        const key = classId + ':' + dyeId;
+        if (canvas.dataset.lastKey === key) return; // no change — skip redraw
+        canvas.dataset.lastKey = key;
         drawClassIcon(canvas, classId, dyeId);
     };
 
