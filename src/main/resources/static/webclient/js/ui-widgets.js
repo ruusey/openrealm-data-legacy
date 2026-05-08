@@ -41,23 +41,24 @@ export async function mountSpriteHud() {
     const legacyHud = document.getElementById('hud');
     if (legacyHud) legacyHud.style.display = 'none';
 
-    _mountPanel('minimap',   'panel.container.large', { left: 16, top: 16 });
-    // Two stacked stats panels on the right — top holds name + bars,
-    // bottom holds the 8-stat grid + players-nearby. Gives each section
-    // breathing room without cramming everything into one small panel.
-    _mountPanel('statsTop',  'panel.container.small', { right: 16, top: 16 });
-    _mountPanel('statsBot',  'panel.container.small', { right: 16, top: 0 });
-    _mountPanel('main',      'panel.hud.main',        { right: 16, top: 0 });
-    _mountPanel('invExt',    'panel.hud.inv_ext',     { right: 16, top: 0, hidden: true });
-    _mountPanel('hotbar',  'panel.hud.equipment',   { centerX: 0,  bottom: 16 });
-    _mountPanel('hpPot',   'panel.hud.potion',      { bottom: 16 });
-    _mountPanel('mpPot',   'panel.hud.potion',      { bottom: 16 });
+    // Layout (matches the native client + image.png reference):
+    //   LEFT  : preview (player + bars) → nearby → chat (top-down)
+    //   RIGHT : minimap → main inventory → loot ext (top-down)
+    //   BOTTOM-CENTER: hotbar with HP/MP potion ovals
+    _mountPanel('preview', 'panel.container.small', { left: 16, top: 16 });
+    _mountPanel('nearby',  'panel.container.small', { left: 16, top: 0 });    // resolved: preview.bottom + 8
     _mountPanel('chat',    'panel.container.large', { left: 16, bottom: 16 });
-    _mountPanel('nearby',  'panel.container.small', { left: 16, bottom: 0 });   // resolved post-mount: chat.top - 8
+    _mountPanel('minimap', 'panel.container.large', { right: 16, top: 16 });
+    _mountPanel('main',    'panel.hud.main',        { right: 16, top: 0 });   // resolved: minimap.bottom + 8
+    _mountPanel('invExt',  'panel.hud.inv_ext',     { right: 16, top: 0, hidden: true });
+    _mountPanel('hotbar',  'panel.hud.equipment',   { centerX: 0,  bottom: 16 });
+    _mountPanel('hpPot',   'panel.hud.potion',      { bottom: 16 });          // x resolved from hotbar
+    _mountPanel('mpPot',   'panel.hud.potion',      { bottom: 16 });
 
     _bindMainPanelChildren();
     _bindHotbarSlots();
     _bindLootExtSlots();
+    _bindPreviewPanelChildren();
     _attachReparentedDom();
 
     requestAnimationFrame(() => {
@@ -138,11 +139,15 @@ function _mountPanel(ref, componentId, anchor) {
 }
 
 function _resolveDependentPositions() {
+    // Right column: minimap (anchor at top:16) → main → invExt.
+    // Left column: preview (top:16) → nearby (below preview).
+    // (Chat is bottom-anchored; doesn't need stack resolution.)
     const stack = [
-        { ref: 'statsTop', startTop: 16 },
-        { ref: 'statsBot', below: 'statsTop' },
-        { ref: 'main',     below: 'statsBot' },
-        { ref: 'invExt',   below: 'main' },
+        { ref: 'preview', startTop: 16 },
+        { ref: 'nearby',  below: 'preview' },
+        { ref: 'minimap', startTop: 16 },
+        { ref: 'main',    below: 'minimap' },
+        { ref: 'invExt',  below: 'main' },
     ];
     let cursorTop = 16;
     for (const item of stack) {
@@ -162,14 +167,8 @@ function _resolveDependentPositions() {
         }
     }
 
-    // Position the nearby panel directly above the chat panel.
-    const chat = _panelEls.chat, nearby = _panelEls.nearby;
-    if (chat && nearby) {
-        const cr = chat.getBoundingClientRect();
-        const nr = nearby.getBoundingClientRect();
-        nearby.style.top    = (cr.top - 8 - nr.height) + 'px';
-        nearby.style.bottom = '';
-    }
+    // Nearby panel is now in the LEFT stack (resolved above) — no extra
+    // bottom-up positioning needed.
 
     const hot = _panelEls.hotbar, hp = _panelEls.hpPot, mp = _panelEls.mpPot;
     if (hot && hp && mp) {
@@ -199,6 +198,30 @@ function _logPanelPositions() {
 }
 
 // -------------------------------------------------------------------
+// LEFT preview panel — player sprite + name + bars
+// -------------------------------------------------------------------
+
+function _bindPreviewPanelChildren() {
+    const root = _panelEls.preview;
+    if (!root) return;
+    // Player class-sprite canvas hugs the left edge of the preview chrome.
+    const cnv = document.createElement('canvas');
+    cnv.id = 'ui-atlas-player-canvas';
+    cnv.width  = 64;
+    cnv.height = 64;
+    Object.assign(cnv.style, {
+        position: 'absolute',
+        left: '12px', top: '50%',
+        width: '64px', height: '64px',
+        transform: 'translateY(-50%)',
+        imageRendering: 'pixelated',
+        pointerEvents: 'none',
+    });
+    root.appendChild(cnv);
+    _startPlayerSpriteLoop(cnv);
+}
+
+// -------------------------------------------------------------------
 // panel.hud.main children
 // -------------------------------------------------------------------
 
@@ -208,28 +231,11 @@ function _bindMainPanelChildren() {
     if (!root || !panel) return;
     const s = getDisplayScale();
 
-    const playerView = componentOf('panel.hud.main.player');
-    if (playerView) {
-        const v = document.createElement('div');
-        v.className = 'ui-atlas-playerview';
-        Object.assign(v.style, _localPosStyle(panel, playerView, s));
-        v.style.position = 'absolute';
-        v.style.display = 'flex';
-        v.style.alignItems = 'center';
-        v.style.justifyContent = 'center';
-        // Live class-sprite canvas — scaled down to 70% of the viewport so
-        // the panel art has breathing room around the character.
-        const cnv = document.createElement('canvas');
-        cnv.id = 'ui-atlas-player-canvas';
-        cnv.width  = playerView.w * s;
-        cnv.height = playerView.h * s;
-        cnv.style.width  = '70%';
-        cnv.style.height = '70%';
-        cnv.style.imageRendering = 'pixelated';
-        v.appendChild(cnv);
-        root.appendChild(v);
-        _startPlayerSpriteLoop(cnv);
-    }
+    // panel.hud.main.player is the recessed dark square in the center —
+    // we DO NOT render the player sprite here (that lives in the LEFT
+    // preview panel now). Instead the stats grid + name/level get
+    // re-parented INTO this rect, so the dark square doubles as the
+    // stats display area. See _attachReparentedDom.
 
     for (let i = 0; i < 4; i++) {
         const eq = componentOf('panel.hud.main.equip.' + i);
@@ -337,22 +343,23 @@ function _reparentLegacyChildren() {
           tweaks: { position: 'absolute', left: '16px', top: '16px',
                     right: '16px', bottom: '16px', width: 'auto', height: 'auto',
                     margin: '0', pointerEvents: 'auto' } },
-        // Top stats panel — name + difficulty/fame badges + HP/MP/XP bars.
-        { srcId: 'player-identity',   panelRef: 'statsTop',
-          tweaks: { position: 'absolute', top: '8px', left: '8px', right: '8px',
+        // LEFT preview panel — name above bars, both right of the player
+        // class-sprite canvas (mounted in _bindPreviewPanelChildren).
+        { srcId: 'player-identity',   panelRef: 'preview',
+          tweaks: { position: 'absolute', top: '8px', left: '88px', right: '8px',
                     margin: '0', borderBottom: 'none', padding: '0',
                     pointerEvents: 'auto', fontSize: '12px' } },
-        { srcId: 'hud-badges',        panelRef: 'statsTop',
-          tweaks: { position: 'absolute', top: '28px', left: '8px', right: '8px',
-                    margin: '0', pointerEvents: 'auto', fontSize: '11px' } },
-        { srcId: 'hud-bars',          panelRef: 'statsTop',
-          tweaks: { position: 'absolute', top: '50px', left: '8px', right: '8px',
+        { srcId: 'hud-badges',        panelRef: 'preview',
+          tweaks: { position: 'absolute', top: '26px', left: '88px', right: '8px',
+                    margin: '0', pointerEvents: 'auto', fontSize: '10px' } },
+        { srcId: 'hud-bars',          panelRef: 'preview',
+          tweaks: { position: 'absolute', top: '46px', left: '88px', right: '8px',
                     margin: '0', pointerEvents: 'auto' } },
-        // Bottom stats panel — 8-stat grid + players-nearby list, with more
-        // room since the bars moved out.
-        { srcId: 'stats-panel',       panelRef: 'statsBot',
-          tweaks: { position: 'absolute', top: '8px', left: '8px', right: '8px',
-                    margin: '0', pointerEvents: 'auto', fontSize: '11px' } },
+        // 8-stat grid lands inside the recessed dark square in panel.hud.main
+        // (the rect that previously held the player sprite). Mirrors native.
+        { srcId: 'stats-panel',       panelRef: 'main',
+          tweaks: { position: 'absolute', top: '24px', left: '64px', right: '64px',
+                    margin: '0', pointerEvents: 'auto', fontSize: '10px' } },
         { srcId: 'nearby-section',    panelRef: 'nearby',
           tweaks: { position: 'absolute', top: '8px', bottom: '8px',
                     left: '8px', right: '8px',
