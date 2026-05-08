@@ -81,11 +81,15 @@ export function updateSpriteHud(inventory) {
     for (let i = 0; i < _slotEls.length; i++) {
         const el = _slotEls[i];
         if (!el) continue;
+        el._currentItem = inventory[i] || null;
         _setSlotIcon(el, inventory[i]);
     }
     for (let i = 0; i < 4; i++) {
         const el = _hotbarSlotEls[i];
-        if (el) _setSlotIcon(el, inventory[i]);
+        if (el) {
+            el._currentItem = inventory[i] || null;
+            _setSlotIcon(el, inventory[i]);
+        }
     }
 }
 
@@ -102,7 +106,9 @@ export function updateLootExt(items) {
     for (let i = 0; i < 8; i++) {
         const slot = _lootExtSlotEls[i];
         if (!slot) continue;
-        _setSlotIcon(slot, has ? items[i] : null);
+        const item = has ? (items[i] || null) : null;
+        slot._currentItem = item;
+        _setSlotIcon(slot, item);
     }
     requestAnimationFrame(_resolveDependentPositions);
 }
@@ -356,18 +362,25 @@ function _reparentLegacyChildren() {
           tweaks: { position: 'absolute', top: '8px', left: '88px', right: '8px',
                     margin: '0', borderBottom: 'none', padding: '0',
                     pointerEvents: 'auto', fontSize: '12px' } },
+        // Badges no longer share the preview panel — they're moved to a
+        // floating element to the RIGHT of the preview. This frees up the
+        // preview's vertical real-estate so HP/MP/Fame bars can be taller.
         { srcId: 'hud-badges',        panelRef: 'preview',
-          tweaks: { position: 'absolute', top: '26px', left: '88px', right: '8px',
-                    margin: '0', pointerEvents: 'auto', fontSize: '10px' } },
+          tweaks: { position: 'fixed', top: '16px', left: '272px',
+                    width: 'auto', height: 'auto',
+                    margin: '0', pointerEvents: 'auto',
+                    display: 'flex', flexDirection: 'column', gap: '4px',
+                    fontSize: '12px', zIndex: '9999' } },
         { srcId: 'hud-bars',          panelRef: 'preview',
-          tweaks: { position: 'absolute', top: '54px', left: '88px', right: '8px',
+          tweaks: { position: 'absolute', top: '32px', left: '88px', right: '8px',
                     margin: '0', pointerEvents: 'auto' } },
-        // 6-stat grid (HP/MP excluded — already shown as bars) in a SINGLE
-        // narrow column at the top of panel.hud.main's recessed square.
-        // Narrower (right:96 leaves an 80-px column) so it doesn't bleed
-        // into the adjacent equip slots.
+        // 6-stat grid (HP/MP excluded) in a SINGLE column. Positioned to
+        // sit BETWEEN the equip slots vertically (their top row is at
+        // sheet y=56→panel y=30 px, bottom row ends at y=142 px) and
+        // horizontally (NW slot ends at 68 px, NE starts at 172 px), so
+        // 96-px-wide column at top:34 doesn't bleed into the slots.
         { srcId: 'stats-panel',       panelRef: 'main',
-          tweaks: { position: 'absolute', top: '20px', left: '76px', right: '76px',
+          tweaks: { position: 'absolute', top: '34px', left: '72px', right: '72px',
                     margin: '0', pointerEvents: 'auto', fontSize: '10px' } },
         { srcId: 'nearby-section',    panelRef: 'nearby',
           tweaks: { position: 'absolute', top: '8px', bottom: '8px',
@@ -422,22 +435,81 @@ function _attachReparentedDom() {
     const legacyLoot = document.getElementById('ground-loot-panel');
     if (legacyLoot) legacyLoot.style.display = 'none';
 
-    // Shrink HP/MP/XP bars to fit inside the small preview chrome (148 px
-    // tall total). Each bar 14 px + 2 px margin = 16 px, three bars = 48 px,
-    // plus 18 px name + 18 px badges + ~10 px top padding = ~94 px content
-    // ≈ 64 % of the 148-px panel. Comfortable margin.
+    // Bars: 24-px tall now that badges are out of the preview panel.
+    // Three bars at 24 + 4 spacing = 84 px, plus 24 px name = 108 px,
+    // comfortably inside the 148-px-tall preview chrome.
     const hudBars = document.getElementById('hud-bars');
     if (hudBars) {
-        hudBars.style.lineHeight = '14px';
+        hudBars.style.lineHeight = '24px';
         for (const bc of hudBars.querySelectorAll('.bar-container')) {
-            bc.style.height = '14px';
-            bc.style.marginBottom = '2px';
-            bc.style.borderRadius = '2px';
+            bc.style.height = '24px';
+            bc.style.marginBottom = '4px';
+            bc.style.borderRadius = '3px';
         }
         for (const txt of hudBars.querySelectorAll('.bar span')) {
-            txt.style.fontSize = '10px';
-            txt.style.lineHeight = '14px';
+            txt.style.fontSize = '12px';
+            txt.style.lineHeight = '24px';
         }
+    }
+
+    // The XP/Fame bar text was "Lv 20 (12345 XP)" or similar. The user
+    // wants ONLY the fame count once the player is past max level, so we
+    // intercept the update and rewrite the text. Done via a polling
+    // timer because main.js's update path is unaware of this widget.
+    if (typeof window !== 'undefined') {
+        const xpTextEl = document.getElementById('xp-text');
+        if (xpTextEl && !xpTextEl.dataset._fameOnly) {
+            xpTextEl.dataset._fameOnly = '1';
+            const obs = new MutationObserver(() => {
+                const txt = xpTextEl.textContent || '';
+                // Strip leading "Lv N " / "Lv N — " — keep only the fame
+                // half. Example: "Lv 20  +99,022 FAME" → "+99,022 FAME".
+                const m = txt.match(/(?:Lv\s*\d+\s*[—\-:]?\s*)?(.+)/i);
+                if (m && m[1] && m[1] !== txt) {
+                    obs.disconnect();
+                    xpTextEl.textContent = m[1].trim();
+                    obs.observe(xpTextEl, { childList: true, characterData: true, subtree: true });
+                }
+            });
+            obs.observe(xpTextEl, { childList: true, characterData: true, subtree: true });
+        }
+    }
+
+    // Hide the legacy mobile/desktop viewmode toggle button — no longer
+    // relevant once the new HUD is in place.
+    const vm = document.getElementById('viewmode-toggle');
+    if (vm) vm.style.display = 'none';
+
+    // Wire chat-toggle so collapsing actually hides the new chat panel
+    // (the legacy class-toggle on #chat-panel only affected the now-hidden
+    // legacy DOM). Toggle button floats at bottom-left while collapsed
+    // so the player can reopen.
+    const chatToggle = document.getElementById('chat-toggle');
+    if (chatToggle && !chatToggle.dataset._spriteHandler) {
+        chatToggle.dataset._spriteHandler = '1';
+        chatToggle.addEventListener('click', () => {
+            const chatPanel = _panelEls.chat;
+            if (!chatPanel) return;
+            const wasCollapsed = chatPanel.dataset._collapsed === '1';
+            if (wasCollapsed) {
+                chatPanel.style.display = '';
+                chatPanel.dataset._collapsed = '0';
+                chatPanel.appendChild(chatToggle);
+                Object.assign(chatToggle.style, {
+                    position: 'absolute', top: '4px', right: '4px',
+                    left: '', bottom: '', zIndex: '2',
+                });
+            } else {
+                chatPanel.style.display = 'none';
+                chatPanel.dataset._collapsed = '1';
+                document.body.appendChild(chatToggle);
+                Object.assign(chatToggle.style, {
+                    position: 'fixed', left: '16px', bottom: '16px',
+                    top: '', right: '', zIndex: '10000',
+                    pointerEvents: 'auto',
+                });
+            }
+        });
     }
 
     // Stats grid lives inside panel.hud.main's recessed center square (a
@@ -480,7 +552,12 @@ function _makeSlot(panel, comp, s, invIdx) {
 }
 
 function _wireSlotInteractions(el, invIdx) {
-    const get = () => (window.__game?.inventory ? window.__game.inventory[invIdx] : null);
+    // Item ref is stashed on the DOM node by updateSpriteHud (inv 0..19)
+    // / updateLootExt (loot 20..27). Reading from window.__game.inventory
+    // would miss loot items entirely (those live in nearbyLoot.items),
+    // which broke click-to-pick-up.
+    el._currentItem = null;
+    const get = () => el._currentItem;
     el.addEventListener('mouseenter', (e) => {
         const item = get();
         if (item && item.itemId >= 0 && typeof window.showItemTooltip === 'function') {
