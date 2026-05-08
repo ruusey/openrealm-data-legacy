@@ -16,10 +16,11 @@ import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleT
 import { Minimap } from './minimap.js';
 import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js';
 import { initUiAtlas } from './ui-atlas.js';
+import { mountSpriteHud, updateSpriteHud, updateLootExt } from './ui-widgets.js';
 
-// Boot the UI atlas loader as soon as the module evaluates. Fire-and-forget;
-// HUD widgets (mounted after startGame()) await initUiAtlas internally if
-// the load hasn't completed yet, but in practice it finishes during login.
+// Boot the UI atlas loader as soon as the module evaluates. Mount happens
+// later from startGame() so the sprite HUD doesn't float over the login
+// screen during the lobby.
 initUiAtlas().catch(e => console.warn('[ui-atlas] preload failed', e));
 
 // --- App State ---
@@ -1519,6 +1520,10 @@ function startRebind(action, rowEl) {
 async function startGame() {
     showScreen('game');
 
+    // Mount the sprite-HUD prototype now that the game screen is visible.
+    // Idempotent — re-entering startGame (reconnect) won't double-mount.
+    mountSpriteHud().catch(e => console.warn('[ui-widgets] mount failed', e));
+
     // Clean reset for reconnection — clear old handlers, state, renderer
     network.reset();
     game.fullReset();
@@ -1949,6 +1954,30 @@ function setupNetworkHandlers() {
     // Forge UI handlers (forge.js module). Expose getItemSpriteUrl so the
     // forge can render the dropped sprite in its zones and pixel editor.
     window.getItemSpriteUrl = getItemSpriteUrl;
+
+    // Sprite-HUD player viewport — ui-widgets.js's playerView canvas calls
+    // this every frame to redraw the local player's class sprite with
+    // the current dye applied. Reuses drawClassIcon (idle-front frame).
+    window.renderHudPlayerSprite = (canvas) => {
+        if (!canvas) return;
+        const me = game.players?.get?.(game.playerId);
+        const classId = (me && me.classId != null)
+            ? me.classId
+            : (selectedCharacter?.characterClass ?? 0);
+        const dyeId = (game.dyeId != null) ? game.dyeId : (me?.dyeId ?? 0);
+        drawClassIcon(canvas, classId, dyeId);
+    };
+
+    // Slot interaction handlers — sprite-HUD slots in ui-widgets.js call
+    // these on click/right-click/drag/hover. Same code path the legacy
+    // #inv-slots / #equip-slots use; only the slot DOM differs.
+    window.__game = game; // ui-widgets.js reads inventory from here
+    window.onSlotClick = onSlotClick;
+    window.onSlotRightClick = onSlotRightClick;
+    window.startDrag = startDrag;
+    window.showItemTooltip = showItemTooltip;
+    window.positionItemTooltip = positionItemTooltip;
+    window.hideItemTooltip = hideItemTooltip;
     window.getItemBaseSpriteUrl = (item) => {
         // Always return the un-enchanted sprite for use in the pixel editor.
         if (!item) return null;
@@ -2495,12 +2524,16 @@ function processInput(dt) {
         }
     }
 
-    // Number keys 1-8 = Smart inventory action (consume or equip-swap)
+    // Number keys 1-8 = Smart inventory action (consume or equip-swap).
+    // Bag tabs are gone with the sprite-HUD migration; instead Shift+1-8
+    // addresses the second 8-slot half of the inventory (slots 12..19).
+    // Plain 1-8 always maps to slots 4..11 regardless of legacy activeBag.
+    const shiftHeld = input.isKeyDown('ShiftLeft') || input.isKeyDown('ShiftRight');
     for (let n = 1; n <= 8; n++) {
         const key = `Digit${n}`;
         if (input.isKeyDown(key) && !input.chatMode && !input.menuOpen) {
             input.keys[key] = false;
-            const bagStart = activeBag === 1 ? 4 : 12;
+            const bagStart = shiftHeld ? 12 : 4;
             const slotIdx = bagStart + (n - 1);
             const item = game.inventory[slotIdx];
             if (item && item.itemId >= 0) {
@@ -2976,6 +3009,10 @@ function updateInventoryUI() {
     }
 
     updateGroundLootUI();
+
+    // Mirror inventory state into the sprite-HUD prototype (no-op until
+    // mountSpriteHud() resolves). Cheap diff on its end.
+    try { updateSpriteHud(game.inventory); } catch (e) { /* fail-soft */ }
 }
 
 // ---- Realm Transition Screen ----
@@ -3325,6 +3362,7 @@ function updateGroundLootUI() {
     if (!nearbyLoot || !nearbyLoot.items || nearbyLoot.items.length === 0) {
         lootPanel.style.display = 'none';
         lastLootKey = '';
+        try { updateLootExt(null); } catch (e) { /* fail-soft */ }
         return;
     }
 
@@ -3341,6 +3379,10 @@ function updateGroundLootUI() {
         const slot = createSlot(item, `${i + 1}`, 20 + i, true);
         lootEl.appendChild(slot);
     }
+
+    // Mirror the loot bag into the sprite HUD's inv_ext panel so it shows
+    // up under the main inventory grid on the right.
+    try { updateLootExt(nearbyLoot.items); } catch (e) { /* fail-soft */ }
 }
 
 // ---- Custom themed item tooltip ----
