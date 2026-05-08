@@ -11,7 +11,7 @@ import { GameState, CLASS_NAMES, ProjectileFlag, StatusEffect, saveSettings } fr
 import { GameRenderer } from './renderer.js';
 import { InputHandler } from './input.js';
 import { PacketId, PacketWriters } from './codec.js';
-import { initTradeUI, updateNearbyPlayers } from './trade.js';
+import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js';
 import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js';
 import { Minimap } from './minimap.js';
 import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js';
@@ -1980,6 +1980,8 @@ function setupNetworkHandlers() {
     // #inv-slots / #equip-slots use; only the slot DOM differs.
     window.__game = game; // ui-widgets.js reads inventory from here
     window.drawClassIcon = drawClassIcon; // trade.js nearby-list class sprites
+    window.handleChatCommand = handleChatCommand; // trade overlay confirm/cancel
+    window.toggleTradeSelection = toggleTradeSelection; // trade overlay slot click
     window.onSlotClick = onSlotClick;
     window.onSlotRightClick = onSlotRightClick;
     window.startDrag = startDrag;
@@ -2771,13 +2773,15 @@ function updateHUD() {
     updatePotionUI();
     updateTransitionScreen();
 
-    // Trade buttons
+    // Legacy trade buttons strip — superseded by the dedicated
+    // #trade-overlay (two panel.hud.inv_only chromes side-by-side).
+    // Force-hidden so the old "YOUR OFFER" + "X's items" hack inside
+    // the right HUD column doesn't double-render alongside the overlay.
     const tradeBtns = document.getElementById('trade-buttons');
-    if (game.isTrading) {
-        tradeBtns.style.display = 'flex';
-    } else {
-        tradeBtns.style.display = 'none';
-    }
+    if (tradeBtns) tradeBtns.style.display = 'none';
+
+    // New dedicated trade overlay (centered, two atlas inv panels).
+    updateTradeOverlay(game, network, addChatMessage);
 
     // Nearby players with tooltips and context menu (trade.js module)
     updateNearbyPlayers(game, network, renderer, addChatMessage);
@@ -3002,16 +3006,13 @@ function updateInventoryUI() {
     if (lastInvKey === fullKey) { updateGroundLootUI(); return; }
     lastInvKey = fullKey;
 
-    // Update labels for trade mode
+    // Trade UI now lives in the dedicated #trade-overlay; keep the
+    // sidebar inventory panel unchanged while trading so the player
+    // can still see the rest of their gear / bag tabs.
     const invTabs = document.getElementById('inv-tabs');
-    if (game.isTrading) {
-        invTabs.style.display = 'none';
-        document.getElementById('inv-label').style.display = '';
-        document.getElementById('inv-label').textContent = 'YOUR OFFER (click to select)';
-    } else {
-        invTabs.style.display = '';
-        document.getElementById('inv-label').style.display = 'none';
-    }
+    if (invTabs) invTabs.style.display = '';
+    const invLabel = document.getElementById('inv-label');
+    if (invLabel) invLabel.style.display = 'none';
 
     // Detached slot elements never fire mouseleave; hide any stuck tooltip.
     hideItemTooltip();
@@ -3023,9 +3024,10 @@ function updateInventoryUI() {
         equipEl.appendChild(createSlot(game.inventory[i], labels[i], i));
     }
 
-    // Render the active bag (bag 1 = slots 4-11, bag 2 = slots 12-19)
-    // During trading, always show bag 1 (trade selections map to slots 4-11)
-    const currentBag = game.isTrading ? 1 : activeBag;
+    // Render the active bag (bag 1 = slots 4-11, bag 2 = slots 12-19).
+    // The dedicated trade overlay handles the trade view independently;
+    // the sidebar inventory follows the active bag tab regardless.
+    const currentBag = activeBag;
     const bagStart = currentBag === 1 ? 4 : 12;
     const bagEnd = bagStart + 8;
     for (let i = bagStart; i < bagEnd; i++) {
@@ -3324,59 +3326,12 @@ function updateGroundLootUI() {
     const lootPanel = document.getElementById('ground-loot-panel');
     const lootEl = document.getElementById('ground-loot-slots');
 
-    // During trading, show partner's full inventory with selection highlights
+    // The trade view is now its own dedicated overlay. While trading,
+    // hide the ground-loot panel entirely (no chest pickups during a
+    // trade anyway) so it doesn't compete with the centered overlay.
     if (game.isTrading) {
-        lootPanel.style.display = 'block';
-        document.querySelector('#ground-loot-panel h4').textContent =
-            `${game.tradePartnerName}'s Items`;
-
-        // Get partner's selection state from server
-        const partnerSel = game.getPartnerTradeSelection();
-        const partnerSelected = partnerSel?.selection || [];
-        // Use partner inventory from AcceptTradePacket
-        const partnerInv = game.tradePartnerInv || [];
-
-        const tradeKey = 'trade:' + partnerInv.map((it, i) =>
-            (partnerSelected[i] ? '*' : '') + (it ? it.itemId : 0)).join(',');
-        if (lastLootKey === tradeKey) return;
-        lastLootKey = tradeKey;
-
-        hideItemTooltip(); lootEl.innerHTML = '';
-        // Show partner's inventory slots 4-11 (their backpack, not equipment)
-        for (let i = 0; i < 8; i++) {
-            const item = partnerInv[i + 4]; // Slots 4-11 of partner's inventory
-            const div = document.createElement('div');
-            div.className = 'inv-slot loot-slot';
-            // Highlight items the partner has SELECTED for trade
-            if (partnerSelected[i]) div.classList.add('trade-selected');
-
-            if (item && item.itemId >= 0) {
-                div.addEventListener('mouseenter', (ev) => showItemTooltip(item, ev));
-                div.addEventListener('mousemove', (ev) => positionItemTooltip(ev));
-                div.addEventListener('mouseleave', hideItemTooltip);
-                const spriteUrl = getItemSpriteUrl(item);
-                if (spriteUrl) {
-                    const img = document.createElement('img');
-                    img.src = spriteUrl;
-                    div.appendChild(img);
-                }
-                if (item.tier >= 0) {
-                    const tierEl = document.createElement('span');
-                    tierEl.className = `item-tier tier-${Math.min(item.tier, 5)}`;
-                    tierEl.textContent = `T${item.tier}`;
-                    div.appendChild(tierEl);
-                }
-                // Rarity ring on the slot itself so the player can scan inventory
-                // for high-rarity gear without hovering. Defaults to common when absent.
-                const rIdx = item.rarity == null ? 0 : item.rarity;
-                if (rIdx > 0) div.classList.add(`slot-rarity-${rIdx}`);
-            }
-            const lbl = document.createElement('span');
-            lbl.className = 'slot-label';
-            lbl.textContent = `${i + 1}`;
-            div.appendChild(lbl);
-            lootEl.appendChild(div);
-        }
+        lootPanel.style.display = 'none';
+        lastLootKey = '';
         return;
     }
 

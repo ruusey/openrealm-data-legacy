@@ -383,3 +383,193 @@ function escHtml(s) {
     d.textContent = s;
     return d.innerHTML;
 }
+
+// ====================================================================
+// Dedicated trade overlay — two panel.hud.inv_only-style grids stuck
+// side-by-side with panel.container.inventory headers on top, centered
+// on the screen. Mirrors the native client's renderTradeOverlay.
+//
+// Driven by:
+//   game.isTrading             on/off
+//   game.tradePartnerName      partner display name
+//   game.tradePartnerInv       full partner inventory (slots 0..19)
+//   game.myTradeSelected       Boolean[8] — my selected slots 4..11
+//   game.getPartnerTradeSelection().selection   partner's Boolean[8]
+//   game.tradeConfirmed        I have hit confirm
+//
+// Click on my slot toggles selection (fires CHANGE_TRADE_SELECTION
+// via toggleTradeSelection in main.js — kept there because it owns
+// the network handle). Partner's grid is read-only.
+// ====================================================================
+
+let _tradeOverlayWired = false;
+let _lastTradeKey = '';
+
+export function updateTradeOverlay(game, network, addChatMessage) {
+    const overlay = document.getElementById('trade-overlay');
+    if (!overlay) return;
+
+    if (!game.isTrading) {
+        if (overlay.style.display !== 'none') {
+            overlay.style.display = 'none';
+            _lastTradeKey = '';
+        }
+        return;
+    }
+
+    if (overlay.style.display === 'none') overlay.style.display = '';
+
+    if (!_tradeOverlayWired) {
+        _wireTradeOverlay(game, network, addChatMessage);
+        _tradeOverlayWired = true;
+    }
+
+    const partnerInv = game.tradePartnerInv || [];
+    const partnerSel = game.getPartnerTradeSelection?.() || null;
+    const partnerSelected = partnerSel && partnerSel.selection ? partnerSel.selection : [];
+    const mySelected = game.myTradeSelected || new Array(8).fill(false);
+
+    // Cheap diff key — skip rebuild if nothing changed.
+    const myKey = (game.inventory || []).slice(4, 12)
+        .map((it, i) => (mySelected[i] ? '*' : '') + (it ? it.itemId + ':' + (it.tier ?? -1) : 'x'))
+        .join(',');
+    const theirKey = partnerInv.slice(4, 12)
+        .map((it, i) => (partnerSelected[i] ? '*' : '') + (it ? it.itemId + ':' + (it.tier ?? -1) : 'x'))
+        .join(',');
+    const confirmKey = (game.tradeConfirmed ? '1' : '0') + ':' + (partnerSel?.confirmed ? '1' : '0');
+    const fullKey = myKey + '|' + theirKey + '|' + confirmKey + '|' + (game.tradePartnerName || '');
+    if (fullKey === _lastTradeKey) return;
+    _lastTradeKey = fullKey;
+
+    // ---- Headers ----
+    const mineSide   = document.getElementById('trade-side-mine');
+    const theirsSide = document.getElementById('trade-side-theirs');
+    const myName     = (game.players?.get?.(game.playerId)?.name) || 'YOU';
+    const theirName  = game.tradePartnerName || 'PARTNER';
+    mineSide.querySelector('.trade-name').textContent = myName;
+    theirsSide.querySelector('.trade-name').textContent = theirName;
+    mineSide.querySelector('.trade-status').textContent =
+        game.tradeConfirmed ? 'Confirmed ✓' : 'Picking…';
+    theirsSide.querySelector('.trade-status').textContent =
+        partnerSel?.confirmed ? 'Confirmed ✓' : 'Picking…';
+    mineSide.classList.toggle('trade-confirmed', !!game.tradeConfirmed);
+    theirsSide.classList.toggle('trade-confirmed', !!partnerSel?.confirmed);
+
+    // Class portraits (uses the same drawClassIcon helper as the
+    // nearby-list. Falls back to an empty canvas if the helper isn't
+    // exposed yet.)
+    const myPlayer = game.players?.get?.(game.playerId);
+    _drawTradePortrait(mineSide.querySelector('.trade-portrait'),
+            myPlayer?.classId, myPlayer?.dyeId);
+    const partnerPlayer = _findPartnerByName(game, theirName);
+    _drawTradePortrait(theirsSide.querySelector('.trade-portrait'),
+            partnerPlayer?.classId, partnerPlayer?.dyeId);
+
+    // ---- Slot grids ----
+    _renderTradeGrid(document.getElementById('trade-mine-slots'),
+            (game.inventory || []), 4, mySelected, game,
+            /*readOnly=*/ false, network, addChatMessage);
+    _renderTradeGrid(document.getElementById('trade-theirs-slots'),
+            partnerInv, 4, partnerSelected, game,
+            /*readOnly=*/ true, network, addChatMessage);
+}
+
+function _wireTradeOverlay(game, network, addChatMessage) {
+    const confirm = document.getElementById('trade-confirm-btn-new');
+    const cancel  = document.getElementById('trade-cancel-btn-new');
+    if (confirm) confirm.addEventListener('click', () => {
+        if (typeof window.handleChatCommand === 'function') {
+            window.handleChatCommand('/confirm true');
+        } else if (network) {
+            // Fallback: send raw command if main.js handle isn't exposed.
+            network.send(PacketWriters.command(game.playerId, 3,
+                JSON.stringify({ command: 'confirm', args: ['true'] })));
+            game.tradeConfirmed = true;
+            addChatMessage?.('SYSTEM', 'Trade confirmed. Waiting for partner...');
+        }
+    });
+    if (cancel) cancel.addEventListener('click', () => {
+        if (typeof window.handleChatCommand === 'function') {
+            window.handleChatCommand('/decline');
+        } else if (network) {
+            network.send(PacketWriters.command(game.playerId, 3,
+                JSON.stringify({ command: 'decline', args: [] })));
+        }
+    });
+}
+
+function _renderTradeGrid(container, inv, baseSlot, selectedFlags, game,
+                            readOnly, network, addChatMessage) {
+    if (!container) return;
+    container.innerHTML = '';
+    // 4×2 visible cells = the 8 BAG 1 slots, the only slots tradable.
+    // (panel.hud.inv_only is 4×4, but only 8 slots participate in
+    // trade; the bottom rows are intentionally empty placeholders so
+    // the chrome's recessed grid lines up visually with the active
+    // cells without showing inventory the server won't accept.)
+    for (let i = 0; i < 8; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'trade-slot' + (readOnly ? ' read-only' : '');
+        if (selectedFlags && selectedFlags[i]) slot.classList.add('selected');
+        slot.dataset.tradeIdx = String(i);
+        const item = inv[baseSlot + i];
+        if (item && item.itemId >= 0) {
+            const url = (typeof window.getItemSpriteUrl === 'function')
+                ? window.getItemSpriteUrl(item) : null;
+            if (url) {
+                const img = document.createElement('img');
+                img.src = url;
+                slot.appendChild(img);
+            }
+            if (item.tier != null && item.tier >= 0) {
+                const t = document.createElement('span');
+                t.className = 'trade-tier';
+                t.textContent = 'T' + item.tier;
+                slot.appendChild(t);
+            }
+            slot.addEventListener('mouseenter', (ev) => {
+                if (typeof window.showItemTooltip === 'function') {
+                    window.showItemTooltip(item, ev);
+                }
+            });
+            slot.addEventListener('mousemove', (ev) => {
+                if (typeof window.positionItemTooltip === 'function') {
+                    window.positionItemTooltip(ev);
+                }
+            });
+            slot.addEventListener('mouseleave', () => {
+                if (typeof window.hideItemTooltip === 'function') {
+                    window.hideItemTooltip();
+                }
+            });
+            if (!readOnly) {
+                // Toggle selection for MY side. Reuses the existing
+                // toggleTradeSelection global which owns the
+                // CHANGE_TRADE_SELECTION packet write so we don't
+                // duplicate that packet plumbing here.
+                slot.addEventListener('click', () => {
+                    if (typeof window.toggleTradeSelection === 'function') {
+                        window.toggleTradeSelection(baseSlot + i);
+                    }
+                });
+            }
+        }
+        container.appendChild(slot);
+    }
+}
+
+function _drawTradePortrait(canvas, classId, dyeId) {
+    if (!canvas || typeof window.drawClassIcon !== 'function') return;
+    const key = (classId || 0) + ':' + (dyeId || 0);
+    if (canvas.dataset.lastKey === key) return;
+    canvas.dataset.lastKey = key;
+    try { window.drawClassIcon(canvas, classId || 0, dyeId || 0); } catch (e) { /* fail-soft */ }
+}
+
+function _findPartnerByName(game, name) {
+    if (!game || !game.players || !name) return null;
+    for (const p of game.players.values()) {
+        if (p && p.name === name) return p;
+    }
+    return null;
+}

@@ -890,6 +890,108 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
 }
 .tooltip-equip-id { color: #887868; font-size: 9px; }
 
+/* ====================================================================
+ * Trade Overlay — two panel.hud.inv_only chromes side-by-side, each
+ * topped with a panel.container.inventory header. Centered on screen,
+ * sits above the regular HUD with z-index 9500.
+ * The atlas sprite chrome is set as a background-image directly on the
+ * trade-side panel; coordinates and natural sheet size are baked in
+ * (panel.hud.inv_only is at atlas (448, 115) 120x127 at 1x scale; the
+ * sheet itself is 1024x1024 — see openrealm-data/.../ui-components.json).
+ * ==================================================================== */
+#trade-overlay {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex; gap: 16px;
+    flex-wrap: wrap; justify-content: center; align-items: flex-start;
+    z-index: 9500;
+    padding: 24px 32px;
+    background: rgba(10, 6, 12, 0.85);
+    border: 2px solid #4a3a58;
+    border-radius: 10px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.7);
+}
+.trade-side {
+    display: flex; flex-direction: column; gap: 8px;
+    min-width: 240px;
+}
+.trade-header {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 8px;
+    align-items: center;
+    padding: 6px 10px;
+    background: linear-gradient(#241820, #1a1218);
+    border: 1px solid #3a2a38;
+    border-radius: 4px;
+}
+.trade-header .trade-portrait {
+    grid-row: 1 / span 2;
+    width: 32px; height: 32px;
+    background: #0e0a0c;
+    border: 1px solid #3a2a38;
+    image-rendering: pixelated;
+}
+.trade-header .trade-name {
+    font-size: 13px; font-weight: 700; color: #c8a86e;
+    line-height: 1.1;
+}
+.trade-header .trade-status {
+    font-size: 10px; color: #887868;
+    text-transform: uppercase; letter-spacing: 1px;
+}
+.trade-side.trade-confirmed .trade-status { color: #40c060; }
+.trade-side.trade-confirmed .trade-header { border-color: #40c060; }
+.trade-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 8px;
+    background: linear-gradient(#1a1218, #0e0a0c);
+    border: 1px solid #3a2a38;
+    border-radius: 4px;
+}
+.trade-grid .trade-slot {
+    width: 48px; height: 48px;
+    background: #0e0a0c;
+    border: 1px solid #3a2a38;
+    border-radius: 2px;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+}
+.trade-grid .trade-slot.read-only { cursor: default; }
+.trade-grid .trade-slot img {
+    position: absolute; inset: 4px;
+    width: calc(100% - 8px); height: calc(100% - 8px);
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+.trade-grid .trade-slot.selected {
+    border-color: #c8a86e;
+    box-shadow: inset 0 0 0 2px rgba(200, 168, 110, 0.45);
+    background: #2a2030;
+}
+.trade-grid .trade-slot .trade-tier {
+    position: absolute; bottom: 1px; right: 2px;
+    font-size: 8px; color: #c8a86e;
+    text-shadow: 0 0 2px #000;
+    pointer-events: none;
+}
+.trade-actions {
+    width: 100%;
+    display: flex; gap: 12px; justify-content: center;
+    margin-top: 4px;
+}
+.trade-actions .trade-btn { min-width: 110px; }
+@media (max-width: 720px) {
+    #trade-overlay { padding: 12px; gap: 10px; }
+    .trade-side { min-width: 0; }
+    .trade-grid .trade-slot { width: 36px; height: 36px; }
+}
+
 /* Player Context Menu */
 #player-context-menu {
     position: fixed; z-index: 10002;

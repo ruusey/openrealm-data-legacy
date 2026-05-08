@@ -198,6 +198,33 @@
                 <button id="trade-confirm-btn" class="trade-btn confirm">Confirm Trade</button>
                 <button id="trade-cancel-btn" class="trade-btn cancel">Cancel Trade</button>
             </div>
+            <!-- Dedicated trade overlay — two panel.hud.inv_only chromes
+                 stuck side-by-side, each with a panel.container.inventory
+                 header. ui-widgets.js mounts the sprite chrome; trade.js
+                 populates slots and wires interactions. Hidden when not
+                 trading. -->
+            <div id="trade-overlay" style="display:none">
+                <div class="trade-side" id="trade-side-mine">
+                    <div class="trade-header">
+                        <canvas class="trade-portrait" width="32" height="32"></canvas>
+                        <div class="trade-name">YOU</div>
+                        <div class="trade-status">Pick items</div>
+                    </div>
+                    <div class="trade-grid" id="trade-mine-slots"></div>
+                </div>
+                <div class="trade-side" id="trade-side-theirs">
+                    <div class="trade-header">
+                        <canvas class="trade-portrait" width="32" height="32"></canvas>
+                        <div class="trade-name">PARTNER</div>
+                        <div class="trade-status">Waiting...</div>
+                    </div>
+                    <div class="trade-grid" id="trade-theirs-slots"></div>
+                </div>
+                <div class="trade-actions">
+                    <button id="trade-confirm-btn-new" class="trade-btn confirm">Confirm</button>
+                    <button id="trade-cancel-btn-new" class="trade-btn cancel">Cancel</button>
+                </div>
+            </div>
             <div id="potion-storage">
                 <div id="hp-potion-slot" class="potion-slot">
                     <div class="potion-icon" id="hp-potion-icon"></div>
