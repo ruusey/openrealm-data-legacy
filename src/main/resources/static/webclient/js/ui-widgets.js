@@ -48,7 +48,10 @@ export async function mountSpriteHud() {
     _mountPanel('preview', 'panel.container.small', { left: 16, top: 16 });
     _mountPanel('nearby',  'panel.container.small', { left: 16, top: 0 });    // resolved: preview.bottom + 8
     _mountPanel('chat',    'panel.container.large', { left: 16, bottom: 16 });
-    _mountPanel('minimap', 'panel.container.large', { right: 16, top: 16 });
+    // Smaller minimap container so panel.hud.main can sit visibly in the
+    // UPPER-right rather than getting shoved 260+ px down. The tall
+    // panel.container.large was pushing the inventory toward mid-screen.
+    _mountPanel('minimap', 'panel.container.small', { right: 16, top: 16 });
     _mountPanel('main',    'panel.hud.main',        { right: 16, top: 0 });   // resolved: minimap.bottom + 8
     _mountPanel('invExt',  'panel.hud.inv_ext',     { right: 16, top: 0, hidden: true });
     _mountPanel('hotbar',  'panel.hud.equipment',   { centerX: 0,  bottom: 16 });
