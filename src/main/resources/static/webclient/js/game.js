@@ -766,23 +766,39 @@ export class GameState {
             }
 
             // Skip server-sent copies of our OWN bullets — the predicted version
-            // is already in flight with the correct trajectory. Matching by
-            // PLAYER_PROJECTILE flag + position proximity to a predicted bullet.
-            const isPlayerBullet = b.flags && b.flags.includes(ProjectileFlag.PLAYER_PROJECTILE);
-            if (isPlayerBullet) {
-                let hasPrediction = false;
-                for (const [pid, pb] of this.bullets) {
-                    if (pid >= 0 || !pb._predicted) continue;
-                    if (pb.projectileId !== b.projectileId) continue;
-                    // Same weapon type, check angle match (within ~5 degrees)
-                    const angleDiff = Math.abs(pb.angle - b.angle);
-                    if (angleDiff < 0.09 || angleDiff > Math.PI * 2 - 0.09) {
-                        hasPrediction = true;
-                        break;
-                    }
+            // is already in flight with the correct trajectory.
+            //
+            // Originally gated on `b.flags.includes(PLAYER_PROJECTILE)`, but
+            // a number of ability projectile groups (e.g. wizard's Penetrating
+            // Blast Spell, group 15) ship with `flags: []` in the data —
+            // PLAYER_PROJECTILE never gets set for those, so the dedup
+            // skipped them entirely and BOTH the predicted bullet and the
+            // server's authoritative copy rendered, producing the visible
+            // duplicate ghosts at off-axis cast angles.
+            //
+            // Match by projectileId + position-proximity-to-a-predicted-bullet
+            // instead. Position guard (≤96 px) keeps an enemy bullet that
+            // happens to share a projectileId from being mistakenly deduped
+            // against a far-away predicted player shot.
+            const flaggedPlayer = b.flags && b.flags.includes(ProjectileFlag.PLAYER_PROJECTILE);
+            let hasPrediction = false;
+            for (const [pid, pb] of this.bullets) {
+                if (pid >= 0 || !pb._predicted) continue;
+                if (pb.projectileId !== b.projectileId) continue;
+                const dx = pb.pos.x - b.pos.x;
+                const dy = pb.pos.y - b.pos.y;
+                const distSq = dx * dx + dy * dy;
+                const angleDiff = Math.abs(pb.angle - b.angle);
+                const angleNear = angleDiff < 0.12 || angleDiff > Math.PI * 2 - 0.12;
+                if (flaggedPlayer) {
+                    // Trust the flag — angle match alone is enough.
+                    if (angleNear) { hasPrediction = true; break; }
+                } else {
+                    // Unflagged: require close position AND close angle.
+                    if (distSq < 96 * 96 && angleNear) { hasPrediction = true; break; }
                 }
-                if (hasPrediction) continue;
             }
+            if (hasPrediction) continue;
 
             const bullet = {
                 ...b, dx: b.dX, dy: b.dY,
