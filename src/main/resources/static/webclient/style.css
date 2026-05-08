@@ -486,7 +486,9 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
 /* ---- Item tooltip (custom hover popup, replaces the unstyled native title) ---- */
 #item-tooltip {
     position: fixed;
-    z-index: 100;
+    /* Above the sprite-HUD panels (z-index 9999). Was 100 → tooltip was
+       rendering BEHIND the new HUD chrome when hovering an inventory slot. */
+    z-index: 10001;
     pointer-events: none;
     background: #1a1218ee;
     border: 1px solid #4a3a58;
