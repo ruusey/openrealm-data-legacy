@@ -92,6 +92,15 @@ const CLASS_NAMES = ['Rogue','Archer','Wizard','Priest','Warrior','Knight','Pala
 let lastNearbyUpdate = 0;
 let contextMenuPlayer = null;
 
+// In-memory map of pid -> player object. Refreshed on every
+// updateNearbyPlayers() call and consulted by the delegated event
+// handlers below. We can't close over `p` inside per-entry listeners
+// because the listeners survive across rebuilds — so resolve the
+// player fresh from this map at event time.
+let _nearbyById = new Map();
+let _nearbyDeps = null; // { game, network, renderer, addChatMessage }
+let _nearbyDelegationWired = false;
+
 export function updateNearbyPlayers(game, network, renderer, addChatMessage) {
     const now = Date.now();
     if (now - lastNearbyUpdate < 500) return;
@@ -100,25 +109,40 @@ export function updateNearbyPlayers(game, network, renderer, addChatMessage) {
     const container = document.getElementById('nearby-players');
     if (!container) return;
 
+    _nearbyDeps = { game, network, renderer, addChatMessage };
+
     const nearby = game.getNearbyPlayers(16);
+    _nearbyById.clear();
+    for (const p of nearby) {
+        _nearbyById.set(String(p.id != null ? p.id : p.shortId), p);
+    }
+
+    // Wire delegated hover/click handlers ONCE on the container. Since
+    // updateNearbyPlayers rebuilds the entry DOM every 500ms (replacing
+    // children), per-entry listeners would either get blown away or
+    // become stale closures over a player snapshot from 500ms ago.
+    // Container delegation is rebuild-proof and always sees the latest
+    // player object via _nearbyById.
+    if (!_nearbyDelegationWired) {
+        _wireNearbyDelegation(container);
+        _nearbyDelegationWired = true;
+    }
+
     if (nearby.length === 0) {
         container.innerHTML = '<span style="color:#665848;font-size:10px">No players nearby</span>';
         return;
     }
 
-    // Diff against existing entries by player id so we don't blow away
-    // <canvas> sprites every 500ms (they need _drawClassIconWithDye to
-    // re-fire and that's expensive + flickers). Map keyed by playerId.
+    // Diff entries by pid so the <canvas> class sprites don't flicker
+    // every refresh tick.
     const existing = new Map();
     for (const child of Array.from(container.children)) {
         if (child.dataset && child.dataset.pid) existing.set(child.dataset.pid, child);
     }
-    const seen = new Set();
 
-    container.innerHTML = ''; // re-append in correct order below
+    container.innerHTML = '';
     for (const p of nearby) {
         const pid = String(p.id != null ? p.id : p.shortId);
-        seen.add(pid);
         let entry = existing.get(pid);
         if (!entry) {
             entry = document.createElement('div');
@@ -134,16 +158,8 @@ export function updateNearbyPlayers(game, network, renderer, addChatMessage) {
             const nameSpan = document.createElement('span');
             nameSpan.className = 'np-name';
             entry.appendChild(nameSpan);
-
-            entry.addEventListener('mouseenter', () => showPlayerTooltip(p, game, renderer, entry));
-            entry.addEventListener('mouseleave', hidePlayerTooltip);
-            entry.addEventListener('click', (e) => {
-                e.stopPropagation();
-                showPlayerContextMenu(e, p, game, network, addChatMessage);
-            });
         }
 
-        // Always refresh sprite + name color (class/dye/role can change live).
         const cnv = entry.querySelector('.np-icon');
         const nameSpan = entry.querySelector('.np-name');
         if (cnv && typeof window.drawClassIcon === 'function') {
@@ -159,12 +175,47 @@ export function updateNearbyPlayers(game, network, renderer, addChatMessage) {
             const name = (p.name || CLASS_NAMES[p.classId || 0] || '?').substring(0, 14);
             nameSpan.textContent = name;
             nameSpan.style.color = GameRenderer.getNameColorCSS(p.chatRole);
-            // Bold for elevated roles so the colored name reads as a badge.
             nameSpan.style.fontWeight = (p.chatRole === 'sysadmin' || p.chatRole === 'admin')
                 ? '700' : '600';
         }
         container.appendChild(entry);
     }
+}
+
+function _wireNearbyDelegation(container) {
+    // mouseover/mouseout (which bubble) instead of mouseenter/mouseleave
+    // (which don't) — needed for delegation. We track which entry the
+    // pointer is currently inside and only fire show/hide on transitions.
+    let currentEntry = null;
+    container.addEventListener('mouseover', (e) => {
+        const entry = e.target.closest('.nearby-player');
+        if (!entry || entry === currentEntry) return;
+        currentEntry = entry;
+        const p = _nearbyById.get(entry.dataset.pid);
+        if (p && _nearbyDeps) {
+            showPlayerTooltip(p, _nearbyDeps.game, _nearbyDeps.renderer, entry);
+        }
+    });
+    container.addEventListener('mouseout', (e) => {
+        const entry = e.target.closest('.nearby-player');
+        // relatedTarget may be inside the same entry (e.g. moving from
+        // canvas to span) — ignore those internal moves.
+        const to = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.nearby-player');
+        if (entry && to !== entry) {
+            currentEntry = null;
+            hidePlayerTooltip();
+        }
+    });
+    container.addEventListener('click', (e) => {
+        const entry = e.target.closest('.nearby-player');
+        if (!entry) return;
+        e.stopPropagation();
+        const p = _nearbyById.get(entry.dataset.pid);
+        if (p && _nearbyDeps) {
+            showPlayerContextMenu(e, p, entry, _nearbyDeps.game,
+                    _nearbyDeps.network, _nearbyDeps.addChatMessage);
+        }
+    });
 }
 
 // --- Player Tooltip (on hover) ---
@@ -222,16 +273,24 @@ function showPlayerTooltip(player, game, renderer, anchorEl) {
         <div class="tooltip-stat tooltip-mp">MP: ${mp}/${maxMp}</div>
         <div class="tooltip-equip-strip">${equipCellsHtml}</div>
     `;
-    document.getElementById('hud').appendChild(tip);
-
-    // Position next to the entry rather than relative to the panel — the
-    // nearby panel itself is now a sprite chrome with `pointer-events:none`
-    // and the legacy `right:0; bottom:100%` rule placed the tooltip off the
-    // top-left of the screen.
+    // Append to body so we never get clipped by an overflow:hidden
+    // ancestor (the nearby sprite chrome panel would otherwise hide
+    // tooltips that extend past its right edge).
+    document.body.appendChild(tip);
     if (anchorEl) {
         const r = anchorEl.getBoundingClientRect();
         tip.style.position = 'fixed';
-        tip.style.left = (r.right + 8) + 'px';
+        // After the tooltip is in the DOM we know its width — flip to
+        // the LEFT side of the entry if there isn't room on the right
+        // (nearby panel is on the LEFT column of the HUD, so right is
+        // usually fine, but defensive against window resizes).
+        const tipW = tip.getBoundingClientRect().width;
+        const spaceRight = window.innerWidth - r.right - 8;
+        if (spaceRight >= tipW) {
+            tip.style.left = (r.right + 8) + 'px';
+        } else {
+            tip.style.left = Math.max(8, r.left - tipW - 8) + 'px';
+        }
         tip.style.top = r.top + 'px';
         tip.style.right = 'auto';
         tip.style.bottom = 'auto';
@@ -244,27 +303,41 @@ function hidePlayerTooltip() {
 }
 
 // --- Context Menu (on click) ---
-function showPlayerContextMenu(event, player, game, network, addChatMessage) {
+function showPlayerContextMenu(event, player, anchorEl, game, network, addChatMessage) {
     hideContextMenu();
     const menu = document.createElement('div');
     menu.id = 'player-context-menu';
 
     const name = player.name || 'Player';
+    const nameColor = GameRenderer.getNameColorCSS(player.chatRole);
     menu.innerHTML = `
-        <div class="ctx-header">${escHtml(name)}</div>
-        <div class="ctx-option" data-action="trade">Trade</div>
-        <div class="ctx-option" data-action="tp">Teleport</div>
+        <div class="ctx-header" style="color:${nameColor}">${escHtml(name)}</div>
+        <div class="ctx-option" data-action="trade">Trade with ${escHtml(name)}</div>
+        <div class="ctx-option" data-action="tp">Teleport to ${escHtml(name)}</div>
     `;
 
-    // Position near the click
-    const hud = document.getElementById('hud');
-    const hudRect = hud.getBoundingClientRect();
-    menu.style.top = `${event.clientY - hudRect.top}px`;
-    menu.style.right = '0px';
-    hud.appendChild(menu);
+    // Append to body and position next to the clicked entry. Tooltip
+    // hides on click so the menu lands cleanly to the entry's right.
+    document.body.appendChild(menu);
+    const r = anchorEl ? anchorEl.getBoundingClientRect() : null;
+    menu.style.position = 'fixed';
+    if (r) {
+        const menuRect = menu.getBoundingClientRect();
+        const spaceRight = window.innerWidth - r.right - 8;
+        if (spaceRight >= menuRect.width) {
+            menu.style.left = (r.right + 8) + 'px';
+        } else {
+            menu.style.left = Math.max(8, r.left - menuRect.width - 8) + 'px';
+        }
+        menu.style.top = r.top + 'px';
+    } else {
+        menu.style.left = (event.clientX + 4) + 'px';
+        menu.style.top  = (event.clientY + 4) + 'px';
+    }
+    menu.style.right = 'auto';
+    menu.style.bottom = 'auto';
 
     menu.querySelector('[data-action="trade"]').onclick = () => {
-        // Block trading for demo/guest accounts
         const localPlayer = game.players.get(game.playerId);
         if (localPlayer && localPlayer.chatRole === 'demo') {
             addChatMessage('SYSTEM', 'Guest accounts cannot trade');
@@ -284,10 +357,20 @@ function showPlayerContextMenu(event, player, game, network, addChatMessage) {
         hideContextMenu();
     };
 
-    // Close on click elsewhere
+    // Hide tooltip while menu is open — they'd otherwise overlap.
+    hidePlayerTooltip();
+
+    // Close on the next outside click. mousedown beats click on the
+    // event order so a click inside the menu fires its onclick first
+    // and isn't dismissed by this listener.
     setTimeout(() => {
-        document.addEventListener('click', hideContextMenu, { once: true });
-    }, 10);
+        const off = (e) => {
+            if (menu.contains(e.target)) return;
+            hideContextMenu();
+            document.removeEventListener('mousedown', off, true);
+        };
+        document.addEventListener('mousedown', off, true);
+    }, 0);
 }
 
 function hideContextMenu() {

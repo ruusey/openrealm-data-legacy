@@ -2731,21 +2731,31 @@ function updateHUD() {
     // Gold bar for fame, green for XP
     document.getElementById('xp-bar').style.background = expInfo.isFame ? '#c8a86e' : '#40a040';
 
-    // Stats panel — gold text when stat is maxed for class
+    // Stats panel — yellow when stat is maxed for class; bonus rendered
+    // inline as a small green (+N) / red (-N) suffix so the player sees
+    // base + equipment contribution at a glance. The grid is now 3 cols
+    // × 2 rows (matching panel.hud.equipment_with_stats.stats's wide
+    // aspect ratio); the wider cells give the bonus room to fit without
+    // clipping. Tooltip still breaks down the math in detail on hover.
     if (computed) {
         const base = game.stats;
         const statHtml = (label, statKey, baseVal, compVal) => {
             const bonus = compVal - baseVal;
-            // Inline bonus was getting clipped on the right side of the
-            // narrow stats grid. Now show ONLY the computed value, and
-            // attach a hover tooltip via title= that breaks down the math.
             const maxed = isMaxed(statKey, baseVal);
-            const valColor = maxed ? '#c8a86e' : (bonus > 0 ? '#40c040' : (bonus < 0 ? '#e85050' : ''));
+            const valColor = maxed ? '#c8a86e' : '#e0d8c8';
             const tooltip = bonus === 0
                 ? `${label}: ${compVal} (base ${baseVal})`
                 : `${label}: ${compVal} = ${baseVal} (base) ${bonus > 0 ? '+' : ''}${bonus} (equipment)`;
-            const colorStyle = valColor ? `color:${valColor}` : '';
-            return `<div class="stat-row" title="${tooltip}" style="white-space:nowrap;cursor:help"><span class="stat-label">${label}</span><span class="stat-value" style="${colorStyle};white-space:nowrap">${compVal}</span></div>`;
+            let bonusHtml = '';
+            if (bonus > 0) {
+                bonusHtml = ` <span class="stat-bonus" style="color:#40c040">+${bonus}</span>`;
+            } else if (bonus < 0) {
+                bonusHtml = ` <span class="stat-bonus" style="color:#e85050">${bonus}</span>`;
+            }
+            return `<div class="stat-row" title="${tooltip}">`
+                +    `<span class="stat-label">${label}</span>`
+                +    `<span class="stat-value" style="color:${valColor}">${compVal}${bonusHtml}</span>`
+                + `</div>`;
         };
         document.getElementById('stats-panel').innerHTML =
             statHtml('ATT', 'att', base.att, computed.att) +
