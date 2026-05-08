@@ -495,19 +495,39 @@ function _attachReparentedDom() {
                 chatPanel.style.display = '';
                 chatPanel.dataset._collapsed = '0';
                 chatPanel.appendChild(chatToggle);
+                // Restore the original chat-toggle chrome (small dark
+                // pill at top-right of the chat panel). textContent is
+                // restored to the down-arrow glyph the legacy markup uses.
                 Object.assign(chatToggle.style, {
                     position: 'absolute', top: '4px', right: '4px',
                     left: '', bottom: '', zIndex: '2',
+                    width: '', height: '', background: '', color: '',
+                    border: '', borderRadius: '', fontSize: '',
+                    lineHeight: '', textAlign: '', padding: '',
+                    transform: '',
                 });
+                chatToggle.textContent = '▼';  // ▼ (matches legacy markup)
+                chatToggle.title = 'Toggle chat';
             } else {
                 chatPanel.style.display = 'none';
                 chatPanel.dataset._collapsed = '1';
                 document.body.appendChild(chatToggle);
+                // Bigger + more visible than the default 22×18 chat-toggle
+                // chrome — that was nearly invisible against the dark
+                // background once the chat panel disappeared.
                 Object.assign(chatToggle.style, {
                     position: 'fixed', left: '16px', bottom: '16px',
                     top: '', right: '', zIndex: '10000',
-                    pointerEvents: 'auto',
+                    pointerEvents: 'auto', cursor: 'pointer',
+                    width: '44px', height: '34px',
+                    background: '#1a1218', color: '#c8a86e',
+                    border: '1px solid #c8a86e', borderRadius: '6px',
+                    fontSize: '18px', lineHeight: '34px',
+                    textAlign: 'center', padding: '0',
+                    transform: 'none',
                 });
+                chatToggle.textContent = '💬';
+                chatToggle.title = 'Open chat';
             }
         });
     }
