@@ -379,23 +379,24 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
     border: 1px solid #3a2a38;
     border-radius: 4px;
     padding: 4px 6px;
-    font-size: 11px;
+    font-size: 10px;
     margin-bottom: 8px;
     /* 3 cols × 2 rows — matches the panel.hud.equipment_with_stats.stats
      * rect's 114×32 wide aspect (228×64 at 2x display scale). */
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-rows: 1fr;
-    gap: 2px 8px;
+    gap: 2px 4px;
 }
 .stat-row {
-    display: flex; align-items: baseline; gap: 4px;
+    display: flex; align-items: baseline; gap: 2px;
     white-space: nowrap; cursor: help;
-    font-size: 11px;
+    font-size: 10px;
+    overflow: hidden;
 }
-.stat-label { color: #887868; font-size: 10px; }
-.stat-value { color: #e0d8c8; font-weight: 600; }
-.stat-bonus { font-weight: 600; font-size: 10px; }
+.stat-label { color: #887868; font-size: 9px; flex: 0 0 auto; }
+.stat-value { color: #e0d8c8; font-weight: 600; flex: 0 0 auto; }
+.stat-bonus { font-weight: 600; font-size: 9px; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: clip; }
 
 #inventory-panel {
     background: #1a1218cc;
@@ -1399,59 +1400,18 @@ body.forge-open #ground-loot-panel { z-index: 200; }
         top: 2px; right: 2px; bottom: 2px; gap: 1px;
     }
     #hud #player-identity { padding: 2px 4px !important; font-size: 8px !important; margin-bottom: 1px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #minimap-container {
-        display: block !important;
-        position: fixed !important;
-        top: 3px; left: 3px;
-        width: 86px !important; height: 86px !important;
-        aspect-ratio: auto !important;
-        z-index: 20;
-        margin: 0 !important;
-    }
-    /* On mobile the minimap is repositioned to top-left, so lift the badges
-       out of the HUD column (where they live on desktop) into fixed-position
-       pills sitting next to the relocated minimap. */
-    #hud-badges { display: contents !important; }
-    /* Difficulty icon: compact pill, sits between minimap (top-left) and the
-       account fame badge — same left-to-right ordering as desktop. */
-    #difficulty-icon {
-        position: fixed !important;
-        top: 3px !important;
-        left: 94px !important;
-        right: auto !important;
-        width: 28px !important;
-        height: 28px !important;
-        min-width: 0 !important;
-        padding: 0 !important;
-        flex-direction: column !important;
-        gap: 0 !important;
-        border-radius: 4px !important;
-        border-width: 1px !important;
-        z-index: 20;
-    }
-    #difficulty-skull { font-size: 14px !important; }
-    #difficulty-value { font-size: 7px !important; margin-top: 0 !important; }
-    /* Account fame badge: compact pill to the right of the difficulty icon. */
-    #account-fame-display {
-        position: fixed !important;
-        top: 3px !important;
-        left: 128px !important;
-        right: auto !important;
-        height: 28px !important;
-        min-width: 0 !important;
-        padding: 0 8px !important;
-        border-radius: 4px !important;
-        border-width: 1px !important;
-        gap: 4px !important;
-        z-index: 20;
-    }
-    #account-fame-display .afd-icon { font-size: 12px !important; }
-    #account-fame-display .afd-value { font-size: 11px !important; letter-spacing: 0 !important; }
-    #account-fame-display .afd-label { font-size: 8px !important; letter-spacing: 0.5px !important; }
+    /* The atlas-mounted minimap (panel.container.small at right:16,top:16)
+     * is the active minimap on mobile too — its inner #minimap-canvas has
+     * been reparented INSIDE that atlas panel by ui-widgets._reparentLegacyChildren.
+     * We previously yanked #minimap-container with position:fixed,top:3px,left:3px
+     * here, which dragged the canvas out of the right-column atlas panel and
+     * pinned it to the top-left corner — visually splitting the HUD across
+     * both edges. The atlas minimap matches desktop's top-right position,
+     * so the override is removed. The legacy #difficulty-icon and
+     * #account-fame-display fixed-position blocks were companions to that
+     * mis-pin and are now dead code (their parent #hud is display:none after
+     * atlas mount), so they're removed too. */
     #perf-overlay { display: none !important; }
-    #touch-joystick { bottom: 140px; left: 10px; }
-    #touch-aim { right: calc(clamp(100px, 16vw, 140px) + 14px); }
-    #mobile-buttons { right: calc(clamp(100px, 16vw, 140px) + 14px); }
     #hud-bars { margin-bottom: 2px; }
     .bar-container { height: 14px; margin-bottom: 1px; }
     .bar span { font-size: 7px; }
@@ -1514,8 +1474,11 @@ body.forge-open #ground-loot-panel { z-index: 200; }
     #chat-input { font-size: 11px; padding: 5px; }
     #connection-status { font-size: 10px; padding: 2px 6px; }
     /* Portal prompt: smaller on mobile */
-    #portal-prompt { bottom: 16px; padding: 4px 8px; gap: 6px; }
-    #interact-prompt { bottom: 56px; padding: 4px 8px; gap: 6px; }
+    /* Hotbar (atlas, scale 0.5) occupies bottom 16..~34 px center strip,
+     * with potion ovals flanking. Lift prompts above that band so the
+     * "Enter Portal" pill doesn't sit on top of the equipment slots. */
+    #portal-prompt   { bottom: 52px; padding: 4px 8px; gap: 6px; }
+    #interact-prompt { bottom: 92px; padding: 4px 8px; gap: 6px; }
     #portal-name { font-size: 10px; }
     #portal-enter-btn { padding: 3px 8px; font-size: 10px; }
     .login-box, .charselect-box { width: 94vw; max-width: 480px; padding: 20px; }
@@ -1964,4 +1927,95 @@ body.forge-open #ground-loot-panel { z-index: 200; }
     margin-top: 6px;
     text-transform: uppercase;
     letter-spacing: 2px;
+}
+
+/* ------------------------------------------------------------------
+ * Mobile: scale down sprite-atlas HUD panels + lift joysticks on top.
+ *
+ * The atlas-driven panels (`.ui-atlas-panel`, mounted by ui-widgets.js)
+ * use a hardcoded displayScale of 2 baked into their pixel dimensions.
+ * On a phone in landscape that consumes ~60% of the viewport — the
+ * central name banner, central equipment bar, and right-side equip+
+ * stats column all overlap the play area and the touch joystick.
+ *
+ * We can't just `display:none` them because #hud's #stats-panel and
+ * #hud-bars children get REPARENTED into the atlas panels at boot —
+ * hiding the panels would also hide the stats readout. Scaling via
+ * CSS transform is the lowest-risk fix; getBoundingClientRect (which
+ * _resolveDependentPositions uses for stacking) honours transforms so
+ * vertical stacking of the right-column panels stays consistent.
+ *
+ * Each panel gets a transform-origin matching its anchor so the
+ * scaled box collapses TOWARD the screen edge instead of drifting
+ * away from it. The hotbar's existing translateX(-50%) for centering
+ * is preserved alongside the scale.
+ *
+ * Joysticks (z:15) and mobile-only buttons get bumped above the
+ * atlas panels' z:9999 so they're always tappable.
+ * ------------------------------------------------------------------ */
+@media (max-width: 900px), (max-height: 500px) {
+    .ui-atlas-panel {
+        transform: scale(0.5) !important;
+        transform-origin: top left;
+    }
+    /* Right column collapses toward the right edge so it stays anchored
+     * at right:16 instead of drifting inward by half the panel width. */
+    .ui-atlas-panel[data-ref="minimap"],
+    .ui-atlas-panel[data-ref="equipStats"],
+    .ui-atlas-panel[data-ref="invOnly"],
+    .ui-atlas-panel[data-ref="invExt"] {
+        transform-origin: top right !important;
+    }
+    /* Chat shares the bottom-left corner with the movement joystick on
+     * mobile. Rather than stack them, chat-toggle drives joystick
+     * visibility (see ui-widgets.js _wireChatToggle): chat expanded →
+     * joystick hidden; chat collapsed → joystick visible. */
+    .ui-atlas-panel[data-ref="chat"] {
+        transform-origin: bottom left !important;
+    }
+    .ui-atlas-panel[data-ref="hotbar"] {
+        transform: translateX(-50%) scale(0.5) !important;
+        transform-origin: bottom center !important;
+    }
+    .ui-atlas-panel[data-ref="hpPot"],
+    .ui-atlas-panel[data-ref="mpPot"] {
+        transform-origin: bottom center !important;
+    }
+
+    /* Joysticks: bottom corners, well clear of (scaled) atlas panels.
+     * Movement joystick fits in the bottom-left below the lifted chat
+     * panel; aim joystick fits below the right inventory column (which
+     * stacks to ~315px tall without invExt, ~390 with — bottom-right
+     * corner stays open at common landscape phone heights). z-index
+     * already lifted to 10001 above so they sit on top of any panel
+     * that bleeds into the corner. */
+    #touch-joystick {
+        bottom: 16px !important;
+        left: 16px !important;
+        z-index: 10001 !important;
+    }
+    /* Aim joystick parks to the LEFT of the right inventory column.
+     * Right column = right:16 anchor + ~120 px visible width at scale
+     * 0.5, so right edge of joystick at right:144 (16 + 120 + 8 gap)
+     * keeps it clear of equipStats/invOnly/invExt while staying within
+     * comfortable thumb reach on the right hand. */
+    #touch-aim {
+        bottom: 16px !important;
+        right: 144px !important;
+        z-index: 10001 !important;
+    }
+    /* Mobile buttons row was anchored at right:320px (desktop HUD width)
+     * — on mobile the atlas right column is ~140px wide so 320px puts
+     * the buttons in the middle of nothing. Pin them to top-center,
+     * away from both atlas columns. */
+    #mobile-buttons {
+        top: 8px !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%);
+        z-index: 10001 !important;
+    }
+    #mobile-options-btn {
+        z-index: 10001 !important;
+    }
 }

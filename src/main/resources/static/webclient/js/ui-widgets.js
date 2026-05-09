@@ -554,6 +554,23 @@ function _attachReparentedDom() {
     // (the legacy class-toggle on #chat-panel only affected the now-hidden
     // legacy DOM). Toggle button floats at bottom-left while collapsed
     // so the player can reopen.
+    // On mobile chat occupies the same bottom-left corner as the movement
+     // joystick. Rather than reposition either, the joystick lives BEHIND
+     // the chat — chat expanded covers it, chat collapsed exposes it. We
+     // toggle the joystick's display whenever chat-toggle flips so it
+     // stays aligned with chat state. Effect is mobile-only because the
+     // joystick element only renders on touch devices (touch.js).
+    const _syncJoystickToChat = (chatCollapsed) => {
+        const js = document.getElementById('touch-joystick');
+        if (!js) return;
+        // Only re-show on mobile (touch.js sets display:block at boot on
+        // touch devices; on desktop we leave it hidden).
+        if (chatCollapsed) {
+            if (js.dataset._mobileShown === '1') js.style.display = 'block';
+        } else {
+            js.style.display = 'none';
+        }
+    };
     const chatToggle = document.getElementById('chat-toggle');
     if (chatToggle && !chatToggle.dataset._spriteHandler) {
         chatToggle.dataset._spriteHandler = '1';
@@ -568,6 +585,7 @@ function _attachReparentedDom() {
             if (wasCollapsed) {
                 chatPanel.style.display = '';
                 chatPanel.dataset._collapsed = '0';
+                _syncJoystickToChat(false);
                 chatPanel.appendChild(chatToggle);
                 // Restore the original chat-toggle chrome (small dark
                 // pill at top-right of the chat panel). textContent is
@@ -585,6 +603,7 @@ function _attachReparentedDom() {
             } else {
                 chatPanel.style.display = 'none';
                 chatPanel.dataset._collapsed = '1';
+                _syncJoystickToChat(true);
                 document.body.appendChild(chatToggle);
                 // Bigger + more visible than the default 22×18 chat-toggle
                 // chrome — that was nearly invisible against the dark
@@ -610,6 +629,11 @@ function _attachReparentedDom() {
             }
         });
     }
+    // Initial sync: chat mounts in the expanded state by default, so the
+    // movement joystick (which lives at the same bottom-left corner)
+    // starts hidden on mobile. Deferred via rAF so touch.js has marked
+    // _mobileShown by the time we read it on touch devices.
+    requestAnimationFrame(() => _syncJoystickToChat(false));
 
     // Stats grid lives inside panel.hud.main's recessed center square (a
     // ~110-px-wide band between the equip ring's left and right columns).

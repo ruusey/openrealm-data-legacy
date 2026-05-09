@@ -31,7 +31,12 @@ export function initTouchControls(input) {
     }
     if (!isMobile) return;
 
-    document.getElementById('touch-joystick').style.display = 'block';
+    const joystickEl = document.getElementById('touch-joystick');
+    joystickEl.style.display = 'block';
+    // Marker for ui-widgets._syncJoystickToChat: indicates the joystick
+    // *would* be visible on this (mobile) device, so when chat collapses
+    // we re-show it instead of leaving it hidden.
+    joystickEl.dataset._mobileShown = '1';
     document.getElementById('touch-aim').style.display = 'block';
     document.getElementById('mobile-buttons').style.display = 'flex';
 
