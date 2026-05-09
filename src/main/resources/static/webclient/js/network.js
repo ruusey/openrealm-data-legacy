@@ -123,12 +123,31 @@ export class GameNetwork {
         this.playerId = playerId;
         this.stopHeartbeat();
         this.heartbeatInterval = setInterval(() => this.sendHeartbeat(), 1000);
+        // Fire an immediate heartbeat whenever the tab becomes visible
+        // again. Browsers throttle setInterval in backgrounded tabs
+        // (1 Hz minimum, dropping to ~1/min after ~5 min) so a long
+        // alt-tab can let multiple seconds elapse between heartbeats.
+        // Combined with the server's 60s timeout (RealmManagerServer)
+        // this handles routine tab-switching cleanly: the moment the
+        // user returns we proactively prove we're alive.
+        if (!this._visibilityHandler) {
+            this._visibilityHandler = () => {
+                if (document.visibilityState === 'visible' && this.playerId !== null) {
+                    this.sendHeartbeat();
+                }
+            };
+            document.addEventListener('visibilitychange', this._visibilityHandler);
+        }
     }
 
     stopHeartbeat() {
         if (this.heartbeatInterval) {
             clearInterval(this.heartbeatInterval);
             this.heartbeatInterval = null;
+        }
+        if (this._visibilityHandler) {
+            document.removeEventListener('visibilitychange', this._visibilityHandler);
+            this._visibilityHandler = null;
         }
     }
 

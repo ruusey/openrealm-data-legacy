@@ -680,6 +680,10 @@ function _makeSlot(panel, comp, s, invIdx) {
     return slot;
 }
 
+// Last touchstart timestamp from any atlas slot — used by the mousedown
+// handler to suppress synthesized mouse events on touch devices.
+let _lastSlotTouchTime = 0;
+
 function _wireSlotInteractions(el, invIdx) {
     // Item ref is stashed on the DOM node by updateSpriteHud (inv 0..19)
     // / updateLootExt (loot 20..27). Reading from window.__game.inventory
@@ -712,12 +716,44 @@ function _wireSlotInteractions(el, invIdx) {
     });
     el.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return;
+        // Skip synthesized mouse events on touch devices. The legacy
+        // createSlotElement in main.js does the same — atlas-mounted
+        // slots were missing this guard, so on mobile a tap fired the
+        // synthesized mousedown which called startDrag → that clears
+        // selectedSlot. Tapping populated A then populated B then
+        // dragged-but-immediately-canceled, leaving the click on B
+        // to just re-select instead of completing the swap.
+        if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
+        if (Date.now() - _lastSlotTouchTime < 500) return;
         const item = get();
         if (item && item.itemId >= 0 && typeof window.startDrag === 'function') {
             e.preventDefault();
             window.startDrag(invIdx, item, e);
         }
     });
+    // Touch-based drag (mirrors createSlotElement in main.js): hold for
+    // 300 ms before drag begins so a quick tap still falls through to
+    // the click handler (tap-to-select / tap-to-swap). Without this,
+    // the only path to drag was synthesized mousedown — which fires
+    // unconditionally on tap and broke the two-tap swap flow.
+    let _touchHoldTimer = null;
+    el.addEventListener('touchstart', (e) => {
+        _lastSlotTouchTime = Date.now();
+        const item = get();
+        if (!item || item.itemId < 0) return;
+        const touch = e.touches[0];
+        _touchHoldTimer = setTimeout(() => {
+            if (typeof window.startDrag === 'function') {
+                window.startDrag(invIdx, item, { clientX: touch.clientX, clientY: touch.clientY });
+            }
+        }, 300);
+    }, { passive: true });
+    el.addEventListener('touchend', () => {
+        if (_touchHoldTimer) { clearTimeout(_touchHoldTimer); _touchHoldTimer = null; }
+    });
+    el.addEventListener('touchmove', () => {
+        if (_touchHoldTimer) { clearTimeout(_touchHoldTimer); _touchHoldTimer = null; }
+    }, { passive: true });
 }
 
 function _startPlayerSpriteLoop(canvas) {

@@ -1132,8 +1132,13 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
 #mobile-buttons button:active { background: rgba(200,168,110,0.6); }
 
 #portal-prompt {
-    position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
-    z-index: 15; pointer-events: auto;
+    /* Sits ABOVE the atlas hotbar (bottom:16, height ~72 px at desktop
+     * displayScale 2, z-index:9999). Was bottom:24,z-index:15 — the
+     * hotbar covered it entirely so the player never saw the "Enter
+     * Portal" pill. bottom:104 = 16 (hotbar anchor) + 72 (hotbar height)
+     * + 16 gap; z-index:10000 keeps it above any sprite-HUD chrome. */
+    position: absolute; bottom: 104px; left: 50%; transform: translateX(-50%);
+    z-index: 10000; pointer-events: auto;
     background: #2a2030ee; border: 2px solid #8040c0;
     border-radius: 6px; padding: 5px 12px;
     display: flex; align-items: center; gap: 8px;
@@ -1150,8 +1155,10 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
 #portal-enter-btn:hover { background: #9050d0; }
 
 #interact-prompt {
-    position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%);
-    z-index: 15; pointer-events: auto;
+    /* Stacks 40 px above #portal-prompt (which sits at bottom:104 to
+     * clear the atlas hotbar). z-index matches portal-prompt. */
+    position: absolute; bottom: 144px; left: 50%; transform: translateX(-50%);
+    z-index: 10000; pointer-events: auto;
     background: #2a1f18ee; border: 2px solid #c8a86e;
     border-radius: 6px; padding: 5px 12px;
     display: flex; align-items: center; gap: 8px;
@@ -1966,6 +1973,19 @@ body.forge-open #ground-loot-panel { z-index: 200; }
     .ui-atlas-panel[data-ref="invExt"] {
         transform-origin: top right !important;
     }
+    /* invExt (loot bag) — full right-column stack at scale 0.5 sums to
+     * ~390 px tall, which overflows landscape phones (~360 px tall),
+     * leaving the loot bag clipped or fully off-screen. Anchor it at
+     * bottom-right INDEPENDENT of the right column when shown. Doesn't
+     * conflict with hotbar (centered) or aim joystick (right:144),
+     * since invExt at right:16 width ~59 stays in [vp-75, vp-16].
+     * !important is required to beat the inline `style.top` value
+     * _resolveDependentPositions sets every frame. */
+    .ui-atlas-panel[data-ref="invExt"] {
+        top: auto !important;
+        bottom: 16px !important;
+        transform-origin: bottom right !important;
+    }
     /* Chat shares the bottom-left corner with the movement joystick on
      * mobile. Rather than stack them, chat-toggle drives joystick
      * visibility (see ui-widgets.js _wireChatToggle): chat expanded →
@@ -1977,9 +1997,17 @@ body.forge-open #ground-loot-panel { z-index: 200; }
         transform: translateX(-50%) scale(0.5) !important;
         transform-origin: bottom center !important;
     }
+    /* Potion ovals: transform-origin top-left so the post-scale visual
+     * rect equals the CSS box. The JS in _resolveDependentPositions
+     * positions them via `style.left = hr.left - hpW - 8` using
+     * getBoundingClientRect().width (which is already the SCALED width).
+     * With the previous bottom-center origin, scale(0.5) pulled each
+     * potion inward by ~8.5 px from its CSS box — HP ended up nearly
+     * flush against the hotbar, MP ended up ~16 px away. Top-left
+     * origin makes both gaps symmetric (8 px each). */
     .ui-atlas-panel[data-ref="hpPot"],
     .ui-atlas-panel[data-ref="mpPot"] {
-        transform-origin: bottom center !important;
+        transform-origin: top left !important;
     }
 
     /* Joysticks: bottom corners, well clear of (scaled) atlas panels.
