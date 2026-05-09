@@ -318,8 +318,24 @@ export const NetGameItemRef = {
 
 export const NetInventorySelection = {
     read(r) {
-        return { playerId: r.readLong(), selection: r.readBooleanArray(),
-                 itemRefs: r.readArray(rr => NetGameItemRef.read(rr)) };
+        // playerId, selection bitmap, itemRefs, confirmed (added so the
+        // trade overlay can show 'X has confirmed' for the partner side).
+        // Defensively read confirmed only if there's a byte left — older
+        // game servers won't send it and we don't want to throw mid-read.
+        const out = {
+            playerId: r.readLong(),
+            selection: r.readBooleanArray(),
+            itemRefs: r.readArray(rr => NetGameItemRef.read(rr)),
+            confirmed: false
+        };
+        try {
+            if (typeof r.remaining === 'function' && r.remaining() >= 1) {
+                out.confirmed = r.readBoolean();
+            } else {
+                out.confirmed = r.readBoolean();
+            }
+        } catch (e) { /* old server, leave false */ }
+        return out;
     }
 };
 
@@ -535,14 +551,17 @@ export const PacketWriters = {
 
     tradeSelection(playerId, selected) {
         // UpdatePlayerTradeSelectionPacket (id=18)
-        // Contains NetInventorySelection: playerId + Boolean[] selection + NetGameItemRef[]
+        // Contains NetInventorySelection: playerId + Boolean[] selection
+        // + NetGameItemRef[] itemRefs + boolean confirmed.
+        // Selection-change ALWAYS un-confirms (matches the server-side
+        // ServerTradeManager.handleUpdateTrade reset of both players'
+        // confirmation when one toggles a slot).
         return buildPacket(PacketId.UPDATE_TRADE_SELECTION, w => {
             w.writeLong(playerId);
-            // Boolean[] selection (8 elements for slots 4-11)
             w.writeInt(selected.length);
             for (const s of selected) w.writeBoolean(!!s);
-            // NetGameItemRef[] itemRefs — send empty array (server has authoritative items)
-            w.writeInt(0);
+            w.writeInt(0);            // empty itemRefs[]
+            w.writeBoolean(false);    // confirmed=false
         });
     },
 

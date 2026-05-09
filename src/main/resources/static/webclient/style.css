@@ -865,8 +865,16 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
     border: 1px solid #3a2a38;
     border-radius: 2px;
     image-rendering: pixelated;
+    position: relative;
+    overflow: hidden;
 }
 .tooltip-equip-empty { opacity: 0.4; }
+.tooltip-equip-tier {
+    position: absolute; bottom: 1px; right: 2px;
+    font-size: 8px; color: #c8a86e;
+    text-shadow: 0 0 2px #000;
+    z-index: 2; pointer-events: none;
+}
 /* Equipment row — 4 slots in a tidy strip under the HP/MP rows. Empty
  * slots render as bordered placeholders so the layout doesn't shift if
  * a player isn't fully geared. */

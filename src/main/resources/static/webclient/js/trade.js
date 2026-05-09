@@ -14,6 +14,29 @@ export function initTradeUI(game, network, addChatMessage, invalidateUI) {
     });
 
     network.on(PacketId.ACCEPT_TRADE, (data) => {
+        // If the server is closing a trade (accepted=false), defer the
+        // actual game-state mutation by 1 second so both clients see
+        // the dual-CONFIRMED state before the overlay clears. We still
+        // hide the request popup + log the message immediately. Mirrors
+        // the native client's PlayerUI.scheduleTradeOverlayClose.
+        if (!data.accepted && game.isTrading) {
+            const closingPartner = game.tradePartnerName;
+            tradeRequestFrom = null;
+            hideTradeRequestPopup();
+            // Mark "trade closing" so the overlay's status renderer can
+            // show 'CONFIRMED' on both sides for the held second even if
+            // the server's last UpdateTradePacket hasn't landed yet.
+            game._tradeClosingAt = Date.now();
+            setTimeout(() => {
+                game._tradeClosingAt = 0;
+                game.handleAcceptTrade(data);
+                invalidateUI();
+                addChatMessage('SYSTEM', closingPartner
+                        ? `Trade ended with ${closingPartner}.`
+                        : 'Trade ended.');
+            }, 1000);
+            return;
+        }
         game.handleAcceptTrade(data);
         tradeRequestFrom = null;
         hideTradeRequestPopup();
@@ -251,16 +274,31 @@ function showPlayerTooltip(player, game, renderer, anchorEl) {
     // small horizontal 4-slot bar in the atlas). The chrome is mounted
     // by ui-widgets._mountEquipPanelInTooltip so the same sprite art
     // matches the bottom-center hotbar visually.
+    // Build the equipment row using <img> elements (same approach as
+    // the local-player inventory in createSlot). The previous version
+    // used inline background-image on a <div> and rendered nothing for
+    // remote players — the empty-slot path of NetGameItem ships
+    // itemId=0 over the wire (the framework's primitive-int default,
+    // not -1), so getItemSpriteUrl was being called for a sentinel
+    // item that has no itemData entry, returning null. Skipping
+    // itemId<=0 here (matches createSlot's `>= 0` but excludes 0
+    // since that's the empty sentinel) reliably renders empty cells
+    // for unequipped slots and the actual sprite for equipped items.
     let equipCellsHtml = '';
+    const equipImgs = []; // {idx, item} pairs we'll wire after innerHTML below
     for (let i = 0; i < 4; i++) {
         const it = (Array.isArray(player.inventory) && player.inventory[i]) || null;
-        if (it && it.itemId >= 0) {
-            const url = (typeof window.getItemSpriteUrl === 'function')
-                ? window.getItemSpriteUrl(it) : null;
+        const isReal = it && typeof it.itemId === 'number' && it.itemId > 0;
+        if (isReal) {
             const def = game.itemData ? game.itemData[it.itemId] : null;
             const name = (def && def.name) || '#' + it.itemId;
-            const bg = url ? `background-image:url("${url}");background-size:contain;background-repeat:no-repeat;background-position:center;` : '';
-            equipCellsHtml += `<div class="tooltip-equip-cell" title="${escHtml(name)}" style="${bg}"></div>`;
+            // Tier badge mirrors the inventory slot's `.item-tier`.
+            const tierHtml = (it.tier != null && it.tier >= 0)
+                ? `<span class="tooltip-equip-tier tier-${Math.min(it.tier, 5)}">T${it.tier}</span>`
+                : '';
+            equipCellsHtml += `<div class="tooltip-equip-cell" title="${escHtml(name)}"`
+                + ` data-equip-idx="${i}">${tierHtml}</div>`;
+            equipImgs.push({ idx: i, item: it });
         } else {
             equipCellsHtml += `<div class="tooltip-equip-cell tooltip-equip-empty"></div>`;
         }
@@ -276,6 +314,25 @@ function showPlayerTooltip(player, game, renderer, anchorEl) {
         <div class="tooltip-stat tooltip-mp">MP: ${mp}/${maxMp}</div>
         <div class="tooltip-equip-strip">${equipCellsHtml}</div>
     `;
+    // After innerHTML is committed, attach actual <img> elements per
+    // populated equipment cell. Doing it post-innerHTML lets us reuse
+    // window.getItemSpriteUrl (returns a data URL) without smuggling
+    // it through the HTML string and risking quote/escape issues.
+    if (equipImgs.length) {
+        const strip = tip.querySelector('.tooltip-equip-strip');
+        for (const { idx, item } of equipImgs) {
+            const cell = strip ? strip.querySelector(`[data-equip-idx="${idx}"]`) : null;
+            if (!cell) continue;
+            const url = (typeof window.getItemSpriteUrl === 'function')
+                ? window.getItemSpriteUrl(item) : null;
+            if (!url) continue;
+            const img = document.createElement('img');
+            img.src = url;
+            img.style.cssText = 'width:100%;height:100%;image-rendering:pixelated;'
+                + 'position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);';
+            cell.appendChild(img);
+        }
+    }
     // Append to body so we never get clipped by an overflow:hidden
     // ancestor (the nearby sprite chrome panel would otherwise hide
     // tooltips that extend past its right edge).
@@ -439,8 +496,18 @@ export function updateTradeOverlay(game, network, addChatMessage) {
 
     const partnerInv = game.tradePartnerInv || [];
     const partnerSel = game.getPartnerTradeSelection?.() || null;
+    const mySel      = game.getMyTradeSelection?.() || null;
     const partnerSelected = partnerSel && partnerSel.selection ? partnerSel.selection : [];
     const mySelected = game.myTradeSelected || new Array(8).fill(false);
+    // Confirmed flags now come from the server (NetInventorySelection
+    // .confirmed broadcast in UpdateTradePacket). When the overlay is
+    // in its 1-second post-trade hold, force both sides to 'confirmed'
+    // since that's the state that triggered the close.
+    const myConfirmed     = (game._tradeClosingAt && game._tradeClosingAt > 0)
+            || !!game.tradeConfirmed
+            || !!(mySel && mySel.confirmed);
+    const partnerConfirmed = (game._tradeClosingAt && game._tradeClosingAt > 0)
+            || !!(partnerSel && partnerSel.confirmed);
 
     // Cheap diff key — skip rebuild if nothing changed.
     const myKey = (game.inventory || []).slice(4, 12)
@@ -449,7 +516,7 @@ export function updateTradeOverlay(game, network, addChatMessage) {
     const theirKey = partnerInv.slice(4, 12)
         .map((it, i) => (partnerSelected[i] ? '*' : '') + (it ? it.itemId + ':' + (it.tier ?? -1) : 'x'))
         .join(',');
-    const confirmKey = (game.tradeConfirmed ? '1' : '0') + ':' + (partnerSel?.confirmed ? '1' : '0');
+    const confirmKey = (myConfirmed ? '1' : '0') + ':' + (partnerConfirmed ? '1' : '0');
     const fullKey = myKey + '|' + theirKey + '|' + confirmKey + '|' + (game.tradePartnerName || '');
     if (fullKey === _lastTradeKey) return;
     _lastTradeKey = fullKey;
@@ -462,11 +529,11 @@ export function updateTradeOverlay(game, network, addChatMessage) {
     mineSide.querySelector('.trade-name').textContent = myName;
     theirsSide.querySelector('.trade-name').textContent = theirName;
     mineSide.querySelector('.trade-status').textContent =
-        game.tradeConfirmed ? 'Confirmed ✓' : 'Picking…';
+        myConfirmed ? 'Confirmed ✓' : 'Picking…';
     theirsSide.querySelector('.trade-status').textContent =
-        partnerSel?.confirmed ? 'Confirmed ✓' : 'Picking…';
-    mineSide.classList.toggle('trade-confirmed', !!game.tradeConfirmed);
-    theirsSide.classList.toggle('trade-confirmed', !!partnerSel?.confirmed);
+        partnerConfirmed ? 'Confirmed ✓' : 'Picking…';
+    mineSide.classList.toggle('trade-confirmed', !!myConfirmed);
+    theirsSide.classList.toggle('trade-confirmed', !!partnerConfirmed);
 
     // Class portraits (uses the same drawClassIcon helper as the
     // nearby-list. Falls back to an empty canvas if the helper isn't
