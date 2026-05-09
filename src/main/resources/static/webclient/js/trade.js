@@ -1,6 +1,7 @@
 // Trade system and nearby players UI module
 import { PacketWriters, PacketId } from './codec.js';
 import { GameRenderer } from './renderer.js';
+import { CLASS_NAMES as GAME_CLASS_NAMES } from './game.js';
 
 // Track trade-related UI state
 let tradeRequestFrom = null; // Name of player who sent us a trade request
@@ -87,8 +88,10 @@ function hideTradeRequestPopup() {
 }
 
 // --- Nearby Players List with Tooltips and Context Menu ---
-const CLASS_NAMES = ['Rogue','Archer','Wizard','Priest','Warrior','Knight','Paladin',
-    'Assassin','Necromancer','Mystic','Trickster','Sorcerer','Huntress'];
+// Reuse the canonical class list from game.js (which includes Ninja at
+// id 13). The local copy we used to maintain here was stale and showed
+// 'Unknown' for any player with classId >= 13.
+const CLASS_NAMES = GAME_CLASS_NAMES;
 let lastNearbyUpdate = 0;
 let contextMenuPlayer = null;
 
@@ -417,7 +420,17 @@ export function updateTradeOverlay(game, network, addChatMessage) {
         return;
     }
 
-    if (overlay.style.display === 'none') overlay.style.display = '';
+    // The overlay element is authored inside #hud (where the rest of
+    // the trade-related markup lives), but #hud has overflow + its own
+    // stacking context. Even with position:fixed, that combination can
+    // hide a centered overlay. Move it to <body> on first show so it
+    // is unconditionally visible above everything HUD-related.
+    if (overlay.parentElement !== document.body) {
+        document.body.appendChild(overlay);
+    }
+    if (overlay.style.display === 'none' || !overlay.style.display) {
+        overlay.style.display = 'flex';
+    }
 
     if (!_tradeOverlayWired) {
         _wireTradeOverlay(game, network, addChatMessage);

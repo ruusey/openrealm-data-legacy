@@ -992,6 +992,12 @@ export class GameState {
             player.mana = packet.mana;
             player.maxMana = packet.stats.mp;
             player.stats = packet.stats;
+            // Mirror experience onto the players-map entry so the
+            // nearby-list hover tooltip can derive level via
+            // game.getPlayerLevel(player.experience). Without this,
+            // remote players showed 'Lv ?' even though the server
+            // ships experience in every UpdatePacket.
+            player.experience = packet.experience;
             // Cosmetic dye: UpdatePacket carries dyeId so it propagates the
             // moment a dye is consumed (LoadPacket diff only re-sends new
             // players, so dye changes wouldn't otherwise reach the renderer
