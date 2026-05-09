@@ -998,6 +998,27 @@ export class GameState {
             // remote players showed 'Lv ?' even though the server
             // ships experience in every UpdatePacket.
             player.experience = packet.experience;
+            // One-time diagnostic log per remote player so when a user
+            // reports 'tooltip is all ? for that player', we can see
+            // EXACTLY which fields the server is shipping. Cleared on
+            // realm change. Comment out once cross-client sync is
+            // verified stable.
+            if (!player._loggedFirstUpdate) {
+                player._loggedFirstUpdate = true;
+                try {
+                    const invIds = (packet.inventory || []).map(i => i ? i.itemId : null);
+                    console.log('[UPDATE first-update]',
+                        'id=', packet.playerId,
+                        'name=', packet.playerName,
+                        'classId=', player.classId,
+                        'role=', player.chatRole,
+                        'hp=', packet.health, '/', packet.stats?.hp,
+                        'mp=', packet.mana,  '/', packet.stats?.mp,
+                        'exp=', String(packet.experience),
+                        'dye=', packet.dyeId,
+                        'inv[0..3]=', invIds);
+                } catch (e) { /* never block packet handling */ }
+            }
             // Cosmetic dye: UpdatePacket carries dyeId so it propagates the
             // moment a dye is consumed (LoadPacket diff only re-sends new
             // players, so dye changes wouldn't otherwise reach the renderer
