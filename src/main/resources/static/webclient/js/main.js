@@ -3622,6 +3622,20 @@ function onSlotRightClick(slotIdx, item) {
         lastInvKey = '';
         return;
     }
+    // Quick-store: when potion-storage is open and the item is eligible,
+    // route right-click to the auto-place flow instead of the
+    // "drop to ground" default. The server figures out the destination
+    // (first mergeable stack, else first empty slot) so the user doesn't
+    // have to drag.
+    if (isPotionStorageOpen() && item && slotIdx >= 0 && slotIdx <= 19) {
+        const eligible = !!item.stackable || item.category === 'gem';
+        if (eligible) {
+            // SIDE_INV=0, SIDE_STORAGE=1, toIdx=-1 = auto-place sentinel.
+            network.sendPotionStorageMove(game.playerId, 0, slotIdx, 1, -1);
+            lastInvKey = '';
+            return;
+        }
+    }
     // Right-click: drop item to ground
     if (item && item.itemId >= 0 && slotIdx >= 0 && slotIdx <= 19) {
         network.sendMoveItem(game.playerId, -1, slotIdx, true, false);

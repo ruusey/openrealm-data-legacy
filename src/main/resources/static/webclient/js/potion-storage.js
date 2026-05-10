@@ -177,6 +177,10 @@ function _renderGrid() {
         const cell = _grid[side].children[i % 16];
         if (!cell) continue;
         cell.innerHTML = '';
+        // Detach any prior tooltip listeners (cells get re-rendered each
+        // refresh; without this, stale closures keep firing for items
+        // that have moved or been removed from the cell).
+        if (cell._psTooltipDetach) { cell._psTooltipDetach(); cell._psTooltipDetach = null; }
         const it = _items[i];
         if (!it) continue;
         // Sprite resolver expects the full NetGameItem-shaped object (it
@@ -198,6 +202,22 @@ function _renderGrid() {
             badge.textContent = '×' + stack;
             cell.appendChild(badge);
         }
+        // Hover tooltip — reuse the inventory tooltip so storage items
+        // get the same name/stat/enchantment readout as backpack items.
+        // Capture `it` in the closure so the tooltip points at the right
+        // payload even if _items[] is reassigned after this loop runs.
+        const tooltipItem = it;
+        const onEnter = (ev) => { try { window.showItemTooltip && window.showItemTooltip(tooltipItem, ev); } catch (_) {} };
+        const onMove  = (ev) => { try { window.positionItemTooltip && window.positionItemTooltip(ev); } catch (_) {} };
+        const onLeave = ()    => { try { window.hideItemTooltip && window.hideItemTooltip(); } catch (_) {} };
+        cell.addEventListener('mouseenter', onEnter);
+        cell.addEventListener('mousemove',  onMove);
+        cell.addEventListener('mouseleave', onLeave);
+        cell._psTooltipDetach = () => {
+            cell.removeEventListener('mouseenter', onEnter);
+            cell.removeEventListener('mousemove',  onMove);
+            cell.removeEventListener('mouseleave', onLeave);
+        };
     }
 }
 
@@ -251,7 +271,9 @@ function _ensureStyles() {
         #potion-storage-backdrop { position: absolute; inset: 0;
             background: rgba(0,0,0,.65); }
 
-        /* Parent panel uses panel.hud.chat.text_area atlas chrome. */
+        /* Parent panel uses panel.hud.chat.text_area atlas chrome.
+           overflow: hidden so any child that miscomputes its size cannot
+           leak outside the modal box and look like a stray third panel. */
         .ps-panel[data-panel-id="panel.hud.chat.text_area"] {
             position: relative;
             width: 520px; height: 320px;
@@ -263,6 +285,7 @@ function _ensureStyles() {
             color: #e8d8b8;
             font-family: monospace;
             box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+            overflow: hidden;
         }
         .ps-header {
             position: absolute; left: 0; top: 0; right: 0;
@@ -300,9 +323,14 @@ function _ensureStyles() {
         }
 
         /* Cells are transparent so the grid chrome shows through; only the
-           item icon + stack badge are painted in each non-empty cell. */
+           item icon + stack badge are painted in each non-empty cell.
+           box-sizing: border-box keeps the 1px hover border INSIDE the
+           54x54 box — without it, content-box adds 2px to each cell so a
+           4-row grid wants 230px height, overflowing the 222px container
+           and rendering a phantom 5th row below the modal. */
         .ps-cell {
             width: 54px; height: 54px;
+            box-sizing: border-box;
             position: relative;
             cursor: grab; user-select: none;
             background: transparent;

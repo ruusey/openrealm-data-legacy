@@ -1422,7 +1422,10 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
 }
 .forge-container [data-panel-id^="panel.forge.label."] {
     display: flex; align-items: center; justify-content: center;
-    font-size: 9px; letter-spacing: 1px; color: #ffd86b;
+    /* ~33% smaller than the original 9px so the text doesn't crowd the
+       atlas chrome. Letter-spacing also tightened to keep the word
+       inside the 36px-wide label panel. */
+    font-size: 6px; letter-spacing: 0.5px; color: #ffd86b;
     text-transform: uppercase;
 }
 
