@@ -16,7 +16,7 @@ import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleT
 import { Minimap } from './minimap.js';
 import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js';
 import { initUiAtlas } from './ui-atlas.js';
-import { mountSpriteHud, updateSpriteHud, updateLootExt } from './ui-widgets.js';
+import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible } from './ui-widgets.js';
 
 // Boot the UI atlas loader as soon as the module evaluates. Mount happens
 // later from startGame() so the sprite HUD doesn't float over the login
@@ -119,6 +119,17 @@ function showScreen(name) {
         // movement keys; reset it so character-select doesn't think we're
         // mid-pause if the player exited via "Home Menu".
         if (typeof input !== 'undefined' && input) input.menuOpen = false;
+
+        // Sprite-HUD panels (player bars, minimap, equip+stats, inventory,
+        // hotbar, chat, nearby, potion buttons) are mounted via mountSpriteHud
+        // directly to document.body — they live OUTSIDE #game-screen, so the
+        // .screen.active swap doesn't auto-hide them. Without this, they
+        // float on top of the login / character-select screens.
+        try { setSpriteHudVisible(false); } catch (e) { /* fail-soft */ }
+    } else {
+        // Re-show on game entry. Loot-ext stays hidden until the next loot
+        // tick decides whether to reveal it (see ui-widgets.js).
+        try { setSpriteHudVisible(true); } catch (e) { /* fail-soft */ }
     }
 }
 

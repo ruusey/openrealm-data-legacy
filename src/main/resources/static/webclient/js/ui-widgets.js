@@ -74,6 +74,27 @@ export async function mountSpriteHud() {
     console.info('[ui-widgets] sprite HUD mounted', Object.keys(_panelEls));
 }
 
+/** Show or hide every sprite-HUD panel at once. Called from main.js'
+ *  showScreen() so the atlas panels (player bars, nearby, minimap,
+ *  equip+stats, inventory, hotbar, chat, potion buttons) don't float
+ *  over the login / character-select screens after the user leaves
+ *  game. Loot-ext stays hidden on re-show — the next updateLootExt()
+ *  tick reveals it only if the player is actually standing on loot. */
+export function setSpriteHudVisible(visible) {
+    if (!_mounted) return;
+    for (const ref of Object.keys(_panelEls)) {
+        const el = _panelEls[ref];
+        if (!el) continue;
+        if (visible) {
+            // Loot-ext is data-driven — leave it hidden so it doesn't
+            // pop in empty between charselect and the first loot tick.
+            el.style.display = (ref === 'invExt') ? 'none' : '';
+        } else {
+            el.style.display = 'none';
+        }
+    }
+}
+
 /** Update inventory icons + potion counts. Called from main.js'
  *  updateInventoryUI(). Cheap. */
 export function updateSpriteHud(inventory) {

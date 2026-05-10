@@ -50,8 +50,35 @@ export class InputHandler {
     }
 
     onMouseDown(e) {
+        // Don't register clicks that land on a UI element. Otherwise
+        // clicking an inventory slot to swap/drop fires the shoot/ability
+        // gate too — burning autofire ticks and wasting the ability cast.
+        // _isOverGameWorld() also gates wantsShoot per-frame so dragging
+        // the cursor onto UI mid-hold pauses fire.
+        if (e.target && typeof e.target.closest === 'function') {
+            if (e.target.closest(
+                '.ui-atlas-panel, #hud, #chat-panel, .modal-overlay, ' +
+                '#portal-prompt, #interact-prompt, #touch-joystick, ' +
+                '#touch-aim, #mobile-buttons'
+            )) return;
+        }
         this.mouseDown[e.button] = true;
         this.mouseClicked[e.button] = true;
+    }
+
+    /** True only when the cursor is currently over the game canvas (not
+     *  on inventory, chat, modals, or any HUD overlay). Cheap — uses
+     *  document.elementFromPoint, a single hit-test against the cached
+     *  cursor position. Used by wantsShoot()/wantsAbility() so autofire
+     *  pauses when the cursor drags onto UI mid-hold. */
+    _isOverGameWorld() {
+        const el = document.elementFromPoint(this.mouseX, this.mouseY);
+        if (!el || typeof el.closest !== 'function') return true;
+        return !el.closest(
+            '.ui-atlas-panel, #hud, #chat-panel, .modal-overlay, ' +
+            '#portal-prompt, #interact-prompt, #touch-joystick, ' +
+            '#touch-aim, #mobile-buttons'
+        );
     }
 
     onMouseUp(e) {
@@ -100,8 +127,8 @@ export class InputHandler {
         return { dir, moving, dx, dy };
     }
 
-    wantsShoot() { return (this.mouseDown[0] || this.autofire) && !this.chatMode && !this.menuOpen; }
-    wantsAbility() { return this.consumeClick(2) && !this.chatMode && !this.menuOpen; }
+    wantsShoot() { return (this.mouseDown[0] || this.autofire) && !this.chatMode && !this.menuOpen && this._isOverGameWorld(); }
+    wantsAbility() { return this.consumeClick(2) && !this.chatMode && !this.menuOpen && this._isOverGameWorld(); }
 
     toggleAutofire() {
         this.autofire = !this.autofire;
