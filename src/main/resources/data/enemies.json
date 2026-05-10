@@ -1124,15 +1124,15 @@
 		"size": 64,
 		"attackId": 44,
 		"xp": 3500,
-		"health": 6000,
-		"maxSpeed": 1.4,
-		"chaseRange": 525,
-		"attackRange": 420,
+		"health": 12000,
+		"maxSpeed": 0,
+		"chaseRange": 700,
+		"attackRange": 600,
 		"stats": {
-			"hp": 6000,
+			"hp": 12000,
 			"def": 20,
 			"dex": 20,
-			"spd": 5,
+			"spd": 0,
 			"mp": 0,
 			"att": 0,
 			"vit": 0,
@@ -1140,19 +1140,23 @@
 		},
 		"phases": [
 			{
-				"name": "hellfire",
+				"name": "spiral_ring",
 				"hpThreshold": 1,
 				"movement": {
-					"type": "FIGURE_EIGHT",
-					"speed": 1.4,
-					"radius": 90
+					"type": "ANCHOR",
+					"speed": 0,
+					"anchorRadius": 0
 				},
 				"attacks": [
 					{
-						"projectileGroupId": 44,
-						"cooldownMs": 600,
-						"burstCount": 2,
-						"burstDelayMs": 70
+						"projectileGroupId": 300,
+						"aimMode": "RING",
+						"shotCount": 16,
+						"speedCount": 3,
+						"minSpeedMult": 0.55,
+						"maxSpeedMult": 1.55,
+						"angleIncrementPerFiring": 0.13,
+						"cooldownMs": 1100
 					}
 				]
 			},
@@ -1160,10 +1164,9 @@
 				"name": "inferno",
 				"hpThreshold": 0.5,
 				"movement": {
-					"type": "ORBIT",
-					"speed": 2.2,
-					"radius": 70,
-					"direction": "CCW"
+					"type": "ANCHOR",
+					"speed": 0,
+					"anchorRadius": 0
 				},
 				"attacks": [
 					{
@@ -1185,8 +1188,8 @@
 				"hpThreshold": 0.2,
 				"movement": {
 					"type": "ANCHOR",
-					"speed": 0.5,
-					"anchorRadius": 40
+					"speed": 0,
+					"anchorRadius": 0
 				},
 				"attacks": [
 					{

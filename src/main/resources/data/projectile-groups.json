@@ -9783,5 +9783,23 @@
 				]
 			}
 		]
+	},
+	{
+		"projectileGroupId": 300,
+		"row": 8,
+		"col": 5,
+		"spriteKey": "rotmg-misc.png",
+		"projectiles": [
+			{
+				"projectileId": 300,
+				"positionMode": 0,
+				"damage": 60,
+				"angle": 0,
+				"range": 380,
+				"size": 24,
+				"magnitude": 3.5,
+				"flags": []
+			}
+		]
 	}
 ]

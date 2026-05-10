@@ -3299,6 +3299,10 @@ function renderAnimSets(a) {
   if (!a.animations) a.animations = {};
   const ss = a.spriteSize || 8;
   const sh = a.spriteHeight || ss;
+  // Persist open/closed state across re-renders. Without this, every
+  // "+ Frame" click and every sprite-sheet pick (which both call
+  // renderAnimSets) would collapse all sets back to closed.
+  const openSets = (renderAnimSets._open ||= new Set());
 
   ANIM_SET_NAMES.forEach(animName => {
     if (!a.animations[animName]) a.animations[animName] = { frames: [], durations: [] };
@@ -3335,12 +3339,15 @@ function renderAnimSets(a) {
     card.appendChild(header);
 
     const body = document.createElement('div');
-    body.style.cssText = 'padding:6px;display:none';
+    const startOpen = openSets.has(animName);
+    body.style.cssText = `padding:6px;display:${startOpen ? 'block' : 'none'}`;
+    if (startOpen) arrow.style.transform = 'rotate(90deg)';
 
     header.addEventListener('click', () => {
       const open = body.style.display !== 'none';
       body.style.display = open ? 'none' : 'block';
       arrow.style.transform = open ? '' : 'rotate(90deg)';
+      if (open) openSets.delete(animName); else openSets.add(animName);
     });
 
     const framesRow = document.createElement('div');
@@ -3369,17 +3376,19 @@ function renderAnimSets(a) {
         ctx.drawImage(img, frame.col * ss, frame.row * sh, fw, fh, dx, dy, drawW, drawH);
       }
       cvs.addEventListener('click', () => {
-        // Switch to the correct sprite sheet and enter pick mode
-        if (a.spriteKey !== currentSheet) {
-          currentSheet = a.spriteKey; sheetSelect.value = currentSheet; renderSheet();
-        }
+        // Enter pick mode without forcing a sheet switch — picking from a
+        // different sheet is a valid way to reassign the animation to that
+        // sheet (the mouseup handler reads currentSheet into anim.spriteKey).
         animPickingFrame = { anim: a, animName, frameIdx: idx };
         pickMode = true;
         document.querySelectorAll('.btn-pick').forEach(b => b.classList.remove('active'));
-        // Scroll to the frame location on sheet
-        const px = frame.col * ss * SCALE, py = frame.row * sh * SCALE;
-        const scroll = document.querySelector('.sheet-scroll');
-        scroll.scrollTo({ left: px - scroll.clientWidth / 2, top: py - scroll.clientHeight / 2, behavior: 'smooth' });
+        // Only scroll-to-frame when we're already on the animation's sheet;
+        // otherwise the row/col coordinates don't map to anything meaningful.
+        if (currentSheet === a.spriteKey) {
+          const px = frame.col * ss * SCALE, py = frame.row * sh * SCALE;
+          const scroll = document.querySelector('.sheet-scroll');
+          scroll.scrollTo({ left: px - scroll.clientWidth / 2, top: py - scroll.clientHeight / 2, behavior: 'smooth' });
+        }
       });
 
       // Row/Col + size labels. Size is shown only when the frame overrides
