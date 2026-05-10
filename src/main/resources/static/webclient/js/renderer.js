@@ -1693,7 +1693,13 @@ export class GameRenderer {
             const sx = screen.x;
             const sy = screen.y;
             const r = fx.radius * SCALE;
-            const tier = Math.max(0, Math.min(6, fx.tier | 0));
+            // Raw tier preserved BEFORE clamping — boss scripts (e.g.
+            // Enemy26 grenade) pass tier=10 as a sentinel to opt into a
+            // separate red "boss" palette in case 4 / case 5. Without
+            // this, the clamp stripped 10 → 6 and the boss grenade
+            // rendered as the standard green poison vial.
+            const rawTier = fx.tier | 0;
+            const tier = Math.max(0, Math.min(6, rawTier));
             const tierColor = TIER_COLORS[tier];
 
             switch (fx.type) {
@@ -1956,16 +1962,39 @@ export class GameRenderer {
                     break;
                 }
 
-                case 4: // CURSE_RADIUS — dark swirling particles
-                    g.lineStyle(2, 0x8040a0, alpha * 0.5);
-                    g.drawCircle(sx, sy, r);
-                    g.lineStyle(0);
-                    for (let i = 0; i < 10; i++) {
-                        const a = (i / 10) * Math.PI * 2 + elapsed * 0.004;
-                        const dr = r * (0.4 + 0.5 * Math.sin(elapsed * 0.006 + i));
-                        g.beginFill(0x6020a0, alpha * 0.4);
-                        g.drawCircle(sx + Math.cos(a) * dr, sy + Math.sin(a) * dr, 2);
+                case 4: // CURSE_RADIUS — boss grenade (rawTier >= 10) takes
+                        // a solid red "danger zone" path so the player can
+                        // read the bomb landing site through bullet clutter.
+                        // Plain CURSE_RADIUS (rawTier 0-6) keeps the dark-
+                        // swirl visual used by other curse-like effects.
+                    if (rawTier >= 10) {
+                        // Near-fully-opaque red disc, snaps to full radius
+                        // immediately (no expand-in), pulsing thick outline.
+                        // Mirror of the native client's renderAoeEffect
+                        // tier-gated path so the two clients look the same.
+                        g.beginFill(0xff0d0d, alpha * 0.95);
+                        g.drawCircle(sx, sy, r);
                         g.endFill();
+                        const urgency = 0.85 + 0.15 * Math.sin(elapsed * 0.025);
+                        g.lineStyle(8, 0xff3333, alpha * urgency);
+                        g.drawCircle(sx, sy, r);
+                        g.drawCircle(sx, sy, r * 0.97);
+                        g.drawCircle(sx, sy, r * 1.03);
+                        g.lineStyle(6, 0xff7355, alpha * 0.85);
+                        g.drawCircle(sx, sy, r * 0.9);
+                        g.drawCircle(sx, sy, r * 1.1);
+                        g.lineStyle(0);
+                    } else {
+                        g.lineStyle(2, 0x8040a0, alpha * 0.5);
+                        g.drawCircle(sx, sy, r);
+                        g.lineStyle(0);
+                        for (let i = 0; i < 10; i++) {
+                            const a = (i / 10) * Math.PI * 2 + elapsed * 0.004;
+                            const dr = r * (0.4 + 0.5 * Math.sin(elapsed * 0.006 + i));
+                            g.beginFill(0x6020a0, alpha * 0.4);
+                            g.drawCircle(sx + Math.cos(a) * dr, sy + Math.sin(a) * dr, 2);
+                            g.endFill();
+                        }
                     }
                     break;
 
@@ -1973,7 +2002,18 @@ export class GameRenderer {
                     const isThrow = fx.targetX !== undefined && fx.targetY !== undefined
                             && (fx.targetX !== 0 || fx.targetY !== 0) && r === 0;
                     if (isThrow) {
-                        // Chunky parabolic vial throw arc (800ms flight)
+                        // Chunky parabolic vial / grenade throw arc.
+                        // Default = green assassin poison vial.
+                        // rawTier >= 10 sentinel = red Inferno Demon grenade
+                        // (matches native client renderPoisonThrow's tier
+                        // gate so both clients look identical).
+                        const redGrenade = rawTier >= 10;
+                        const trailColor = redGrenade ? 0xe6280f : 0x339920;
+                        const dripColor  = redGrenade ? 0xc01505 : 0x2a8818;
+                        const glowColor  = redGrenade ? 0xff3315 : 0x30771a;
+                        const bodyColor  = redGrenade ? 0xff4d0d : 0x40cc30;
+                        const coreColor  = redGrenade ? 0xffd955 : 0x90ff70;
+
                         const tx = this.worldToScreen(fx.targetX, fx.targetY, gameState).x;
                         const ty = this.worldToScreen(fx.targetX, fx.targetY, gameState).y;
                         const pdx = tx - sx, pdy = ty - sy;
@@ -1990,13 +2030,13 @@ export class GameRenderer {
                             const x1 = sx + pdx * f1, y1 = sy + pdy * f1 - 4 * arcH * f1 * (1 - f1);
                             const thick = 2 + 6 * (f1 / Math.max(vialFrac, 0.01));
                             const ta = 0.15 + 0.4 * (f1 / Math.max(vialFrac, 0.01));
-                            g.lineStyle(thick, 0x339920, ta);
+                            g.lineStyle(thick, trailColor, ta);
                             g.moveTo(x0, y0);
                             g.lineTo(x1, y1);
                         }
                         g.lineStyle(0);
 
-                        // Dripping particles
+                        // Dripping / sparking particles
                         for (let i = 0; i < 5; i++) {
                             const pf = vialFrac * (0.3 + 0.7 * i / 5);
                             const px2 = sx + pdx * pf;
@@ -2004,23 +2044,23 @@ export class GameRenderer {
                             const dripOff = progress * 20 * (i + 1) / 5;
                             const da = Math.max(0, 0.5 - progress * 0.6);
                             if (da > 0) {
-                                g.beginFill(0x2a8818, da);
+                                g.beginFill(dripColor, da);
                                 g.drawRect(px2 - 2, py2 + dripOff, 4, 3 + i);
                                 g.endFill();
                             }
                         }
 
-                        // Fat vial blob
+                        // Fat vial / grenade blob
                         if (vialFrac < 1.0) {
                             const vx = sx + pdx * vialFrac;
                             const vy = sy + pdy * vialFrac - 4 * arcH * vialFrac * (1 - vialFrac);
-                            g.beginFill(0x30771a, 0.4);
+                            g.beginFill(glowColor, 0.4);
                             g.drawCircle(vx, vy, 10);
                             g.endFill();
-                            g.beginFill(0x40cc30, 0.9);
+                            g.beginFill(bodyColor, 0.9);
                             g.drawCircle(vx, vy, 7);
                             g.endFill();
-                            g.beginFill(0x90ff70, 0.7);
+                            g.beginFill(coreColor, 0.7);
                             g.drawCircle(vx - 2, vy - 2, 3);
                             g.endFill();
                         }

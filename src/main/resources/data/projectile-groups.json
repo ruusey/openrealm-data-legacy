@@ -2541,148 +2541,40 @@
 				"projectileId": 44,
 				"positionMode": 0,
 				"damage": 110,
-				"angle": 0,
-				"range": 250,
-				"size": 24,
-				"magnitude": 4,
-				"amplitude": 7,
-				"frequency": 7,
-				"flags": []
-			},
-			{
-				"projectileId": 44,
-				"positionMode": 0,
-				"damage": 110,
-				"angle": "{{PI/12}}",
-				"range": 250,
-				"size": 24,
-				"magnitude": 4,
-				"amplitude": -7,
-				"frequency": 7,
-				"flags": []
-			},
-			{
-				"projectileId": 44,
-				"positionMode": 0,
-				"damage": 110,
 				"angle": -0.2618,
 				"range": 250,
 				"size": 24,
 				"magnitude": 4,
-				"amplitude": 7,
-				"frequency": 7,
 				"flags": []
 			},
 			{
 				"projectileId": 44,
 				"positionMode": 0,
 				"damage": 110,
-				"angle": "{{PI/6}}",
+				"angle": -0.0873,
 				"range": 250,
 				"size": 24,
 				"magnitude": 4,
-				"amplitude": -7,
-				"frequency": 7,
 				"flags": []
 			},
 			{
 				"projectileId": 44,
 				"positionMode": 0,
 				"damage": 110,
-				"angle": -0.5236,
+				"angle": 0.0873,
 				"range": 250,
 				"size": 24,
 				"magnitude": 4,
-				"amplitude": 7,
-				"frequency": 7,
 				"flags": []
 			},
 			{
 				"projectileId": 44,
 				"positionMode": 0,
 				"damage": 110,
-				"angle": "{{PI/4}}",
+				"angle": 0.2618,
 				"range": 250,
 				"size": 24,
 				"magnitude": 4,
-				"amplitude": -7,
-				"frequency": 7,
-				"flags": []
-			},
-			{
-				"projectileId": 44,
-				"positionMode": 0,
-				"damage": 110,
-				"angle": -0.7854,
-				"range": 250,
-				"size": 24,
-				"magnitude": 4,
-				"amplitude": 7,
-				"frequency": 7,
-				"flags": []
-			},
-			{
-				"projectileId": 44,
-				"positionMode": 0,
-				"damage": 110,
-				"angle": "{{PI/3}}",
-				"range": 250,
-				"size": 24,
-				"magnitude": 4,
-				"amplitude": -7,
-				"frequency": 7,
-				"flags": []
-			},
-			{
-				"projectileId": 44,
-				"positionMode": 2,
-				"damage": 90,
-				"angle": "{{PI/4}}",
-				"range": 180,
-				"size": 24,
-				"magnitude": 3.5,
-				"flags": []
-			},
-			{
-				"projectileId": 44,
-				"positionMode": 2,
-				"damage": 90,
-				"angle": "{{3PI/4}}",
-				"range": 180,
-				"size": 24,
-				"magnitude": 3.5,
-				"flags": []
-			},
-			{
-				"projectileId": 44,
-				"positionMode": 2,
-				"damage": 90,
-				"angle": "{{5PI/4}}",
-				"range": 180,
-				"size": 24,
-				"magnitude": 3.5,
-				"flags": []
-			},
-			{
-				"projectileId": 44,
-				"positionMode": 2,
-				"damage": 90,
-				"angle": "{{7PI/4}}",
-				"range": 180,
-				"size": 24,
-				"magnitude": 3.5,
-				"flags": []
-			},
-			{
-				"projectileId": 44,
-				"positionMode": 0,
-				"angle": "0",
-				"range": 150,
-				"size": 24,
-				"magnitude": 3.35,
-				"damage": 25,
-				"amplitude": 0,
-				"frequency": 0,
 				"flags": []
 			}
 		]
@@ -9787,11 +9679,11 @@
 			{
 				"projectileId": 301,
 				"positionMode": 0,
-				"damage": 150,
+				"damage": 60,
 				"angle": 0,
-				"range": 24,
-				"size": 18,
-				"magnitude": 4.5,
+				"range": 64,
+				"size": 24,
+				"magnitude": 1.6,
 				"flags": []
 			}
 		]

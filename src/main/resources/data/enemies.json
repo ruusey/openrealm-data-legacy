@@ -1124,12 +1124,12 @@
 		"size": 64,
 		"attackId": 44,
 		"xp": 3500,
-		"health": 12000,
+		"health": 100000,
 		"maxSpeed": 0,
 		"chaseRange": 700,
 		"attackRange": 600,
 		"stats": {
-			"hp": 12000,
+			"hp": 100000,
 			"def": 20,
 			"dex": 20,
 			"spd": 0,
@@ -1173,13 +1173,12 @@
 						"fixedAngle": 0,
 						"shotCount": 4,
 						"angleIncrementPerFiring": -0.11,
-						"cooldownMs": 220
+						"cooldownMs": 150
 					},
 					{
 						"projectileGroupId": 44,
-						"shotCount": 5,
-						"spreadAngle": 0.25,
-						"cooldownMs": 3500,
+						"shotCount": 1,
+						"cooldownMs": 1000,
 						"predictive": true
 					}
 				]
@@ -1197,15 +1196,22 @@
 						"projectileGroupId": 300,
 						"aimMode": "FIXED_RING",
 						"fixedAngle": 0,
-						"shotCount": 8,
+						"shotCount": 4,
 						"angleIncrementPerFiring": -0.11,
-						"cooldownMs": 220
+						"cooldownMs": 350
+					},
+					{
+						"projectileGroupId": 300,
+						"aimMode": "FIXED_RING",
+						"fixedAngle": 0,
+						"shotCount": 4,
+						"angleIncrementPerFiring": 0.11,
+						"cooldownMs": 350
 					},
 					{
 						"projectileGroupId": 44,
-						"shotCount": 5,
-						"spreadAngle": 0.25,
-						"cooldownMs": 3500,
+						"shotCount": 1,
+						"cooldownMs": 500,
 						"predictive": true
 					}
 				]
