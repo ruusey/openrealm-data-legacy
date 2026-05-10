@@ -93,6 +93,32 @@ function showScreen(name) {
     if (name !== 'game') {
         const fameEl = document.getElementById('account-fame-display');
         if (fameEl) fameEl.style.display = 'none';
+
+        // Every other overlay that lives outside #game-screen and was made
+        // visible by gameplay must also be torn down on exit, otherwise it
+        // floats over the login / character-select screens. Routes that
+        // need this: death → char-select, death → quit, options "Home
+        // Menu", logout, plus any future exit path. Belt-and-suspenders
+        // here is cheaper than re-discovering the bug.
+        const stylesToHide = [
+            'touch-joystick', 'touch-aim', 'mobile-buttons',
+            'portal-prompt', 'interact-prompt',
+        ];
+        for (const id of stylesToHide) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        }
+        const modalsToHide = [
+            'fame-store-modal', 'forge-modal', 'options-menu',
+        ];
+        for (const id of modalsToHide) {
+            const el = document.getElementById(id);
+            if (el) el.setAttribute('hidden', '');
+        }
+        // Options menu open-state flag is read by the input layer to gate
+        // movement keys; reset it so character-select doesn't think we're
+        // mid-pause if the player exited via "Home Menu".
+        if (typeof input !== 'undefined' && input) input.menuOpen = false;
     }
 }
 

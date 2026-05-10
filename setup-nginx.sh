@@ -158,6 +158,10 @@ server {
     listen 80 default_server;
     server_name ${DOMAIN} _;
 
+    # Editor saves large JSONs (maps.json ~1.5MB today, growing). Nginx default
+    # is 1m; matched to spring.servlet.multipart.max-request-size in application.yaml.
+    client_max_body_size 10m;
+
     location /.well-known/acme-challenge/ {
         root /var/www/html;
     }
@@ -179,6 +183,8 @@ server {
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_prefer_server_ciphers off;
 
+    client_max_body_size 10m;
+
     include snippets/openrealm-proxy.conf;
 }
 NGINXEOF
@@ -188,6 +194,8 @@ else
 server {
     listen 80 default_server;
     server_name ${DOMAIN} _;
+
+    client_max_body_size 10m;
 
     location /.well-known/acme-challenge/ {
         root /var/www/html;

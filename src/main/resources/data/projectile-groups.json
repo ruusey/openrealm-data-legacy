@@ -3682,7 +3682,7 @@
 				"effects": [
 					{
 						"effectId": 11,
-						"duration": 1500
+						"duration": 700
 					}
 				]
 			},
@@ -3698,12 +3698,6 @@
 				"frequency": 7,
 				"flags": [
 					12
-				],
-				"effects": [
-					{
-						"effectId": 11,
-						"duration": 1500
-					}
 				]
 			},
 			{
@@ -3718,12 +3712,6 @@
 				"frequency": 7,
 				"flags": [
 					12
-				],
-				"effects": [
-					{
-						"effectId": 11,
-						"duration": 1500
-					}
 				]
 			},
 			{
@@ -3742,7 +3730,7 @@
 				"effects": [
 					{
 						"effectId": 11,
-						"duration": 1500
+						"duration": 700
 					}
 				]
 			},
@@ -3758,12 +3746,6 @@
 				"frequency": 7,
 				"flags": [
 					12
-				],
-				"effects": [
-					{
-						"effectId": 11,
-						"duration": 1500
-					}
 				]
 			},
 			{
@@ -3778,12 +3760,6 @@
 				"frequency": 7,
 				"flags": [
 					12
-				],
-				"effects": [
-					{
-						"effectId": 11,
-						"duration": 1500
-					}
 				]
 			}
 		]
@@ -9795,9 +9771,27 @@
 				"positionMode": 0,
 				"damage": 60,
 				"angle": 0,
-				"range": 380,
+				"range": 420,
 				"size": 24,
-				"magnitude": 3.5,
+				"magnitude": 2.5,
+				"flags": []
+			}
+		]
+	},
+	{
+		"projectileGroupId": 301,
+		"row": 8,
+		"col": 5,
+		"spriteKey": "rotmg-misc.png",
+		"projectiles": [
+			{
+				"projectileId": 301,
+				"positionMode": 0,
+				"damage": 150,
+				"angle": 0,
+				"range": 24,
+				"size": 18,
+				"magnitude": 4.5,
 				"flags": []
 			}
 		]

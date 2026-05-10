@@ -814,10 +814,41 @@ function _styleIconHolder(el) {
 function _setSlotIcon(el, item) {
     if (!item || item.itemId == null || item.itemId < 0) {
         el.style.backgroundImage = '';
+        _setStackBadge(el, null);
         return;
     }
     const url = (typeof window.getItemSpriteUrl === 'function')
         ? window.getItemSpriteUrl(item)
         : null;
     el.style.backgroundImage = url ? `url("${url}")` : '';
+    _setStackBadge(el, item);
+}
+
+/** Lazily attach a "×N" badge to a sprite-HUD slot. The legacy createSlot()
+ *  path in main.js adds a `.item-stack` span styled by `.inv-slot .item-stack`
+ *  in style.css, but that CSS rule is scoped to `.inv-slot` and doesn't
+ *  apply to atlas-mounted slots, so they showed item sprites with no count.
+ *  We mirror the legacy badge here, inlining the styles so we don't depend
+ *  on CSS-class scoping. Badge re-uses one child node per slot — no DOM
+ *  churn on inventory updates. */
+function _setStackBadge(el, item) {
+    const show = item && item.stackable && (item.stackCount || 1) > 1;
+    let badge = el._stackBadge;
+    if (!show) {
+        if (badge) badge.style.display = 'none';
+        return;
+    }
+    if (!badge) {
+        badge = document.createElement('span');
+        badge.style.cssText =
+            'position:absolute;bottom:1px;right:2px;' +
+            'font-size:10px;font-weight:bold;color:#ffd86b;' +
+            'text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000;' +
+            'pointer-events:none;line-height:1;font-family:OryxSimplex,monospace;';
+        el.style.position = el.style.position || 'relative';
+        el.appendChild(badge);
+        el._stackBadge = badge;
+    }
+    badge.style.display = '';
+    badge.textContent = '×' + item.stackCount;
 }

@@ -22,12 +22,16 @@ spring:
     allow-bean-definition-overriding: true
   servlet:
     multipart:
-      max-file-size: 16MB
-      max-request-size: 16MB
+      max-file-size: 10MB
+      max-request-size: 10MB
 server:
   error:
     include-stacktrace: never
   tomcat:
+    # Cap raw POST/PUT bodies (e.g. editor JSON saves) to match the multipart
+    # limit above and the nginx client_max_body_size in setup-nginx.sh.
+    max-http-form-post-size: 10MB
+    max-swallow-size: 10MB
     relaxed-query-chars: ['{','}','[',']','\','/']
     relaxed-path-chars: ['{','}','[',']','\','/']
   port: ${DATA_PORT:80}

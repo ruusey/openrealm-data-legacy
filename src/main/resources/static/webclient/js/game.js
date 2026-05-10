@@ -1456,6 +1456,20 @@ export class GameState {
         const localP = this.getLocalPlayer();
         const vpThresholdSq = 350 * 350; // ~11 tiles — covers all visible screen area
         for (const [id, b] of this.bullets) {
+            // Consumed (non-pierce hit) bullets must NOT keep flying — without
+            // this, the bullet's motion update below carries it through the
+            // enemy each frame and the renderer happily draws the trajectory,
+            // so it looks like the projectile pierced. Damage was already
+            // gated by _consumed (line ~1560) — this is the matching visual
+            // gate. Bullet stays frozen at the snapped impact point until the
+            // server's UnloadPacket arrives, with a 50ms local fallback so it
+            // doesn't linger if the server is slow.
+            if (b._consumed) {
+                if (!b._consumedAt) b._consumedAt = now;
+                if (now - b._consumedAt > 50) this.bullets.delete(id);
+                continue;
+            }
+
             const amp = b.amplitude || 0;
             const freq = b.frequency || 0;
 
@@ -1603,11 +1617,16 @@ export class GameState {
                         // keep flying — don't break, the bullet may overlap
                         // multiple enemies in this same tick
                     } else {
-                        // Mark as consumed so we never re-predict damage from
-                        // this bullet, but leave it in the map so it renders.
-                        // The server's UnloadPacket will remove it eventually,
-                        // and the natural range / 10s lifetime will catch any
-                        // case the unload doesn't reach.
+                        // Snap bullet position to the enemy center so the
+                        // SAME frame doesn't render the bullet at its already-
+                        // motion-updated position past the enemy (a one-frame
+                        // pierce visual). Combined with the _consumed early-
+                        // return at the top of this loop, the bullet now
+                        // freezes at the impact point and is removed within
+                        // 50ms — visually it stops dead in the enemy, no
+                        // pierce regardless of frame timing.
+                        b.pos.x = ecx - bSize * 0.5;
+                        b.pos.y = ecy - bSize * 0.5;
                         b._consumed = true;
                         break;
                     }
