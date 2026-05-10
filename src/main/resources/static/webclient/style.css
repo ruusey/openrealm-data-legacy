@@ -1533,16 +1533,6 @@ body.forge-open #ground-loot-panel { z-index: 200; }
 body.potion-storage-open #hud { z-index: 200; }
 body.potion-storage-open #ground-loot-panel { z-index: 200; }
 
-/* The bottom-center sprite-HUD hotbar (panel.hud.equipment, mounted at
- * centerX:0,bottom:16 by ui-widgets.js) and the HP/MP potion ovals next
- * to it ARE NOT the inventory the user drags from — but they were
- * still visible below the modal and the user kept reading them as a
- * stray third grid. Hide them specifically while the modal is open;
- * the inventory column on the right (#ui-atlas-hud-invOnly /
- * #ui-atlas-hud-invExt) stays visible+draggable. */
-body.potion-storage-open #ui-atlas-hud-hotbar,
-body.potion-storage-open #ui-atlas-hud-hpPot,
-body.potion-storage-open #ui-atlas-hud-mpPot { display: none !important; }
 
 #touch-aim {
     position: absolute; bottom: 30px; right: 320px;

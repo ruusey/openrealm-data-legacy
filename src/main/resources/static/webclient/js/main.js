@@ -3528,7 +3528,7 @@ function createSlot(item, label, slotIdx, isLoot = false) {
         onSlotClick(slotIdx, item);
     });
     // Right click (desktop) = drop
-    div.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); onSlotRightClick(slotIdx, item); });
+    div.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); onSlotRightClick(slotIdx, item, e); });
 
     // Drag start (desktop only - skip on touch devices to not interfere with taps)
     div.addEventListener('mousedown', (e) => {
@@ -3610,9 +3610,20 @@ function onSlotClick(slotIdx, item, isRightClick = false) {
     }
 }
 
-function onSlotRightClick(slotIdx, item) {
+function onSlotRightClick(slotIdx, item, ev) {
     if (game.isTrading) {
         onSlotClick(slotIdx, item, true);
+        return;
+    }
+    // Shift+right-click on a stackable item with stackCount > 1: split.
+    // Server keeps ceil(N/2) at source and drops floor(N/2) into the first
+    // empty backpack slot; rejects if the inventory is full so we never
+    // silently lose half the stack. Backpack-only (slots 4-19) since
+    // equipment isn't stackable.
+    if (ev && ev.shiftKey && item && item.stackable && (item.stackCount || 0) > 1
+            && slotIdx >= 4 && slotIdx <= 19) {
+        network.sendSplitStack(game.playerId, slotIdx);
+        lastInvKey = '';
         return;
     }
     // Full shard stack of 10? Right-click forges it into a Crystal in place.

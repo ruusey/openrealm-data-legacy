@@ -192,6 +192,10 @@ export class GameNetwork {
         this.send(PacketWriters.potionStorageMove(playerId, fromSide, fromIdx, toSide, toIdx));
     }
 
+    sendSplitStack(playerId, fromSlot) {
+        this.send(PacketWriters.splitStack(playerId, fromSlot));
+    }
+
     disconnect() {
         this.stopHeartbeat();
         if (this.ws) {

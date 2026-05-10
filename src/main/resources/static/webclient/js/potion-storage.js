@@ -172,6 +172,15 @@ function _buildModal() {
 
 function _renderGrid() {
     if (!_grid) return;
+    // Defensive: prune any DOM children past the expected 16 per grid.
+    // _buildModal appends exactly 16 to each, but if init runs in an odd
+    // order (HMR reload, double-import) we don't want stray cells leaking
+    // past the modal as a phantom row.
+    for (const side of ['left', 'right']) {
+        const g = _grid[side];
+        if (!g) continue;
+        while (g.children.length > 16) g.removeChild(g.lastChild);
+    }
     for (let i = 0; i < STORAGE_SIZE; i++) {
         const side = i < 16 ? 'left' : 'right';
         const cell = _grid[side].children[i % 16];
@@ -299,14 +308,20 @@ function _ensureStyles() {
             font-size: 18px; cursor: pointer; line-height: 1; padding: 0 6px; }
         .ps-close:hover { color: #ffd86b; }
 
-        /* Body holds two grids side by side. */
+        /* Body holds two grids side by side. align-items: flex-start so any
+           grid overflow drops downward (where .ps-panel's overflow:hidden
+           clips it) instead of being split top+bottom by center alignment. */
         .ps-body {
             position: absolute; left: 24px; right: 24px; top: 44px; bottom: 32px;
-            display: flex; gap: 24px; justify-content: center; align-items: center;
+            display: flex; gap: 24px; justify-content: center; align-items: flex-start;
         }
 
         /* Each grid uses panel.hud.inv_only.grid atlas chrome — sized to fit
-           a 4x4 layout of 54px cells with 2px gap. */
+           a 4x4 layout of 54px cells with 2px gap. grid-template-rows lock
+           the grid to EXACTLY 4 rows (was grid-auto-rows, which would create
+           a 5th implicit row if any cell overflowed its track and pushed
+           the layout). overflow: hidden on the grid itself catches anything
+           the row-lock can't (e.g. browsers that handle box-sizing oddly). */
         .ps-grid[data-panel-id="panel.hud.inv_only.grid"] {
             width: 222px; height: 222px;
             background-image: url('/game-data/Open_Realm_User_Interface_V1.png');
@@ -316,10 +331,11 @@ function _ensureStyles() {
             image-rendering: pixelated;
             display: grid;
             grid-template-columns: repeat(4, 54px);
-            grid-auto-rows: 54px;
+            grid-template-rows: repeat(4, 54px);
             gap: 2px;
             padding: 0;
             box-sizing: border-box;
+            overflow: hidden;
         }
 
         /* Cells are transparent so the grid chrome shows through; only the

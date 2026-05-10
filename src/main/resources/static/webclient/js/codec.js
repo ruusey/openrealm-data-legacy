@@ -355,7 +355,8 @@ export const PacketId = {
     CONSUME_SHARD_STACK: 27, INTERACT_TILE: 28, OPEN_FORGE: 29,
     FORGE_ENCHANT: 30, FORGE_DISENCHANT: 31,
     OPEN_FAME_STORE: 32, BUY_FAME_ITEM: 33,
-    OPEN_POTION_STORAGE: 34, POTION_STORAGE_UPDATE: 35, POTION_STORAGE_MOVE: 36
+    OPEN_POTION_STORAGE: 34, POTION_STORAGE_UPDATE: 35, POTION_STORAGE_MOVE: 36,
+    SPLIT_STACK: 37
 };
 
 // ---- Packet Readers (server → client packets read from binary) ----
@@ -618,6 +619,15 @@ export const PacketWriters = {
             w.writeByte(fromSide); w.writeInt(fromIdx);
             w.writeByte(toSide); w.writeInt(toIdx);
         });
+    },
+
+    // Shift+right-click stack split. Server splits ceil/floor halves;
+    // source keeps ceil(N/2), the floor(N/2) remainder lands in the
+    // first empty backpack slot. Rejected (no-op) when inventory full.
+    splitStack(playerId, fromSlot) {
+        return buildPacket(PacketId.SPLIT_STACK, w => {
+            w.writeLong(playerId); w.writeInt(fromSlot);
+        });
     }
 };
 
@@ -635,7 +645,8 @@ const PACKET_NAMES = {
     27:'CONSUME_SHARD_STACK', 28:'INTERACT_TILE', 29:'OPEN_FORGE',
     30:'FORGE_ENCHANT', 31:'FORGE_DISENCHANT',
     32:'OPEN_FAME_STORE', 33:'BUY_FAME_ITEM',
-    34:'OPEN_POTION_STORAGE', 35:'POTION_STORAGE_UPDATE', 36:'POTION_STORAGE_MOVE'
+    34:'OPEN_POTION_STORAGE', 35:'POTION_STORAGE_UPDATE', 36:'POTION_STORAGE_MOVE',
+    37:'SPLIT_STACK'
 };
 
 export function parseFrame(arrayBuffer) {
