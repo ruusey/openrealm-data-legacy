@@ -105,6 +105,25 @@ public class PlayerDataService {
         if (character == null)
             throw new Exception("Character with UUID " + characterUuid + " was not found.");
 
+        // Refuse to overwrite a soft-deleted character. Without this, a 12s
+        // game-server persistPlayer sync that races a delete/death DELETE
+        // resurrects the row by writing fresh stats/items onto it.
+        if (character.getDeleted() != null) {
+            PlayerDataService.log.warn(
+                    "[saveCharacterStats] refusing write for character {} — already soft-deleted at {} (likely in-flight sync after delete/death).",
+                    characterUuid, character.getDeleted());
+            final CharacterDto stale = this.mapper.map(character, CharacterDto.class);
+            if (character.getItems() != null) {
+                final List<GameItemRefDto> rebuilt = new ArrayList<>(character.getItems().size());
+                for (final GameItemRefEntity ie : character.getItems()) {
+                    final GameItemRefDto id = toItemDto(ie);
+                    if (id != null) rebuilt.add(id);
+                }
+                stale.setItems(rebuilt);
+            }
+            return stale;
+        }
+
         character.getStats().setHp(newData.getStats().getHp());
         character.getStats().setMp(newData.getStats().getMp());
         character.getStats().setDef(newData.getStats().getDef());
@@ -382,6 +401,28 @@ public class PlayerDataService {
         return this.saveAccount(account);
     }
 
+    public PlayerAccountDto createPotionStorage(final String accountUuid) throws Exception {
+        final PlayerAccountDto account = this.getAccountByUuid(accountUuid);
+        if (account == null)
+            throw new Exception("Player account with UUID " + accountUuid + " was not found");
+        if (account.getPlayerPotionStorage() == null) {
+            account.setPlayerPotionStorage(new ArrayList<>());
+        }
+        final ChestDto initial = ChestDto.builder().chestUuid(PlayerDataService.randomUuid())
+                .ordinal(account.getPlayerPotionStorage().size()).build();
+        account.getPlayerPotionStorage().add(initial);
+        return this.saveAccount(account);
+    }
+
+    public PlayerAccountDto savePotionStorage(final String accountUuid, final List<ChestDto> containers) throws Exception {
+        final PlayerAccountDto account = this.getAccountByUuid(accountUuid);
+        if (account == null)
+            throw new Exception("Player account with UUID " + accountUuid + " was not found");
+
+        account.setPlayerPotionStorage(containers);
+        return this.saveAccount(account);
+    }
+
     /**
      * Atomically deduct fame from an account. Returns the new total. Throws if
      * the account doesn't exist or has insufficient fame. Used by the game
@@ -428,10 +469,44 @@ public class PlayerDataService {
         // GameItemRef. Rebuild the items lists from the DTO so vault & character
         // items round-trip with their stack and enchantment data intact.
         rebuildItemEntitiesFromDto(dto, entity);
+        // Server-authoritative soft-delete must survive a full-account write —
+        // the game server's in-memory PlayerAccountDto carries deleted=null
+        // for characters that were just deleted/died, and a save here would
+        // otherwise resurrect them.
+        preserveServerAuthoritativeFlags(entity);
         entity = this.playerAccountRepository.save(entity);
         final PlayerAccountDto out = this.mapper.map(entity, PlayerAccountDto.class);
         rebuildItemListsExplicitly(entity, out);
         return out;
+    }
+
+    /**
+     * Re-stamps any character in {@code incoming} whose DB row already has
+     * {@code deleted != null} — preventing a stale full-account write from
+     * undoing a soft-delete persisted by a concurrent delete/death request.
+     * No-op when the account doesn't exist yet (first save).
+     */
+    private void preserveServerAuthoritativeFlags(final PlayerAccountEntity incoming) {
+        if (incoming == null || incoming.getAccountUuid() == null || incoming.getCharacters() == null) return;
+        final PlayerAccountEntity existing = this.playerAccountRepository.findByAccountUuid(incoming.getAccountUuid());
+        if (existing == null || existing.getCharacters() == null) return;
+        final java.util.Map<String, Date> existingDeletedByUuid = new java.util.HashMap<>();
+        for (final CharacterEntity ec : existing.getCharacters()) {
+            if (ec != null && ec.getCharacterUuid() != null && ec.getDeleted() != null) {
+                existingDeletedByUuid.put(ec.getCharacterUuid(), ec.getDeleted());
+            }
+        }
+        if (existingDeletedByUuid.isEmpty()) return;
+        for (final CharacterEntity ic : incoming.getCharacters()) {
+            if (ic == null || ic.getCharacterUuid() == null) continue;
+            final Date existingDel = existingDeletedByUuid.get(ic.getCharacterUuid());
+            if (existingDel != null && ic.getDeleted() == null) {
+                PlayerDataService.log.warn(
+                        "[saveAccount] preserving soft-delete on character {} (DB deleted={}); incoming payload had deleted=null.",
+                        ic.getCharacterUuid(), existingDel);
+                ic.setDeleted(existingDel);
+            }
+        }
     }
 
     private static void rebuildItemEntitiesFromDto(final PlayerAccountDto src, final PlayerAccountEntity dst) {
@@ -452,6 +527,18 @@ public class PlayerDataService {
             for (int i = 0; i < src.getPlayerVault().size() && i < dst.getPlayerVault().size(); i++) {
                 final ChestDto cd = src.getPlayerVault().get(i);
                 final ChestEntity ce = dst.getPlayerVault().get(i);
+                if (cd == null || ce == null || cd.getItems() == null) continue;
+                ce.getItems().clear();
+                for (final GameItemRefDto id : cd.getItems()) {
+                    if (id == null) continue;
+                    ce.addItem(toItemEntity(id));
+                }
+            }
+        }
+        if (src.getPlayerPotionStorage() != null && dst.getPlayerPotionStorage() != null) {
+            for (int i = 0; i < src.getPlayerPotionStorage().size() && i < dst.getPlayerPotionStorage().size(); i++) {
+                final ChestDto cd = src.getPlayerPotionStorage().get(i);
+                final ChestEntity ce = dst.getPlayerPotionStorage().get(i);
                 if (cd == null || ce == null || cd.getItems() == null) continue;
                 ce.getItems().clear();
                 for (final GameItemRefDto id : cd.getItems()) {
@@ -636,6 +723,20 @@ public class PlayerDataService {
             for (int i = 0; i < src.getPlayerVault().size() && i < dst.getPlayerVault().size(); i++) {
                 final ChestEntity ce = src.getPlayerVault().get(i);
                 final ChestDto cd = dst.getPlayerVault().get(i);
+                if (ce != null && cd != null && ce.getItems() != null) {
+                    final Set<GameItemRefDto> rebuilt = new HashSet<>();
+                    for (final GameItemRefEntity ie : ce.getItems()) {
+                        final GameItemRefDto id = toItemDto(ie);
+                        if (id != null) rebuilt.add(id);
+                    }
+                    cd.setItems(rebuilt);
+                }
+            }
+        }
+        if (src.getPlayerPotionStorage() != null && dst.getPlayerPotionStorage() != null) {
+            for (int i = 0; i < src.getPlayerPotionStorage().size() && i < dst.getPlayerPotionStorage().size(); i++) {
+                final ChestEntity ce = src.getPlayerPotionStorage().get(i);
+                final ChestDto cd = dst.getPlayerPotionStorage().get(i);
                 if (ce != null && cd != null && ce.getItems() != null) {
                     final Set<GameItemRefDto> rebuilt = new HashSet<>();
                     for (final GameItemRefEntity ie : ce.getItems()) {

@@ -188,6 +188,10 @@ export class GameNetwork {
         this.send(PacketWriters.forgeDisenchant(playerId, targetItemSlot));
     }
 
+    sendPotionStorageMove(playerId, fromSide, fromIdx, toSide, toIdx) {
+        this.send(PacketWriters.potionStorageMove(playerId, fromSide, fromIdx, toSide, toIdx));
+    }
+
     disconnect() {
         this.stopHeartbeat();
         if (this.ws) {

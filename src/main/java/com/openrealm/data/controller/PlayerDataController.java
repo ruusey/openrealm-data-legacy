@@ -155,6 +155,37 @@ public class PlayerDataController {
         return res;
     }
 
+    @PostMapping(value = "/account/{accountUuid}/potion-storage", produces = { "application/json" })
+    public ResponseEntity<?> savePotionStorage(final HttpServletRequest request, @PathVariable String accountUuid,
+            @RequestBody final List<ChestDto> containers) {
+        ResponseEntity<?> res = null;
+        try {
+            if (!this.authFilter.accountGuidMatch(accountUuid, request)) {
+                throw new Exception("Invalid token");
+            }
+            res = ApiUtils.buildSuccess(this.playerDataService.savePotionStorage(accountUuid, containers));
+        } catch (Exception e) {
+            res = ApiUtils.buildAndLogError("Failed to save potion storage", e.getMessage());
+            e.printStackTrace();
+        }
+        return res;
+    }
+
+    @PostMapping(value = "/account/{accountUuid}/potion-storage/new", produces = { "application/json" })
+    public ResponseEntity<?> createPotionStorage(final HttpServletRequest request, @PathVariable String accountUuid) {
+        ResponseEntity<?> res = null;
+        try {
+            if (!this.authFilter.accountGuidMatch(accountUuid, request)) {
+                throw new Exception("Invalid token");
+            }
+            res = ApiUtils.buildSuccess(this.playerDataService.createPotionStorage(accountUuid));
+        } catch (Exception e) {
+            res = ApiUtils.buildAndLogError("Failed to create potion storage", e.getMessage());
+            e.printStackTrace();
+        }
+        return res;
+    }
+
     /**
      * Spend account fame. Used by the game server to charge for fame-shop
      * purchases. Requires admin/data-server credentials — never invoked

@@ -312,51 +312,72 @@
         </div>
     </div>
 
-    <!-- Forge modal: pixel-edit enchantments onto an item using crystals + essence -->
+    <!-- Forge modal: pixel-edit enchantments onto an item using crystals + essence.
+         Structure follows the shared panel taxonomy used by both clients:
+            panel.forge.container = the whole modal panel
+            panel.forge.status    = top bar (title + cost line + action buttons)
+            panel.forge.input.{item,crystal,essence} + panel.forge.label.{item,crystal,essence}
+            panel.forge.output    = the pixel canvas region
+         data-panel-id attributes are the source of truth so any tooling
+         (and the native client's ui-components.json) can target the same
+         logical regions without depending on CSS class names. -->
     <div id="forge-modal" class="modal-overlay" hidden>
         <div id="forge-backdrop"></div>
-        <div id="forge-panel" role="dialog" aria-label="Forge">
-            <div class="forge-header">
-                <h2>FORGE</h2>
-                <button id="forge-close-btn" type="button" aria-label="Close">×</button>
+        <div id="forge-panel" class="forge-container" data-panel-id="panel.forge.container" role="dialog" aria-label="Forge">
+
+            <!-- panel.forge.status: header bar with title, dynamic status / cost
+                 line, and ALL action buttons (per spec: "you can put the existing
+                 remove all, forge and cancel buttons on the top component"). -->
+            <div class="forge-status-bar" data-panel-id="panel.forge.status">
+                <div class="forge-status-left">
+                    <h2>FORGE</h2>
+                    <span id="forge-status" class="forge-status-text">Drop an item to begin.</span>
+                </div>
+                <div class="forge-status-actions">
+                    <button id="forge-disenchant-btn" type="button" class="forge-btn forge-btn-danger">Remove All</button>
+                    <button id="forge-confirm-btn"   type="button" class="forge-btn forge-btn-primary" disabled>Forge</button>
+                    <button id="forge-cancel-btn"    type="button" class="forge-btn">Cancel</button>
+                    <button id="forge-close-btn"     type="button" class="forge-btn-x" aria-label="Close">×</button>
+                </div>
             </div>
+
             <div class="forge-body">
+                <!-- Inputs column: three slots, each with its own labelled
+                     panel.forge.label.* / panel.forge.input.*. The dropzone
+                     element keeps data-zone="..." for the existing forge.js
+                     hit-testing logic. -->
                 <div class="forge-inputs">
-                    <div class="forge-section-header">INPUTS</div>
-                    <div class="forge-row">
-                        <div class="forge-row-label">Target Item</div>
-                        <div id="forge-target-slot" class="forge-dropzone" data-zone="target">
+                    <div class="forge-input-block">
+                        <div class="forge-row-label" data-panel-id="panel.forge.label.item">Item</div>
+                        <div id="forge-target-slot" class="forge-dropzone" data-panel-id="panel.forge.input.item" data-zone="target">
                             <span class="forge-zone-hint">Drag an item here</span>
                         </div>
                     </div>
-                    <div class="forge-row">
-                        <div class="forge-row-label">Crystal</div>
-                        <div id="forge-crystal-slot" class="forge-dropzone" data-zone="crystal">
-                            <span class="forge-zone-hint">Drag a Crystal here</span>
+                    <div class="forge-input-block">
+                        <!-- panel.forge.label.cyrstal — preserves the typo in the canonical
+                             ui-components.json so this attribute matches the atlas exactly. -->
+                        <div class="forge-row-label" data-panel-id="panel.forge.label.cyrstal">Crystal</div>
+                        <div id="forge-crystal-slot" class="forge-dropzone" data-panel-id="panel.forge.input.crystal" data-zone="crystal">
+                            <span class="forge-zone-hint">Drag a Crystal or Gem</span>
                         </div>
                     </div>
-                    <div class="forge-row">
-                        <div class="forge-row-label">Essence</div>
-                        <div id="forge-essence-slot" class="forge-dropzone" data-zone="essence">
-                            <span class="forge-zone-hint">Drag matching Essence here</span>
+                    <div class="forge-input-block">
+                        <div class="forge-row-label" data-panel-id="panel.forge.label.essence">Essence</div>
+                        <div id="forge-essence-slot" class="forge-dropzone" data-panel-id="panel.forge.input.essence" data-zone="essence">
+                            <span class="forge-zone-hint">Drag matching Essence</span>
                         </div>
-                    </div>
-                </div>
-                <div class="forge-arrow">→</div>
-                <div class="forge-output">
-                    <div class="forge-section-header">OUTPUT</div>
-                    <div id="forge-status" class="forge-status">Drop a target item to begin.</div>
-                    <div class="forge-output-frame">
-                        <canvas id="forge-pixel-canvas" width="256" height="256"></canvas>
-                        <div class="forge-output-hint">Click a pixel to paint</div>
                     </div>
                     <div id="forge-cost" class="forge-cost"></div>
                 </div>
-            </div>
-            <div class="forge-footer">
-                <button id="forge-disenchant-btn" type="button" class="forge-btn forge-btn-danger">Remove All</button>
-                <button id="forge-confirm-btn" type="button" class="forge-btn forge-btn-primary" disabled>Forge</button>
-                <button id="forge-cancel-btn" type="button" class="forge-btn">Cancel</button>
+
+                <!-- panel.forge.output: pixel-painting canvas. All "parts of the
+                     forge" (preview, click-to-paint canvas, hint) live here. -->
+                <div class="forge-output" data-panel-id="panel.forge.output">
+                    <div class="forge-output-frame">
+                        <canvas id="forge-pixel-canvas" width="256" height="256"></canvas>
+                        <div class="forge-output-hint">Click a pixel to paint your enchantment</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

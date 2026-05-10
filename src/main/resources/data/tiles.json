@@ -16,16 +16,19 @@
     {
         "tileId": 1,
         "name": "Nexus_Floor",
-        "spriteKey": "rotmg-tiles-all.png",
-        "row": 57,
-        "col": 2,
+        "spriteKey": "rotmg-tiles-1.png",
+        "row": 0,
+        "col": 5,
         "size": 32,
         "data": {
             "hasCollision": 0,
             "slows": 0,
             "damaging": 0,
             "isWall": 0
-        }
+        },
+        "spriteSize": 8,
+        "spriteHeight": 0,
+        "interactionType": null
     },
     {
         "tileId": 2,
@@ -3377,5 +3380,163 @@
             "damaging": 0,
             "isWall": 0
         }
+    },
+    {
+        "tileId": 321,
+        "name": "New_Tile_321",
+        "spriteKey": "archbishopObjects16x16.png",
+        "row": 16,
+        "col": 14,
+        "size": 32,
+        "data": {
+            "hasCollision": 0,
+            "slows": 0,
+            "damaging": 0,
+            "isWall": 0
+        }
+    },
+    {
+        "tileId": 322,
+        "name": "New_Tile_322",
+        "spriteKey": "archbishopObjects16x16.png",
+        "row": 16,
+        "col": 15,
+        "size": 32,
+        "data": {
+            "hasCollision": 0,
+            "slows": 0,
+            "damaging": 0,
+            "isWall": 0
+        }
+    },
+    {
+        "tileId": 323,
+        "name": "New_Tile_323",
+        "spriteKey": "archbishopObjects16x16.png",
+        "row": 17,
+        "col": 14,
+        "size": 32,
+        "data": {
+            "hasCollision": 0,
+            "slows": 0,
+            "damaging": 0,
+            "isWall": 0
+        }
+    },
+    {
+        "tileId": 324,
+        "name": "New_Tile_324",
+        "spriteKey": "archbishopObjects16x16.png",
+        "row": 17,
+        "col": 15,
+        "size": 32,
+        "data": {
+            "hasCollision": 0,
+            "slows": 0,
+            "damaging": 0,
+            "isWall": 0
+        }
+    },
+    {
+        "tileId": 325,
+        "name": "Potion_Storage_Shelf_Right",
+        "spriteKey": "rotmg-tiles-all.png",
+        "row": 62,
+        "col": 15,
+        "size": 32,
+        "data": {
+            "hasCollision": 1,
+            "slows": 0,
+            "damaging": 0,
+            "isWall": 1
+        },
+        "spriteSize": 8,
+        "spriteHeight": 8,
+        "interactionType": null
+    },
+    {
+        "tileId": 326,
+        "name": "Potion_Storage_Shelf_Left",
+        "spriteKey": "rotmg-tiles-all.png",
+        "row": 62,
+        "col": 14,
+        "size": 32,
+        "data": {
+            "hasCollision": 1,
+            "slows": 0,
+            "damaging": 0,
+            "isWall": 1
+        },
+        "spriteSize": 8,
+        "spriteHeight": 8,
+        "interactionType": null
+    },
+    {
+        "tileId": 327,
+        "name": "Potion_Storage_Main",
+        "spriteKey": "rotmg-tiles-all.png",
+        "row": 62,
+        "col": 1,
+        "size": 32,
+        "data": {
+            "hasCollision": 1,
+            "slows": 0,
+            "damaging": 0,
+            "isWall": 1
+        },
+        "spriteSize": 8,
+        "spriteHeight": 8,
+        "interactionType": null
+    },
+    {
+        "tileId": 328,
+        "name": "Potion_Storage_Main_Alt",
+        "spriteKey": "lofi_dungeon_features.png",
+        "row": 2,
+        "col": 7,
+        "size": 32,
+        "data": {
+            "hasCollision": 1,
+            "slows": 0,
+            "damaging": 0,
+            "isWall": 1
+        },
+        "spriteSize": 8,
+        "spriteHeight": 8,
+        "interactionType": "potion_storage"
+    },
+    {
+        "tileId": 329,
+        "name": "Side_Table_Left",
+        "spriteKey": "lofi_dungeon_features.png",
+        "row": 1,
+        "col": 8,
+        "size": 32,
+        "data": {
+            "hasCollision": 1,
+            "slows": 0,
+            "damaging": 0,
+            "isWall": 0
+        },
+        "spriteSize": 8,
+        "spriteHeight": 8,
+        "interactionType": null
+    },
+    {
+        "tileId": 330,
+        "name": "Side_Table_Right",
+        "spriteKey": "lofi_dungeon_features.png",
+        "row": 1,
+        "col": 9,
+        "size": 32,
+        "data": {
+            "hasCollision": 1,
+            "slows": 0,
+            "damaging": 0,
+            "isWall": 0
+        },
+        "spriteSize": 8,
+        "spriteHeight": 8,
+        "interactionType": null
     }
 ]

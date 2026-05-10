@@ -1354,9 +1354,44 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
 .forge-btn-danger { color: #ff6060; border-color: #6a3030; }
 .forge-btn-danger:hover { background: #3a1818; color: #ff8080; }
 
+/* ----- Forge layout v2 (panel.forge.* taxonomy) -----
+   The status bar now hosts the title, the dynamic status text, and ALL
+   action buttons (Remove All / Forge / Cancel / close X). The body becomes
+   a two-column layout: left = three labelled input slots stacked vertically
+   (panel.forge.input.* + panel.forge.label.*), right = panel.forge.output
+   pixel canvas. .forge-arrow / .forge-footer / .forge-section-header from
+   v1 are no longer rendered. */
+.forge-container { display: flex; flex-direction: column; }
+
+.forge-status-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 10px 16px;
+    border-bottom: 1px solid #3a2a38;
+    background: #14101a;
+    border-radius: 8px 8px 0 0;
+}
+.forge-status-left { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+.forge-status-left h2 { margin: 0; font-size: 16px; letter-spacing: 4px; color: #ffd86b; }
+.forge-status-text { font-size: 11px; color: #b8a89a; min-height: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.forge-status-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.forge-status-actions .forge-btn { padding: 6px 14px; font-size: 12px; }
+
+.forge-btn-x {
+    background: none; border: none; color: #c8a86e; font-size: 22px;
+    cursor: pointer; padding: 0 6px; line-height: 1;
+}
+.forge-btn-x:hover { color: #ffd86b; }
+
+/* Body becomes two columns: inputs left, output right. */
+.forge-container .forge-body {
+    grid-template-columns: 1fr auto; gap: 18px; padding: 18px;
+}
+.forge-input-block { display: flex; flex-direction: column; gap: 4px; }
+.forge-input-block + .forge-input-block { margin-top: 6px; }
+
 @media (max-width: 720px) {
-    .forge-body { grid-template-columns: 1fr; }
-    .forge-arrow { padding-top: 0; transform: rotate(90deg); }
+    .forge-container .forge-body { grid-template-columns: 1fr; }
+    .forge-status-bar { flex-wrap: wrap; }
     #forge-pixel-canvas { width: 192px; height: 192px; }
 }
 

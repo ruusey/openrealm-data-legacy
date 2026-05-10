@@ -354,7 +354,8 @@ export const PacketId = {
     PLAYER_STATE: 24, COMPACT_MOVE: 25, PLAYER_POS_ACK: 26,
     CONSUME_SHARD_STACK: 27, INTERACT_TILE: 28, OPEN_FORGE: 29,
     FORGE_ENCHANT: 30, FORGE_DISENCHANT: 31,
-    OPEN_FAME_STORE: 32, BUY_FAME_ITEM: 33
+    OPEN_FAME_STORE: 32, BUY_FAME_ITEM: 33,
+    OPEN_POTION_STORAGE: 34, POTION_STORAGE_UPDATE: 35, POTION_STORAGE_MOVE: 36
 };
 
 // ---- Packet Readers (server → client packets read from binary) ----
@@ -477,7 +478,13 @@ export const PacketReaders = {
         return { seq: r.readInt(), posX: r.readFloat(), posY: r.readFloat() };
     },
     [PacketId.OPEN_FORGE](r) { return { playerId: r.readLong() }; },
-    [PacketId.OPEN_FAME_STORE](r) { return { playerId: r.readLong(), accountFame: r.readLong() }; }
+    [PacketId.OPEN_FAME_STORE](r) { return { playerId: r.readLong(), accountFame: r.readLong() }; },
+    [PacketId.OPEN_POTION_STORAGE](r) {
+        return { playerId: r.readLong(), items: r.readArray(rr => NetGameItem.read(rr)) };
+    },
+    [PacketId.POTION_STORAGE_UPDATE](r) {
+        return { playerId: r.readLong(), items: r.readArray(rr => NetGameItem.read(rr)) };
+    }
 };
 
 // ---- Packet Writers (client → server packets serialized to binary) ----
@@ -599,6 +606,18 @@ export const PacketWriters = {
         return buildPacket(PacketId.BUY_FAME_ITEM, w => {
             w.writeLong(playerId); w.writeInt(itemId);
         });
+    },
+
+    // Potion-storage move. fromSide / toSide: 0 = inventory, 1 = storage.
+    // Server validates whitelist (item.stackable || category == "gem"),
+    // bounds, and stack-merge semantics; rejected moves are silently
+    // no-ops on the server side (no error packet).
+    potionStorageMove(playerId, fromSide, fromIdx, toSide, toIdx) {
+        return buildPacket(PacketId.POTION_STORAGE_MOVE, w => {
+            w.writeLong(playerId);
+            w.writeByte(fromSide); w.writeInt(fromIdx);
+            w.writeByte(toSide); w.writeInt(toIdx);
+        });
     }
 };
 
@@ -615,7 +634,8 @@ const PACKET_NAMES = {
     24:'PLAYER_STATE',
     27:'CONSUME_SHARD_STACK', 28:'INTERACT_TILE', 29:'OPEN_FORGE',
     30:'FORGE_ENCHANT', 31:'FORGE_DISENCHANT',
-    32:'OPEN_FAME_STORE', 33:'BUY_FAME_ITEM'
+    32:'OPEN_FAME_STORE', 33:'BUY_FAME_ITEM',
+    34:'OPEN_POTION_STORAGE', 35:'POTION_STORAGE_UPDATE', 36:'POTION_STORAGE_MOVE'
 };
 
 export function parseFrame(arrayBuffer) {

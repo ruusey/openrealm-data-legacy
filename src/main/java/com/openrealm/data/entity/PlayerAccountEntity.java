@@ -33,11 +33,22 @@ public class PlayerAccountEntity {
 	@Builder.Default
 	private List<ChestEntity> playerVault = new ArrayList<>();
 
+	// Potion-storage containers (32 slots each). Parallel to playerVault but
+	// gated to stackable items + gems (server enforces the whitelist on every
+	// move). v1 only renders index 0; the list shape leaves room for future
+	// expansion without a schema migration.
+	@Builder.Default
+	private List<ChestEntity> playerPotionStorage = new ArrayList<>();
+
 	@Builder.Default
 	private List<CharacterEntity> characters = new ArrayList<>();
 
 	public void addChest(final ChestEntity chest) {
 		this.playerVault.add(chest);
+	}
+
+	public void addPotionStorage(final ChestEntity chest) {
+		this.playerPotionStorage.add(chest);
 	}
 
 	public void addCharacter(final CharacterEntity character) {

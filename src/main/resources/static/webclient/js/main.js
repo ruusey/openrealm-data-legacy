@@ -15,6 +15,7 @@ import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js
 import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js';
 import { Minimap } from './minimap.js';
 import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js';
+import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js';
 import { initUiAtlas } from './ui-atlas.js';
 import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible } from './ui-widgets.js';
 
@@ -1976,6 +1977,19 @@ function setupNetworkHandlers() {
         if (data && data.playerId != null) openForgeModal();
     });
 
+    network.on(PacketId.OPEN_POTION_STORAGE, (data) => {
+        if (!data || data.playerId == null) return;
+        openPotionStorageModal(data.items || []);
+    });
+
+    network.on(PacketId.POTION_STORAGE_UPDATE, (data) => {
+        if (!data || data.playerId == null) return;
+        refreshPotionStorage(data.items || []);
+    });
+
+    // Potion-storage UI module — built on first init, reused thereafter.
+    initPotionStorageUI({ network, game, getItemSpriteUrl });
+
     network.on(PacketId.OPEN_FAME_STORE, (data) => {
         if (!data || data.playerId == null) return;
         // Server sends the fresh fame total in the packet so we don't need to
@@ -2898,6 +2912,7 @@ function updateInteractPrompt(local) {
         const btn = document.getElementById('interact-btn');
         const verb = found.type === 'forge' ? 'Use Forge'
             : found.type === 'fame_store' ? 'Open Fame Store'
+            : found.type === 'potion_storage' ? 'Open Potion Storage'
             : `Use ${found.name}`;
         if (label) label.textContent = verb + ' (F)';
         if (btn) btn.textContent = 'Use';
@@ -3709,6 +3724,17 @@ function endDrag(e) {
     if (isForgeOpen()) {
         const fz = dropTarget ? dropTarget.closest('.forge-dropzone') : null;
         if (fz && tryForgeDrop(dragSlot, fz.dataset.zone)) {
+            cleanupDrag();
+            return;
+        }
+    }
+
+    // Potion-storage drop target: any .ps-cell inside the storage modal.
+    // tryPotionStorageDrop returns true when the cursor is over a storage
+    // cell — we rely on the server's whitelist check rather than gating
+    // here, so non-stackable, non-gem items just bounce server-side.
+    if (isPotionStorageOpen()) {
+        if (tryPotionStorageDrop(dragSlot, e.clientX, e.clientY)) {
             cleanupDrag();
             return;
         }

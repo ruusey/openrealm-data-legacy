@@ -525,7 +525,7 @@
 				"projectileId": 9,
 				"positionMode": 0,
 				"damage": 25,
-				"angle": 0.0,
+				"angle": 0,
 				"range": 180,
 				"size": 24,
 				"magnitude": 5,
@@ -1523,7 +1523,7 @@
 				"projectileId": 29,
 				"positionMode": 0,
 				"damage": 25,
-				"angle": 0.0,
+				"angle": 0,
 				"range": 180,
 				"size": 24,
 				"magnitude": 5,
@@ -2533,9 +2533,9 @@
 	},
 	{
 		"projectileGroupId": 44,
-		"row": 8,
-		"col": 5,
-		"spriteKey": "rotmg-misc.png",
+		"row": 11,
+		"col": 1,
+		"spriteKey": "d3LofiObj.png",
 		"projectiles": [
 			{
 				"projectileId": 44,
@@ -2577,7 +2577,9 @@
 				"magnitude": 4,
 				"flags": []
 			}
-		]
+		],
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"projectileGroupId": 45,
@@ -5543,7 +5545,7 @@
 				"projectileId": 87,
 				"positionMode": 0,
 				"damage": 25,
-				"angle": 0.0,
+				"angle": 0,
 				"range": 180,
 				"size": 24,
 				"magnitude": 5,
@@ -5591,7 +5593,7 @@
 				"projectileId": 88,
 				"positionMode": 0,
 				"damage": 25,
-				"angle": 0.0,
+				"angle": 0,
 				"range": 180,
 				"size": 24,
 				"magnitude": 5,
@@ -5639,7 +5641,7 @@
 				"projectileId": 89,
 				"positionMode": 0,
 				"damage": 25,
-				"angle": 0.0,
+				"angle": 0,
 				"range": 180,
 				"size": 24,
 				"magnitude": 5,
@@ -8030,8 +8032,8 @@
 				"size": 30,
 				"magnitude": 3.1,
 				"flags": [],
-				"spawnOffsetX": -20.0,
-				"spawnOffsetY": 0.0
+				"spawnOffsetX": -20,
+				"spawnOffsetY": 0
 			},
 			{
 				"projectileId": 166,
@@ -8042,8 +8044,8 @@
 				"size": 30,
 				"magnitude": 3.1,
 				"flags": [],
-				"spawnOffsetX": 0.0,
-				"spawnOffsetY": 0.0
+				"spawnOffsetX": 0,
+				"spawnOffsetY": 0
 			},
 			{
 				"projectileId": 166,
@@ -8054,8 +8056,8 @@
 				"size": 30,
 				"magnitude": 3.1,
 				"flags": [],
-				"spawnOffsetX": 20.0,
-				"spawnOffsetY": 0.0
+				"spawnOffsetX": 20,
+				"spawnOffsetY": 0
 			}
 		],
 		"angleOffset": "{{PI/4}}"

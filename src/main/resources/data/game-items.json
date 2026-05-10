@@ -13,7 +13,9 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": -5,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"stackable": true,
+		"maxStack": 8
 	},
 	{
 		"itemId": 1,
@@ -29,7 +31,9 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": -5,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"stackable": true,
+		"maxStack": 8
 	},
 	{
 		"itemId": 2,
@@ -45,7 +49,9 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": -1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"stackable": true,
+		"maxStack": 8
 	},
 	{
 		"itemId": 3,
@@ -61,7 +67,9 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": -1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"stackable": true,
+		"maxStack": 8
 	},
 	{
 		"itemId": 4,
@@ -77,7 +85,9 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": -1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"stackable": true,
+		"maxStack": 8
 	},
 	{
 		"itemId": 5,
@@ -93,7 +103,9 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": -1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"stackable": true,
+		"maxStack": 8
 	},
 	{
 		"itemId": 6,
@@ -109,7 +121,9 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": -1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"stackable": true,
+		"maxStack": 8
 	},
 	{
 		"itemId": 7,
@@ -125,7 +139,9 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": -1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"stackable": true,
+		"maxStack": 8
 	},
 	{
 		"itemId": 8,
@@ -2146,7 +2162,7 @@
 		"col": 3,
 		"spriteKey": "rotmg-items.png",
 		"name": "Serpentine Staff",
-		"description": "A staff powered by the magic of Stheno\u00c3\u0192\u00c2\u00af\u00c3\u201a\u00c2\u00bf\u00c3\u201a\u00c2\u00bds minions.",
+		"description": "A staff powered by the magic of SthenoÃƒÂ¯Ã‚Â¿Ã‚Â½s minions.",
 		"damage": {
 			"projectileGroupId": 79,
 			"min": 20,
@@ -5513,6 +5529,181 @@
 		}
 	},
 	{
+		"itemId": 298,
+		"row": 16,
+		"col": 10,
+		"spriteKey": "openrealm-items.png",
+		"name": "Iron Shuriken",
+		"description": "A simple iron throwing star â€” focuses the ninja's chi for a flickering blade-fury dash.",
+		"effect": {
+			"self": false,
+			"effectId": 8,
+			"duration": 350,
+			"cooldownDuration": 750,
+			"mpCost": 70
+		},
+		"consumable": false,
+		"tier": 0,
+		"targetSlot": 1,
+		"targetClass": 13,
+		"fameBonus": 0,
+		"damage": {
+			"projectileGroupId": -1,
+			"min": 120,
+			"max": 180
+		}
+	},
+	{
+		"itemId": 299,
+		"row": 16,
+		"col": 11,
+		"spriteKey": "openrealm-items.png",
+		"name": "Steel Shuriken",
+		"description": "Hardened steel â€” the dash carves a longer trail of cuts.",
+		"effect": {
+			"self": false,
+			"effectId": 8,
+			"duration": 350,
+			"cooldownDuration": 750,
+			"mpCost": 75
+		},
+		"consumable": false,
+		"tier": 1,
+		"targetSlot": 1,
+		"targetClass": 13,
+		"fameBonus": 1,
+		"damage": {
+			"projectileGroupId": -1,
+			"min": 180,
+			"max": 240
+		}
+	},
+	{
+		"itemId": 300,
+		"row": 16,
+		"col": 12,
+		"spriteKey": "openrealm-items.png",
+		"name": "Silver Shuriken",
+		"description": "A polished silver star â€” sharper bite, faster spin.",
+		"effect": {
+			"self": false,
+			"effectId": 8,
+			"duration": 350,
+			"cooldownDuration": 750,
+			"mpCost": 80
+		},
+		"consumable": false,
+		"tier": 2,
+		"targetSlot": 1,
+		"targetClass": 13,
+		"fameBonus": 1,
+		"damage": {
+			"projectileGroupId": -1,
+			"min": 240,
+			"max": 300
+		}
+	},
+	{
+		"itemId": 301,
+		"row": 16,
+		"col": 13,
+		"spriteKey": "openrealm-items.png",
+		"name": "Crimson Shuriken",
+		"description": "Crimson-edged throwing star â€” leaves a wake of bleeding wounds.",
+		"effect": {
+			"self": false,
+			"effectId": 8,
+			"duration": 350,
+			"cooldownDuration": 750,
+			"mpCost": 85
+		},
+		"consumable": false,
+		"tier": 3,
+		"targetSlot": 1,
+		"targetClass": 13,
+		"fameBonus": 2,
+		"damage": {
+			"projectileGroupId": -1,
+			"min": 300,
+			"max": 370
+		}
+	},
+	{
+		"itemId": 302,
+		"row": 16,
+		"col": 14,
+		"spriteKey": "openrealm-items.png",
+		"name": "Obsidian Shuriken",
+		"description": "Volcanic obsidian â€” the blades glow as the ninja dashes.",
+		"effect": {
+			"self": false,
+			"effectId": 8,
+			"duration": 350,
+			"cooldownDuration": 750,
+			"mpCost": 90
+		},
+		"consumable": false,
+		"tier": 4,
+		"targetSlot": 1,
+		"targetClass": 13,
+		"fameBonus": 2,
+		"damage": {
+			"projectileGroupId": -1,
+			"min": 360,
+			"max": 440
+		}
+	},
+	{
+		"itemId": 303,
+		"row": 16,
+		"col": 15,
+		"spriteKey": "openrealm-items.png",
+		"name": "Demonbane Shuriken",
+		"description": "Forged in temple flame â€” cuts through demon and mortal alike.",
+		"effect": {
+			"self": false,
+			"effectId": 8,
+			"duration": 350,
+			"cooldownDuration": 750,
+			"mpCost": 95
+		},
+		"consumable": false,
+		"tier": 5,
+		"targetSlot": 1,
+		"targetClass": 13,
+		"fameBonus": 3,
+		"damage": {
+			"projectileGroupId": -1,
+			"min": 430,
+			"max": 510
+		}
+	},
+	{
+		"itemId": 304,
+		"row": 16,
+		"col": 16,
+		"spriteKey": "openrealm-items.png",
+		"name": "Shogun's Star",
+		"description": "Heirloom of the shadow shogun â€” a dash of unmatched fury.",
+		"effect": {
+			"self": false,
+			"effectId": 8,
+			"duration": 350,
+			"cooldownDuration": 750,
+			"mpCost": 100
+		},
+		"consumable": false,
+		"tier": 6,
+		"targetSlot": 1,
+		"targetClass": 13,
+		"fameBonus": 5,
+		"damage": {
+			"projectileGroupId": -1,
+			"min": 500,
+			"max": 580
+		}
+	},
+	{
 		"itemId": 800,
 		"row": 12,
 		"col": 0,
@@ -6048,185 +6239,10 @@
 		"fameBonus": 5
 	},
 	{
-		"itemId": 298,
-		"row": 16,
-		"col": 10,
-		"spriteKey": "openrealm-items.png",
-		"name": "Iron Shuriken",
-		"description": "A simple iron throwing star \u00e2\u20ac\u201d focuses the ninja's chi for a flickering blade-fury dash.",
-		"effect": {
-			"self": false,
-			"effectId": 8,
-			"duration": 350,
-			"cooldownDuration": 750,
-			"mpCost": 70
-		},
-		"consumable": false,
-		"tier": 0,
-		"targetSlot": 1,
-		"targetClass": 13,
-		"fameBonus": 0,
-		"damage": {
-			"projectileGroupId": -1,
-			"min": 120,
-			"max": 180
-		}
-	},
-	{
-		"itemId": 299,
-		"row": 16,
-		"col": 11,
-		"spriteKey": "openrealm-items.png",
-		"name": "Steel Shuriken",
-		"description": "Hardened steel \u00e2\u20ac\u201d the dash carves a longer trail of cuts.",
-		"effect": {
-			"self": false,
-			"effectId": 8,
-			"duration": 350,
-			"cooldownDuration": 750,
-			"mpCost": 75
-		},
-		"consumable": false,
-		"tier": 1,
-		"targetSlot": 1,
-		"targetClass": 13,
-		"fameBonus": 1,
-		"damage": {
-			"projectileGroupId": -1,
-			"min": 180,
-			"max": 240
-		}
-	},
-	{
-		"itemId": 300,
-		"row": 16,
-		"col": 12,
-		"spriteKey": "openrealm-items.png",
-		"name": "Silver Shuriken",
-		"description": "A polished silver star \u00e2\u20ac\u201d sharper bite, faster spin.",
-		"effect": {
-			"self": false,
-			"effectId": 8,
-			"duration": 350,
-			"cooldownDuration": 750,
-			"mpCost": 80
-		},
-		"consumable": false,
-		"tier": 2,
-		"targetSlot": 1,
-		"targetClass": 13,
-		"fameBonus": 1,
-		"damage": {
-			"projectileGroupId": -1,
-			"min": 240,
-			"max": 300
-		}
-	},
-	{
-		"itemId": 301,
-		"row": 16,
-		"col": 13,
-		"spriteKey": "openrealm-items.png",
-		"name": "Crimson Shuriken",
-		"description": "Crimson-edged throwing star \u00e2\u20ac\u201d leaves a wake of bleeding wounds.",
-		"effect": {
-			"self": false,
-			"effectId": 8,
-			"duration": 350,
-			"cooldownDuration": 750,
-			"mpCost": 85
-		},
-		"consumable": false,
-		"tier": 3,
-		"targetSlot": 1,
-		"targetClass": 13,
-		"fameBonus": 2,
-		"damage": {
-			"projectileGroupId": -1,
-			"min": 300,
-			"max": 370
-		}
-	},
-	{
-		"itemId": 302,
-		"row": 16,
-		"col": 14,
-		"spriteKey": "openrealm-items.png",
-		"name": "Obsidian Shuriken",
-		"description": "Volcanic obsidian \u00e2\u20ac\u201d the blades glow as the ninja dashes.",
-		"effect": {
-			"self": false,
-			"effectId": 8,
-			"duration": 350,
-			"cooldownDuration": 750,
-			"mpCost": 90
-		},
-		"consumable": false,
-		"tier": 4,
-		"targetSlot": 1,
-		"targetClass": 13,
-		"fameBonus": 2,
-		"damage": {
-			"projectileGroupId": -1,
-			"min": 360,
-			"max": 440
-		}
-	},
-	{
-		"itemId": 303,
-		"row": 16,
-		"col": 15,
-		"spriteKey": "openrealm-items.png",
-		"name": "Demonbane Shuriken",
-		"description": "Forged in temple flame \u00e2\u20ac\u201d cuts through demon and mortal alike.",
-		"effect": {
-			"self": false,
-			"effectId": 8,
-			"duration": 350,
-			"cooldownDuration": 750,
-			"mpCost": 95
-		},
-		"consumable": false,
-		"tier": 5,
-		"targetSlot": 1,
-		"targetClass": 13,
-		"fameBonus": 3,
-		"damage": {
-			"projectileGroupId": -1,
-			"min": 430,
-			"max": 510
-		}
-	},
-	{
-		"itemId": 304,
-		"row": 16,
-		"col": 16,
-		"spriteKey": "openrealm-items.png",
-		"name": "Shogun's Star",
-		"description": "Heirloom of the shadow shogun \u00e2\u20ac\u201d a dash of unmatched fury.",
-		"effect": {
-			"self": false,
-			"effectId": 8,
-			"duration": 350,
-			"cooldownDuration": 750,
-			"mpCost": 100
-		},
-		"consumable": false,
-		"tier": 6,
-		"targetSlot": 1,
-		"targetClass": 13,
-		"fameBonus": 5,
-		"damage": {
-			"projectileGroupId": -1,
-			"min": 500,
-			"max": 580
-		}
-	},
-	{
 		"itemId": 830,
-		"row": 13,
-		"col": 1,
-		"spriteKey": "rotmg-items-1.png",
+		"row": 18,
+		"col": 12,
+		"spriteKey": "d3LofiObj.png",
 		"name": "Wisdom Scaling Gem",
 		"description": "Forge into equipment to grant +10% Wisdom. Effect type: STAT_SCALE.",
 		"consumable": false,
@@ -6242,13 +6258,23 @@
 		"gemEffectType": 1,
 		"gemParam1": 1,
 		"gemMagnitude": 10,
-		"gemDurationMs": 0
+		"gemDurationMs": 0,
+		"stats": {
+			"hp": 0,
+			"mp": 0,
+			"att": 0,
+			"def": 0,
+			"spd": 0,
+			"dex": 0,
+			"vit": 0,
+			"wis": 0
+		}
 	},
 	{
 		"itemId": 831,
-		"row": 13,
-		"col": 6,
-		"spriteKey": "rotmg-items-1.png",
+		"row": 18,
+		"col": 10,
+		"spriteKey": "d3LofiObj.png",
 		"name": "Swift Scaling Gem",
 		"description": "Forge into equipment to grant +10% Speed. Effect type: STAT_SCALE.",
 		"consumable": false,
@@ -6264,13 +6290,23 @@
 		"gemEffectType": 1,
 		"gemParam1": 6,
 		"gemMagnitude": 10,
-		"gemDurationMs": 0
+		"gemDurationMs": 0,
+		"stats": {
+			"hp": 0,
+			"mp": 0,
+			"att": 0,
+			"def": 0,
+			"spd": 0,
+			"dex": 0,
+			"vit": 0,
+			"wis": 0
+		}
 	},
 	{
 		"itemId": 832,
-		"row": 13,
-		"col": 4,
-		"spriteKey": "rotmg-items-1.png",
+		"row": 18,
+		"col": 13,
+		"spriteKey": "d3LofiObj.png",
 		"name": "Multishot Gem",
 		"description": "Forge into a weapon or ability to fire +1 additional projectile per shot.",
 		"consumable": false,
@@ -6286,13 +6322,23 @@
 		"gemEffectType": 2,
 		"gemParam1": 0,
 		"gemMagnitude": 1,
-		"gemDurationMs": 0
+		"gemDurationMs": 0,
+		"stats": {
+			"hp": 0,
+			"mp": 0,
+			"att": 0,
+			"def": 0,
+			"spd": 0,
+			"dex": 0,
+			"vit": 0,
+			"wis": 0
+		}
 	},
 	{
 		"itemId": 833,
-		"row": 13,
-		"col": 4,
-		"spriteKey": "rotmg-items-1.png",
+		"row": 18,
+		"col": 15,
+		"spriteKey": "d3LofiObj.png",
 		"name": "Crushing Gem",
 		"description": "Forge into a weapon or ability to grant +15% projectile damage.",
 		"consumable": false,
@@ -6308,13 +6354,23 @@
 		"gemEffectType": 3,
 		"gemParam1": 0,
 		"gemMagnitude": 15,
-		"gemDurationMs": 0
+		"gemDurationMs": 0,
+		"stats": {
+			"hp": 0,
+			"mp": 0,
+			"att": 0,
+			"def": 0,
+			"spd": 0,
+			"dex": 0,
+			"vit": 0,
+			"wis": 0
+		}
 	},
 	{
 		"itemId": 834,
-		"row": 13,
-		"col": 6,
-		"spriteKey": "rotmg-items-1.png",
+		"row": 18,
+		"col": 11,
+		"spriteKey": "d3LofiObj.png",
 		"name": "Slowing Gem",
 		"description": "Forge into a weapon or ability to slow enemies on hit for 1.5 seconds. (Slowed status)",
 		"consumable": false,
@@ -6330,13 +6386,23 @@
 		"gemEffectType": 4,
 		"gemParam1": 14,
 		"gemMagnitude": 0,
-		"gemDurationMs": 1500
+		"gemDurationMs": 1500,
+		"stats": {
+			"hp": 0,
+			"mp": 0,
+			"att": 0,
+			"def": 0,
+			"spd": 0,
+			"dex": 0,
+			"vit": 0,
+			"wis": 0
+		}
 	},
 	{
 		"itemId": 835,
-		"row": 13,
-		"col": 0,
-		"spriteKey": "rotmg-items-1.png",
+		"row": 18,
+		"col": 14,
+		"spriteKey": "d3LofiObj.png",
 		"name": "Vampiric Gem",
 		"description": "Forge into a weapon or ability to heal for 5% of damage dealt.",
 		"consumable": false,
@@ -6352,13 +6418,23 @@
 		"gemEffectType": 5,
 		"gemParam1": 0,
 		"gemMagnitude": 5,
-		"gemDurationMs": 0
+		"gemDurationMs": 0,
+		"stats": {
+			"hp": 0,
+			"mp": 0,
+			"att": 0,
+			"def": 0,
+			"spd": 0,
+			"dex": 0,
+			"vit": 0,
+			"wis": 0
+		}
 	},
 	{
 		"itemId": 836,
-		"row": 13,
-		"col": 4,
-		"spriteKey": "rotmg-items-1.png",
+		"row": 6,
+		"col": 10,
+		"spriteKey": "d3LofiObj.png",
 		"name": "Brutal Gem",
 		"description": "Forge into a weapon or ability to grant a 10% chance per shot to deal double damage.",
 		"consumable": false,
@@ -6374,6 +6450,103 @@
 		"gemEffectType": 6,
 		"gemParam1": 0,
 		"gemMagnitude": 10,
-		"gemDurationMs": 0
+		"gemDurationMs": 0,
+		"stats": {
+			"hp": 0,
+			"mp": 0,
+			"att": 0,
+			"def": 0,
+			"spd": 0,
+			"dex": 0,
+			"vit": 0,
+			"wis": 0
+		}
+	},
+	{
+		"itemId": 837,
+		"name": "Titan’s Greatbow",
+		"description": "Why aim for a gap in the armor when you can simply erase the man wearing it?",
+		"spriteKey": "Open_Realm_Untiered_Items.png",
+		"row": 0,
+		"col": 0,
+		"spriteSize": 8,
+		"tier": -1,
+		"slotType": 0,
+		"rateOfFire": 1,
+		"stats": {
+			"hp": 25,
+			"mp": 25,
+			"def": 0,
+			"att": 10,
+			"spd": 0,
+			"dex": 10,
+			"vit": 0,
+			"wis": 0
+		},
+		"damage": {
+			"min": 125,
+			"max": 137,
+			"projectileGroupId": 232
+		},
+		"effect": {
+			"effectId": 0,
+			"mpCost": 0,
+			"duration": 0,
+			"cooldownDuration": 0,
+			"self": false
+		},
+		"targetSlot": 0,
+		"targetClass": -8,
+		"fameBonus": 8,
+		"consumable": false,
+		"stackable": false,
+		"maxStack": 1,
+		"category": "generic",
+		"forgeStatId": -1,
+		"forgeSlotId": -1
+	},
+	{
+		"itemId": 838,
+		"name": "Crown",
+		"description": "Super Regal!",
+		"spriteKey": "lofiObj3.png",
+		"row": 12,
+		"col": 6,
+		"spriteSize": 8,
+		"tier": -1,
+		"slotType": 0,
+		"rateOfFire": 1,
+		"stats": {
+			"hp": 150,
+			"mp": 150,
+			"def": 10,
+			"att": 10,
+			"spd": 60,
+			"dex": 10,
+			"vit": 700,
+			"wis": 700
+		},
+		"damage": {
+			"min": 0,
+			"max": 0,
+			"projectileGroupId": -1
+		},
+		"effect": {
+			"effectId": 0,
+			"mpCost": 0,
+			"duration": 0,
+			"cooldownDuration": 0,
+			"self": false
+		},
+		"spriteHeight": 0,
+		"targetSlot": 3,
+		"targetClass": -4,
+		"fameBonus": 8,
+		"consumable": false,
+		"stackable": false,
+		"maxStack": 1,
+		"category": "generic",
+		"forgeStatId": -1,
+		"forgeSlotId": -1
 	}
 ]
