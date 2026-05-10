@@ -164,16 +164,19 @@ function _renderGrid() {
         cell.innerHTML = '';
         const it = _items[i];
         if (!it) continue;
-        // Sprite resolver lets us reuse the main inventory's image-cache so
-        // we don't have to know about itemId -> sheet/row/col mapping here.
-        const url = _itemSpriteResolver ? _itemSpriteResolver(it.itemId) : null;
+        // Sprite resolver expects the full NetGameItem-shaped object (it
+        // looks up itemId in game.itemData internally + composes
+        // enchantment pixels). Passing just an int silently returns null
+        // and the cell ends up blank — including for single-stack items,
+        // since the badge branch below also short-circuits at stack=1.
+        const url = _itemSpriteResolver ? _itemSpriteResolver(it) : null;
         if (url) {
             const img = document.createElement('img');
             img.src = url;
             img.draggable = false;
             cell.appendChild(img);
         }
-        const stack = it.stackCount || 0;
+        const stack = it.stackCount || 1;
         if (it.stackable && stack > 1) {
             const badge = document.createElement('span');
             badge.className = 'ps-stack';
@@ -218,39 +221,96 @@ function _ensureStyles() {
     if (document.getElementById('ps-style')) return;
     const style = document.createElement('style');
     style.id = 'ps-style';
+    // Atlas math (sheet 1492x528 -> 2x = 2984x1056):
+    //   panel.hud.chat.text_area    src (864, 73)  242x109 -> bg-pos -1728 -146
+    //   panel.hud.inv_only.grid     src (452,127)  111x112 -> bg-pos  -904 -254
+    //     cells: 4 cols x 4 rows, cellW=27 cellH=27 spacing=1
+    //     => rendered cell is 54x54, gap 2, 4 cells = 4*54 + 3*2 = 222x222
+    // The text_area chrome stretches in CSS so the dialog can host both
+    // 4x4 grids comfortably (text_area is narrower than 2 grids side-by-side
+    // at native scale).
     style.textContent = `
         #potion-storage-modal { position: fixed; inset: 0; z-index: 100;
             display: flex; align-items: center; justify-content: center; }
         #potion-storage-modal[hidden] { display: none; }
         #potion-storage-backdrop { position: absolute; inset: 0;
             background: rgba(0,0,0,.65); }
-        .ps-panel { position: relative; width: 540px;
-            background: #181621; border: 2px solid #2c2738;
-            border-radius: 6px; box-shadow: 0 8px 32px rgba(0,0,0,.6);
-            color: #d6d3df; font-family: inherit; }
-        .ps-header { display: flex; align-items: center; gap: 12px;
-            padding: 10px 14px; border-bottom: 1px solid #2c2738;
-            background: #14121b; border-radius: 6px 6px 0 0; }
-        .ps-title { font-weight: 700; letter-spacing: .04em; }
-        .ps-hint  { color: #8a849a; font-size: 12px; flex: 1; }
-        .ps-close { background: none; border: none; color: #d6d3df;
-            font-size: 22px; cursor: pointer; line-height: 1; padding: 0 6px; }
-        .ps-close:hover { color: #fff; }
-        .ps-body { display: flex; gap: 32px; justify-content: center;
-            padding: 18px; }
-        .ps-grid { display: grid; grid-template-columns: repeat(4, 48px);
-            grid-auto-rows: 48px; gap: 4px; }
-        .ps-cell { width: 48px; height: 48px; background: #2a2433;
-            border: 1px solid #3a3247; border-radius: 3px; position: relative;
-            cursor: grab; user-select: none; }
-        .ps-cell:hover { background: #322a3f; border-color: #6f5fa3; }
-        .ps-cell img { width: 40px; height: 40px; image-rendering: pixelated;
-            position: absolute; top: 4px; left: 4px; pointer-events: none; }
-        .ps-stack { position: absolute; right: 2px; bottom: 0;
+
+        /* Parent panel uses panel.hud.chat.text_area atlas chrome. */
+        .ps-panel[data-panel-id="panel.hud.chat.text_area"] {
+            position: relative;
+            width: 520px; height: 320px;
+            background-image: url('/game-data/Open_Realm_User_Interface_V1.png');
+            background-position: -1728px -146px;
+            background-size: 2984px 1056px;
+            background-repeat: no-repeat;
+            image-rendering: pixelated;
+            color: #e8d8b8;
+            font-family: monospace;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+        }
+        .ps-header {
+            position: absolute; left: 0; top: 0; right: 0;
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 14px; box-sizing: border-box;
+            color: #e8d8b8;
+        }
+        .ps-title { font-weight: 700; letter-spacing: 2px; color: #ffd86b; font-size: 13px; }
+        .ps-hint  { color: #b8a89a; font-size: 11px; flex: 1; }
+        .ps-close { background: none; border: none; color: #c8a86e;
+            font-size: 18px; cursor: pointer; line-height: 1; padding: 0 6px; }
+        .ps-close:hover { color: #ffd86b; }
+
+        /* Body holds two grids side by side. */
+        .ps-body {
+            position: absolute; left: 24px; right: 24px; top: 44px; bottom: 32px;
+            display: flex; gap: 24px; justify-content: center; align-items: center;
+        }
+
+        /* Each grid uses panel.hud.inv_only.grid atlas chrome — sized to fit
+           a 4x4 layout of 54px cells with 2px gap. */
+        .ps-grid[data-panel-id="panel.hud.inv_only.grid"] {
+            width: 222px; height: 222px;
+            background-image: url('/game-data/Open_Realm_User_Interface_V1.png');
+            background-position: -904px -254px;
+            background-size: 2984px 1056px;
+            background-repeat: no-repeat;
+            image-rendering: pixelated;
+            display: grid;
+            grid-template-columns: repeat(4, 54px);
+            grid-auto-rows: 54px;
+            gap: 2px;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Cells are transparent so the grid chrome shows through; only the
+           item icon + stack badge are painted in each non-empty cell. */
+        .ps-cell {
+            width: 54px; height: 54px;
+            position: relative;
+            cursor: grab; user-select: none;
+            background: transparent;
+            border: 1px solid transparent;
+        }
+        .ps-cell:hover { border-color: #ffd86b; }
+        .ps-cell img {
+            width: 44px; height: 44px;
+            image-rendering: pixelated;
+            position: absolute; top: 5px; left: 5px;
+            pointer-events: none;
+        }
+        .ps-stack {
+            position: absolute; right: 3px; bottom: 1px;
             color: #ffd86b; font-size: 12px; font-weight: 700;
-            text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
-        .ps-footer { padding: 8px 14px 14px; color: #8a849a; font-size: 12px;
-            text-align: center; }
+            text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+            pointer-events: none;
+        }
+        .ps-footer {
+            position: absolute; left: 0; right: 0; bottom: 0;
+            padding: 6px 14px; color: #8a849a; font-size: 11px;
+            text-align: center;
+        }
     `;
     document.head.appendChild(style);
 }

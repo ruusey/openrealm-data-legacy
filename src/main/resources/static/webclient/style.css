@@ -1354,45 +1354,166 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
 .forge-btn-danger { color: #ff6060; border-color: #6a3030; }
 .forge-btn-danger:hover { background: #3a1818; color: #ff8080; }
 
-/* ----- Forge layout v2 (panel.forge.* taxonomy) -----
-   The status bar now hosts the title, the dynamic status text, and ALL
-   action buttons (Remove All / Forge / Cancel / close X). The body becomes
-   a two-column layout: left = three labelled input slots stacked vertically
-   (panel.forge.input.* + panel.forge.label.*), right = panel.forge.output
-   pixel canvas. .forge-arrow / .forge-footer / .forge-section-header from
-   v1 are no longer rendered. */
-.forge-container { display: flex; flex-direction: column; }
+/* ----- Forge layout v2 (atlas-driven from panel.forge.*) -----
+   Panel positions + sizes come straight from openrealm-data's
+   Open_Realm_User_Interface_V1.png + ui-components.json. We render each
+   `data-panel-id` element with the corresponding sheet region as its
+   CSS background-image, and absolutely-position children at the source
+   offsets relative to panel.forge.container. displayScale=2 in the
+   atlas, so every coordinate here is doubled.
 
-.forge-status-bar {
+   Sheet: 1492x528 source -> 2984x1056 displayed (2x).
+   Container: src (697,121) 165x129 -> rendered 330x258.
+   Each child is positioned at (childSrc - containerSrc) * 2 with size
+   childSrcW*2 by childSrcH*2 and background-position -childSrcX*2 -childSrcY*2.
+
+   When the modal sits at SCALE=2 the dialog is small (330x258); the
+   --forge-scale custom property below boosts the whole modal to a usable
+   size while keeping every child's position math identical.
+   --------------------------------------------------------------------- */
+
+:root { --forge-scale: 2; }
+
+#forge-panel.forge-container {
+    position: relative;
+    width: 330px; height: 258px;
+    transform: scale(var(--forge-scale));
+    transform-origin: center center;
+    max-width: none; max-height: none;
+    background-image: url('/game-data/Open_Realm_User_Interface_V1.png');
+    background-position: -1394px -242px;
+    background-size: 2984px 1056px;
+    background-repeat: no-repeat;
+    background-color: transparent;
+    border: none;
+    image-rendering: pixelated;
+    color: #e8d8b8;
+    font-family: monospace;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+    display: block;
+}
+
+.forge-container [data-panel-id] {
+    position: absolute;
+    background-image: url('/game-data/Open_Realm_User_Interface_V1.png');
+    background-size: 2984px 1056px;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+}
+
+.forge-container [data-panel-id="panel.forge.status"] {
+    left: 4px; top: 2px; width: 322px; height: 30px;
+    background-position: -1398px -244px;
     display: flex; align-items: center; justify-content: space-between;
-    gap: 16px; padding: 10px 16px;
-    border-bottom: 1px solid #3a2a38;
-    background: #14101a;
-    border-radius: 8px 8px 0 0;
+    gap: 6px; padding: 0 6px; box-sizing: border-box;
 }
-.forge-status-left { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
-.forge-status-left h2 { margin: 0; font-size: 16px; letter-spacing: 4px; color: #ffd86b; }
-.forge-status-text { font-size: 11px; color: #b8a89a; min-height: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.forge-status-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.forge-status-actions .forge-btn { padding: 6px 14px; font-size: 12px; }
 
-.forge-btn-x {
-    background: none; border: none; color: #c8a86e; font-size: 22px;
-    cursor: pointer; padding: 0 6px; line-height: 1;
+.forge-container [data-panel-id="panel.forge.label.item"] {
+    left: 22px; top: 60px; width: 36px; height: 32px;
+    background-position: -1416px -302px;
 }
-.forge-btn-x:hover { color: #ffd86b; }
-
-/* Body becomes two columns: inputs left, output right. */
-.forge-container .forge-body {
-    grid-template-columns: 1fr auto; gap: 18px; padding: 18px;
+.forge-container [data-panel-id="panel.forge.label.cyrstal"] {
+    left: 22px; top: 116px; width: 36px; height: 32px;
+    background-position: -1416px -358px;
 }
-.forge-input-block { display: flex; flex-direction: column; gap: 4px; }
-.forge-input-block + .forge-input-block { margin-top: 6px; }
+.forge-container [data-panel-id="panel.forge.label.essence"] {
+    left: 22px; top: 172px; width: 36px; height: 32px;
+    background-position: -1416px -414px;
+}
+.forge-container [data-panel-id^="panel.forge.label."] {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; letter-spacing: 1px; color: #ffd86b;
+    text-transform: uppercase;
+}
 
-@media (max-width: 720px) {
-    .forge-container .forge-body { grid-template-columns: 1fr; }
-    .forge-status-bar { flex-wrap: wrap; }
-    #forge-pixel-canvas { width: 192px; height: 192px; }
+.forge-container [data-panel-id="panel.forge.input.item"] {
+    left: 54px; top: 48px; width: 72px; height: 54px;
+    background-position: -1448px -290px;
+}
+.forge-container [data-panel-id="panel.forge.input.crystal"] {
+    left: 56px; top: 104px; width: 70px; height: 54px;
+    background-position: -1450px -346px;
+}
+.forge-container [data-panel-id="panel.forge.input.essence"] {
+    left: 56px; top: 160px; width: 70px; height: 54px;
+    background-position: -1450px -402px;
+}
+
+.forge-container [data-panel-id="panel.forge.output"] {
+    left: 164px; top: 84px; width: 130px; height: 92px;
+    background-position: -1558px -326px;
+    display: flex; align-items: center; justify-content: center;
+}
+
+/* Disable v1 flex/grid wrappers — layout is absolute now. The wrapper
+   elements still exist for forge.js's existing query-by-class paths, so
+   we collapse them to display: contents. */
+.forge-container .forge-body,
+.forge-container .forge-inputs,
+.forge-container .forge-input-block { display: contents; }
+
+.forge-container .forge-status-left {
+    display: flex; align-items: center; gap: 6px;
+    flex: 1; min-width: 0; overflow: hidden;
+}
+.forge-container .forge-status-left h2 {
+    margin: 0; font-size: 11px; letter-spacing: 2px; color: #ffd86b;
+}
+.forge-container .forge-status-text {
+    font-size: 10px; color: #d6cab4; flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.forge-container .forge-status-actions {
+    display: flex; align-items: center; gap: 4px; flex-shrink: 0;
+}
+.forge-container .forge-status-actions .forge-btn {
+    padding: 2px 6px; font-size: 9px; line-height: 1;
+    letter-spacing: 0; border-radius: 2px;
+}
+.forge-container .forge-btn-x {
+    background: none; border: none; color: #c8a86e;
+    font-size: 14px; cursor: pointer; padding: 0 4px; line-height: 1;
+}
+.forge-container .forge-btn-x:hover { color: #ffd86b; }
+
+/* Drop-zones rendered on TOP of the input panels — atlas chrome
+   shows through; we just paint the icon + stack badge in the center. */
+.forge-container .forge-dropzone {
+    border: none; background: transparent; min-height: 0;
+}
+.forge-container .forge-dropzone .forge-zone-hint {
+    color: #8a7058; font-size: 8px; text-align: center; padding: 2px;
+}
+.forge-container .forge-dropzone img {
+    width: 32px; height: 32px;
+    image-rendering: pixelated;
+}
+.forge-container .forge-dropzone .forge-zone-detail {
+    position: absolute; right: 2px; bottom: 2px;
+    font-size: 9px; color: #ffd86b;
+    text-shadow: 1px 1px 0 #000;
+}
+.forge-container .forge-dropzone.drag-hover {
+    outline: 2px solid #ffd86b; outline-offset: -1px;
+}
+
+/* Pixel canvas inscribed inside panel.forge.output. */
+.forge-container [data-panel-id="panel.forge.output"] .forge-output-frame {
+    position: relative; padding: 0; border: none; background: transparent;
+}
+.forge-container #forge-pixel-canvas {
+    width: 88px; height: 88px;
+    image-rendering: pixelated;
+    cursor: crosshair;
+    background: rgba(0,0,0,0.35);
+}
+.forge-container .forge-output-hint { display: none; }
+
+/* Cost line floats below the inputs column inside the container. */
+.forge-container #forge-cost {
+    position: absolute; left: 8px; bottom: 6px;
+    width: 150px; font-size: 8px; color: #b8a89a;
 }
 
 /* When the forge modal is open, lift the inventory HUD above the modal
