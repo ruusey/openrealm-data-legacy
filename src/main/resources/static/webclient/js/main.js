@@ -3666,6 +3666,11 @@ function startDrag(slotIdx, item, e) {
     if (!item || item.itemId < 0) return;
     dragSlot = slotIdx;
     selectedSlot = -1;
+    // Cross-module flag so other UIs (potion-storage, etc.) know a drag
+    // started in inventory and can suppress their own mousedown handlers
+    // until cleanupDrag clears it. Prevents storage cells from snagging
+    // a stored item when the cursor passes over them mid-drag.
+    window.__invDragActive = true;
 
     dragEl = document.createElement('div');
     dragEl.className = 'inv-slot dragging';
@@ -3858,6 +3863,7 @@ function cleanupDrag() {
     _dragOverBag = 0;
     if (dragEl) { dragEl.remove(); dragEl = null; }
     document.querySelectorAll('.inv-tab').forEach(t => t.classList.remove('drag-hover'));
+    window.__invDragActive = false;
 }
 
 document.addEventListener('mousemove', moveDrag);

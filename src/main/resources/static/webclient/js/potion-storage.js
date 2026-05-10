@@ -38,12 +38,15 @@ export function initPotionStorageUI({ network, game, getItemSpriteUrl }) {
     _buildModal();
 }
 
-/** Open the modal, populating the 32 slots from the server's snapshot. */
+/** Open the modal, populating the 32 slots from the server's snapshot.
+ *  Adds `body.potion-storage-open` so the HUD/inventory CSS can lift
+ *  itself above the modal backdrop, mirroring the forge's behavior. */
 export function openPotionStorageModal(items) {
     if (!_root) return;
     refreshPotionStorage(items);
     _root.hidden = false;
     _isOpen = true;
+    document.body.classList.add('potion-storage-open');
 }
 
 export function closePotionStorageModal() {
@@ -51,6 +54,7 @@ export function closePotionStorageModal() {
     _root.hidden = true;
     _isOpen = false;
     _dragSrcStorageIdx = -1;
+    document.body.classList.remove('potion-storage-open');
 }
 
 export function isPotionStorageOpen() { return _isOpen; }
@@ -61,8 +65,12 @@ export function refreshPotionStorage(items) {
     if (Array.isArray(items)) {
         for (let i = 0; i < STORAGE_SIZE && i < items.length; i++) {
             const it = items[i];
-            // NetGameItem with itemId == 0 represents an empty slot.
-            _items[i] = (it && it.itemId) ? it : null;
+            // Empty slots arrive as `new NetGameItem()` with default fields:
+            // itemId=0, uid="", name="". We CANNOT key off itemId because
+            // Potion of Defense is legitimately itemId 0 — keying on uid
+            // (empty string for empties, randomly generated for real items)
+            // is the correct discriminator.
+            _items[i] = (it && it.uid) ? it : null;
         }
     }
     _renderGrid();
@@ -126,10 +134,17 @@ function _buildModal() {
         cell.className = 'ps-cell';
         cell.dataset.psIdx = String(i);
         cell.dataset.local = String(local);
-        // Storage→inventory / storage→storage drags
+        // Storage-side drag: starts ONLY when the user presses on a
+        // non-empty cell with no active drag elsewhere. We guard against
+        // main.js's inventory drag being in flight (window.__invDragActive)
+        // so a mid-drag mouseover that lands on a storage cell can't
+        // accidentally pick up a stored item. Without this guard, dropping
+        // an inventory item into the modal could "snag" a stored item
+        // because the press-time mousedown latched on the storage cell.
         cell.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return;
             if (!_items[i]) return;
+            if (window.__invDragActive) return;
             _dragSrcStorageIdx = i;
             e.preventDefault();
         });

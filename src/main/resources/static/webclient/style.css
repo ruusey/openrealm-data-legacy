@@ -1522,6 +1522,14 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
 body.forge-open #hud { z-index: 200; }
 body.forge-open #ground-loot-panel { z-index: 200; }
 
+/* Same treatment for the potion-storage modal — the inventory needs to
+ * stay clickable so the user can drag stackables/gems into the storage
+ * panels. Without this lift the HUD shows through the dimmed backdrop
+ * dimly (looking like a stray "third panel" beneath the modal) AND
+ * doesn't accept drag events. */
+body.potion-storage-open #hud { z-index: 200; }
+body.potion-storage-open #ground-loot-panel { z-index: 200; }
+
 #touch-aim {
     position: absolute; bottom: 30px; right: 320px;
     z-index: 15; pointer-events: auto;
