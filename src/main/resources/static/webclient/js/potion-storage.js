@@ -303,16 +303,16 @@ function _ensureStyles() {
         #potion-storage-modal { position: fixed; inset: 0; z-index: 10001;
             display: flex; align-items: center; justify-content: center; }
         #potion-storage-modal[hidden] { display: none; }
-        /* Semi-transparent dim — matches the native client's 0.65 alpha
-           so the game world stays visible behind the modal. The earlier
-           ghosting at 0.85 came from MY panel chrome leaking adjacent
-           atlas pixels (fixed by stretching the text_area slice), NOT
-           from the backdrop being too thin. With that fix in place we
-           can dim less aggressively without artifacts.
-           pointer-events: none so right-click + drag from the HUD
-           inventory keep firing on the atlas slots beneath. */
+        /* No dim at all. The modal panel floats over the game; everything
+           around it stays fully visible and fully clickable so the user
+           can drag back and forth between inventory and storage without
+           any focus-trap. pointer-events: none means the backdrop neither
+           dims pixels nor intercepts clicks — it's effectively absent.
+           Kept as a positioned element so the JS close-on-click handler
+           still has something to listen to (no-op while pointer-events
+           is none, but here as a structural placeholder). */
         #potion-storage-backdrop { position: absolute; inset: 0;
-            background: rgba(0,0,0,.65); pointer-events: none; }
+            background: transparent; pointer-events: none; }
 
         /* Stretching the text_area slice to fill the 488x276 panel.
            Source slice is 242x109 at displayScale=2 = 484x218 natural —
