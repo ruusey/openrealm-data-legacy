@@ -1,0 +1,810 @@
+[
+	{
+		"id": 10000,
+		"name": "Cloak of Shadows",
+		"description": "A thin cloak that bends light around its wearer for a brief moment.",
+		"iconKey": "rotmg-abilities.png",
+		"classId": 0,
+		"slotHint": 0,
+		"mpCost": 70,
+		"baseCooldownMs": 6500,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [],
+		"scalings": [],
+		"tags": [
+			"legacy_port"
+		],
+		"legacyItemId": 207,
+		"legacyRow": 2,
+		"legacyCol": 0
+	},
+	{
+		"id": 10001,
+		"name": "Multi-Shot",
+		"description": "Fan of paralyzing arrows ahead of you. Premium burst window — costs 60 MP.",
+		"iconKey": "rotmg-abilities.png",
+		"classId": 1,
+		"slotHint": 0,
+		"mpCost": 60,
+		"baseCooldownMs": 1000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "PROJECTILE_GROUP",
+				"projectileGroupId": 23,
+				"fanSpread": 0.1,
+				"originOffset": 0.5
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "2",
+				"baseDurationMs": 3000,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "ATT",
+				"coeff": 1.0,
+				"target": "DAMAGE"
+			}
+		],
+		"tags": [
+			"legacy_port"
+		],
+		"legacyItemId": 218,
+		"legacyRow": 3,
+		"legacyCol": 4
+	},
+	{
+		"id": 10002,
+		"name": "Fire Spray Spell",
+		"description": "A simple spell that releases a burst of fire.",
+		"iconKey": "rotmg-abilities.png",
+		"classId": 2,
+		"slotHint": 0,
+		"mpCost": 90,
+		"baseCooldownMs": 500,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "PROJECTILE_GROUP",
+				"projectileGroupId": 15,
+				"fanSpread": 0.1,
+				"originOffset": 0.5
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "14",
+				"baseDurationMs": 0,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "ATT",
+				"coeff": 1.0,
+				"target": "DAMAGE"
+			}
+		],
+		"tags": [
+			"legacy_port"
+		],
+		"legacyItemId": 224,
+		"legacyRow": 4,
+		"legacyCol": 3
+	},
+	{
+		"id": 10003,
+		"name": "Holy Heal",
+		"classId": 3,
+		"slotHint": 0,
+		"iconKey": "rotmg-abilities.png",
+		"description": "A pulse of holy light heals you and nearby allies. Heal amount and radius scale with WIS.",
+		"mpCost": 50,
+		"baseCooldownMs": 10000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "HEAL",
+				"baseMagnitude": 60,
+				"target": "ALLIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 0.6,
+				"target": "HEAL"
+			},
+			{
+				"stat": "WIS",
+				"coeff": 0.3,
+				"target": "RADIUS"
+			}
+		],
+		"tags": [
+			"aoe_ally",
+			"heal"
+		],
+		"legacyItemId": 231,
+		"legacyRow": 5,
+		"legacyCol": 3
+	},
+	{
+		"id": 10004,
+		"name": "Combat Helm",
+		"description": "A simple helm that invigorates the wearer with a burst of speed.",
+		"iconKey": "rotmg-abilities.png",
+		"classId": 4,
+		"slotHint": 0,
+		"mpCost": 60,
+		"baseCooldownMs": 1000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "4",
+				"baseDurationMs": 2500,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"legacy_port"
+		],
+		"legacyItemId": 235,
+		"legacyRow": 6,
+		"legacyCol": 0
+	},
+	{
+		"id": 10005,
+		"name": "Wooden Shield",
+		"description": "A crude wooden shield that can stagger foes on impact.",
+		"iconKey": "rotmg-abilities.png",
+		"classId": 5,
+		"slotHint": 0,
+		"mpCost": 85,
+		"baseCooldownMs": 1000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "PROJECTILE_GROUP",
+				"projectileGroupId": 18,
+				"fanSpread": 0.1,
+				"originOffset": 0.5
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "3",
+				"baseDurationMs": 3000,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "ATT",
+				"coeff": 1.0,
+				"target": "DAMAGE"
+			}
+		],
+		"tags": [
+			"legacy_port"
+		],
+		"legacyItemId": 245,
+		"legacyRow": 7,
+		"legacyCol": 3
+	},
+	{
+		"id": 10006,
+		"name": "Seal of the Initiate",
+		"description": "A basic holy seal that grants minor healing to nearby allies.",
+		"iconKey": "rotmg-abilities.png",
+		"classId": 6,
+		"slotHint": 0,
+		"mpCost": 60,
+		"baseCooldownMs": 1000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "1",
+				"baseDurationMs": 2500,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"legacy_port"
+		],
+		"legacyItemId": 263,
+		"legacyRow": 10,
+		"legacyCol": 0
+	},
+	{
+		"id": 10007,
+		"name": "Centipede Poison",
+		"description": "A weak poison extracted from giant centipedes.",
+		"iconKey": "rotmg-abilities.png",
+		"classId": 7,
+		"slotHint": 0,
+		"mpCost": 25,
+		"baseCooldownMs": 750,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "8",
+				"baseDurationMs": 3000,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"legacy_port"
+		],
+		"legacyItemId": 249,
+		"legacyRow": 8,
+		"legacyCol": 0
+	},
+	{
+		"id": 10008,
+		"name": "Necrotic Skull",
+		"description": "A crude skull that drains a sliver of life from nearby enemies.",
+		"iconKey": "rotmg-abilities.png",
+		"classId": 8,
+		"slotHint": 0,
+		"mpCost": 40,
+		"baseCooldownMs": 1000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "5",
+				"baseDurationMs": 3000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"legacy_port"
+		],
+		"legacyItemId": 200,
+		"legacyRow": 0,
+		"legacyCol": 0
+	},
+	{
+		"id": 10009,
+		"name": "Stasis Orb",
+		"description": "A crystal orb that freezes enemies in place.",
+		"iconKey": "rotmg-abilities.png",
+		"classId": 9,
+		"slotHint": 0,
+		"mpCost": 60,
+		"baseCooldownMs": 1500,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "8",
+				"baseDurationMs": 3000,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"legacy_port"
+		],
+		"legacyItemId": 256,
+		"legacyRow": 9,
+		"legacyCol": 0
+	},
+	{
+		"id": 10010,
+		"name": "Decoy Prism",
+		"description": "A crude prism that bends light to create a faint image of its user.",
+		"iconKey": "rotmg-abilities.png",
+		"classId": 10,
+		"slotHint": 0,
+		"mpCost": 60,
+		"baseCooldownMs": 1000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "8",
+				"baseDurationMs": 3000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"legacy_port"
+		],
+		"legacyItemId": 279,
+		"legacyRow": 11,
+		"legacyCol": 0
+	},
+	{
+		"id": 10011,
+		"name": "Lightning Scepter",
+		"description": "A crude scepter that hurls a bolt of lightning.",
+		"iconKey": "rotmg-abilities.png",
+		"classId": 11,
+		"slotHint": 0,
+		"mpCost": 30,
+		"baseCooldownMs": 500,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "8",
+				"baseDurationMs": 0,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"legacy_port"
+		],
+		"legacyItemId": 270,
+		"legacyRow": 12,
+		"legacyCol": 0
+	},
+	{
+		"id": 10012,
+		"name": "Hunting Trap",
+		"description": "A basic snare trap. Enemies caught in its radius are slowed.",
+		"iconKey": "rotmg-abilities.png",
+		"classId": 12,
+		"slotHint": 0,
+		"mpCost": 40,
+		"baseCooldownMs": 1000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "21",
+				"baseDurationMs": 3000,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"legacy_port"
+		],
+		"legacyItemId": 288,
+		"legacyRow": 1,
+		"legacyCol": 0
+	},
+	{
+		"id": 10013,
+		"name": "Iron Shuriken",
+		"description": "A simple iron throwing star â€” focuses the ninja's chi for a flickering blade-fury dash.",
+		"iconKey": "openrealm-items.png",
+		"classId": 13,
+		"slotHint": 0,
+		"mpCost": 70,
+		"baseCooldownMs": 750,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "8",
+				"baseDurationMs": 350,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"legacy_port"
+		],
+		"legacyItemId": 298,
+		"legacyRow": 16,
+		"legacyCol": 10
+	},
+	{
+		"id": 10100,
+		"name": "Frost Nova",
+		"classId": 2,
+		"slotHint": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "An expanding ring of cold at your cursor. Enemies caught in it are slowed for 2.5s.",
+		"mpCost": 35,
+		"baseCooldownMs": 10000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "21",
+				"baseDurationMs": 2500,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 0.005,
+				"target": "STATUS_MAGNITUDE",
+				"effectIndex": 1
+			},
+			{
+				"stat": "SPD",
+				"coeff": 0.04,
+				"target": "RADIUS"
+			}
+		],
+		"tags": [
+			"aoe",
+			"cc",
+			"frost",
+			"aoe_targeted"
+		],
+		"legacyItemId": 225,
+		"legacyRow": 4,
+		"legacyCol": 4
+	},
+	{
+		"id": 10101,
+		"name": "Blink",
+		"classId": 2,
+		"slotHint": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Teleport instantly to your cursor.",
+		"mpCost": 30,
+		"baseCooldownMs": 14000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "9",
+				"baseDurationMs": 0,
+				"target": "SELF"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "SPD",
+				"coeff": 0.04,
+				"target": "RANGE"
+			}
+		],
+		"tags": [
+			"mobility",
+			"instant"
+		],
+		"legacyItemId": 226,
+		"legacyRow": 4,
+		"legacyCol": 5
+	},
+	{
+		"id": 10102,
+		"name": "Meteor",
+		"classId": 2,
+		"slotHint": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "A meteor crashes down. Massive armor-piercing area damage.",
+		"mpCost": 70,
+		"baseCooldownMs": 60000,
+		"baseCastMs": 1500,
+		"castMovementSpeedMul": 0.0,
+		"effects": [],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 100.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"tags": [
+			"aoe",
+			"burst",
+			"ultimate",
+			"from_sky",
+			"aoe_targeted",
+			"armor_pierce"
+		],
+		"legacyItemId": 227,
+		"legacyRow": 4,
+		"legacyCol": 6,
+		"baseDamage": 2000
+	},
+	{
+		"id": 10200,
+		"name": "Taunt",
+		"classId": 5,
+		"slotHint": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "A defiant roar — gain ARMORED (2x DEF) for 4s.",
+		"mpCost": 35,
+		"baseCooldownMs": 10000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "18",
+				"baseDurationMs": 4000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"self_buff",
+			"visual_at_self:11"
+		],
+		"legacyItemId": 246,
+		"legacyRow": 7,
+		"legacyCol": 4
+	},
+	{
+		"id": 10201,
+		"name": "Phalanx",
+		"classId": 5,
+		"slotHint": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Brace your shield. Gain SPEEDY for 5s as a defensive reposition.",
+		"mpCost": 45,
+		"baseCooldownMs": 14000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "4",
+				"baseDurationMs": 5000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"self_buff",
+			"visual_at_self:12"
+		],
+		"legacyItemId": 247,
+		"legacyRow": 7,
+		"legacyCol": 5
+	},
+	{
+		"id": 10202,
+		"name": "Last Stand",
+		"classId": 5,
+		"slotHint": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Hold the line. INVINCIBLE for 3s. Long cooldown.",
+		"mpCost": 80,
+		"baseCooldownMs": 60000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "6",
+				"baseDurationMs": 3000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"self_buff",
+			"ultimate",
+			"visual_at_self:10"
+		],
+		"legacyItemId": 248,
+		"legacyRow": 7,
+		"legacyCol": 6
+	},
+	{
+		"id": 10301,
+		"name": "Hunter's Mark",
+		"classId": 1,
+		"slotHint": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Mark every enemy in a focused zone. CURSED for 8s — they take 25% more damage from every source.",
+		"mpCost": 40,
+		"baseCooldownMs": 14000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "16",
+				"baseDurationMs": 8000,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"aoe_targeted",
+			"curse"
+		],
+		"legacyItemId": 219,
+		"legacyRow": 3,
+		"legacyCol": 5
+	},
+	{
+		"id": 10302,
+		"name": "Dash",
+		"classId": 1,
+		"slotHint": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Burst forward. Gain SPEEDY for 2s. Lightning trail follows.",
+		"mpCost": 35,
+		"baseCooldownMs": 7000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "4",
+				"baseDurationMs": 2000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"self_buff",
+			"visual_at_self:13",
+			"dash_trail"
+		],
+		"legacyItemId": 220,
+		"legacyRow": 3,
+		"legacyCol": 6
+	},
+	{
+		"id": 10303,
+		"name": "Rain of Arrows",
+		"classId": 1,
+		"slotHint": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "A targeted barrage. Massive armor-piercing damage + PARALYZE 1.5s in the zone.",
+		"mpCost": 90,
+		"baseCooldownMs": 45000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "2",
+				"baseDurationMs": 1500,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "DEX",
+				"coeff": 25.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"tags": [
+			"aoe_targeted",
+			"ultimate",
+			"armor_pierce"
+		],
+		"baseDamage": 1500,
+		"legacyItemId": 220,
+		"legacyRow": 3,
+		"legacyCol": 6
+	},
+	{
+		"id": 10400,
+		"name": "Cleanse",
+		"classId": 3,
+		"slotHint": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Strip negative status effects from up to 4 nearby allies. Range scales with WIS. (Skill points will raise the cap.)",
+		"mpCost": 65,
+		"baseCooldownMs": 30000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "CLEANSE",
+				"target": "ALLIES_HIT",
+				"baseMagnitude": 4
+			}
+		],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 0.4,
+				"target": "RADIUS"
+			}
+		],
+		"tags": [
+			"aoe_ally",
+			"heal"
+		],
+		"legacyItemId": 232,
+		"legacyRow": 5,
+		"legacyCol": 4
+	},
+	{
+		"id": 10401,
+		"name": "Holy Beam",
+		"classId": 3,
+		"slotHint": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "A heavenly beam crashes down on the targeted location. Armor-piercing high damage.",
+		"mpCost": 90,
+		"baseCooldownMs": 60000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 30.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 1000,
+		"tags": [
+			"aoe_targeted",
+			"armor_pierce",
+			"from_sky",
+			"holy"
+		],
+		"legacyItemId": 233,
+		"legacyRow": 5,
+		"legacyCol": 5
+	},
+	{
+		"id": 10402,
+		"name": "Sanctuary",
+		"classId": 3,
+		"slotHint": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Bless every ally in a wide radius — INVINCIBLE for 5s. WIS widens the radius. (Skill points reduce CD, max 3.)",
+		"mpCost": 200,
+		"baseCooldownMs": 300000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "6",
+				"baseDurationMs": 5000,
+				"target": "ALLIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 0.8,
+				"target": "RADIUS"
+			}
+		],
+		"tags": [
+			"aoe_ally",
+			"heal",
+			"ultimate"
+		],
+		"legacyItemId": 234,
+		"legacyRow": 5,
+		"legacyCol": 6
+	}
+]

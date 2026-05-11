@@ -286,7 +286,8 @@ function showPlayerTooltip(player, game, renderer, anchorEl) {
     // for unequipped slots and the actual sprite for equipped items.
     let equipCellsHtml = '';
     const equipImgs = []; // {idx, item} pairs we'll wire after innerHTML below
-    for (let i = 0; i < 4; i++) {
+    // Phase 1B: 5 equipment slots
+    for (let i = 0; i < 5; i++) {
         const it = (Array.isArray(player.inventory) && player.inventory[i]) || null;
         const isReal = it && typeof it.itemId === 'number' && it.itemId > 0;
         if (isReal) {

@@ -9689,5 +9689,180 @@
 				"flags": []
 			}
 		]
+	},
+	{
+		"projectileGroupId": 302,
+		"row": 11,
+		"col": 10,
+		"spriteKey": "rotmg-projectiles.png",
+		"angleOffset": "0",
+		"projectiles": [
+			{
+				"projectileId": 15,
+				"positionMode": 0,
+				"damage": 30,
+				"range": 140,
+				"size": 24,
+				"magnitude": 4.5,
+				"flags": [],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "0.0000",
+				"effects": [
+					{
+						"effectId": 21,
+						"duration": 2500
+					}
+				]
+			},
+			{
+				"projectileId": 15,
+				"positionMode": 0,
+				"damage": 30,
+				"range": 140,
+				"size": 24,
+				"magnitude": 4.5,
+				"flags": [],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "0.7854",
+				"effects": [
+					{
+						"effectId": 21,
+						"duration": 2500
+					}
+				]
+			},
+			{
+				"projectileId": 15,
+				"positionMode": 0,
+				"damage": 30,
+				"range": 140,
+				"size": 24,
+				"magnitude": 4.5,
+				"flags": [],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "1.5708",
+				"effects": [
+					{
+						"effectId": 21,
+						"duration": 2500
+					}
+				]
+			},
+			{
+				"projectileId": 15,
+				"positionMode": 0,
+				"damage": 30,
+				"range": 140,
+				"size": 24,
+				"magnitude": 4.5,
+				"flags": [],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "2.3562",
+				"effects": [
+					{
+						"effectId": 21,
+						"duration": 2500
+					}
+				]
+			},
+			{
+				"projectileId": 15,
+				"positionMode": 0,
+				"damage": 30,
+				"range": 140,
+				"size": 24,
+				"magnitude": 4.5,
+				"flags": [],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "3.1416",
+				"effects": [
+					{
+						"effectId": 21,
+						"duration": 2500
+					}
+				]
+			},
+			{
+				"projectileId": 15,
+				"positionMode": 0,
+				"damage": 30,
+				"range": 140,
+				"size": 24,
+				"magnitude": 4.5,
+				"flags": [],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "3.9270",
+				"effects": [
+					{
+						"effectId": 21,
+						"duration": 2500
+					}
+				]
+			},
+			{
+				"projectileId": 15,
+				"positionMode": 0,
+				"damage": 30,
+				"range": 140,
+				"size": 24,
+				"magnitude": 4.5,
+				"flags": [],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "4.7124",
+				"effects": [
+					{
+						"effectId": 21,
+						"duration": 2500
+					}
+				]
+			},
+			{
+				"projectileId": 15,
+				"positionMode": 0,
+				"damage": 30,
+				"range": 140,
+				"size": 24,
+				"magnitude": 4.5,
+				"flags": [],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "5.4978",
+				"effects": [
+					{
+						"effectId": 21,
+						"duration": 2500
+					}
+				]
+			}
+		]
+	},
+	{
+		"projectileGroupId": 303,
+		"row": 11,
+		"col": 10,
+		"spriteKey": "rotmg-projectiles.png",
+		"angleOffset": "0",
+		"projectiles": [
+			{
+				"projectileId": 15,
+				"positionMode": 2,
+				"damage": 280,
+				"range": 100,
+				"size": 40,
+				"magnitude": 2.0,
+				"flags": [],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "0",
+				"effects": []
+			}
+		]
 	}
 ]

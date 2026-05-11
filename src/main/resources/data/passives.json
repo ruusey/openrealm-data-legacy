@@ -1,0 +1,125 @@
+[
+	{
+		"id": 11000,
+		"name": "Arcane Surge",
+		"classId": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Every Nth basic attack is empowered: deals 1.5× damage and emits an arcane burst. N drops as WIS rises (every 5th down to every 2nd).",
+		"triggers": [
+			{
+				"event": "ON_BASIC_ATTACK",
+				"tickMs": 0,
+				"conditions": [],
+				"effects": [
+					{
+						"type": "EMPOWER_NEXT_BASIC",
+						"baseMagnitude": 50,
+						"target": "SELF"
+					}
+				],
+				"scalings": [
+					{
+						"stat": "WIS",
+						"coeff": 0.033,
+						"target": "EMPOWER_FREQUENCY"
+					}
+				]
+			}
+		],
+		"tags": [
+			"offensive",
+			"sustain"
+		]
+	},
+	{
+		"id": 11001,
+		"name": "Deflect",
+		"classId": 5,
+		"iconKey": "rotmg-abilities.png",
+		"description": "When struck by a projectile, chance to reflect it back at the attacker for extra damage. Proc chance scales with DEF (up to 25%); reflected damage scales with DEF.",
+		"triggers": [
+			{
+				"event": "ON_PROJECTILE_HIT_SELF",
+				"tickMs": 0,
+				"conditions": [
+					{
+						"stat": "DEF",
+						"coeff": 0.001,
+						"target": "PROC_CHANCE",
+						"cap": 0.25
+					}
+				],
+				"effects": [],
+				"scalings": []
+			}
+		],
+		"tags": [
+			"defensive",
+			"reactive"
+		]
+	},
+	{
+		"id": 11002,
+		"name": "Hawkeye",
+		"classId": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Every Nth basic attack is empowered: deals 1.5× damage and emits a flash. N drops as DEX rises (every 5th down to every 2nd).",
+		"triggers": [
+			{
+				"event": "ON_BASIC_ATTACK",
+				"tickMs": 0,
+				"conditions": [],
+				"effects": [
+					{
+						"type": "EMPOWER_NEXT_BASIC",
+						"baseMagnitude": 50,
+						"target": "SELF"
+					}
+				],
+				"scalings": [
+					{
+						"stat": "DEX",
+						"coeff": 0.033,
+						"target": "EMPOWER_FREQUENCY"
+					}
+				]
+			}
+		],
+		"tags": [
+			"offensive",
+			"opener"
+		]
+	},
+	{
+		"id": 11003,
+		"name": "Divine Light",
+		"classId": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Every 3s, you pulse a small heal to nearby allies. Pulse amount scales with WIS.",
+		"triggers": [
+			{
+				"event": "ON_TICK",
+				"tickMs": 3000,
+				"conditions": [],
+				"effects": [
+					{
+						"type": "HEAL",
+						"target": "ALLIES_HIT",
+						"baseMagnitude": 15
+					}
+				],
+				"scalings": [
+					{
+						"stat": "WIS",
+						"coeff": 0.15,
+						"target": "HEAL"
+					}
+				]
+			}
+		],
+		"tags": [
+			"support",
+			"aura"
+		]
+	}
+]

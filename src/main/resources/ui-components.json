@@ -1,330 +1,344 @@
 {
-  "sheet": "Open_Realm_User_Interface_V1.png",
-  "displayScale": 2,
-  "iconScale": 2,
-  "contentInset": 4,
-  "components": [
-    {
-      "id": "panel.hud.equipment",
-      "x": 0,
-      "y": 0,
-      "w": 120,
-      "h": 36
-    },
-    {
-      "id": "panel.hud.main",
-      "x": 0,
-      "y": 41,
-      "w": 120,
-      "h": 202
-    },
-    {
-      "id": "panel.hud.potion",
-      "x": 256,
-      "y": 0,
-      "w": 34,
-      "h": 16
-    },
-    {
-      "id": "panel.container.small",
-      "x": 257,
-      "y": 256,
-      "w": 119,
-      "h": 74
-    },
-    {
-      "id": "panel.container.large",
-      "x": 256,
-      "y": 120,
-      "w": 120,
-      "h": 130
-    },
-    {
-      "id": "panel.hud.minimap",
-      "x": 383,
-      "y": 31,
-      "w": 48,
-      "h": 48
-    },
-    {
-      "id": "panel.container.inventory",
-      "x": 136,
-      "y": 0,
-      "w": 120,
-      "h": 36
-    },
-    {
-      "id": "panel.hud.equipment.grid",
-      "x": 4,
-      "y": 4,
-      "w": 112,
-      "h": 28,
-      "cols": 4,
-      "rows": 1,
-      "cellW": 28,
-      "cellH": 28,
-      "spacing": 0
-    },
-    {
-      "id": "panel.hud.main.player",
-      "x": 36,
-      "y": 60,
-      "w": 48,
-      "h": 48
-    },
-    {
-      "id": "panel.hud.main.equip.0",
-      "x": 6,
-      "y": 56,
-      "w": 28,
-      "h": 28
-    },
-    {
-      "id": "panel.hud.main.equip.1",
-      "x": 86,
-      "y": 56,
-      "w": 28,
-      "h": 28
-    },
-    {
-      "id": "panel.hud.main.equip.2",
-      "x": 6,
-      "y": 84,
-      "w": 28,
-      "h": 28
-    },
-    {
-      "id": "panel.hud.main.equip.3",
-      "x": 86,
-      "y": 84,
-      "w": 28,
-      "h": 28
-    },
-    {
-      "id": "panel.hud.main.grid",
-      "x": 4,
-      "y": 127,
-      "w": 112,
-      "h": 112,
-      "cols": 4,
-      "rows": 4,
-      "cellW": 28,
-      "cellH": 28,
-      "spacing": 0
-    },
-    {
-      "id": "panel.hud.inv_ext",
-      "x": 1,
-      "y": 447,
-      "w": 118,
-      "h": 75
-    },
-    {
-      "id": "panel.hud.inv_ext.grid",
-      "x": 4,
-      "y": 462,
-      "w": 112,
-      "h": 56,
-      "cols": 4,
-      "rows": 2,
-      "cellW": 28,
-      "cellH": 28,
-      "spacing": 0
-    },
-    {
-      "id": "panel.hud.potion.slot",
-      "x": 267,
-      "y": 2,
-      "w": 14,
-      "h": 12
-    },
-    {
-      "id": "panel.hud.player_info",
-      "x": 864,
-      "y": 0,
-      "w": 153,
-      "h": 63
-    },
-    {
-      "id": "panel.hud.chat",
-      "x": 862,
-      "y": 71,
-      "w": 249,
-      "h": 131
-    },
-    {
-      "id": "panel.hud.player_info.player",
-      "x": 865,
-      "y": 1,
-      "w": 46,
-      "h": 47
-    },
-    {
-      "id": "panel.hud.player_info.hp",
-      "x": 911,
-      "y": 15,
-      "w": 105,
-      "h": 11
-    },
-    {
-      "id": "panel.hud.player_info.mp",
-      "x": 911,
-      "y": 25,
-      "w": 105,
-      "h": 12
-    },
-    {
-      "id": "panel.hud.player_info.fame",
-      "x": 911,
-      "y": 37,
-      "w": 105,
-      "h": 11
-    },
-    {
-      "id": "panel.hud.player_info.player_name",
-      "x": 911,
-      "y": 0,
-      "w": 79,
-      "h": 15
-    },
-    {
-      "id": "panel.hud.chat.input_box",
-      "x": 864,
-      "y": 185,
-      "w": 242,
-      "h": 15
-    },
-    {
-      "id": "panel.hud.chat.text_area",
-      "x": 864,
-      "y": 73,
-      "w": 242,
-      "h": 109
-    },
-    {
-      "id": "panel.hud.equipment_with_stats",
-      "x": 448,
-      "y": 40,
-      "w": 120,
-      "h": 74
-    },
-    {
-      "id": "panel.hud.equipment_with_stats.0",
-      "x": 452,
-      "y": 54,
-      "w": 27,
-      "h": 27
-    },
-    {
-      "id": "panel.hud.equipment_with_stats.1",
-      "x": 480,
-      "y": 54,
-      "w": 27,
-      "h": 27
-    },
-    {
-      "id": "panel.hud.equipment_with_stats.2",
-      "x": 508,
-      "y": 54,
-      "w": 27,
-      "h": 27
-    },
-    {
-      "id": "panel.hud.equipment_with_stats.3",
-      "x": 536,
-      "y": 54,
-      "w": 27,
-      "h": 27
-    },
-    {
-      "id": "panel.hud.equipment_with_stats.stats",
-      "x": 451,
-      "y": 81,
-      "w": 114,
-      "h": 32
-    },
-    {
-      "id": "panel.hud.inv_only",
-      "x": 448,
-      "y": 115,
-      "w": 120,
-      "h": 127
-    },
-    {
-      "id": "panel.hud.inv_only.grid",
-      "x": 452,
-      "y": 127,
-      "w": 111,
-      "h": 112,
-      "cols": 4,
-      "rows": 4,
-      "cellW": 27,
-      "cellH": 27,
-      "spacing": 1
-    },
-    {
-      "id": "panel.forge.container",
-      "x": 697,
-      "y": 121,
-      "w": 165,
-      "h": 129
-    },
-    {
-      "id": "panel.forge.label.item",
-      "x": 708,
-      "y": 151,
-      "w": 18,
-      "h": 16
-    },
-    {
-      "id": "panel.forge.label.cyrstal",
-      "x": 708,
-      "y": 179,
-      "w": 18,
-      "h": 16
-    },
-    {
-      "id": "panel.forge.label.essence",
-      "x": 708,
-      "y": 207,
-      "w": 18,
-      "h": 16
-    },
-    {
-      "id": "panel.forge.input.item",
-      "x": 724,
-      "y": 145,
-      "w": 36,
-      "h": 27
-    },
-    {
-      "id": "panel.forge.input.crystal",
-      "x": 725,
-      "y": 173,
-      "w": 35,
-      "h": 27
-    },
-    {
-      "id": "panel.forge.input.essence",
-      "x": 725,
-      "y": 201,
-      "w": 35,
-      "h": 27
-    },
-    {
-      "id": "panel.forge.output",
-      "x": 779,
-      "y": 163,
-      "w": 65,
-      "h": 46
-    },
-    {
-      "id": "panel.forge.status",
-      "x": 699,
-      "y": 122,
-      "w": 161,
-      "h": 15
-    }
-  ],
-  "layouts": []
+	"sheet": "Open_Realm_User_Interface_V1.png",
+	"displayScale": 2,
+	"iconScale": 2,
+	"contentInset": 4,
+	"components": [
+		{
+			"id": "panel.hud.equipment",
+			"x": 453,
+			"y": 54,
+			"w": 110,
+			"h": 22
+		},
+		{
+			"id": "panel.hud.main",
+			"x": 0,
+			"y": 41,
+			"w": 120,
+			"h": 202
+		},
+		{
+			"id": "panel.hud.potion",
+			"x": 256,
+			"y": 0,
+			"w": 34,
+			"h": 16
+		},
+		{
+			"id": "panel.container.small",
+			"x": 257,
+			"y": 256,
+			"w": 119,
+			"h": 74
+		},
+		{
+			"id": "panel.container.large",
+			"x": 256,
+			"y": 120,
+			"w": 120,
+			"h": 130
+		},
+		{
+			"id": "panel.hud.minimap",
+			"x": 383,
+			"y": 31,
+			"w": 48,
+			"h": 48
+		},
+		{
+			"id": "panel.container.inventory",
+			"x": 136,
+			"y": 0,
+			"w": 120,
+			"h": 36
+		},
+		{
+			"id": "panel.hud.equipment.grid",
+			"x": 453,
+			"y": 54,
+			"w": 110,
+			"h": 22,
+			"cols": 5,
+			"rows": 1,
+			"cellW": 22,
+			"cellH": 22,
+			"spacing": 0
+		},
+		{
+			"id": "panel.hud.main.player",
+			"x": 36,
+			"y": 60,
+			"w": 48,
+			"h": 48
+		},
+		{
+			"id": "panel.hud.main.equip.0",
+			"x": 6,
+			"y": 56,
+			"w": 28,
+			"h": 28
+		},
+		{
+			"id": "panel.hud.main.equip.1",
+			"x": 86,
+			"y": 56,
+			"w": 28,
+			"h": 28
+		},
+		{
+			"id": "panel.hud.main.equip.2",
+			"x": 6,
+			"y": 84,
+			"w": 28,
+			"h": 28
+		},
+		{
+			"id": "panel.hud.main.equip.3",
+			"x": 86,
+			"y": 84,
+			"w": 28,
+			"h": 28
+		},
+		{
+			"id": "panel.hud.main.grid",
+			"x": 4,
+			"y": 127,
+			"w": 112,
+			"h": 112,
+			"cols": 4,
+			"rows": 4,
+			"cellW": 28,
+			"cellH": 28,
+			"spacing": 0
+		},
+		{
+			"id": "panel.hud.inv_ext",
+			"x": 1,
+			"y": 447,
+			"w": 118,
+			"h": 75
+		},
+		{
+			"id": "panel.hud.inv_ext.grid",
+			"x": 4,
+			"y": 462,
+			"w": 112,
+			"h": 56,
+			"cols": 4,
+			"rows": 2,
+			"cellW": 28,
+			"cellH": 28,
+			"spacing": 0
+		},
+		{
+			"id": "panel.hud.potion.slot",
+			"x": 267,
+			"y": 2,
+			"w": 14,
+			"h": 12
+		},
+		{
+			"id": "panel.hud.player_info",
+			"x": 864,
+			"y": 0,
+			"w": 153,
+			"h": 63
+		},
+		{
+			"id": "panel.hud.chat",
+			"x": 862,
+			"y": 71,
+			"w": 249,
+			"h": 131
+		},
+		{
+			"id": "panel.hud.player_info.player",
+			"x": 865,
+			"y": 1,
+			"w": 46,
+			"h": 47
+		},
+		{
+			"id": "panel.hud.player_info.hp",
+			"x": 911,
+			"y": 15,
+			"w": 105,
+			"h": 11
+		},
+		{
+			"id": "panel.hud.player_info.mp",
+			"x": 911,
+			"y": 25,
+			"w": 105,
+			"h": 12
+		},
+		{
+			"id": "panel.hud.player_info.fame",
+			"x": 911,
+			"y": 37,
+			"w": 105,
+			"h": 11
+		},
+		{
+			"id": "panel.hud.player_info.player_name",
+			"x": 911,
+			"y": 0,
+			"w": 79,
+			"h": 15
+		},
+		{
+			"id": "panel.hud.chat.input_box",
+			"x": 864,
+			"y": 185,
+			"w": 242,
+			"h": 15
+		},
+		{
+			"id": "panel.hud.chat.text_area",
+			"x": 864,
+			"y": 73,
+			"w": 242,
+			"h": 109
+		},
+		{
+			"id": "panel.hud.equipment_with_stats",
+			"x": 448,
+			"y": 40,
+			"w": 120,
+			"h": 74
+		},
+		{
+			"id": "panel.hud.equipment_with_stats.0",
+			"x": 453,
+			"y": 54,
+			"w": 22,
+			"h": 22
+		},
+		{
+			"id": "panel.hud.equipment_with_stats.1",
+			"x": 475,
+			"y": 54,
+			"w": 22,
+			"h": 22
+		},
+		{
+			"id": "panel.hud.equipment_with_stats.2",
+			"x": 497,
+			"y": 54,
+			"w": 22,
+			"h": 22
+		},
+		{
+			"id": "panel.hud.equipment_with_stats.3",
+			"x": 519,
+			"y": 54,
+			"w": 22,
+			"h": 22
+		},
+		{
+			"id": "panel.hud.equipment_with_stats.stats",
+			"x": 451,
+			"y": 81,
+			"w": 114,
+			"h": 32
+		},
+		{
+			"id": "panel.hud.inv_only",
+			"x": 448,
+			"y": 115,
+			"w": 120,
+			"h": 127
+		},
+		{
+			"id": "panel.hud.inv_only.grid",
+			"x": 452,
+			"y": 127,
+			"w": 111,
+			"h": 112,
+			"cols": 4,
+			"rows": 4,
+			"cellW": 27,
+			"cellH": 27,
+			"spacing": 1
+		},
+		{
+			"id": "panel.forge.container",
+			"x": 697,
+			"y": 121,
+			"w": 165,
+			"h": 129
+		},
+		{
+			"id": "panel.forge.label.item",
+			"x": 708,
+			"y": 151,
+			"w": 18,
+			"h": 16
+		},
+		{
+			"id": "panel.forge.label.cyrstal",
+			"x": 708,
+			"y": 179,
+			"w": 18,
+			"h": 16
+		},
+		{
+			"id": "panel.forge.label.essence",
+			"x": 708,
+			"y": 207,
+			"w": 18,
+			"h": 16
+		},
+		{
+			"id": "panel.forge.input.item",
+			"x": 724,
+			"y": 145,
+			"w": 36,
+			"h": 27
+		},
+		{
+			"id": "panel.forge.input.crystal",
+			"x": 725,
+			"y": 173,
+			"w": 35,
+			"h": 27
+		},
+		{
+			"id": "panel.forge.input.essence",
+			"x": 725,
+			"y": 201,
+			"w": 35,
+			"h": 27
+		},
+		{
+			"id": "panel.forge.output",
+			"x": 779,
+			"y": 163,
+			"w": 65,
+			"h": 46
+		},
+		{
+			"id": "panel.forge.status",
+			"x": 699,
+			"y": 122,
+			"w": 161,
+			"h": 15
+		},
+		{
+			"id": "panel.hud.main.equip.4",
+			"x": 46,
+			"y": 112,
+			"w": 28,
+			"h": 28
+		},
+		{
+			"id": "panel.hud.equipment_with_stats.4",
+			"x": 541,
+			"y": 54,
+			"w": 22,
+			"h": 22
+		}
+	],
+	"layouts": []
 }

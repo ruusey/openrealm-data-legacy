@@ -530,5 +530,53 @@
 			158,
 			89
 		]
+	},
+	{
+		"lootGroupId": 41,
+		"lootGroupName": "Tier 1-2 Gauntlets",
+		"potentialDrops": [
+			839,
+			840
+		]
+	},
+	{
+		"lootGroupId": 42,
+		"lootGroupName": "Tier 3-4 Gauntlets",
+		"potentialDrops": [
+			841,
+			842
+		]
+	},
+	{
+		"lootGroupId": 43,
+		"lootGroupName": "Tier 5-6 Gauntlets",
+		"potentialDrops": [
+			843,
+			844
+		]
+	},
+	{
+		"lootGroupId": 44,
+		"lootGroupName": "Tier 1-2 Boots",
+		"potentialDrops": [
+			845,
+			846
+		]
+	},
+	{
+		"lootGroupId": 45,
+		"lootGroupName": "Tier 3-4 Boots",
+		"potentialDrops": [
+			847,
+			848
+		]
+	},
+	{
+		"lootGroupId": 46,
+		"lootGroupName": "Tier 5-6 Boots",
+		"potentialDrops": [
+			849,
+			850
+		]
 	}
 ]

@@ -21,8 +21,12 @@ import {
 let _mounted = false;
 let _sheetW = 0, _sheetH = 0;
 
-const _slotEls = new Array(28); // 0..19 inv + 20..27 hotbar mirror (re-uses 0..3 logically; we keep separate refs for safety)
-const _hotbarSlotEls = new Array(4);
+// Phase 1B: inventory is now 21 slots (5 equipment + 16 backpack). Ground
+// loot still 8 slots, but offset by +1. _slotEls keeps room for both.
+const _slotEls = new Array(29); // 0..20 inv + 21..28 ground/hotbar mirror
+// Phase 2C: the bottom-center hotbar is now 5 cells. Cell 0 = class passive
+// (always-on, no click). Cells 1..4 = hotbar abilities (keys 1..4).
+const _hotbarSlotEls = new Array(5);
 const _panelEls = {};
 
 export async function mountSpriteHud() {
@@ -56,6 +60,10 @@ export async function mountSpriteHud() {
     _mountPanel('hotbar',     'panel.hud.equipment',            { centerX: 0,  bottom: 16 });
     _mountPanel('hpPot',      'panel.hud.potion',               { bottom: 16 });          // x resolved from hotbar
     _mountPanel('mpPot',      'panel.hud.potion',               { bottom: 16 });
+    // Phase 2C: the bottom-center hotbar (panel.hud.equipment) becomes the
+    // ABILITY bar. The same 4 cells now render hotbar abilities instead of
+    // equipment items; click + hover behavior is ability-aware (see
+    // _bindHotbarSlots and updateAbilityBar).
 
     _bindPlayerInfoPanel();
     _bindEquipStatsPanel();
@@ -96,7 +104,15 @@ export function setSpriteHudVisible(visible) {
 }
 
 /** Update inventory icons + potion counts. Called from main.js'
- *  updateInventoryUI(). Cheap. */
+ *  updateInventoryUI(). Cheap.
+ *
+ *  Phase 2C: the bottom-center hotbar is now the ABILITY bar, not an inv
+ *  mirror. Inventory items must NOT be painted into _hotbarSlotEls anymore —
+ *  doing so left the equipped weapon/armor sprites visible underneath the
+ *  ability icons, and the inv-slot tooltip wiring showed BOTH the weapon
+ *  tooltip and the ability tooltip when you hovered. updateAbilityBar() owns
+ *  hotbar paint exclusively.
+ */
 export function updateSpriteHud(inventory) {
     if (!_mounted || !inventory) return;
     for (let i = 0; i < _slotEls.length; i++) {
@@ -105,13 +121,7 @@ export function updateSpriteHud(inventory) {
         el._currentItem = inventory[i] || null;
         _setSlotIcon(el, inventory[i]);
     }
-    for (let i = 0; i < 4; i++) {
-        const el = _hotbarSlotEls[i];
-        if (el) {
-            el._currentItem = inventory[i] || null;
-            _setSlotIcon(el, inventory[i]);
-        }
-    }
+    // (Intentionally no longer painting _hotbarSlotEls from inventory.)
 }
 
 /**
@@ -163,7 +173,16 @@ function _mountPanel(ref, componentId, anchor) {
         el.style.left = '50%';
         el.style.transform = `translateX(calc(-50% + ${anchor.centerX}px))`;
     }
-    _spritedBg(el, comp);
+    if (anchor.noChrome) {
+        // Just size the container — no atlas-sourced background. Children
+        // (the slot cells) supply their own visual via _styleIconHolder.
+        const s = getDisplayScale();
+        el.style.width  = (comp.w * s) + 'px';
+        el.style.height = (comp.h * s) + 'px';
+        el.style.background = 'none';
+    } else {
+        _spritedBg(el, comp);
+    }
     document.body.appendChild(el);
     _panelEls[ref] = el;
 }
@@ -210,12 +229,27 @@ function _resolveDependentPositions() {
         const hr = hot.getBoundingClientRect();
         const hpW = hp.getBoundingClientRect().width;
         const hpH = hp.getBoundingClientRect().height;
-        hp.style.left = (hr.left - hpW - 8) + 'px';
+        // Flush with the GRID edges, not the panel chrome. The hotbar panel
+        // is 120 atlas-px wide but the 5-cell grid only spans 110 (5 px of
+        // chrome border on each side). HP pot sits flush against the first
+        // cell's left edge, MP pot flush against the last cell's right edge.
+        const s = getDisplayScale();
+        const panelComp = componentOf('panel.hud.equipment');
+        const gridComp  = componentOf('panel.hud.equipment.grid');
+        let leftOffset  = 0;
+        let rightOffset = hr.width;
+        if (panelComp && gridComp) {
+            leftOffset  = (gridComp.x - panelComp.x) * s;                   // gap on the left
+            rightOffset = leftOffset + (gridComp.cellW * gridComp.cols) * s; // right edge of last cell
+        }
+        const gridLeft  = hr.left + leftOffset;
+        const gridRight = hr.left + rightOffset;
+        hp.style.left = (gridLeft - hpW) + 'px';
         hp.style.right = '';
         hp.style.top = (hr.top + (hr.height - hpH) / 2) + 'px';
         hp.style.bottom = '';
         hp.style.transform = '';
-        mp.style.left = (hr.right + 8) + 'px';
+        mp.style.left = gridRight + 'px';
         mp.style.right = '';
         mp.style.top = (hr.top + (hr.height - hpH) / 2) + 'px';
         mp.style.bottom = '';
@@ -270,9 +304,10 @@ function _bindEquipStatsPanel() {
     if (!root || !panel) return;
     const s = getDisplayScale();
 
-    // 4 equipment slot rects. Indices 0..3 = inventory equip slots —
-    // same backing items as the bottom-center hotbar.
-    for (let i = 0; i < 4; i++) {
+    // 5 equipment slot rects (Phase 1B: weapon/armor/gauntlets/boots/ring).
+    // Indices 0..4 = inventory equip slots — same backing items as the
+    // bottom-center hotbar.
+    for (let i = 0; i < 5; i++) {
         const eq = componentOf('panel.hud.equipment_with_stats.' + i);
         if (!eq) continue;
         const slot = _makeSlot(panel, eq, s, i);
@@ -285,8 +320,10 @@ function _bindEquipStatsPanel() {
 }
 
 // -------------------------------------------------------------------
-// panel.hud.inv_only — 4×4 inventory grid (slots 4..19)
+// panel.hud.inv_only — 4×4 inventory grid (backpack slots, base 5 after Phase 1B)
 // -------------------------------------------------------------------
+
+const EQ_COUNT = 5; // Phase 1B: 5 equipment slots before backpack starts
 
 function _bindInvOnlyPanel() {
     const root = _panelEls.invOnly;
@@ -306,22 +343,452 @@ function _bindInvOnlyPanel() {
         const cell = cells[i];
         const slot = document.createElement('div');
         slot.className = 'ui-atlas-slot inv-slot';
-        slot.dataset.invIdx = String(4 + i);
-        slot.dataset.slotIdx = String(4 + i);
+        slot.dataset.invIdx = String(EQ_COUNT + i);
+        slot.dataset.slotIdx = String(EQ_COUNT + i);
         slot.style.position = 'absolute';
         slot.style.left = ((cell.x - panel.x) * s) + 'px';
         slot.style.top  = ((cell.y - panel.y) * s) + 'px';
         slot.style.width  = (cell.w * s) + 'px';
         slot.style.height = (cell.h * s) + 'px';
         _styleIconHolder(slot);
-        _wireSlotInteractions(slot, 4 + i);
+        _wireSlotInteractions(slot, EQ_COUNT + i);
         root.appendChild(slot);
-        _slotEls[4 + i] = slot;
+        _slotEls[EQ_COUNT + i] = slot;
     }
 }
 
 // -------------------------------------------------------------------
-// panel.hud.equipment hotbar — mirrors inventory[0..3]
+// Ability tooltip + paint helpers (used by the repurposed hotbar slots).
+// Per the design: the existing bottom-center 4-cell hotbar (panel.hud.equipment)
+// now renders ability icons instead of equipment. No new panel is added.
+// -------------------------------------------------------------------
+
+// ---- Ability tooltip (item-tooltip-style rich card) ----
+const _STAT_INDEX = { VIT: 0, WIS: 1, HP: 2, MP: 3, ATT: 4, DEF: 5, SPD: 6, DEX: 7 };
+const _STAT_COLOR = {
+    VIT: '#c81f1f', WIS: '#3f6cff', HP: '#f0a3a3', MP: '#a070d8',
+    ATT: '#c850dc', DEF: '#1a1a1a', SPD: '#5fd06f', DEX: '#f08c2c'
+};
+const _STATUS_NAMES = {
+    '0': 'INVISIBLE', '1': 'HEALING', '2': 'PARALYZED', '3': 'STUNNED',
+    '4': 'SPEEDY',    '5': 'HEAL',    '6': 'INVINCIBLE','9': 'TELEPORT',
+    '11': 'DAZED',   '14': 'DAMAGING','15': 'STASIS',  '16': 'CURSED',
+    '17': 'POISONED','18': 'ARMORED', '19': 'BERSERK', '21': 'SLOWED',
+    '22': 'ARMOR_BROKEN'
+};
+const _EVENT_LABEL = {
+    ON_PROJECTILE_HIT_SELF: 'When struck by a projectile',
+    ON_BASIC_ATTACK:        'On basic attack',
+    ON_ABILITY_CAST:        'When casting an ability',
+    ON_KILL:                'On kill',
+    ON_TAKE_DAMAGE:         'On taking damage',
+    ON_HEAL_RECEIVED:       'On healing received',
+    ON_TICK:                'Periodic',
+    ON_HP_THRESHOLD:        'At HP threshold',
+    ON_ALLY_CAST:           'When ally casts',
+    ON_ALLY_KILL:           'On ally kill nearby'
+};
+
+function _statValue(stats, statName) {
+    if (!stats || !statName) return 0;
+    const idx = _STAT_INDEX[String(statName).toUpperCase()];
+    if (idx === undefined) return 0;
+    const lower = String(statName).toLowerCase();
+    return Number(stats[lower] || 0);
+}
+
+/** Mirror of server-side ScalingCurve.apply — keep in sync with
+ *  com/openrealm/game/contants/ScalingCurve.java. */
+function _applyScalingCurve(curveName, stat, coeff, cap) {
+    const curve = String(curveName || 'LINEAR').toUpperCase();
+    switch (curve) {
+        case 'DIMINISHING':
+            if (!cap || cap <= 0) return stat * coeff;
+            return cap * (1 - Math.exp(-stat * coeff / cap));
+        case 'THRESHOLD':
+            return stat >= cap ? coeff : 0;
+        case 'LINEAR_THRESHOLD':
+            return coeff * Math.max(0, stat - cap);
+        case 'LINEAR':
+        default: {
+            const raw = stat * coeff;
+            return cap > 0 && raw > cap ? cap : raw;
+        }
+    }
+}
+
+function _scalingContribution(scaling, stats) {
+    const stat = _statValue(stats, scaling.stat);
+    return _applyScalingCurve(scaling.curve, stat, scaling.coeff || 0, scaling.cap || 0);
+}
+
+function _esc(s) {
+    return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function _statSpan(name) {
+    const upper = String(name || '').toUpperCase();
+    const color = _STAT_COLOR[upper] || '#c8a86e';
+    return `<span style="color:${color};font-weight:600">${_esc(upper)}</span>`;
+}
+
+function _buildAbilityTooltipHTML(data, cellIdx) {
+    const stats = (typeof window !== 'undefined' && window.__game && window.__game.getComputedStats)
+        ? window.__game.getComputedStats() : null;
+    const kind = data.__kind;
+    const lines = [];
+
+    // ---- Header: name + subtitle ----
+    const nameClass = kind === 'passive' ? 'atip-name atip-name-passive' : 'atip-name';
+    lines.push(`<div class="${nameClass}">${_esc(data.name || 'Unknown')}</div>`);
+    let subtitle = '';
+    if (kind === 'active') {
+        const keyLabel = cellIdx >= 1 ? `Key ${cellIdx}` : '';
+        const tagPills = (data.tags || []).filter(t => t && !t.startsWith('visual_at_self')).slice(0, 3);
+        subtitle = `Active Ability${keyLabel ? ' — ' + keyLabel : ''}${tagPills.length ? ' • ' + tagPills.join(' · ') : ''}`;
+    } else if (kind === 'passive') {
+        subtitle = 'Class Passive — always on';
+    }
+    if (subtitle) lines.push(`<div class="atip-subtitle">${_esc(subtitle)}</div>`);
+
+    // ---- Description ----
+    if (data.description) {
+        lines.push(`<div class="atip-desc">${_esc(data.description)}</div>`);
+    }
+
+    if (kind === 'active') {
+        // ---- Damage line with breakdown ----
+        if (data.baseDamage > 0) {
+            let total = data.baseDamage;
+            const parts = [`${data.baseDamage}`];
+            for (const sc of (data.scalings || [])) {
+                if (String(sc.target || '').toUpperCase() !== 'DAMAGE') continue;
+                const contrib = _scalingContribution(sc, stats);
+                if (contrib > 0) {
+                    total += contrib;
+                    parts.push(`<span style="color:#40c040">+${Math.floor(contrib)} (${_esc(sc.stat)})</span>`);
+                }
+            }
+            const isPierce = (data.tags || []).includes('armor_pierce');
+            const dmgColor = isPierce ? '#60a0ff' : '#e0a060';
+            const dmgLabel = isPierce ? 'Armor-Pierce Damage' : 'Damage';
+            lines.push(
+                `<div class="atip-damage"><span class="atip-stat-label">${dmgLabel}</span>`
+                + `<span class="atip-damage-val" style="color:${dmgColor}">${Math.floor(total)}</span></div>`
+                + `<div class="atip-damage-breakdown">= ${parts.join(' ')}</div>`
+            );
+        }
+
+        // ---- Cost/CD/Cast grid ----
+        const rows = [];
+        if (data.mpCost > 0)            rows.push(['MP Cost',  `${data.mpCost}`,                    '#a070d8']);
+        if (data.baseCooldownMs > 0)    rows.push(['Cooldown', `${(data.baseCooldownMs/1000).toFixed(1)}s`, '#c8a86e']);
+        rows.push(['Cast', data.baseCastMs > 0 ? `${(data.baseCastMs/1000).toFixed(1)}s` : 'Instant', '#b8b0a0']);
+        if (rows.length) {
+            lines.push('<div class="atip-stats">' +
+                rows.map(([l, v, c]) =>
+                    `<div class="atip-stat"><span class="atip-stat-label">${l}</span>`
+                    + `<span style="color:${c};font-weight:600">${_esc(v)}</span></div>`
+                ).join('') +
+                '</div>');
+        }
+
+        // ---- Effects list ----
+        if (Array.isArray(data.effects) && data.effects.length) {
+            const out = ['<div class="atip-section-header">Effects</div>'];
+            for (const e of data.effects) {
+                const t = String(e.type || '').toUpperCase();
+                if (t === 'PROJECTILE_GROUP') {
+                    out.push(`<div class="atip-effect-line">• Fires projectile group <b>${e.projectileGroupId}</b></div>`);
+                } else if (t === 'STATUS_APPLY') {
+                    const status = _STATUS_NAMES[String(e.statusId)] || `#${e.statusId}`;
+                    const dur = e.baseDurationMs > 0 ? ` for <b>${(e.baseDurationMs/1000).toFixed(1)}s</b>` : '';
+                    const tgt = (e.target || 'TARGET').replace(/_/g, ' ').toLowerCase();
+                    out.push(`<div class="atip-effect-line">• Apply <b style="color:#c8a86e">${_esc(status)}</b>${dur} to ${_esc(tgt)}</div>`);
+                } else if (t === 'TELEPORT') {
+                    out.push(`<div class="atip-effect-line">• Teleport to target</div>`);
+                } else if (t === 'HEAL') {
+                    const tgt = (e.target || 'SELF').replace(/_/g, ' ').toLowerCase();
+                    out.push(`<div class="atip-effect-line">• Heal <b style="color:#7fd17a">${e.baseMagnitude || 0}</b> HP to ${_esc(tgt)}</div>`);
+                } else if (t === 'CLEANSE') {
+                    const cap = e.baseMagnitude > 0 ? ` up to <b>${e.baseMagnitude}</b>` : '';
+                    const tgt = (e.target || 'ALLIES_HIT').replace(/_/g, ' ').toLowerCase();
+                    out.push(`<div class="atip-effect-line">• Cleanse status effects on${cap} ${_esc(tgt)}</div>`);
+                } else if (t === 'SHIELD') {
+                    out.push(`<div class="atip-effect-line">• Shield ${e.baseMagnitude || ''} HP</div>`);
+                } else if (t === 'REFLECT_PROJECTILE') {
+                    out.push(`<div class="atip-effect-line">• Reflect incoming projectile ×${e.damageMul || 1}</div>`);
+                } else if (t === 'EMPOWER_NEXT_BASIC') {
+                    out.push(`<div class="atip-effect-line">• Empower next basic attack (+${e.baseMagnitude || 50}%)</div>`);
+                } else {
+                    out.push(`<div class="atip-effect-line">• ${_esc(t)}</div>`);
+                }
+            }
+            lines.push(out.join(''));
+        }
+
+        // ---- Other scalings (non-damage already shown) ----
+        const otherScalings = (data.scalings || []).filter(sc => String(sc.target || '').toUpperCase() !== 'DAMAGE');
+        if (otherScalings.length) {
+            const out = ['<div class="atip-section-header">Scaling</div>'];
+            for (const sc of otherScalings) {
+                const contrib = _scalingContribution(sc, stats);
+                const curve = String(sc.curve || 'LINEAR').toUpperCase();
+                const curveStr = curve === 'LINEAR' ? '' : ` <span style="color:#887868">[${curve}]</span>`;
+                out.push(
+                    `<div class="atip-effect-line">• ${_statSpan(sc.stat)} × ${sc.coeff} → `
+                    + `<span style="color:#c8a86e">${_esc(String(sc.target).replace(/_/g, ' '))}</span>`
+                    + curveStr
+                    + ` <span style="color:#40c040">(current +${contrib.toFixed(2)})</span></div>`
+                );
+            }
+            lines.push(out.join(''));
+        }
+
+        // ---- Tag pips ----
+        const visibleTags = (data.tags || []).filter(t => t && !t.startsWith('visual_at_self'));
+        if (visibleTags.length) {
+            lines.push('<div class="atip-tags">' +
+                visibleTags.map(t => `<span class="atip-tag-pip">${_esc(t)}</span>`).join('') +
+                '</div>');
+        }
+    } else if (kind === 'passive') {
+        if (Array.isArray(data.triggers) && data.triggers.length) {
+            for (const trig of data.triggers) {
+                const ev = String(trig.event || '').toUpperCase();
+                const evLabel = _EVENT_LABEL[ev] || ev;
+                lines.push(`<div class="atip-section-header">Trigger</div>`);
+                lines.push(`<div class="atip-effect-line"><b style="color:#c8a86e">${_esc(evLabel)}</b></div>`);
+
+                // Conditions (typically proc chance)
+                for (const cond of (trig.conditions || [])) {
+                    const target = String(cond.target || '').toUpperCase();
+                    const contrib = _scalingContribution(cond, stats);
+                    if (target === 'PROC_CHANCE') {
+                        lines.push(
+                            `<div class="atip-effect-line">• Proc chance: `
+                            + `<span style="color:#40c040;font-weight:600">${(contrib * 100).toFixed(1)}%</span> `
+                            + `<span style="color:#887868">(${_statSpan(cond.stat)} × ${cond.coeff}, capped at ${(cond.cap*100).toFixed(0)}%)</span></div>`
+                        );
+                    } else {
+                        lines.push(`<div class="atip-effect-line">• ${_statSpan(cond.stat)} × ${cond.coeff} → ${target}</div>`);
+                    }
+                }
+
+                // Effects
+                for (const e of (trig.effects || [])) {
+                    const t = String(e.type || '').toUpperCase();
+                    if (t === 'EMPOWER_NEXT_BASIC') {
+                        lines.push(`<div class="atip-effect-line">• Empowered shot: +${e.baseMagnitude || 50}% damage</div>`);
+                    } else if (t === 'REFLECT_PROJECTILE') {
+                        lines.push(`<div class="atip-effect-line">• Reflect projectile at attacker</div>`);
+                    } else {
+                        lines.push(`<div class="atip-effect-line">• ${_esc(t)}</div>`);
+                    }
+                }
+
+                // Scalings — e.g. EMPOWER_FREQUENCY for Arcane Surge
+                for (const sc of (trig.scalings || [])) {
+                    const target = String(sc.target || '').toUpperCase();
+                    const contrib = _scalingContribution(sc, stats);
+                    if (target === 'EMPOWER_FREQUENCY') {
+                        const N = Math.max(2, 5 - Math.floor(contrib));
+                        lines.push(
+                            `<div class="atip-effect-line">• Empowered every `
+                            + `<b style="color:#40c040">${N}</b> basic attacks `
+                            + `<span style="color:#887868">(${_statSpan(sc.stat)} × ${sc.coeff})</span></div>`
+                        );
+                    } else if (target === 'REFLECT_DAMAGE_MUL') {
+                        const total = 1 + contrib;
+                        lines.push(
+                            `<div class="atip-effect-line">• Reflected damage: `
+                            + `<span style="color:#40c040;font-weight:600">×${total.toFixed(2)}</span> `
+                            + `<span style="color:#887868">(${_statSpan(sc.stat)} × ${sc.coeff})</span></div>`
+                        );
+                    } else {
+                        lines.push(`<div class="atip-effect-line">• ${_statSpan(sc.stat)} × ${sc.coeff} → ${target} <span style="color:#40c040">(+${contrib.toFixed(2)})</span></div>`);
+                    }
+                }
+            }
+        }
+    }
+
+    return lines.join('');
+}
+
+function _onAbilitySlotHover(el, cellIdx) {
+    const tip = _ensureAbilityTooltip();
+    const data = el._abilityData || null;
+    if (!data) { tip.style.display = 'none'; return; }
+    tip.innerHTML = _buildAbilityTooltipHTML(data, cellIdx);
+    const rect = el.getBoundingClientRect();
+    // Default: above slot, centered. Flip to below if it would clip.
+    tip.style.transform = 'translate(-50%, -100%)';
+    tip.style.left = `${rect.left + rect.width / 2}px`;
+    tip.style.top  = `${rect.top - 6}px`;
+    tip.style.display = 'block';
+    // Edge-aware flip — if tooltip would clip above the viewport, place below.
+    requestAnimationFrame(() => {
+        const trect = tip.getBoundingClientRect();
+        if (trect.top < 4) {
+            tip.style.transform = 'translate(-50%, 0)';
+            tip.style.top = `${rect.bottom + 6}px`;
+        }
+    });
+}
+function _onAbilitySlotLeave() {
+    const tip = _abilityTipEl;
+    if (tip) tip.style.display = 'none';
+}
+let _abilityTipEl = null;
+function _ensureAbilityTooltip() {
+    if (_abilityTipEl) return _abilityTipEl;
+    const t = document.createElement('div');
+    t.id = 'ability-tooltip';
+    t.style.position = 'fixed';
+    t.style.pointerEvents = 'none';
+    t.style.zIndex = 10001;
+    t.style.display = 'none';
+    t.style.background = '#1a1218ee';
+    t.style.color = '#b8b0a0';
+    t.style.border = '1px solid #4a3a58';
+    t.style.borderRadius = '6px';
+    t.style.padding = '10px 12px';
+    t.style.minWidth = '220px';
+    t.style.maxWidth = '320px';
+    t.style.fontFamily = "'OryxSimplex','Segoe UI',Tahoma,sans-serif";
+    t.style.fontSize = '12px';
+    t.style.lineHeight = '1.45';
+    t.style.boxShadow = '0 6px 16px rgba(0,0,0,0.55)';
+    // Inline rule block so the rich classes paint without touching style.css.
+    const css = document.createElement('style');
+    css.textContent = `
+        #ability-tooltip .atip-name { font-weight: bold; font-size: 14px; color: #c8a86e; margin-bottom: 2px; }
+        #ability-tooltip .atip-name-passive { color: #b08be8; }
+        #ability-tooltip .atip-subtitle { color: #887868; font-size: 11px; margin-bottom: 6px; }
+        #ability-tooltip .atip-desc { color: #b8a898; font-style: italic; font-size: 11px;
+            margin: 4px 0 8px 0; border-left: 2px solid #3a2a38; padding-left: 6px; }
+        #ability-tooltip .atip-damage { display: flex; justify-content: space-between;
+            color: #d8c8b0; margin: 4px 0 2px 0; font-size: 12px; }
+        #ability-tooltip .atip-damage-val { font-weight: bold; font-size: 13px; }
+        #ability-tooltip .atip-damage-breakdown { font-size: 10px; color: #887868; margin-bottom: 6px; padding-left: 4px; }
+        #ability-tooltip .atip-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px;
+            margin-top: 6px; padding-top: 6px; border-top: 1px solid #3a2a38; }
+        #ability-tooltip .atip-stat { display: flex; justify-content: space-between; font-size: 11px; }
+        #ability-tooltip .atip-stat-label { color: #887868; }
+        #ability-tooltip .atip-section-header { color: #c8a86e; font-size: 11px;
+            margin-top: 6px; padding-top: 6px; border-top: 1px solid #3a2a38; margin-bottom: 2px; }
+        #ability-tooltip .atip-effect-line { font-size: 11px; color: #c0b8a8; padding: 1px 0; }
+        #ability-tooltip .atip-tags { display: flex; flex-wrap: wrap; gap: 4px;
+            margin-top: 8px; padding-top: 6px; border-top: 1px solid #3a2a38; }
+        #ability-tooltip .atip-tag-pip { background: #2a2030; border: 1px solid #4a3a58;
+            color: #887868; border-radius: 3px; padding: 1px 5px; font-size: 10px; }
+    `;
+    document.head.appendChild(css);
+    document.body.appendChild(t);
+    _abilityTipEl = t;
+    return t;
+}
+
+/**
+ * Repaint the 5 bottom-center hotbar cells with ability icons.
+ *   cell 0 = class always-on passive (no click, just hover tooltip)
+ *   cells 1..4 = hotbar bindings (keys 1..4)
+ * Called whenever inventory updates run.
+ *
+ * @param {object} ctx  {classModel, abilityData, passiveData, itemData}
+ */
+export function updateAbilityBar(ctx) {
+    if (!_mounted || !ctx || !ctx.classModel) return;
+    const tree = ctx.classModel.abilityTree;
+    const hotbar = (tree && tree.defaultHotbar) || [0, 0, 0, 0];
+    const passiveId = (tree && tree.passive) || 0;
+
+    // Cell 0 — class passive (always-on, not pressable).
+    const c0 = _hotbarSlotEls[0];
+    if (c0) {
+        const p = passiveId ? (ctx.passiveData && ctx.passiveData[passiveId]) : null;
+        if (p) {
+            c0._abilityData = Object.assign({ __kind: 'passive' }, p);
+            _paintAbilityIcon(c0, p, ctx);
+            if (!c0._passiveWired) {
+                c0._passiveWired = true;
+                c0.style.cursor = 'default';
+                c0.title = 'Class Passive (always on)';
+                c0.addEventListener('mouseenter', () => _onAbilitySlotHover(c0, 0));
+                c0.addEventListener('mouseleave', _onAbilitySlotLeave);
+            }
+        } else {
+            c0._abilityData = null;
+            _clearAbilityIcon(c0);
+        }
+    }
+
+    // Cells 1..4 — hotbar bindings (slot 0..3).
+    for (let s = 0; s < 4; s++) {
+        const el = _hotbarSlotEls[s + 1];
+        if (!el) continue;
+        const aid = hotbar[s] || 0;
+        const ab  = aid ? (ctx.abilityData && ctx.abilityData[aid]) : null;
+        if (ab) {
+            el._abilityData = Object.assign({ __kind: 'active' }, ab);
+            _paintAbilityIcon(el, ab, ctx);
+            if (!el._abilityWired) {
+                el._abilityWired = true;
+                el.style.cursor = 'pointer';
+                el.title = `Key ${s + 1}`;
+                el.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    if (typeof window.__webclientFireAbilityFromUI === 'function') {
+                        window.__webclientFireAbilityFromUI(s);
+                    }
+                });
+                el.addEventListener('mouseenter', () => _onAbilitySlotHover(el, s + 1));
+                el.addEventListener('mouseleave', _onAbilitySlotLeave);
+            }
+        } else {
+            el._abilityData = null;
+            _clearAbilityIcon(el);
+        }
+    }
+}
+
+/** Render an icon inside a slot div. For Phase 2C we reuse the legacy
+ *  ability-item sprite (legacyItemId / legacyRow / legacyCol on the ported
+ *  ability) since we don't have dedicated ability iconography yet. */
+function _paintAbilityIcon(el, data, ctx) {
+    _clearAbilityIcon(el);
+    // Try the legacy item sprite first.
+    let sprite = null;
+    if (data.legacyItemId && ctx.itemData) sprite = ctx.itemData[data.legacyItemId];
+    if (sprite) {
+        _setSlotIcon(el, sprite);
+        return;
+    }
+    // Fall back to a text label so empty/missing-sprite cells still tell
+    // the player something is bound.
+    const label = document.createElement('div');
+    label.className = 'ability-cell-label';
+    label.textContent = data.name ? data.name.slice(0, 8) : '?';
+    label.style.fontSize = '10px';
+    label.style.color = '#e8d8b8';
+    label.style.textAlign = 'center';
+    label.style.lineHeight = el.style.height || '28px';
+    label.style.pointerEvents = 'none';
+    el.appendChild(label);
+}
+
+function _clearAbilityIcon(el) {
+    // Remove any existing icon/label children — keep the slot div itself.
+    while (el.firstChild) el.removeChild(el.firstChild);
+}
+
+// -------------------------------------------------------------------
+// panel.hud.equipment hotbar — Phase 2C ABILITY BAR.
+// 4 cells, each renders the player's hotbar-bound ability (keys 1..4).
+// NOT wired as inv-slots: no inv-tooltip, no drag/drop, no swap. Click + hover
+// behavior is added by updateAbilityBar() the first time an ability lands.
 // -------------------------------------------------------------------
 
 function _bindHotbarSlots() {
@@ -333,19 +800,22 @@ function _bindHotbarSlots() {
     for (let i = 0; i < cells.length; i++) {
         const cell = cells[i];
         const slot = document.createElement('div');
-        // Hotbar slots also count as inv-slots so the existing drag/drop
-        // and click handlers find them. They share inventory index i (0..3)
-        // with the main equip ring — both edit the same backing item.
-        slot.className = 'ui-atlas-slot inv-slot';
-        slot.dataset.invIdx = String(i);
-        slot.dataset.slotIdx = String(i);
+        slot.className = 'ui-atlas-slot ability-slot';
+        slot.dataset.abilitySlot = String(i);
         slot.style.position = 'absolute';
         slot.style.left = ((cell.x - panel.x) * s) + 'px';
         slot.style.top  = ((cell.y - panel.y) * s) + 'px';
         slot.style.width  = (cell.w * s) + 'px';
         slot.style.height = (cell.h * s) + 'px';
+        // Match the visible "box" appearance of equipment slots: dark
+        // maroon background + dark border, like the .inv-slot CSS class.
+        // Without these, the ability cells render invisible against the
+        // dark world background (chrome panel doesn't supply per-cell
+        // backplates — the boxes you see for equipment come from this CSS).
+        slot.style.background = '#2a2030';
+        slot.style.border = '2px solid #3a2a38';
+        slot.style.boxSizing = 'border-box';
         _styleIconHolder(slot);
-        _wireSlotInteractions(slot, i);
         root.appendChild(slot);
         _hotbarSlotEls[i] = slot;
     }
@@ -364,17 +834,17 @@ function _bindLootExtSlots() {
     for (let i = 0; i < cells.length; i++) {
         const cell = cells[i];
         const slot = document.createElement('div');
-        // Loot slots use indices 20..27 — see onSlotClick branch in main.js.
+        // Phase 1B: ground-loot slot range shifted 20..27 -> 21..28.
         slot.className = 'ui-atlas-slot inv-slot loot-slot';
-        slot.dataset.invIdx = String(20 + i);
-        slot.dataset.slotIdx = String(20 + i);
+        slot.dataset.invIdx = String(21 + i);
+        slot.dataset.slotIdx = String(21 + i);
         slot.style.position = 'absolute';
         slot.style.left = ((cell.x - panel.x) * s) + 'px';
         slot.style.top  = ((cell.y - panel.y) * s) + 'px';
         slot.style.width  = (cell.w * s) + 'px';
         slot.style.height = (cell.h * s) + 'px';
         _styleIconHolder(slot);
-        _wireSlotInteractions(slot, 20 + i);
+        _wireSlotInteractions(slot, 21 + i);
         root.appendChild(slot);
         _lootExtSlotEls[i] = slot;
     }
@@ -733,7 +1203,7 @@ function _wireSlotInteractions(el, invIdx) {
         e.preventDefault();
         e.stopPropagation();
         const item = get();
-        if (typeof window.onSlotRightClick === 'function') window.onSlotRightClick(invIdx, item);
+        if (typeof window.onSlotRightClick === 'function') window.onSlotRightClick(invIdx, item, e);
     });
     el.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return;

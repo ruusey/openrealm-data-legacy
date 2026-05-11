@@ -17,7 +17,7 @@ import { Minimap } from './minimap.js';
 import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js';
 import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260511g';
 import { initUiAtlas } from './ui-atlas.js';
-import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible } from './ui-widgets.js';
+import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar } from './ui-widgets.js';
 
 // Boot the UI atlas loader as soon as the module evaluates. Mount happens
 // later from startGame() so the sprite HUD doesn't float over the login
@@ -751,7 +751,7 @@ async function renderGraveyard(deadChars) {
     }
 
     const itemDefs = await ensureItemDefs();
-    const slotNames = ['Weapon', 'Ability', 'Armor', 'Ring'];
+    const slotNames = ['Weapon', 'Armor', 'Gauntlets', 'Boots', 'Ring'];
 
     for (const char of deadChars) {
         const card = document.createElement('div');
@@ -777,7 +777,7 @@ async function renderGraveyard(deadChars) {
         // Build equipment list
         const items = char.items || [];
         let equipHtml = '';
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < 5; i++) {
             const equip = items.find(e => e.slotIdx === i);
             if (equip && equip.itemId >= 0) {
                 const def = itemDefs[equip.itemId];
@@ -879,7 +879,7 @@ function showEquipmentTooltip(event, entry) {
         tip.id = 'lb-tooltip';
         document.body.appendChild(tip);
     }
-    const slotNames = ['Weapon', 'Ability', 'Armor', 'Ring'];
+    const slotNames = ['Weapon', 'Armor', 'Gauntlets', 'Boots', 'Ring'];
     let html = `<div class="lb-tooltip-title">${entry.accountName}'s ${entry.className}</div>`;
     // Second header line: Lv + Fame. Used by the character-select card hover
     // tooltip; leaderboard rows already show this info inline. Pre-max chars
@@ -893,7 +893,7 @@ function showEquipmentTooltip(event, entry) {
         html += `<div class="lb-tooltip-sub">${lvlPart}${sep}${progPart}</div>`;
     }
     html += '<div class="lb-tooltip-equip">';
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
         const equip = entry.equipment.find(e => e.slotIdx === i);
         if (equip && equip.itemId >= 0) {
             const itemDef = game.itemData?.[equip.itemId] || _graveyardItemDefs?.[equip.itemId];
@@ -1581,7 +1581,7 @@ async function startGame() {
 
     // Load game data
     try {
-        const [tileData, enemyData, itemData, charClasses, portalData, projGroups, expLevels, mapData, lootContainerDefs, animData, classMaskData, dyeAssets] = await Promise.all([
+        const [tileData, enemyData, itemData, charClasses, portalData, projGroups, expLevels, mapData, lootContainerDefs, animData, classMaskData, dyeAssets, abilityData, passiveData] = await Promise.all([
             api.getGameData('tiles.json'),
             api.getGameData('enemies.json'),
             api.getGameData('game-items.json'),
@@ -1597,7 +1597,11 @@ async function startGame() {
             api.getGameData('character-class-masks.json').catch(() => []),
             // Dye registry — maps dyeId to a recolor strategy. Solid colors
             // today; patterned cloths slot in here later without a wire change.
-            api.getGameData('dye-assets.json').catch(() => [])
+            api.getGameData('dye-assets.json').catch(() => []),
+            // Phase 2: combat-rework ability + passive registries. Tolerate
+            // empty/missing files — Phase 2A scaffolds, Phase 2B fills them.
+            api.getGameData('abilities.json').catch(() => []),
+            api.getGameData('passives.json').catch(() => [])
         ]);
 
         // Index by ID
@@ -1612,6 +1616,12 @@ async function startGame() {
 
         if (Array.isArray(charClasses)) charClasses.forEach(c => game.characterClasses[c.classId] = c);
         else game.characterClasses = charClasses;
+
+        // Phase 2: index ability + passive data by id for hotbar resolution.
+        game.abilityData = {};
+        if (Array.isArray(abilityData)) abilityData.forEach(a => game.abilityData[a.id] = a);
+        game.passiveData = {};
+        if (Array.isArray(passiveData)) passiveData.forEach(p => game.passiveData[p.id] = p);
 
         // Index loot container definitions by tierId
         game.lootContainerDefs = {};
@@ -1763,10 +1773,12 @@ function setupNetworkHandlers() {
                             c => c.characterUuid === selectedCharacter.characterUuid
                         );
                         if (myChar && myChar.items) {
-                            // Build inventory array from GameItemRefDto set
-                            const inv = new Array(20).fill(null);
+                            // Build inventory array from GameItemRefDto set.
+                            // Phase 1B: inventory grew from 20 -> 21 slots
+                            // (5 equipment + 16 backpack).
+                            const inv = new Array(21).fill(null);
                             for (const ref of myChar.items) {
-                                if (ref.slotIdx >= 0 && ref.slotIdx < 20) {
+                                if (ref.slotIdx >= 0 && ref.slotIdx < 21) {
                                     const itemDef = game.itemData[ref.itemId];
                                     if (itemDef) {
                                         inv[ref.slotIdx] = { ...itemDef, uid: ref.itemUuid || '' };
@@ -2214,14 +2226,81 @@ function screenDirFlagsToWorldVector(flags, cameraAngle) {
 const ABILITY_COOLDOWN_MS = 1000;
 let _lastAbilityCastMs = 0;
 
-function tryUseAbility(tx, ty) {
+/** Resolve the local player's class. */
+function _localClass() {
+    const local = game.getLocalPlayer ? game.getLocalPlayer() : null;
+    const classId = local ? local.classId : game.classId;
+    return game.characterClasses ? game.characterClasses[classId] : null;
+}
+
+/** Phase 2: get the ability id bound to a hotbar slot for the local player.
+ *  Reads class.abilityTree.defaultHotbar (transient — no per-player binding
+ *  persistence yet, hotswap lands in Phase 2C/server). Returns 0 if empty. */
+function getHotbarAbilityId(slot) {
+    const cls = _localClass();
+    if (!cls || !cls.abilityTree || !cls.abilityTree.defaultHotbar) return 0;
+    return cls.abilityTree.defaultHotbar[slot] || 0;
+}
+
+/** Get the {Ability} data object for a hotbar slot, or null. */
+function getHotbarAbility(slot) {
+    const id = getHotbarAbilityId(slot);
+    if (!id || !game.abilityData) return null;
+    return game.abilityData[id] || null;
+}
+
+/** Class always-on passive (far-left slot of the ability bar). */
+function getClassPassive() {
+    const cls = _localClass();
+    if (!cls || !cls.abilityTree) return null;
+    const pid = cls.abilityTree.passive || 0;
+    if (!pid || !game.passiveData) return null;
+    return game.passiveData[pid] || null;
+}
+
+/** Phase 1B compat: legacy class ability (read via item table) — used as
+ *  fallback for the MP cost gate when the new abilities.json is empty. */
+function getLegacyAbilityItem() {
+    const cls = _localClass();
+    const aid = cls ? cls.classAbilityId : 0;
+    if (!aid || !game.itemData) return null;
+    return game.itemData[aid] || null;
+}
+
+/**
+ * Hot-swap an equipment slot: scan the backpack for the first item whose
+ * targetSlot matches {@code equipSlot} (0..4), then send a MoveItem to swap
+ * it into that equipment slot. Server's canEquipInSlot still validates type
+ * and class compatibility, so the swap will silently no-op for invalid items
+ * (e.g. trying to put a Robe on a Knight). Triggered by Shift+N input.
+ */
+function tryHotSwapEquipment(equipSlot) {
+    if (!game.inventory) return;
+    // Backpack starts at slot 5 (Phase 1B layout). Find first match.
+    for (let i = 5; i < game.inventory.length; i++) {
+        const item = game.inventory[i];
+        if (!item || item.itemId < 0) continue;
+        if (typeof item.targetSlot === 'number' && item.targetSlot === equipSlot) {
+            network.sendMoveItem(game.playerId, equipSlot, i, false, false);
+            return true;
+        }
+    }
+    return false;
+}
+
+function tryUseAbility(tx, ty, abilityIndex = 0) {
     if (!game.playerId) return false;
     const now = Date.now();
     if (now - _lastAbilityCastMs < ABILITY_COOLDOWN_MS) return false;
-    const ability = game.inventory && game.inventory.length > 1 ? game.inventory[1] : null;
-    const cost = (ability && ability.effect) ? (ability.effect.mpCost || 0) : 0;
+    // Cost: prefer the new Ability data; fall back to the legacy GameItem.
+    const ab = getHotbarAbility(abilityIndex);
+    let cost = ab ? (ab.mpCost || 0) : 0;
+    if (!ab && abilityIndex === 0) {
+        const legacy = getLegacyAbilityItem();
+        cost = (legacy && legacy.effect) ? (legacy.effect.mpCost || 0) : 0;
+    }
     if (cost > 0 && game.mana < cost) return false;
-    network.sendUseAbility(game.playerId, tx, ty);
+    network.sendUseAbility(game.playerId, tx, ty, abilityIndex);
     _lastAbilityCastMs = now;
     if (cost > 0) game.mana = Math.max(0, game.mana - cost);
     return true;
@@ -2478,10 +2557,18 @@ function processInput(dt) {
         // local prediction below, but stay in processInput so the rest
         // of the input pipeline (ESC, F1/F2, hotbar) still ticks.
         const local = game.getLocalPlayer();
-        const ability = game.inventory && game.inventory.length > 1 ? game.inventory[1] : null;
-        const projGroupId = (ability && ability.damage) ? ability.damage.projectileGroupId : 0;
+        // Right-click defaults to hotbar slot 0. Phase 2: read the projectile
+        // group from the new Ability data first, fall back to the legacy item.
+        const ab = getHotbarAbility(0);
+        const legacyAb = getLegacyAbilityItem();
+        let projGroupId = 0;
+        if (ab && ab.effects) {
+            const pgEffect = ab.effects.find(e => e.type === 'PROJECTILE_GROUP');
+            if (pgEffect) projGroupId = pgEffect.projectileGroupId;
+        }
+        if (!projGroupId && legacyAb && legacyAb.damage) projGroupId = legacyAb.damage.projectileGroupId || 0;
         const pg = projGroupId ? game.projectileGroups[projGroupId] : null;
-        if (tryUseAbility(world.x, world.y) && local && pg && pg.projectiles && pg.projectiles.length > 0) {
+        if (tryUseAbility(world.x, world.y, 0) && local && pg && pg.projectiles && pg.projectiles.length > 0) {
             const halfSize = (local.size || 28) / 2;
             const cx = local.pos.x + halfSize;
             const cy = local.pos.y + halfSize;
@@ -2496,7 +2583,10 @@ function processInput(dt) {
             // producing phantom bullets at the wrong location that even masked the real
             // server bullets via the angle-matched dedup in handleLoad.)
             // POS_MODE 0 = TARGET_PLAYER; anything else (1=RELATIVE, 2=ABSOLUTE) means cursor.
-            const hasEffect = !!(ability.effect && ability.effect.effectId);
+            // Mirror server: "has-effect + damage" branch when the legacy
+            // ability item has an effect AND damage. For ported abilities the
+            // legacy item is still the source of truth for this gate.
+            const hasEffect = !!(legacyAb && legacyAb.effect && legacyAb.effect.effectId);
             const shootSeq = ++projectileCounter;
             for (let pi = 0; pi < pg.projectiles.length; pi++) {
                 const proj = pg.projectiles[pi];
@@ -2538,6 +2628,31 @@ function processInput(dt) {
                     _predicted: true
                 });
             }
+        }
+    }
+
+    // Phase 2: keys 1..4 fire hotbar slots 0..3. The current cursor world
+    // position is the target. The 1s global ability cooldown in
+    // tryUseAbility() doubles as a debounce so holding the key only fires
+    // once per cooldown window.
+    //
+    // Shift + 1..5 = hot-swap: take the first matching equippable item from
+    // backpack and send it to equipment slot (1→weapon, 2→armor, 3→gauntlets,
+    // 4→boots, 5→ring). The key is consumed after one swap so holding shift
+    // doesn't ping-pong the slot.
+    if (renderer && !input.chatMode && !input.menuOpen) {
+        const slotKeys = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'];
+        const shiftHeld = input.isKeyDown('ShiftLeft') || input.isKeyDown('ShiftRight');
+        for (let i = 0; i < slotKeys.length; i++) {
+            if (!input.isKeyDown(slotKeys[i])) continue;
+            if (shiftHeld) {
+                tryHotSwapEquipment(i);
+                input.keys[slotKeys[i]] = false;  // one-shot
+            } else if (i < 4) {
+                const world = renderer.getWorldCoords(input.mouseX, input.mouseY, game);
+                tryUseAbility(world.x, world.y, i);
+            }
+            break;
         }
     }
 
@@ -2623,7 +2738,8 @@ function processInput(dt) {
             if (!updatePotionUI._hpCooldown || Date.now() - updatePotionUI._hpCooldown > 500) {
                 updatePotionUI._hpCooldown = Date.now();
                 if (game.hpPotions > 0) {
-                    network.sendMoveItem(game.playerId, -1, 28, false, true);
+                    // Phase 1B shifted HP_POTION_SLOT 28 -> 29 (equipment grew to 5 slots).
+                    network.sendMoveItem(game.playerId, -1, 29, false, true);
                 }
             }
         }
@@ -2635,7 +2751,8 @@ function processInput(dt) {
             if (!updatePotionUI._mpCooldown || Date.now() - updatePotionUI._mpCooldown > 500) {
                 updatePotionUI._mpCooldown = Date.now();
                 if (game.mpPotions > 0) {
-                    network.sendMoveItem(game.playerId, -1, 29, false, true);
+                    // Phase 1B shifted MP_POTION_SLOT 29 -> 30.
+                    network.sendMoveItem(game.playerId, -1, 30, false, true);
                 }
             }
         }
@@ -2652,8 +2769,8 @@ function processInput(dt) {
             if (loot && loot.items) {
                 for (let i = 0; i < loot.items.length; i++) {
                     if (loot.items[i] && loot.items[i].itemId > 0) {
-                        // Pick up from ground slot 20+i
-                        network.sendMoveItem(game.playerId, -1, 20 + i, false, false);
+                        // Phase 1B: ground-loot slot base shifted 20 -> 21.
+                        network.sendMoveItem(game.playerId, -1, 21 + i, false, false);
                         break;
                     }
                 }
@@ -3071,8 +3188,9 @@ function updateInventoryUI() {
     equipEl.innerHTML = '';
     invEl.innerHTML = '';
 
-    const labels = ['Wpn', 'Abl', 'Amr', 'Ring'];
-    for (let i = 0; i < 4; i++) {
+    // Phase 1B equipment layout: weapon, armor, gauntlets, boots, ring.
+    const labels = ['Wpn', 'Amr', 'Gnt', 'Bts', 'Rng'];
+    for (let i = 0; i < 5; i++) {
         equipEl.appendChild(createSlot(game.inventory[i], labels[i], i));
     }
 
@@ -3091,7 +3209,28 @@ function updateInventoryUI() {
     // Mirror inventory state into the sprite-HUD prototype (no-op until
     // mountSpriteHud() resolves). Cheap diff on its end.
     try { updateSpriteHud(game.inventory); } catch (e) { /* fail-soft */ }
+
+    // Phase 2C: refresh the ability bar icons. Reads the local player's
+    // class.abilityTree.defaultHotbar + passive id and paints cells 0..4.
+    try {
+        const cls = _localClass();
+        if (cls) updateAbilityBar({
+            classModel:   cls,
+            abilityData:  game.abilityData  || {},
+            passiveData:  game.passiveData  || {},
+            itemData:     game.itemData     || {}
+        });
+    } catch (e) { /* fail-soft */ }
 }
+
+// Expose a global the ui-widgets ability-slot click handler can call without
+// importing main.js (circular). Fires hotbar slot {idx} at the current cursor
+// world position — same gate as the keyboard path.
+window.__webclientFireAbilityFromUI = function(idx) {
+    if (typeof renderer === 'undefined' || !renderer) return;
+    const world = renderer.getWorldCoords(input.mouseX, input.mouseY, game);
+    tryUseAbility(world.x, world.y, idx);
+};
 
 // ---- Realm Transition Screen ----
 const TRANSITION_DURATION_MS = 2000;
@@ -3338,26 +3477,37 @@ function updatePotionUI() {
 }
 
 // Double-click to consume potions, single-click to drop one
+// Phase 1B slot constants. Keep in sync with MoveItemPacket.java (server)
+// and the native MoveItemPacket.java. Centralize so future shifts only touch
+// one place.
+const HP_POTION_SLOT  = 29;
+const MP_POTION_SLOT  = 30;
+const GROUND_LOOT_BASE = 21;  // ground-loot slot 0..7 == 21..28
+const GROUND_LOOT_END  = 28;
+const EQUIP_SLOT_COUNT = 5;   // 0..4 = equipment
+const BACKPACK_BASE    = 5;   // first backpack slot
+const BACKPACK_END     = 20;  // last backpack slot
+
 document.getElementById('hp-potion-slot')?.addEventListener('dblclick', (e) => {
     e.preventDefault();
     if (game.hpPotions > 0) {
-        network.sendMoveItem(game.playerId, -1, 28, false, true);
+        network.sendMoveItem(game.playerId, -1, HP_POTION_SLOT, false, true);
     }
 });
 document.getElementById('mp-potion-slot')?.addEventListener('dblclick', (e) => {
     e.preventDefault();
     if (game.mpPotions > 0) {
-        network.sendMoveItem(game.playerId, -1, 29, false, true);
+        network.sendMoveItem(game.playerId, -1, MP_POTION_SLOT, false, true);
     }
 });
 document.getElementById('hp-potion-slot')?.addEventListener('click', (e) => {
     if (game.hpPotions > 0) {
-        network.sendMoveItem(game.playerId, -1, 28, true, false);
+        network.sendMoveItem(game.playerId, -1, HP_POTION_SLOT, true, false);
     }
 });
 document.getElementById('mp-potion-slot')?.addEventListener('click', (e) => {
     if (game.mpPotions > 0) {
-        network.sendMoveItem(game.playerId, -1, 29, true, false);
+        network.sendMoveItem(game.playerId, -1, MP_POTION_SLOT, true, false);
     }
 });
 
@@ -3407,7 +3557,8 @@ function updateGroundLootUI() {
     lootEl.innerHTML = '';
     for (let i = 0; i < Math.min(8, nearbyLoot.items.length); i++) {
         const item = nearbyLoot.items[i];
-        const slot = createSlot(item, `${i + 1}`, 20 + i, true);
+        // Phase 1B: ground-loot slot base shifted 20 -> 21.
+        const slot = createSlot(item, `${i + 1}`, 21 + i, true);
         lootEl.appendChild(slot);
     }
 
@@ -3464,8 +3615,9 @@ function createSlot(item, label, slotIdx, isLoot = false) {
     if (slotIdx === selectedSlot) div.classList.add('selected');
 
     // Trade selection highlight — use local tracking
-    if (game.isTrading && slotIdx >= 4 && slotIdx <= 11 && game.myTradeSelected) {
-        if (game.myTradeSelected[slotIdx - 4]) {
+    // Phase 1B: bag1 view is backpack slots 5..12 (was 4..11).
+    if (game.isTrading && slotIdx >= 5 && slotIdx <= 12 && game.myTradeSelected) {
+        if (game.myTradeSelected[slotIdx - 5]) {
             div.classList.add('trade-selected');
         }
     }
@@ -3516,10 +3668,29 @@ function createSlot(item, label, slotIdx, isLoot = false) {
         // Skip click if we just finished a drag
         if (dragSlot >= 0) return;
         const now = Date.now();
-        if (now - lastClickTime < 350 && item && item.itemId >= 0 && item.consumable
-            && slotIdx >= 4 && slotIdx <= 19) {
-            // Double click/tap — consume the item
-            network.sendMoveItem(game.playerId, slotIdx, slotIdx, false, true);
+        // Shift+click on a backpack item: auto-equip / auto-swap into the
+        // item's targetSlot. Lets the player one-tap gauntlets/boots/etc.
+        // without dragging onto the correct equip cell.
+        if (e.shiftKey && item && item.itemId >= 0 && slotIdx >= 5 && slotIdx <= 20
+                && typeof item.targetSlot === 'number'
+                && item.targetSlot >= 0 && item.targetSlot < 5
+                && !item.consumable && !item.stackable) {
+            network.sendMoveItem(game.playerId, item.targetSlot, slotIdx, false, false);
+            lastInvKey = '';
+            lastClickTime = 0;
+            return;
+        }
+        if (now - lastClickTime < 350 && item && item.itemId >= 0
+                && slotIdx >= 5 && slotIdx <= 20) {
+            if (item.consumable) {
+                // Double-click — consume the item
+                network.sendMoveItem(game.playerId, slotIdx, slotIdx, false, true);
+            } else if (typeof item.targetSlot === 'number'
+                    && item.targetSlot >= 0 && item.targetSlot < 5
+                    && !item.stackable) {
+                // Double-click on equipment — auto-equip into its targetSlot.
+                network.sendMoveItem(game.playerId, item.targetSlot, slotIdx, false, false);
+            }
             lastInvKey = '';
             lastClickTime = 0;
             return;
@@ -3574,17 +3745,18 @@ const EMPTY_ITEM = { itemId: 0, uid: '', name: '', description: '',
 
 function onSlotClick(slotIdx, item, isRightClick = false) {
     // During trading, clicking inventory slots 4-11 toggles trade selection
-    if (game.isTrading && slotIdx >= 4 && slotIdx <= 11) {
+    // Phase 1B: bag1 view is backpack slots 5..12 (was 4..11).
+    if (game.isTrading && slotIdx >= 5 && slotIdx <= 12) {
         toggleTradeSelection(slotIdx);
         return;
     }
 
-    // Ground loot: single click = pick up to first empty inv slot
-    if (slotIdx >= 20 && slotIdx <= 27 && item && item.itemId >= 0) {
-        // console.log(`[INV] Picking up from ground slot ${slotIdx}, itemId=${item.itemId}`);
-        // Send with target=4 (first inv slot) so server's isInv1 check passes
-        // Server will use firstEmptyInvSlot() regardless
-        network.sendMoveItem(game.playerId, 4, slotIdx, false, false);
+    // Ground loot: single click = pick up to first empty inv slot.
+    // Phase 1B: ground-loot range shifted 20-27 -> 21-28.
+    if (slotIdx >= 21 && slotIdx <= 28 && item && item.itemId >= 0) {
+        // Send with target=BACKPACK_BASE (first backpack slot) so server's
+        // isInv1 check passes; server uses firstEmptyInvSlot() regardless.
+        network.sendMoveItem(game.playerId, 5, slotIdx, false, false);
         lastInvKey = ''; lastLootKey = '';
         return;
     }
@@ -3598,9 +3770,8 @@ function onSlotClick(slotIdx, item, isRightClick = false) {
     } else {
         if (slotIdx === selectedSlot) {
             selectedSlot = -1; // Deselect
-        } else if (selectedSlot >= 0 && selectedSlot <= 19 && slotIdx >= 0 && slotIdx <= 19) {
-            // Swap/equip/move between slots 0-19
-            // console.log(`[INV] Swap slot ${selectedSlot} <-> slot ${slotIdx}`);
+        } else if (selectedSlot >= 0 && selectedSlot <= 20 && slotIdx >= 0 && slotIdx <= 20) {
+            // Phase 1B: swap range 0-20 (5 equip + 16 backpack = 21 slots).
             network.sendMoveItem(game.playerId, slotIdx, selectedSlot, false, false);
             selectedSlot = -1;
         } else {
@@ -3618,17 +3789,16 @@ function onSlotRightClick(slotIdx, item, ev) {
     // Shift+right-click on a stackable item with stackCount > 1: split.
     // Server keeps ceil(N/2) at source and drops floor(N/2) into the first
     // empty backpack slot; rejects if the inventory is full so we never
-    // silently lose half the stack. Backpack-only (slots 4-19) since
-    // equipment isn't stackable.
+    // silently lose half the stack. Phase 1B: backpack is slots 5..20.
     if (ev && ev.shiftKey && item && item.stackable && (item.stackCount || 0) > 1
-            && slotIdx >= 4 && slotIdx <= 19) {
+            && slotIdx >= 5 && slotIdx <= 20) {
         network.sendSplitStack(game.playerId, slotIdx);
         lastInvKey = '';
         return;
     }
     // Full shard stack of 10? Right-click forges it into a Crystal in place.
     if (item && item.category === 'shard' && (item.stackCount || 0) >= 10
-            && slotIdx >= 4 && slotIdx <= 19) {
+            && slotIdx >= 5 && slotIdx <= 20) {
         network.sendConsumeShardStack(game.playerId, slotIdx);
         lastInvKey = '';
         return;
@@ -3638,7 +3808,7 @@ function onSlotRightClick(slotIdx, item, ev) {
     // "drop to ground" default. The server figures out the destination
     // (first mergeable stack, else first empty slot) so the user doesn't
     // have to drag.
-    if (isPotionStorageOpen() && item && slotIdx >= 0 && slotIdx <= 19) {
+    if (isPotionStorageOpen() && item && slotIdx >= 0 && slotIdx <= 20) {
         const eligible = !!item.stackable || item.category === 'gem';
         if (eligible) {
             // SIDE_INV=0, SIDE_STORAGE=1, toIdx=-1 = auto-place sentinel.
@@ -3648,7 +3818,7 @@ function onSlotRightClick(slotIdx, item, ev) {
         }
     }
     // Right-click: drop item to ground
-    if (item && item.itemId >= 0 && slotIdx >= 0 && slotIdx <= 19) {
+    if (item && item.itemId >= 0 && slotIdx >= 0 && slotIdx <= 20) {
         network.sendMoveItem(game.playerId, -1, slotIdx, true, false);
         lastInvKey = '';
     }

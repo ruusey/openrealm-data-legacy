@@ -155,8 +155,8 @@ export class GameNetwork {
         this.send(PacketWriters.playerShoot(projectileId, entityId, projectileGroupId, destX, destY, srcX, srcY));
     }
 
-    sendUseAbility(playerId, posX, posY) {
-        this.send(PacketWriters.useAbility(playerId, posX, posY));
+    sendUseAbility(playerId, posX, posY, abilityIndex = 0) {
+        this.send(PacketWriters.useAbility(playerId, posX, posY, abilityIndex));
     }
 
     sendMoveItem(playerId, targetSlot, fromSlot, drop, consume) {

@@ -430,12 +430,13 @@ export class GameState {
         if (!yBlocked) entity.pos.y = origY + effDy;
     }
 
-    // Computed stats = base stats + equipment bonuses + enchantment bonuses
-    // (slots 0-3). Matches Java Player.getComputedStats().
+    // Computed stats = base stats + equipment bonuses + enchantment bonuses.
+    // Phase 1B: 5 equipment slots (weapon, armor, gauntlets, boots, ring).
+    // Matches Java Player.getComputedStats().
     getComputedStats() {
         if (!this.stats) return null;
         const s = { ...this.stats };
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < 5; i++) {
             const item = this.inventory[i];
             if (item && item.itemId >= 0 && item.stats) {
                 s.hp += item.stats.hp || 0;
@@ -1085,8 +1086,8 @@ export class GameState {
             const b = this.bullets.get(targetId);
             if (b) { x = b.pos.x; y = b.pos.y; }
         }
-        // Color by text effect type: 0=damage(red), 1=heal(green), 2=armor_pierce(cyan-purple), 3=env(blue), 4=info(orange)
-        const colors = [0xff4040, 0x40ff40, 0x60a0ff, 0x4080ff, 0xff8040];
+        // Color by text effect type: 0=damage(red), 1=heal(green), 2=armor_pierce(blue), 3=env(blue), 4=info(orange)
+        const colors = [0xff4040, 0x40ff40, 0x4d8cff, 0x4080ff, 0xff8040];
         const color = colors[packet.textEffectId] || 0xffffff;
 
         const TEXT_LIFE = 50; // ~0.8s at 60fps — clears fast to prevent clutter
@@ -1604,7 +1605,7 @@ export class GameState {
                         const hitY = enemy.pos.y;
                         const isArmorPiercing = b.flags && b.flags.includes(ProjectileFlag.ARMOR_PIERCING);
                         const isArmorBroken = enemy.effectIds && enemy.effectIds.includes(StatusEffect.ARMOR_BROKEN);
-                        const dmgColor = (isArmorPiercing || isArmorBroken) ? 0x60a0ff : 0xff4444;
+                        const dmgColor = (isArmorPiercing || isArmorBroken) ? 0x4d8cff : 0xff4444;
                         this.damageTexts.push({
                             text: '-' + dmg, x: hitX, y: hitY - 8,
                             color: dmgColor, life: 40, _count: 1, _predicted: true

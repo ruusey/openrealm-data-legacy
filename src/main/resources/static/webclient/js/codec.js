@@ -531,9 +531,11 @@ export const PacketWriters = {
         });
     },
 
-    useAbility(playerId, posX, posY) {
+    useAbility(playerId, posX, posY, abilityIndex = 0) {
         return buildPacket(PacketId.USE_ABILITY, w => {
             w.writeLong(playerId); w.writeFloat(posX); w.writeFloat(posY);
+            // Phase 2A: which hotbar slot (0..3). Keys 1..4 map to slots 0..3.
+            w.writeByte(abilityIndex & 0xff);
         });
     },
 
