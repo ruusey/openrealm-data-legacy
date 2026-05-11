@@ -262,7 +262,13 @@ function _hitTestInventory(clientX, clientY) {
 }
 
 function _ensureStyles() {
-    if (document.getElementById('ps-style')) return;
+    // Always REPLACE any existing #ps-style element with the current
+    // ruleset. The previous early-return-if-exists meant stale CSS from
+    // a prior session (HMR reload, dual init) would persist in the DOM
+    // even after a hard refresh re-loaded this JS, which is what the
+    // user kept hitting when fixes didn't visually land.
+    const existing = document.getElementById('ps-style');
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
     const style = document.createElement('style');
     style.id = 'ps-style';
     // Atlas math (sheet 1492x528 -> 2x = 2984x1056):
