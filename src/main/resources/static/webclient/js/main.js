@@ -15,7 +15,7 @@ import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js
 import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js';
 import { Minimap } from './minimap.js';
 import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js';
-import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260511a';
+import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260511b';
 import { initUiAtlas } from './ui-atlas.js';
 import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible } from './ui-widgets.js';
 

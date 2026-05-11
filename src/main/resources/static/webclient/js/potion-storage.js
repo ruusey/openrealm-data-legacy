@@ -97,21 +97,19 @@ function _buildModal() {
     _root.id = 'potion-storage-modal';
     _root.className = 'modal-overlay';
     _root.hidden = true;
+    // 1:1 port of native PotionStorageWindow layout:
+    //   dialog 488x276 (max of native content needs vs chrome at displayScale=2)
+    //   grids 222x224 positioned at y=28 (headerH), centered horizontally
+    //   12px gap between grids, 16px L/R margin
+    //   no wrapping body/header/footer divs — every child is absolutely
+    //   positioned, so nothing can flex-overflow into a phantom row.
     _root.innerHTML = `
-        <div id="potion-storage-backdrop" class="modal-backdrop"></div>
+        <div id="potion-storage-backdrop"></div>
         <div id="potion-storage-panel" class="ps-panel" data-panel-id="panel.hud.chat.text_area">
-            <div class="ps-header">
-                <span class="ps-title">Potion Storage</span>
-                <span class="ps-hint">Stackable items &amp; gems only</span>
-                <button class="ps-close" type="button" aria-label="Close">×</button>
-            </div>
-            <div class="ps-body">
-                <div class="ps-grid" id="potion-storage-grid-left"  data-panel-id="panel.hud.inv_only.grid" data-side="left"></div>
-                <div class="ps-grid" id="potion-storage-grid-right" data-panel-id="panel.hud.inv_only.grid" data-side="right"></div>
-            </div>
-            <div class="ps-footer">
-                <span>Drop a stackable item or gem onto a slot to store it. Drag back to your inventory to retrieve it.</span>
-            </div>
+            <span class="ps-title">POTION STORAGE</span>
+            <button class="ps-close" type="button" aria-label="Close">×</button>
+            <div class="ps-grid" id="potion-storage-grid-left"  data-panel-id="panel.hud.inv_only.grid" data-side="left"></div>
+            <div class="ps-grid" id="potion-storage-grid-right" data-panel-id="panel.hud.inv_only.grid" data-side="right"></div>
         </div>
     `;
     document.body.appendChild(_root);
@@ -124,14 +122,19 @@ function _buildModal() {
     _backdrop.addEventListener('click', closePotionStorageModal);
     _root.querySelector('.ps-close').addEventListener('click', closePotionStorageModal);
 
-    // Build 32 cells (16 left, 16 right), each as a drop target accepting
-    // both inventory drags (handled in main.js endDrag) and intra-storage
-    // drags initiated below.
+    // Build 32 cells (16 left, 16 right). Each cell is absolutely positioned
+    // inside its grid via top/left computed from its 4x4 local index, so the
+    // grid container can't ever flow into a 5th implicit row.
+    //   cell pitch: 54 (cell) + 2 (gap) = 56 px on both axes
     for (let i = 0; i < STORAGE_SIZE; i++) {
         const side = i < 16 ? 'left' : 'right';
         const local = i % 16;
+        const col = local % 4;
+        const row = (local / 4) | 0;
         const cell = document.createElement('div');
         cell.className = 'ps-cell';
+        cell.style.left = (col * 56) + 'px';
+        cell.style.top  = (row * 56) + 'px';
         cell.dataset.psIdx = String(i);
         cell.dataset.local = String(local);
         // Storage-side drag: starts ONLY when the user presses on a
@@ -280,27 +283,35 @@ function _ensureStyles() {
     // 4x4 grids comfortably (text_area is narrower than 2 grids side-by-side
     // at native scale).
     style.textContent = `
-        /* z-index 10001 sits ABOVE the atlas-mounted HUD panels
-           (ui-widgets._mountPanel sets them at z-index: 9999). Without
-           this lift, the bottom hotbar, equip-stats column, and other
-           atlas panels rendered ON TOP of the modal backdrop, appearing
-           as "extra grids" hovering around the modal. */
+        /* 1:1 port of native PotionStorageWindow. Every child of .ps-panel
+           is absolutely positioned with hand-computed offsets so NOTHING
+           can overflow into a phantom row/column.
+
+           Atlas math at displayScale=2:
+             chrome panel.hud.chat.text_area  src(864,73) 242x109 -> bg-pos -1728 -146
+             grid   panel.hud.inv_only.grid   src(452,127) 111x112 -> bg-pos  -904 -254
+               cells: 4x4 of 54x54 with 2px gap (cellW=27 cellH=27 spacing=1 at 2x)
+
+           Native sizing (from PotionStorageWindow.computeLayout):
+             grid w/h     = 111*2 / 112*2 = 222 / 224
+             contentW     = 222*2 + 12 (gap) + 32 (16 l+r margin) = 488
+             contentH     = 28 (header) + 224 (grid) + 24 (bottom)= 276
+             dialog       = max(content, chrome) = 488 x 276 */
+
+        /* z-index 10001 above atlas HUD panels at 9999 so nothing leaks
+           visually above the modal. */
         #potion-storage-modal { position: fixed; inset: 0; z-index: 10001;
             display: flex; align-items: center; justify-content: center; }
         #potion-storage-modal[hidden] { display: none; }
-        /* Backdrop fully covers + dims the atlas panels behind. pointer-events
-           none lets clicks on inventory cells (right-click quick-store,
-           drag-into-storage) pass through to the atlas-mounted slots
-           since they sit BELOW the backdrop in the stacking context now. */
+        /* Backdrop opacity 0.85 dims the atlas panels behind without going
+           full black. pointer-events: none so right-click + drag from the
+           HUD inventory still pass through to the atlas-mounted slots. */
         #potion-storage-backdrop { position: absolute; inset: 0;
             background: rgba(0,0,0,.85); pointer-events: none; }
 
-        /* Parent panel uses panel.hud.chat.text_area atlas chrome.
-           overflow: hidden so any child that miscomputes its size cannot
-           leak outside the modal box and look like a stray third panel. */
         .ps-panel[data-panel-id="panel.hud.chat.text_area"] {
             position: relative;
-            width: 520px; height: 320px;
+            width: 488px; height: 276px;
             background-image: url('/game-data/Open_Realm_User_Interface_V1.png');
             background-position: -1728px -146px;
             background-size: 2984px 1056px;
@@ -311,47 +322,51 @@ function _ensureStyles() {
             box-shadow: 0 6px 24px rgba(0,0,0,0.6);
             overflow: hidden;
         }
-        .ps-header {
-            position: absolute; left: 0; top: 0; right: 0;
-            display: flex; align-items: center; gap: 12px;
-            padding: 10px 14px; box-sizing: border-box;
-            color: #e8d8b8;
-        }
-        .ps-title { font-weight: 700; letter-spacing: 2px; color: #ffd86b; font-size: 13px; }
-        .ps-hint  { color: #b8a89a; font-size: 11px; flex: 1; }
-        .ps-close { background: none; border: none; color: #c8a86e;
-            font-size: 18px; cursor: pointer; line-height: 1; padding: 0 6px; }
-        .ps-close:hover { color: #ffd86b; }
 
-        /* Body holds two grids side by side. align-items: flex-start so any
-           grid overflow drops downward (where .ps-panel's overflow:hidden
-           clips it) instead of being split top+bottom by center alignment. */
-        .ps-body {
-            position: absolute; left: 24px; right: 24px; top: 44px; bottom: 32px;
-            display: flex; gap: 24px; justify-content: center; align-items: flex-start;
+        /* Title text overlaid on chrome at top-left of the 28px header band. */
+        .ps-panel .ps-title {
+            position: absolute; left: 14px; top: 8px;
+            font-weight: 700; letter-spacing: 2px;
+            color: #ffd86b; font-size: 12px;
         }
 
-        /* Each grid uses panel.hud.inv_only.grid atlas chrome — sized to fit
-           a 4x4 layout of 54px cells with 2px gap. grid-template-rows lock
-           the grid to EXACTLY 4 rows (was grid-auto-rows, which would create
-           a 5th implicit row if any cell overflowed its track and pushed
-           the layout). overflow: hidden on the grid itself catches anything
-           the row-lock can't (e.g. browsers that handle box-sizing oddly). */
-        .ps-grid[data-panel-id="panel.hud.inv_only.grid"] {
-            width: 222px; height: 222px;
+        /* Close button at top-right of the header band. */
+        .ps-panel .ps-close {
+            position: absolute; right: 8px; top: 4px;
+            background: none; border: none; color: #c8a86e;
+            font-size: 18px; cursor: pointer; line-height: 1; padding: 0 6px;
+            width: auto;
+        }
+        .ps-panel .ps-close:hover { color: #ffd86b; }
+
+        /* Two grids absolutely positioned. dialog is 488 wide, grids are
+           222 each, 12px gap. (488 - 222*2 - 12) / 2 = 16 left/right margin.
+           Top: y=28 (header). */
+        .ps-panel .ps-grid[data-panel-id="panel.hud.inv_only.grid"] {
+            position: absolute; top: 28px;
+            width: 222px; height: 224px;
             background-image: url('/game-data/Open_Realm_User_Interface_V1.png');
             background-position: -904px -254px;
             background-size: 2984px 1056px;
             background-repeat: no-repeat;
             image-rendering: pixelated;
-            display: grid;
-            grid-template-columns: repeat(4, 54px);
-            grid-template-rows: repeat(4, 54px);
-            gap: 2px;
-            padding: 0;
-            box-sizing: border-box;
             overflow: hidden;
         }
+        .ps-panel #potion-storage-grid-left  { left: 16px; }
+        .ps-panel #potion-storage-grid-right { left: 250px; } /* 16 + 222 + 12 = 250 */
+
+        /* Cells positioned absolutely INSIDE each grid via JS-computed
+           top/left coords (set in _buildModal). No CSS grid/flex layout
+           on the grid container so cells can't reflow into extra rows. */
+        .ps-panel .ps-cell {
+            position: absolute;
+            width: 54px; height: 54px;
+            box-sizing: border-box;
+            cursor: grab; user-select: none;
+            background: transparent;
+            border: 1px solid transparent;
+        }
+        .ps-panel .ps-cell:hover { border-color: #ffd86b; }
 
         /* Cells are transparent so the grid chrome shows through; only the
            item icon + stack badge are painted in each non-empty cell.
