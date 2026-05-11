@@ -313,12 +313,27 @@ function _ensureStyles() {
         #potion-storage-backdrop { position: absolute; inset: 0;
             background: #000; pointer-events: none; }
 
+        /* Stretching the text_area slice to fill the 488x276 panel.
+           Source slice is 242x109 at displayScale=2 = 484x218 natural —
+           BUT the dialog needs to be 488x276 to host both grids comfortably.
+           Native handles this with batch.draw(region, x, y, dialogW, dialogH)
+           which stretches the texture. In CSS the equivalent is bg-size
+           scaled so the SLICE (not the whole sheet at natural 2x) fills
+           the element. Math:
+             scale_x = 488 / 242 = 2.0165
+             scale_y = 276 / 109 = 2.532
+             bg-size = sheet_w * scale_x, sheet_h * scale_y = 3009 x 1337
+             bg-pos  = -src_x * scale_x, -src_y * scale_y = -1742 x -185
+
+           Without this, the leftover 4 px horizontal + 58 px vertical of
+           the element showed sheet pixels ADJACENT to the text_area
+           annotation — which is what was "poking up inside the modal." */
         .ps-panel[data-panel-id="panel.hud.chat.text_area"] {
             position: relative;
             width: 488px; height: 276px;
             background-image: url('/game-data/Open_Realm_User_Interface_V1.png');
-            background-position: -1728px -146px;
-            background-size: 2984px 1056px;
+            background-position: -1742px -185px;
+            background-size: 3009px 1337px;
             background-repeat: no-repeat;
             image-rendering: pixelated;
             color: #e8d8b8;
