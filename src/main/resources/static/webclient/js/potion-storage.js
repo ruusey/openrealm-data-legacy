@@ -274,11 +274,20 @@ function _ensureStyles() {
     // 4x4 grids comfortably (text_area is narrower than 2 grids side-by-side
     // at native scale).
     style.textContent = `
-        #potion-storage-modal { position: fixed; inset: 0; z-index: 100;
+        /* z-index 10001 sits ABOVE the atlas-mounted HUD panels
+           (ui-widgets._mountPanel sets them at z-index: 9999). Without
+           this lift, the bottom hotbar, equip-stats column, and other
+           atlas panels rendered ON TOP of the modal backdrop, appearing
+           as "extra grids" hovering around the modal. */
+        #potion-storage-modal { position: fixed; inset: 0; z-index: 10001;
             display: flex; align-items: center; justify-content: center; }
         #potion-storage-modal[hidden] { display: none; }
+        /* Backdrop fully covers + dims the atlas panels behind. pointer-events
+           none lets clicks on inventory cells (right-click quick-store,
+           drag-into-storage) pass through to the atlas-mounted slots
+           since they sit BELOW the backdrop in the stacking context now. */
         #potion-storage-backdrop { position: absolute; inset: 0;
-            background: rgba(0,0,0,.65); }
+            background: rgba(0,0,0,.85); pointer-events: none; }
 
         /* Parent panel uses panel.hud.chat.text_area atlas chrome.
            overflow: hidden so any child that miscomputes its size cannot
