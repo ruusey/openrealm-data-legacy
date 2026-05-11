@@ -298,11 +298,21 @@ function _ensureStyles() {
              contentH     = 28 (header) + 224 (grid) + 24 (bottom)= 276
              dialog       = max(content, chrome) = 488 x 276 */
 
-        /* z-index 10001 above atlas HUD panels at 9999 so nothing leaks
-           visually above the modal. */
+        /* z-index 10001 above atlas HUD panels at 9999 so the modal panel
+           sits on top visually. The container itself is pointer-events:
+           none so its viewport-filling box doesn't swallow clicks
+           destined for the inventory / HUD beneath — only the actual
+           .ps-panel inside re-enables events (rule below). Without this,
+           the surrounding fullscreen container intercepted right-click
+           and drag-start on inventory slots even though it was visually
+           invisible. */
         #potion-storage-modal { position: fixed; inset: 0; z-index: 10001;
-            display: flex; align-items: center; justify-content: center; }
+            display: flex; align-items: center; justify-content: center;
+            pointer-events: none; }
         #potion-storage-modal[hidden] { display: none; }
+        /* Re-enable events on the actual panel so its title, close button,
+           and grid cells stay clickable. Children inherit auto from here. */
+        #potion-storage-panel { pointer-events: auto; }
         /* No dim at all. The modal panel floats over the game; everything
            around it stays fully visible and fully clickable so the user
            can drag back and forth between inventory and storage without
