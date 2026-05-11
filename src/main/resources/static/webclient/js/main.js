@@ -2267,27 +2267,6 @@ function getLegacyAbilityItem() {
     return game.itemData[aid] || null;
 }
 
-/**
- * Hot-swap an equipment slot: scan the backpack for the first item whose
- * targetSlot matches {@code equipSlot} (0..4), then send a MoveItem to swap
- * it into that equipment slot. Server's canEquipInSlot still validates type
- * and class compatibility, so the swap will silently no-op for invalid items
- * (e.g. trying to put a Robe on a Knight). Triggered by Shift+N input.
- */
-function tryHotSwapEquipment(equipSlot) {
-    if (!game.inventory) return;
-    // Backpack starts at slot 5 (Phase 1B layout). Find first match.
-    for (let i = 5; i < game.inventory.length; i++) {
-        const item = game.inventory[i];
-        if (!item || item.itemId < 0) continue;
-        if (typeof item.targetSlot === 'number' && item.targetSlot === equipSlot) {
-            network.sendMoveItem(game.playerId, equipSlot, i, false, false);
-            return true;
-        }
-    }
-    return false;
-}
-
 function tryUseAbility(tx, ty, abilityIndex = 0) {
     if (!game.playerId) return false;
     const now = Date.now();
@@ -2631,28 +2610,25 @@ function processInput(dt) {
         }
     }
 
-    // Phase 2: keys 1..4 fire hotbar slots 0..3. The current cursor world
-    // position is the target. The 1s global ability cooldown in
-    // tryUseAbility() doubles as a debounce so holding the key only fires
-    // once per cooldown window.
+    // Phase 2: plain 1..4 fire hotbar abilities 0..3 at the current cursor
+    // world position. The 1s global ability cooldown in tryUseAbility()
+    // doubles as a debounce so holding the key only fires once per cooldown.
     //
-    // Shift + 1..5 = hot-swap: take the first matching equippable item from
-    // backpack and send it to equipment slot (1→weapon, 2→armor, 3→gauntlets,
-    // 4→boots, 5→ring). The key is consumed after one swap so holding shift
-    // doesn't ping-pong the slot.
+    // NOTE: shift+1..5 USED to auto-find the first matching equippable
+    // item by type and equip it. That collided with the positional
+    // "shift+# = equip the item at bag slot #" handler below and made
+    // shift behavior unpredictable for gauntlets/boots. We now leave
+    // shift+# entirely to the positional handler.
     if (renderer && !input.chatMode && !input.menuOpen) {
-        const slotKeys = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'];
+        const slotKeys = ['Digit1', 'Digit2', 'Digit3', 'Digit4'];
         const shiftHeld = input.isKeyDown('ShiftLeft') || input.isKeyDown('ShiftRight');
-        for (let i = 0; i < slotKeys.length; i++) {
-            if (!input.isKeyDown(slotKeys[i])) continue;
-            if (shiftHeld) {
-                tryHotSwapEquipment(i);
-                input.keys[slotKeys[i]] = false;  // one-shot
-            } else if (i < 4) {
+        if (!shiftHeld) {
+            for (let i = 0; i < slotKeys.length; i++) {
+                if (!input.isKeyDown(slotKeys[i])) continue;
                 const world = renderer.getWorldCoords(input.mouseX, input.mouseY, game);
                 tryUseAbility(world.x, world.y, i);
+                break;
             }
-            break;
         }
     }
 
@@ -2701,15 +2677,24 @@ function processInput(dt) {
     }
 
     // Number keys 1-8 = Smart inventory action (consume or equip-swap).
-    // Bag tabs are gone with the sprite-HUD migration; instead Shift+1-8
-    // addresses the second 8-slot half of the inventory (slots 12..19).
-    // Plain 1-8 always maps to slots 4..11 regardless of legacy activeBag.
+    // Plain 1-8  → backpack slots 5..12 (Phase 1B layout; equipment is now
+    //              5 slots [0..4] so the bag starts at 5, not 4).
+    // Shift+1-8  → backpack slots 13..20 (second 8-slot half).
+    // For the item at that slot:
+    //   - consumable → use it
+    //   - equippable → swap into its targetSlot (any of 0..4: weapon, armor,
+    //     gauntlets, boots, ring) if class allows.
+    // Covers ALL equipment types — previously the targetSlot range capped at
+    // 3, silently ignoring rings; and bagStart used the pre-Phase-1B offsets
+    // (4/12) so plain 1 was reading the ring equipment slot instead of the
+    // first bag slot, which is what made shift+# look broken for gauntlets
+    // and boots.
     const shiftHeld = input.isKeyDown('ShiftLeft') || input.isKeyDown('ShiftRight');
     for (let n = 1; n <= 8; n++) {
         const key = `Digit${n}`;
         if (input.isKeyDown(key) && !input.chatMode && !input.menuOpen) {
             input.keys[key] = false;
-            const bagStart = shiftHeld ? 12 : 4;
+            const bagStart = shiftHeld ? 13 : 5;
             const slotIdx = bagStart + (n - 1);
             const item = game.inventory[slotIdx];
             if (item && item.itemId >= 0) {
@@ -2717,11 +2702,10 @@ function processInput(dt) {
                     // Use consumable
                     network.sendMoveItem(game.playerId, slotIdx, slotIdx, false, true);
                     lastInvKey = '';
-                } else if (item.targetSlot >= 0 && item.targetSlot <= 3) {
+                } else if (item.targetSlot >= 0 && item.targetSlot <= 4) {
                     // Equipable item — must match the slot AND be useable by
                     // the player's class. canEquipInSlot mirrors the server
-                    // check; the previous "targetClass < 0" shortcut allowed
-                    // any class-group item to bypass class validation.
+                    // check.
                     if (canEquipInSlot(item, item.targetSlot, game.classId)) {
                         network.sendMoveItem(game.playerId, item.targetSlot, slotIdx, false, false);
                         lastInvKey = '';

@@ -30,15 +30,18 @@
 		"classAbilityId": 207,
 		"abilityTree": {
 			"pool": [
-				10000
+				10000,
+				10500,
+				10501,
+				10502
 			],
 			"defaultHotbar": [
 				10000,
-				0,
-				0,
-				0
+				10500,
+				10501,
+				10502
 			],
-			"passive": 0
+			"passive": 11004
 		}
 	},
 	{
@@ -207,15 +210,18 @@
 		"classAbilityId": 235,
 		"abilityTree": {
 			"pool": [
-				10004
+				10004,
+				10600,
+				10601,
+				10602
 			],
 			"defaultHotbar": [
 				10004,
-				0,
-				0,
-				0
+				10600,
+				10601,
+				10602
 			],
-			"passive": 0
+			"passive": 11005
 		}
 	},
 	{
@@ -294,15 +300,18 @@
 		"classAbilityId": 263,
 		"abilityTree": {
 			"pool": [
-				10006
+				10006,
+				10700,
+				10701,
+				10702
 			],
 			"defaultHotbar": [
 				10006,
-				0,
-				0,
-				0
+				10700,
+				10701,
+				10702
 			],
-			"passive": 0
+			"passive": 11006
 		}
 	},
 	{
@@ -336,15 +345,18 @@
 		"classAbilityId": 249,
 		"abilityTree": {
 			"pool": [
-				10007
+				10007,
+				10800,
+				10801,
+				10802
 			],
 			"defaultHotbar": [
 				10007,
-				0,
-				0,
-				0
+				10800,
+				10801,
+				10802
 			],
-			"passive": 0
+			"passive": 11007
 		}
 	},
 	{
@@ -378,15 +390,18 @@
 		"classAbilityId": 200,
 		"abilityTree": {
 			"pool": [
-				10008
+				10008,
+				10900,
+				10901,
+				10902
 			],
 			"defaultHotbar": [
 				10008,
-				0,
-				0,
-				0
+				10900,
+				10901,
+				10902
 			],
-			"passive": 0
+			"passive": 11008
 		}
 	},
 	{
@@ -420,15 +435,18 @@
 		"classAbilityId": 256,
 		"abilityTree": {
 			"pool": [
-				10009
+				10009,
+				12000,
+				12001,
+				12002
 			],
 			"defaultHotbar": [
 				10009,
-				0,
-				0,
-				0
+				12000,
+				12001,
+				12002
 			],
-			"passive": 0
+			"passive": 11009
 		}
 	},
 	{
@@ -462,15 +480,18 @@
 		"classAbilityId": 279,
 		"abilityTree": {
 			"pool": [
-				10010
+				10010,
+				12100,
+				12101,
+				12102
 			],
 			"defaultHotbar": [
 				10010,
-				0,
-				0,
-				0
+				12100,
+				12101,
+				12102
 			],
-			"passive": 0
+			"passive": 11010
 		}
 	},
 	{
@@ -504,15 +525,18 @@
 		"classAbilityId": 270,
 		"abilityTree": {
 			"pool": [
-				10011
+				10011,
+				12200,
+				12201,
+				12202
 			],
 			"defaultHotbar": [
 				10011,
-				0,
-				0,
-				0
+				12200,
+				12201,
+				12202
 			],
-			"passive": 0
+			"passive": 11011
 		}
 	},
 	{
@@ -546,15 +570,18 @@
 		"classAbilityId": 288,
 		"abilityTree": {
 			"pool": [
-				10012
+				10012,
+				12300,
+				12301,
+				12302
 			],
 			"defaultHotbar": [
 				10012,
-				0,
-				0,
-				0
+				12300,
+				12301,
+				12302
 			],
-			"passive": 0
+			"passive": 11012
 		}
 	},
 	{
@@ -588,15 +615,18 @@
 		"classAbilityId": 298,
 		"abilityTree": {
 			"pool": [
-				10013
+				10013,
+				12400,
+				12401,
+				12402
 			],
 			"defaultHotbar": [
 				10013,
-				0,
-				0,
-				0
+				12400,
+				12401,
+				12402
 			],
-			"passive": 0
+			"passive": 11013
 		}
 	}
 ]

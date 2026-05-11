@@ -374,7 +374,8 @@ const _STATUS_NAMES = {
     '4': 'SPEEDY',    '5': 'HEAL',    '6': 'INVINCIBLE','9': 'TELEPORT',
     '11': 'DAZED',   '14': 'DAMAGING','15': 'STASIS',  '16': 'CURSED',
     '17': 'POISONED','18': 'ARMORED', '19': 'BERSERK', '21': 'SLOWED',
-    '22': 'ARMOR_BROKEN'
+    '22': 'ARMOR_BROKEN', '23': 'TAUNT_TARGET', '24': 'BRACED', '25': 'PROTECTED',
+    '26': 'PHALANX_DOME'
 };
 const _EVENT_LABEL = {
     ON_PROJECTILE_HIT_SELF: 'When struck by a projectile',
@@ -711,7 +712,7 @@ export function updateAbilityBar(ctx) {
         const p = passiveId ? (ctx.passiveData && ctx.passiveData[passiveId]) : null;
         if (p) {
             c0._abilityData = Object.assign({ __kind: 'passive' }, p);
-            _paintAbilityIcon(c0, p, ctx);
+            _paintPassiveNameLabel(c0, p);
             if (!c0._passiveWired) {
                 c0._passiveWired = true;
                 c0.style.cursor = 'default';
@@ -782,6 +783,29 @@ function _paintAbilityIcon(el, data, ctx) {
 function _clearAbilityIcon(el) {
     // Remove any existing icon/label children — keep the slot div itself.
     while (el.firstChild) el.removeChild(el.firstChild);
+}
+
+/** Render the passive's NAME as the slot content (no icon — we don't have
+ *  dedicated passive iconography). Multi-line wrap so longer names fit. */
+function _paintPassiveNameLabel(el, passive) {
+    _clearAbilityIcon(el);
+    const label = document.createElement('div');
+    label.textContent = passive && passive.name ? passive.name : 'Passive';
+    label.style.width = '100%';
+    label.style.height = '100%';
+    label.style.display = 'flex';
+    label.style.alignItems = 'center';
+    label.style.justifyContent = 'center';
+    label.style.textAlign = 'center';
+    label.style.fontSize = '10px';
+    label.style.lineHeight = '11px';
+    label.style.padding = '2px';
+    label.style.color = '#e8d8b8';
+    label.style.fontWeight = '600';
+    label.style.pointerEvents = 'none';
+    label.style.wordBreak = 'break-word';
+    label.style.boxSizing = 'border-box';
+    el.appendChild(label);
 }
 
 // -------------------------------------------------------------------

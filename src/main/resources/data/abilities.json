@@ -1,23 +1,31 @@
 [
 	{
 		"id": 10000,
-		"name": "Cloak of Shadows",
-		"description": "A thin cloak that bends light around its wearer for a brief moment.",
-		"iconKey": "rotmg-abilities.png",
+		"name": "Smoke Bomb",
 		"classId": 0,
 		"slotHint": 0,
-		"mpCost": 70,
-		"baseCooldownMs": 6500,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Drop a smoke bomb. INVISIBLE for 2.5s.",
+		"mpCost": 50,
+		"baseCooldownMs": 6000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
-		"effects": [],
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "0",
+				"baseDurationMs": 2500,
+				"target": "SELF"
+			}
+		],
 		"scalings": [],
 		"tags": [
-			"legacy_port"
+			"visual_at_self:9",
+			"self_buff"
 		],
-		"legacyItemId": 207,
+		"legacyItemId": 210,
 		"legacyRow": 2,
-		"legacyCol": 0
+		"legacyCol": 3
 	},
 	{
 		"id": 10001,
@@ -54,9 +62,9 @@
 		"tags": [
 			"legacy_port"
 		],
-		"legacyItemId": 218,
-		"legacyRow": 3,
-		"legacyCol": 4
+		"legacyItemId": 28,
+		"legacyRow": 5,
+		"legacyCol": 11
 	},
 	{
 		"id": 10002,
@@ -137,119 +145,136 @@
 	},
 	{
 		"id": 10004,
-		"name": "Combat Helm",
-		"description": "A simple helm that invigorates the wearer with a burst of speed.",
-		"iconKey": "rotmg-abilities.png",
+		"name": "Rally",
 		"classId": 4,
 		"slotHint": 0,
-		"mpCost": 60,
-		"baseCooldownMs": 1000,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Steel yourself. DAMAGING + SPEEDY 4s.",
+		"mpCost": 50,
+		"baseCooldownMs": 6000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
+				"statusId": "14",
+				"baseDurationMs": 4000,
+				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
 				"statusId": "4",
-				"baseDurationMs": 2500,
+				"baseDurationMs": 4000,
 				"target": "SELF"
 			}
 		],
 		"scalings": [],
 		"tags": [
-			"legacy_port"
+			"visual_at_self:12",
+			"self_buff"
 		],
-		"legacyItemId": 235,
+		"legacyItemId": 238,
 		"legacyRow": 6,
-		"legacyCol": 0
+		"legacyCol": 3
 	},
 	{
 		"id": 10005,
-		"name": "Wooden Shield",
-		"description": "A crude wooden shield that can stagger foes on impact.",
+		"name": "Shield Slam",
+		"description": "Surge forward with a thundering shield slam at the targeted spot. Stuns enemies in the impact radius.",
 		"iconKey": "rotmg-abilities.png",
 		"classId": 5,
 		"slotHint": 0,
-		"mpCost": 85,
-		"baseCooldownMs": 1000,
+		"mpCost": 60,
+		"baseCooldownMs": 4000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
-				"type": "PROJECTILE_GROUP",
-				"projectileGroupId": 18,
-				"fanSpread": 0.1,
-				"originOffset": 0.5
-			},
-			{
 				"type": "STATUS_APPLY",
 				"statusId": "3",
-				"baseDurationMs": 3000,
+				"baseDurationMs": 1500,
 				"target": "ENEMIES_HIT"
 			}
 		],
 		"scalings": [
 			{
 				"stat": "ATT",
-				"coeff": 1.0,
+				"coeff": 1.5,
 				"target": "DAMAGE"
 			}
 		],
 		"tags": [
-			"legacy_port"
+			"aoe_targeted",
+			"force_push"
 		],
 		"legacyItemId": 245,
 		"legacyRow": 7,
-		"legacyCol": 3
+		"legacyCol": 3,
+		"baseDamage": 250
 	},
 	{
 		"id": 10006,
-		"name": "Seal of the Initiate",
-		"description": "A basic holy seal that grants minor healing to nearby allies.",
-		"iconKey": "rotmg-abilities.png",
+		"name": "Smite",
 		"classId": 6,
 		"slotHint": 0,
-		"mpCost": 60,
-		"baseCooldownMs": 1000,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Holy light at the target. Armor-piercing.",
+		"mpCost": 50,
+		"baseCooldownMs": 4000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
-		"effects": [
+		"effects": [],
+		"scalings": [
 			{
-				"type": "STATUS_APPLY",
-				"statusId": "1",
-				"baseDurationMs": 2500,
-				"target": "SELF"
+				"stat": "WIS",
+				"coeff": 12.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
 			}
 		],
-		"scalings": [],
+		"baseDamage": 200,
 		"tags": [
-			"legacy_port"
+			"holy",
+			"aoe_targeted",
+			"armor_pierce"
 		],
-		"legacyItemId": 263,
+		"legacyItemId": 266,
 		"legacyRow": 10,
-		"legacyCol": 0
+		"legacyCol": 3
 	},
 	{
 		"id": 10007,
-		"name": "Centipede Poison",
-		"description": "A weak poison extracted from giant centipedes.",
-		"iconKey": "rotmg-abilities.png",
+		"name": "Poison Strike",
 		"classId": 7,
 		"slotHint": 0,
-		"mpCost": 25,
-		"baseCooldownMs": 750,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Venomous flick. POISON enemies.",
+		"mpCost": 40,
+		"baseCooldownMs": 3500,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "8",
-				"baseDurationMs": 3000,
+				"statusId": "17",
+				"baseDurationMs": 4000,
 				"target": "ENEMIES_HIT"
 			}
 		],
-		"scalings": [],
+		"scalings": [
+			{
+				"stat": "DEX",
+				"coeff": 5.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 100,
 		"tags": [
-			"legacy_port"
+			"curse",
+			"aoe_targeted"
 		],
 		"legacyItemId": 249,
 		"legacyRow": 8,
@@ -257,165 +282,204 @@
 	},
 	{
 		"id": 10008,
-		"name": "Necrotic Skull",
-		"description": "A crude skull that drains a sliver of life from nearby enemies.",
-		"iconKey": "rotmg-abilities.png",
+		"name": "Drain Touch",
 		"classId": 8,
 		"slotHint": 0,
-		"mpCost": 40,
-		"baseCooldownMs": 1000,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Curse the ground. CURSED enemies in radius.",
+		"mpCost": 45,
+		"baseCooldownMs": 5000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "5",
-				"baseDurationMs": 3000,
-				"target": "SELF"
+				"statusId": "16",
+				"baseDurationMs": 5000,
+				"target": "ENEMIES_HIT"
 			}
 		],
-		"scalings": [],
-		"tags": [
-			"legacy_port"
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 6.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
 		],
-		"legacyItemId": 200,
+		"baseDamage": 120,
+		"tags": [
+			"curse",
+			"aoe_targeted"
+		],
+		"legacyItemId": 203,
 		"legacyRow": 0,
-		"legacyCol": 0
+		"legacyCol": 3
 	},
 	{
 		"id": 10009,
-		"name": "Stasis Orb",
-		"description": "A crystal orb that freezes enemies in place.",
-		"iconKey": "rotmg-abilities.png",
+		"name": "Mana Bolt",
 		"classId": 9,
 		"slotHint": 0,
-		"mpCost": 60,
-		"baseCooldownMs": 1500,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Focused mana bolt.",
+		"mpCost": 35,
+		"baseCooldownMs": 2500,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
-		"effects": [
+		"effects": [],
+		"scalings": [
 			{
-				"type": "STATUS_APPLY",
-				"statusId": "8",
-				"baseDurationMs": 3000,
-				"target": "ENEMIES_HIT"
+				"stat": "WIS",
+				"coeff": 8.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
 			}
 		],
-		"scalings": [],
+		"baseDamage": 150,
 		"tags": [
-			"legacy_port"
+			"fire",
+			"aoe_targeted"
 		],
-		"legacyItemId": 256,
+		"legacyItemId": 259,
 		"legacyRow": 9,
-		"legacyCol": 0
+		"legacyCol": 3
 	},
 	{
 		"id": 10010,
-		"name": "Decoy Prism",
-		"description": "A crude prism that bends light to create a faint image of its user.",
-		"iconKey": "rotmg-abilities.png",
+		"name": "Snare",
 		"classId": 10,
 		"slotHint": 0,
-		"mpCost": 60,
-		"baseCooldownMs": 1000,
-		"baseCastMs": 0,
-		"castMovementSpeedMul": 0.0,
-		"effects": [
-			{
-				"type": "STATUS_APPLY",
-				"statusId": "8",
-				"baseDurationMs": 3000,
-				"target": "SELF"
-			}
-		],
-		"scalings": [],
-		"tags": [
-			"legacy_port"
-		],
-		"legacyItemId": 279,
-		"legacyRow": 11,
-		"legacyCol": 0
-	},
-	{
-		"id": 10011,
-		"name": "Lightning Scepter",
-		"description": "A crude scepter that hurls a bolt of lightning.",
 		"iconKey": "rotmg-abilities.png",
-		"classId": 11,
-		"slotHint": 0,
-		"mpCost": 30,
-		"baseCooldownMs": 500,
-		"baseCastMs": 0,
-		"castMovementSpeedMul": 0.0,
-		"effects": [
-			{
-				"type": "STATUS_APPLY",
-				"statusId": "8",
-				"baseDurationMs": 0,
-				"target": "ENEMIES_HIT"
-			}
-		],
-		"scalings": [],
-		"tags": [
-			"legacy_port"
-		],
-		"legacyItemId": 270,
-		"legacyRow": 12,
-		"legacyCol": 0
-	},
-	{
-		"id": 10012,
-		"name": "Hunting Trap",
-		"description": "A basic snare trap. Enemies caught in its radius are slowed.",
-		"iconKey": "rotmg-abilities.png",
-		"classId": 12,
-		"slotHint": 0,
+		"description": "Lay a snare. SLOW + small damage.",
 		"mpCost": 40,
-		"baseCooldownMs": 1000,
+		"baseCooldownMs": 4000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
 				"statusId": "21",
-				"baseDurationMs": 3000,
+				"baseDurationMs": 3500,
 				"target": "ENEMIES_HIT"
 			}
 		],
-		"scalings": [],
-		"tags": [
-			"legacy_port"
+		"scalings": [
+			{
+				"stat": "DEX",
+				"coeff": 6.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
 		],
-		"legacyItemId": 288,
-		"legacyRow": 1,
-		"legacyCol": 0
+		"baseDamage": 120,
+		"tags": [
+			"curse",
+			"aoe_targeted"
+		],
+		"legacyItemId": 282,
+		"legacyRow": 11,
+		"legacyCol": 3
 	},
 	{
-		"id": 10013,
-		"name": "Iron Shuriken",
-		"description": "A simple iron throwing star â€” focuses the ninja's chi for a flickering blade-fury dash.",
-		"iconKey": "openrealm-items.png",
-		"classId": 13,
+		"id": 10011,
+		"name": "Spark",
+		"classId": 11,
 		"slotHint": 0,
-		"mpCost": 70,
-		"baseCooldownMs": 750,
+		"iconKey": "rotmg-abilities.png",
+		"description": "A jolt of static.",
+		"mpCost": 35,
+		"baseCooldownMs": 2500,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 8.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 150,
+		"tags": [
+			"fire",
+			"aoe_targeted"
+		],
+		"legacyItemId": 273,
+		"legacyRow": 12,
+		"legacyCol": 3
+	},
+	{
+		"id": 10012,
+		"name": "Smoke Trap",
+		"classId": 12,
+		"slotHint": 0,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Drop a smoke trap. SLOW nearby enemies.",
+		"mpCost": 40,
+		"baseCooldownMs": 4000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "8",
-				"baseDurationMs": 350,
+				"statusId": "21",
+				"baseDurationMs": 4000,
 				"target": "ENEMIES_HIT"
 			}
 		],
-		"scalings": [],
-		"tags": [
-			"legacy_port"
+		"scalings": [
+			{
+				"stat": "DEX",
+				"coeff": 5.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
 		],
-		"legacyItemId": 298,
+		"baseDamage": 100,
+		"tags": [
+			"curse",
+			"aoe_targeted"
+		],
+		"legacyItemId": 291,
+		"legacyRow": 1,
+		"legacyCol": 3
+	},
+	{
+		"id": 10013,
+		"name": "Star Throw",
+		"classId": 13,
+		"slotHint": 0,
+		"iconKey": "rotmg-abilities.png",
+		"description": "A spinning shuriken volley.",
+		"mpCost": 35,
+		"baseCooldownMs": 2500,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [],
+		"scalings": [
+			{
+				"stat": "DEX",
+				"coeff": 7.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 180,
+		"tags": [
+			"fire",
+			"aoe_targeted"
+		],
+		"legacyItemId": 300,
 		"legacyRow": 16,
-		"legacyCol": 10
+		"legacyCol": 12
 	},
 	{
 		"id": 10100,
@@ -533,23 +597,24 @@
 		"classId": 5,
 		"slotHint": 1,
 		"iconKey": "rotmg-abilities.png",
-		"description": "A defiant roar — gain ARMORED (2x DEF) for 4s.",
-		"mpCost": 35,
-		"baseCooldownMs": 10000,
+		"description": "Roar a defiant challenge. Mark yourself as a priority target — enemies in range prioritize you for targeted attacks. Lasts 6s.",
+		"mpCost": 60,
+		"baseCooldownMs": 12000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "18",
-				"baseDurationMs": 4000,
+				"statusId": "23",
+				"baseDurationMs": 6000,
 				"target": "SELF"
 			}
 		],
 		"scalings": [],
 		"tags": [
 			"self_buff",
-			"visual_at_self:11"
+			"taunt",
+			"taunt_visual"
 		],
 		"legacyItemId": 246,
 		"legacyRow": 7,
@@ -557,19 +622,25 @@
 	},
 	{
 		"id": 10201,
-		"name": "Phalanx",
+		"name": "Brace",
 		"classId": 5,
 		"slotHint": 2,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Brace your shield. Gain SPEEDY for 5s as a defensive reposition.",
-		"mpCost": 45,
-		"baseCooldownMs": 14000,
+		"description": "Plant your shield. Gain BRACED (1.5× DEF) for 5s, but you're SLOWED for the duration.",
+		"mpCost": 70,
+		"baseCooldownMs": 12000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "4",
+				"statusId": "24",
+				"baseDurationMs": 5000,
+				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "21",
 				"baseDurationMs": 5000,
 				"target": "SELF"
 			}
@@ -577,7 +648,8 @@
 		"scalings": [],
 		"tags": [
 			"self_buff",
-			"visual_at_self:12"
+			"defensive",
+			"brace_visual"
 		],
 		"legacyItemId": 247,
 		"legacyRow": 7,
@@ -585,20 +657,20 @@
 	},
 	{
 		"id": 10202,
-		"name": "Last Stand",
+		"name": "Phalanx",
 		"classId": 5,
 		"slotHint": 3,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Hold the line. INVINCIBLE for 3s. Long cooldown.",
-		"mpCost": 80,
-		"baseCooldownMs": 60000,
+		"description": "Conjure an impenetrable spherical shield around yourself. Any enemy bullet that enters the dome is destroyed — anyone standing inside is sheltered. Lasts 3.5s.",
+		"mpCost": 200,
+		"baseCooldownMs": 120000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "6",
-				"baseDurationMs": 3000,
+				"statusId": "26",
+				"baseDurationMs": 3500,
 				"target": "SELF"
 			}
 		],
@@ -606,7 +678,7 @@
 		"tags": [
 			"self_buff",
 			"ultimate",
-			"visual_at_self:10"
+			"phalanx"
 		],
 		"legacyItemId": 248,
 		"legacyRow": 7,
@@ -618,7 +690,7 @@
 		"classId": 1,
 		"slotHint": 1,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Mark every enemy in a focused zone. CURSED for 8s — they take 25% more damage from every source.",
+		"description": "Mark every enemy in a clearly outlined zone. CURSED for 8s — they take 25% more damage from every source.",
 		"mpCost": 40,
 		"baseCooldownMs": 14000,
 		"baseCastMs": 0,
@@ -634,40 +706,40 @@
 		"scalings": [],
 		"tags": [
 			"aoe_targeted",
-			"curse"
+			"curse",
+			"outline_ring"
 		],
-		"legacyItemId": 219,
-		"legacyRow": 3,
-		"legacyCol": 5
+		"legacyItemId": 29,
+		"legacyRow": 5,
+		"legacyCol": 12
 	},
 	{
 		"id": 10302,
-		"name": "Dash",
+		"name": "Haste",
 		"classId": 1,
 		"slotHint": 2,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Burst forward. Gain SPEEDY for 2s. Lightning trail follows.",
-		"mpCost": 35,
-		"baseCooldownMs": 7000,
+		"description": "A burst of focus. Gain SPEEDY for 5s. No teleport — just pure footwork.",
+		"mpCost": 50,
+		"baseCooldownMs": 10000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
 				"statusId": "4",
-				"baseDurationMs": 2000,
+				"baseDurationMs": 5000,
 				"target": "SELF"
 			}
 		],
 		"scalings": [],
 		"tags": [
 			"self_buff",
-			"visual_at_self:13",
-			"dash_trail"
+			"visual_at_self:12"
 		],
-		"legacyItemId": 220,
-		"legacyRow": 3,
-		"legacyCol": 6
+		"legacyItemId": 30,
+		"legacyRow": 5,
+		"legacyCol": 13
 	},
 	{
 		"id": 10303,
@@ -675,7 +747,7 @@
 		"classId": 1,
 		"slotHint": 3,
 		"iconKey": "rotmg-abilities.png",
-		"description": "A targeted barrage. Massive armor-piercing damage + PARALYZE 1.5s in the zone.",
+		"description": "Call down a barrage of arrows from the sky into the targeted zone. Armor-piercing damage + PARALYZE 1.5s. Scales with DEX.",
 		"mpCost": 90,
 		"baseCooldownMs": 45000,
 		"baseCastMs": 0,
@@ -700,12 +772,13 @@
 		"tags": [
 			"aoe_targeted",
 			"ultimate",
-			"armor_pierce"
+			"armor_pierce",
+			"rain_arrows"
 		],
 		"baseDamage": 1500,
-		"legacyItemId": 220,
-		"legacyRow": 3,
-		"legacyCol": 6
+		"legacyItemId": 31,
+		"legacyRow": 5,
+		"legacyCol": 14
 	},
 	{
 		"id": 10400,
@@ -734,7 +807,7 @@
 		],
 		"tags": [
 			"aoe_ally",
-			"heal"
+			"cleanse"
 		],
 		"legacyItemId": 232,
 		"legacyRow": 5,
@@ -800,11 +873,1078 @@
 		],
 		"tags": [
 			"aoe_ally",
-			"heal",
+			"bless",
+			"outline_ring",
 			"ultimate"
 		],
 		"legacyItemId": 234,
 		"legacyRow": 5,
 		"legacyCol": 6
+	},
+	{
+		"id": 10500,
+		"name": "Shadowstep",
+		"classId": 0,
+		"slotHint": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Streak forward. SPEEDY 3s + INVISIBLE 1.5s.",
+		"mpCost": 60,
+		"baseCooldownMs": 10000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "4",
+				"baseDurationMs": 3000,
+				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "0",
+				"baseDurationMs": 1500,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"dash_trail",
+			"self_buff"
+		],
+		"legacyItemId": 211,
+		"legacyRow": 2,
+		"legacyCol": 4
+	},
+	{
+		"id": 10501,
+		"name": "Caltrops",
+		"classId": 0,
+		"slotHint": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Scatter caltrops. SLOW + small damage.",
+		"mpCost": 50,
+		"baseCooldownMs": 8000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "21",
+				"baseDurationMs": 3500,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "DEX",
+				"coeff": 6.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 150,
+		"tags": [
+			"curse",
+			"aoe_targeted"
+		],
+		"legacyItemId": 212,
+		"legacyRow": 2,
+		"legacyCol": 5
+	},
+	{
+		"id": 10502,
+		"name": "Assassinate",
+		"classId": 0,
+		"slotHint": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "A surgical strike. Armor-piercing burst.",
+		"mpCost": 175,
+		"baseCooldownMs": 75000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [],
+		"scalings": [
+			{
+				"stat": "DEX",
+				"coeff": 25.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 1500,
+		"tags": [
+			"curse",
+			"aoe_targeted",
+			"armor_pierce",
+			"ultimate"
+		],
+		"legacyItemId": 213,
+		"legacyRow": 2,
+		"legacyCol": 6
+	},
+	{
+		"id": 10600,
+		"name": "War Cry",
+		"classId": 4,
+		"slotHint": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Roar. DAMAGING 5s + SPEEDY 5s.",
+		"mpCost": 70,
+		"baseCooldownMs": 14000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "14",
+				"baseDurationMs": 5000,
+				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "4",
+				"baseDurationMs": 5000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"taunt_visual",
+			"self_buff"
+		],
+		"legacyItemId": 239,
+		"legacyRow": 6,
+		"legacyCol": 4
+	},
+	{
+		"id": 10601,
+		"name": "Reckless Swing",
+		"classId": 4,
+		"slotHint": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Wild sweep. STUN nearby enemies.",
+		"mpCost": 60,
+		"baseCooldownMs": 9000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "3",
+				"baseDurationMs": 1500,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "ATT",
+				"coeff": 1.5,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 250,
+		"tags": [
+			"fire",
+			"force_push",
+			"aoe_targeted"
+		],
+		"legacyItemId": 240,
+		"legacyRow": 6,
+		"legacyCol": 5
+	},
+	{
+		"id": 10602,
+		"name": "Rampage",
+		"classId": 4,
+		"slotHint": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Lose yourself. BERSERK + DAMAGING + SPEEDY 6s.",
+		"mpCost": 175,
+		"baseCooldownMs": 90000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "19",
+				"baseDurationMs": 6000,
+				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "14",
+				"baseDurationMs": 6000,
+				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "4",
+				"baseDurationMs": 6000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"ultimate",
+			"visual_at_self:12",
+			"self_buff"
+		],
+		"legacyItemId": 241,
+		"legacyRow": 6,
+		"legacyCol": 6
+	},
+	{
+		"id": 10700,
+		"name": "Inspire",
+		"classId": 6,
+		"slotHint": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Heal nearby allies + SPEEDY 3s.",
+		"mpCost": 60,
+		"baseCooldownMs": 12000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "HEAL",
+				"baseMagnitude": 60,
+				"target": "ALLIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "4",
+				"baseDurationMs": 3000,
+				"target": "ALLIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 0.6,
+				"target": "HEAL"
+			},
+			{
+				"stat": "WIS",
+				"coeff": 0.3,
+				"target": "RADIUS"
+			}
+		],
+		"tags": [
+			"bless",
+			"aoe_ally",
+			"heal"
+		],
+		"legacyItemId": 267,
+		"legacyRow": 10,
+		"legacyCol": 4
+	},
+	{
+		"id": 10701,
+		"name": "Holy Shield",
+		"classId": 6,
+		"slotHint": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Brace your faith. BRACED 5s.",
+		"mpCost": 70,
+		"baseCooldownMs": 12000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "24",
+				"baseDurationMs": 5000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"brace_visual",
+			"self_buff"
+		],
+		"legacyItemId": 268,
+		"legacyRow": 10,
+		"legacyCol": 5
+	},
+	{
+		"id": 10702,
+		"name": "Divine Verdict",
+		"classId": 6,
+		"slotHint": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Heaven's judgment. Armor-piercing + STUN.",
+		"mpCost": 175,
+		"baseCooldownMs": 90000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "3",
+				"baseDurationMs": 2000,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 25.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 1500,
+		"tags": [
+			"from_sky",
+			"holy",
+			"aoe_targeted",
+			"armor_pierce",
+			"ultimate"
+		],
+		"legacyItemId": 269,
+		"legacyRow": 10,
+		"legacyCol": 6
+	},
+	{
+		"id": 10800,
+		"name": "Toxic Cloud",
+		"classId": 7,
+		"slotHint": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Lingering poison. POISON + SLOW.",
+		"mpCost": 65,
+		"baseCooldownMs": 14000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "17",
+				"baseDurationMs": 5000,
+				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "21",
+				"baseDurationMs": 4000,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "DEX",
+				"coeff": 8.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 200,
+		"tags": [
+			"curse",
+			"aoe_targeted"
+		],
+		"legacyItemId": 251,
+		"legacyRow": 8,
+		"legacyCol": 2
+	},
+	{
+		"id": 10801,
+		"name": "Vanish",
+		"classId": 7,
+		"slotHint": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Slip into shadow. INVISIBLE 3s.",
+		"mpCost": 60,
+		"baseCooldownMs": 16000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "0",
+				"baseDurationMs": 3000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"visual_at_self:9",
+			"self_buff"
+		],
+		"legacyItemId": 252,
+		"legacyRow": 8,
+		"legacyCol": 3
+	},
+	{
+		"id": 10802,
+		"name": "Venom Burst",
+		"classId": 7,
+		"slotHint": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Concentrated venom. Armor-pierce + POISON.",
+		"mpCost": 175,
+		"baseCooldownMs": 75000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "17",
+				"baseDurationMs": 6000,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "DEX",
+				"coeff": 22.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 1400,
+		"tags": [
+			"curse",
+			"aoe_targeted",
+			"armor_pierce",
+			"ultimate"
+		],
+		"legacyItemId": 255,
+		"legacyRow": 8,
+		"legacyCol": 6
+	},
+	{
+		"id": 10900,
+		"name": "Bone Spikes",
+		"classId": 8,
+		"slotHint": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Spikes erupt. Damage + PARALYZE.",
+		"mpCost": 60,
+		"baseCooldownMs": 12000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "2",
+				"baseDurationMs": 1500,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 8.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 300,
+		"tags": [
+			"fire",
+			"aoe_targeted"
+		],
+		"legacyItemId": 204,
+		"legacyRow": 0,
+		"legacyCol": 4
+	},
+	{
+		"id": 10901,
+		"name": "Death Pact",
+		"classId": 8,
+		"slotHint": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Bargain. DAMAGING + HEALING 5s.",
+		"mpCost": 70,
+		"baseCooldownMs": 18000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "14",
+				"baseDurationMs": 5000,
+				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "1",
+				"baseDurationMs": 5000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"visual_at_self:4",
+			"self_buff"
+		],
+		"legacyItemId": 205,
+		"legacyRow": 0,
+		"legacyCol": 5
+	},
+	{
+		"id": 10902,
+		"name": "Soul Harvest",
+		"classId": 8,
+		"slotHint": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Rip souls. Armor-pierce + long CURSE.",
+		"mpCost": 175,
+		"baseCooldownMs": 90000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "16",
+				"baseDurationMs": 8000,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 25.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 1500,
+		"tags": [
+			"curse",
+			"aoe_targeted",
+			"armor_pierce",
+			"ultimate"
+		],
+		"legacyItemId": 206,
+		"legacyRow": 0,
+		"legacyCol": 6
+	},
+	{
+		"id": 12000,
+		"name": "Frost Field",
+		"classId": 9,
+		"slotHint": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Freeze the ground. SLOW + brief STASIS.",
+		"mpCost": 60,
+		"baseCooldownMs": 12000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "21",
+				"baseDurationMs": 4000,
+				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "15",
+				"baseDurationMs": 1200,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 5.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 100,
+		"tags": [
+			"frost",
+			"aoe_targeted"
+		],
+		"legacyItemId": 260,
+		"legacyRow": 9,
+		"legacyCol": 4
+	},
+	{
+		"id": 12001,
+		"name": "Mana Shield",
+		"classId": 9,
+		"slotHint": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Weave a barrier. ARMORED 4s.",
+		"mpCost": 70,
+		"baseCooldownMs": 14000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "18",
+				"baseDurationMs": 4000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"brace_visual",
+			"self_buff"
+		],
+		"legacyItemId": 261,
+		"legacyRow": 9,
+		"legacyCol": 5
+	},
+	{
+		"id": 12002,
+		"name": "Time Stop",
+		"classId": 9,
+		"slotHint": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Halt time. Huge STASIS 2s.",
+		"mpCost": 175,
+		"baseCooldownMs": 120000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "15",
+				"baseDurationMs": 2000,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 0.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 0,
+		"tags": [
+			"outline_ring",
+			"aoe_targeted",
+			"ultimate"
+		],
+		"legacyItemId": 262,
+		"legacyRow": 9,
+		"legacyCol": 6
+	},
+	{
+		"id": 12100,
+		"name": "Track",
+		"classId": 10,
+		"slotHint": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Mark a zone. CURSED enemies take +25% damage.",
+		"mpCost": 55,
+		"baseCooldownMs": 14000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "16",
+				"baseDurationMs": 8000,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "DEX",
+				"coeff": 0.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 0,
+		"tags": [
+			"curse",
+			"outline_ring",
+			"aoe_targeted"
+		],
+		"legacyItemId": 283,
+		"legacyRow": 11,
+		"legacyCol": 4
+	},
+	{
+		"id": 12101,
+		"name": "Wildform",
+		"classId": 10,
+		"slotHint": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Embrace the wild. SPEEDY + DAMAGING 4s.",
+		"mpCost": 65,
+		"baseCooldownMs": 14000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "4",
+				"baseDurationMs": 4000,
+				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "14",
+				"baseDurationMs": 4000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"visual_at_self:12",
+			"self_buff"
+		],
+		"legacyItemId": 284,
+		"legacyRow": 11,
+		"legacyCol": 5
+	},
+	{
+		"id": 12102,
+		"name": "Beast Unleashed",
+		"classId": 10,
+		"slotHint": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Fully shift. DAMAGING + ARMORED + SPEEDY 6s.",
+		"mpCost": 180,
+		"baseCooldownMs": 100000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "14",
+				"baseDurationMs": 6000,
+				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "18",
+				"baseDurationMs": 6000,
+				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "4",
+				"baseDurationMs": 6000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"ultimate",
+			"visual_at_self:12",
+			"self_buff"
+		],
+		"legacyItemId": 285,
+		"legacyRow": 11,
+		"legacyCol": 6
+	},
+	{
+		"id": 12200,
+		"name": "Chain Bolt",
+		"classId": 11,
+		"slotHint": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Arcing lightning. Damage + brief STUN.",
+		"mpCost": 60,
+		"baseCooldownMs": 11000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "3",
+				"baseDurationMs": 1200,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 10.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 250,
+		"tags": [
+			"fire",
+			"aoe_targeted"
+		],
+		"legacyItemId": 274,
+		"legacyRow": 12,
+		"legacyCol": 4
+	},
+	{
+		"id": 12201,
+		"name": "Storm Brew",
+		"classId": 11,
+		"slotHint": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Crackling power. DAMAGING 5s.",
+		"mpCost": 60,
+		"baseCooldownMs": 14000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "14",
+				"baseDurationMs": 5000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"visual_at_self:10",
+			"self_buff"
+		],
+		"legacyItemId": 275,
+		"legacyRow": 12,
+		"legacyCol": 5
+	},
+	{
+		"id": 12202,
+		"name": "Thunderstorm",
+		"classId": 11,
+		"slotHint": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "A localized storm. Big damage + STUN.",
+		"mpCost": 175,
+		"baseCooldownMs": 90000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "3",
+				"baseDurationMs": 2000,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 22.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 1400,
+		"tags": [
+			"fire",
+			"aoe_targeted",
+			"ultimate"
+		],
+		"legacyItemId": 276,
+		"legacyRow": 12,
+		"legacyCol": 6
+	},
+	{
+		"id": 12300,
+		"name": "Snare Trap",
+		"classId": 12,
+		"slotHint": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Plant a snare. PARALYZE briefly.",
+		"mpCost": 55,
+		"baseCooldownMs": 13000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "2",
+				"baseDurationMs": 2000,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "DEX",
+				"coeff": 5.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 120,
+		"tags": [
+			"fire",
+			"aoe_targeted"
+		],
+		"legacyItemId": 292,
+		"legacyRow": 1,
+		"legacyCol": 4
+	},
+	{
+		"id": 12301,
+		"name": "Misdirection",
+		"classId": 12,
+		"slotHint": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Confuse pursuers. INVISIBLE 3s.",
+		"mpCost": 60,
+		"baseCooldownMs": 16000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "0",
+				"baseDurationMs": 3000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"visual_at_self:9",
+			"self_buff"
+		],
+		"legacyItemId": 293,
+		"legacyRow": 1,
+		"legacyCol": 5
+	},
+	{
+		"id": 12302,
+		"name": "Combustion Trap",
+		"classId": 12,
+		"slotHint": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Detonate a hidden charge. Armor-pierce + STUN.",
+		"mpCost": 175,
+		"baseCooldownMs": 90000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "3",
+				"baseDurationMs": 2000,
+				"target": "ENEMIES_HIT"
+			}
+		],
+		"scalings": [
+			{
+				"stat": "DEX",
+				"coeff": 22.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 1500,
+		"tags": [
+			"fire",
+			"aoe_targeted",
+			"armor_pierce",
+			"ultimate"
+		],
+		"legacyItemId": 294,
+		"legacyRow": 1,
+		"legacyCol": 6
+	},
+	{
+		"id": 12400,
+		"name": "Shadow Dash",
+		"classId": 13,
+		"slotHint": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Burst forward. SPEEDY 4s.",
+		"mpCost": 50,
+		"baseCooldownMs": 9000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "4",
+				"baseDurationMs": 4000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"dash_trail",
+			"self_buff"
+		],
+		"legacyItemId": 301,
+		"legacyRow": 16,
+		"legacyCol": 13
+	},
+	{
+		"id": 12401,
+		"name": "Blade Storm",
+		"classId": 13,
+		"slotHint": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Whirling blades. DAMAGING 5s.",
+		"mpCost": 60,
+		"baseCooldownMs": 14000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "14",
+				"baseDurationMs": 5000,
+				"target": "SELF"
+			}
+		],
+		"scalings": [],
+		"tags": [
+			"visual_at_self:13",
+			"self_buff"
+		],
+		"legacyItemId": 302,
+		"legacyRow": 16,
+		"legacyCol": 14
+	},
+	{
+		"id": 12402,
+		"name": "Death Blossom",
+		"classId": 13,
+		"slotHint": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Unleash every blade. Armor-piercing burst.",
+		"mpCost": 175,
+		"baseCooldownMs": 90000,
+		"baseCastMs": 0,
+		"castMovementSpeedMul": 0.0,
+		"effects": [],
+		"scalings": [
+			{
+				"stat": "DEX",
+				"coeff": 24.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 1600,
+		"tags": [
+			"fire",
+			"aoe_targeted",
+			"armor_pierce",
+			"ultimate"
+		],
+		"legacyItemId": 303,
+		"legacyRow": 16,
+		"legacyCol": 15
 	}
 ]

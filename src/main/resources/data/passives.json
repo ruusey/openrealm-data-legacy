@@ -92,34 +92,124 @@
 	},
 	{
 		"id": 11003,
-		"name": "Divine Light",
+		"name": "Protective Aura",
 		"classId": 3,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Every 3s, you pulse a small heal to nearby allies. Pulse amount scales with WIS.",
-		"triggers": [
-			{
-				"event": "ON_TICK",
-				"tickMs": 3000,
-				"conditions": [],
-				"effects": [
-					{
-						"type": "HEAL",
-						"target": "ALLIES_HIT",
-						"baseMagnitude": 15
-					}
-				],
-				"scalings": [
-					{
-						"stat": "WIS",
-						"coeff": 0.15,
-						"target": "HEAL"
-					}
-				]
-			}
-		],
+		"description": "Every ally within a 5-tile radius (the priest included) gains +5 VIT. Effect refreshes continuously while in range.",
+		"triggers": [],
 		"tags": [
 			"support",
 			"aura"
+		]
+	},
+	{
+		"id": 11004,
+		"name": "Shadow Step",
+		"classId": 0,
+		"iconKey": "rotmg-abilities.png",
+		"description": "On taking damage you have a chance to vanish briefly.",
+		"triggers": [],
+		"tags": [
+			"flavor"
+		]
+	},
+	{
+		"id": 11005,
+		"name": "Bloodlust",
+		"classId": 4,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Killing an enemy temporarily boosts your damage.",
+		"triggers": [],
+		"tags": [
+			"flavor"
+		]
+	},
+	{
+		"id": 11006,
+		"name": "Holy Resolve",
+		"classId": 6,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Below half HP your defenses tighten.",
+		"triggers": [],
+		"tags": [
+			"flavor"
+		]
+	},
+	{
+		"id": 11007,
+		"name": "Lethal Wound",
+		"classId": 7,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Your basic attacks have a chance to apply POISONED.",
+		"triggers": [],
+		"tags": [
+			"flavor"
+		]
+	},
+	{
+		"id": 11008,
+		"name": "Necrotic Aura",
+		"classId": 8,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Nearby enemies feel a creeping CURSE.",
+		"triggers": [],
+		"tags": [
+			"flavor"
+		]
+	},
+	{
+		"id": 11009,
+		"name": "Arcane Mastery",
+		"classId": 9,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Your abilities cost slightly less mana.",
+		"triggers": [],
+		"tags": [
+			"flavor"
+		]
+	},
+	{
+		"id": 11010,
+		"name": "Wild Instinct",
+		"classId": 10,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Above 75% HP your DEX is sharpened.",
+		"triggers": [],
+		"tags": [
+			"flavor"
+		]
+	},
+	{
+		"id": 11011,
+		"name": "Static Charge",
+		"classId": 11,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Your basic attacks crackle, occasionally stunning.",
+		"triggers": [],
+		"tags": [
+			"flavor"
+		]
+	},
+	{
+		"id": 11012,
+		"name": "Sleight of Hand",
+		"classId": 12,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Casting a trap occasionally hastens you.",
+		"triggers": [],
+		"tags": [
+			"flavor"
+		]
+	},
+	{
+		"id": 11013,
+		"name": "Reflexes",
+		"classId": 13,
+		"iconKey": "rotmg-abilities.png",
+		"description": "On dodge you gain a flash of invisibility.",
+		"triggers": [],
+		"tags": [
+			"flavor"
 		]
 	}
 ]
