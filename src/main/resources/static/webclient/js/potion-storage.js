@@ -303,11 +303,15 @@ function _ensureStyles() {
         #potion-storage-modal { position: fixed; inset: 0; z-index: 10001;
             display: flex; align-items: center; justify-content: center; }
         #potion-storage-modal[hidden] { display: none; }
-        /* Backdrop opacity 0.85 dims the atlas panels behind without going
-           full black. pointer-events: none so right-click + drag from the
-           HUD inventory still pass through to the atlas-mounted slots. */
+        /* Fully opaque backdrop so NOTHING behind can bleed through —
+           atlas HUD panels (hotbar top edges, inventory chrome, etc.)
+           were ghosting at 0.85. At 1.0, even pixel-art alpha edges
+           are completely covered. pointer-events: none so right-click
+           + drag from the HUD inventory still pass through to the
+           atlas-mounted slots beneath the backdrop in the stacking
+           context. */
         #potion-storage-backdrop { position: absolute; inset: 0;
-            background: rgba(0,0,0,.85); pointer-events: none; }
+            background: #000; pointer-events: none; }
 
         .ps-panel[data-panel-id="panel.hud.chat.text_area"] {
             position: relative;
