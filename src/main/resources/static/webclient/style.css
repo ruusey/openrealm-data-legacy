@@ -1533,6 +1533,18 @@ body.forge-open #ground-loot-panel { z-index: 200; }
 body.potion-storage-open #hud { z-index: 200; }
 body.potion-storage-open #ground-loot-panel { z-index: 200; }
 
+/* Hide the "PRESS F TO …" interact prompt + the legacy portal prompt
+ * while any interactive modal is open. Once the player is inside the
+ * UI, the hint to enter it is just visual noise. Uses :has() so it
+ * catches fame-store-modal too (which only toggles the `hidden` attr
+ * and never sets a body class). */
+body:has(#forge-modal:not([hidden])) #interact-prompt,
+body:has(#forge-modal:not([hidden])) #portal-prompt,
+body:has(#fame-store-modal:not([hidden])) #interact-prompt,
+body:has(#fame-store-modal:not([hidden])) #portal-prompt,
+body:has(#potion-storage-modal:not([hidden])) #interact-prompt,
+body:has(#potion-storage-modal:not([hidden])) #portal-prompt { display: none !important; }
+
 
 #touch-aim {
     position: absolute; bottom: 30px; right: 320px;
