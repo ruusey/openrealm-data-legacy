@@ -2714,11 +2714,14 @@ function processInput(dt) {
     // Inventory hot-swap now REQUIRES shift. Plain 1-4 is reserved for ability
     // casts (handled above); without this gate, pressing 1 to cast also moved
     // the item in bag slot 5 into the weapon slot, swapping equipment mid-fight.
+    // Shift+1..8 acts on whichever bag tab is active (bag 1 = slots 5..12,
+    // bag 2 = slots 13..20) so the digit always lines up with the visible
+    // bag-slot label the player is looking at.
     for (let n = 1; n <= 8 && shiftHeld; n++) {
         const key = `Digit${n}`;
         if (input.isKeyDown(key) && !input.chatMode && !input.menuOpen) {
             input.keys[key] = false;
-            const bagStart = 13;
+            const bagStart = activeBag === 1 ? 5 : 13;
             const slotIdx = bagStart + (n - 1);
             const item = game.inventory[slotIdx];
             if (item && item.itemId >= 0) {
@@ -3055,7 +3058,12 @@ export function triggerNearbyInteract() {
 
 // --- Inventory System ---
 let selectedSlot = -1; // Currently selected slot for swap (-1 = none)
-let activeBag = 1; // 1 = slots 4-11, 2 = slots 12-19
+let activeBag = 1; // 1 = slots 5-12, 2 = slots 13-20 (Phase 1B layout)
+// Per-slot last-click timestamp (slotIdx -> ms). Module-level so it survives
+// the inventory rebuild triggered by single-click selection — otherwise the
+// second click of a double-click lands on a freshly created DOM node and the
+// timer resets, breaking double-click-to-consume.
+const _slotClickTimes = new Map();
 let lastInvKey = '';
 let isMouseOverHud = false; // Prevents shooting/ability when hovering over UI
 let dragSlot = -1; // Slot being dragged (-1 = none)
@@ -3202,11 +3210,12 @@ function updateInventoryUI() {
         equipEl.appendChild(createSlot(game.inventory[i], labels[i], i));
     }
 
-    // Render the active bag (bag 1 = slots 4-11, bag 2 = slots 12-19).
-    // The dedicated trade overlay handles the trade view independently;
-    // the sidebar inventory follows the active bag tab regardless.
+    // Render the active bag (bag 1 = slots 5-12, bag 2 = slots 13-20).
+    // Mirrors MoveItemPacket.INV_IDX1 / INV_IDX2 on the server. The dedicated
+    // trade overlay handles the trade view independently; the sidebar
+    // inventory follows the active bag tab regardless.
     const currentBag = activeBag;
-    const bagStart = currentBag === 1 ? 4 : 12;
+    const bagStart = currentBag === 1 ? 5 : 13;
     const bagEnd = bagStart + 8;
     for (let i = bagStart; i < bagEnd; i++) {
         invEl.appendChild(createSlot(game.inventory[i], `${i - bagStart + 1}`, i));
@@ -3746,8 +3755,11 @@ function createSlot(item, label, slotIdx, isLoot = false) {
     lbl.textContent = label;
     div.appendChild(lbl);
 
-    // Click / double-tap: single click = select/swap, double click/tap = consume
-    let lastClickTime = 0;
+    // Click / double-click: single click = select/swap, double click = use
+    // consumable / auto-equip. lastClickTime is keyed by slotIdx on a
+    // module-level map so the timer survives the inventory rebuild that
+    // single-click triggers (otherwise the second click lands on a freshly
+    // recreated DOM node with no timer and dblclick never registers).
     div.addEventListener('click', (e) => {
         e.stopPropagation();
         // Skip click if we just finished a drag
@@ -3762,26 +3774,50 @@ function createSlot(item, label, slotIdx, isLoot = false) {
                 && !item.consumable && !item.stackable) {
             network.sendMoveItem(game.playerId, item.targetSlot, slotIdx, false, false);
             lastInvKey = '';
-            lastClickTime = 0;
+            _slotClickTimes.delete(slotIdx);
             return;
         }
-        if (now - lastClickTime < 350 && item && item.itemId >= 0
+        const prev = _slotClickTimes.get(slotIdx) || 0;
+        if (now - prev < 400 && item && item.itemId >= 0
                 && slotIdx >= 5 && slotIdx <= 20) {
             if (item.consumable) {
-                // Double-click — consume the item
+                // Double-click — consume the item. Equivalent to pressing
+                // the bound HP/MP-potion key (sendMoveItem(..., consume=true)
+                // for the same slot). Works for both stackable potions and
+                // any non-stackable consumable.
                 network.sendMoveItem(game.playerId, slotIdx, slotIdx, false, true);
             } else if (typeof item.targetSlot === 'number'
                     && item.targetSlot >= 0 && item.targetSlot < 5
-                    && !item.stackable) {
+                    && !item.stackable
+                    && canEquipInSlot(item, item.targetSlot, game.classId)) {
                 // Double-click on equipment — auto-equip into its targetSlot.
                 network.sendMoveItem(game.playerId, item.targetSlot, slotIdx, false, false);
             }
             lastInvKey = '';
-            lastClickTime = 0;
+            _slotClickTimes.delete(slotIdx);
             return;
         }
-        lastClickTime = now;
+        _slotClickTimes.set(slotIdx, now);
         onSlotClick(slotIdx, item);
+    });
+    // Native dblclick as a backup — covers fast double-clicks that arrive
+    // before our 400ms window or land outside the click-time map.
+    div.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        if (!item || item.itemId < 0 || slotIdx < 5 || slotIdx > 20) return;
+        if (item.consumable) {
+            network.sendMoveItem(game.playerId, slotIdx, slotIdx, false, true);
+            lastInvKey = '';
+            _slotClickTimes.delete(slotIdx);
+        } else if (typeof item.targetSlot === 'number'
+                && item.targetSlot >= 0 && item.targetSlot < 5
+                && !item.stackable
+                && canEquipInSlot(item, item.targetSlot, game.classId)) {
+            network.sendMoveItem(game.playerId, item.targetSlot, slotIdx, false, false);
+            lastInvKey = '';
+            _slotClickTimes.delete(slotIdx);
+        }
     });
     // Right click (desktop) = drop
     div.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); onSlotRightClick(slotIdx, item, e); });
