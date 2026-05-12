@@ -2749,35 +2749,78 @@ export class GameRenderer {
                 }
 
                 case 15: { // WATER_FOUNTAIN — priest cleanse: blue purifying splash
-                    // Reads as "washing away curses": a sapphire ring at the
-                    // base, a column of rising water droplets, and a soft
-                    // cyan flash. Deliberately NOT the heal-radius green.
                     const baseR = r * (0.5 + 0.5 * progress);
-                    const aqua = 0x40bfff;   // bright sapphire
-                    const cyan = 0xaaeeff;   // pale cyan core
-                    // Sapphire ring + faint fill at the cleanse boundary
+                    const aqua = 0x40bfff;
+                    const cyan = 0xaaeeff;
+                    const deep = 0x1080d0;
+
+                    // SPLASH RIPPLES — three concentric rings expanding
+                    // outward, staggered, fading. Reads as water radiating
+                    // from the cleanse epicenter.
+                    for (let w = 0; w < 3; w++) {
+                        const waveDelay = w * 0.18;
+                        const wt = Math.max(0, progress - waveDelay) / Math.max(0.001, 1 - waveDelay);
+                        if (wt <= 0 || wt >= 1) continue;
+                        const wR = baseR * (1.0 + wt * 0.6);
+                        const wA = alpha * (1 - wt) * 0.55;
+                        g.lineStyle(2, aqua, wA);
+                        g.drawCircle(sx, sy, wR);
+                        g.lineStyle(1, cyan, wA * 0.85);
+                        g.drawCircle(sx, sy, wR * 0.96);
+                        g.lineStyle(0);
+                    }
+
+                    // Boundary ring + faint fill.
                     g.lineStyle(3, aqua, alpha * 0.95);
                     g.drawCircle(sx, sy, baseR);
                     g.beginFill(aqua, alpha * 0.10);
                     g.drawCircle(sx, sy, baseR);
                     g.endFill();
                     g.lineStyle(0);
-                    // Secondary inner ring for definition
                     g.lineStyle(2, cyan, alpha * 0.85);
                     g.drawCircle(sx, sy, baseR * 0.62);
                     g.lineStyle(0);
-                    // Rising droplets — small cyan dots that move upward
-                    // along randomized columns inside the radius and fade
-                    // as they rise. Seeded so they don't wobble per frame.
-                    const drops = 18;
+
+                    // ARCING WATER STREAMS — 6 droplet streams arcing
+                    // upward and outward from center like a fountain.
+                    // Each is a parabolic trajectory drawn as a faded
+                    // chain of dots. Time-staggered per stream so they
+                    // pulse asynchronously.
+                    const streams = 6;
+                    for (let s = 0; s < streams; s++) {
+                        const baseA = (s / streams) * Math.PI * 2 + elapsed * 0.0008;
+                        const streamPhase = (progress * 1.3 + s * 0.166) % 1.0;
+                        const reach = baseR * 0.95;
+                        const dotsPerStream = 5;
+                        for (let d = 0; d < dotsPerStream; d++) {
+                            const dt = (d / dotsPerStream + streamPhase) % 1.0;
+                            const out = dt * reach;
+                            const arc = -(4 * dt * (1 - dt)) * baseR * 0.55;
+                            const dx = Math.cos(baseA) * out;
+                            const dy = Math.sin(baseA) * out + arc;
+                            const dA = alpha * (1 - dt) * 0.85;
+                            if (dA <= 0.05) continue;
+                            // Outer aqua halo
+                            g.beginFill(aqua, dA * 0.7);
+                            g.drawCircle(sx + dx, sy + dy, 3.5);
+                            g.endFill();
+                            // Bright cyan core
+                            g.beginFill(cyan, dA * 0.95);
+                            g.drawCircle(sx + dx, sy + dy, 1.8);
+                            g.endFill();
+                        }
+                    }
+
+                    // Rising droplets inside the radius.
+                    const drops = 24;
                     for (let i = 0; i < drops; i++) {
                         const seed = i * 0.5371 + 0.137;
                         const phase = (progress * 1.4 + seed) % 1.0;
                         const moteA = Math.sin(phase * Math.PI) * alpha;
                         if (moteA <= 0.04) continue;
-                        const cx = (seed * 2.0 - 1.0) % 1.0;     // -1..1 lateral
+                        const cx = (seed * 2.0 - 1.0) % 1.0;
                         const dx = cx * baseR * 0.85;
-                        const dy = -phase * baseR * 1.6;          // rise upward
+                        const dy = -phase * baseR * 1.6;
                         const dropR = 2.5 + 1.5 * Math.sin(seed * 9 + phase * 6);
                         g.beginFill(aqua, moteA * 0.6);
                         g.drawCircle(sx + dx, sy + dy, dropR + 1.5);
@@ -2786,22 +2829,29 @@ export class GameRenderer {
                         g.drawCircle(sx + dx, sy + dy, dropR * 0.65);
                         g.endFill();
                     }
-                    // Initial cleansing flash at cast moment
-                    if (progress < 0.20) {
-                        const flashA = 1.0 - progress / 0.20;
+
+                    // Cleansing flash at the cast moment — now layered with
+                    // an outer deep-blue rim for a "shock wave of water"
+                    // feel that wasn't there before.
+                    if (progress < 0.25) {
+                        const flashA = 1.0 - progress / 0.25;
+                        g.lineStyle(4, deep, flashA * 0.8);
+                        g.drawCircle(sx, sy, baseR * 0.75 * (1 + progress));
+                        g.lineStyle(0);
                         g.beginFill(cyan, flashA * 0.9);
                         g.drawCircle(sx, sy, baseR * 0.50);
                         g.endFill();
-                        g.beginFill(0xffffff, flashA * 0.6);
+                        g.beginFill(0xffffff, flashA * 0.7);
                         g.drawCircle(sx, sy, baseR * 0.25);
                         g.endFill();
                     }
-                    // Star-burst at the centre for the "purified" beat
+
+                    // 8-point star burst at center (was 6).
                     const burstA = Math.sin(progress * Math.PI) * alpha;
                     if (burstA > 0.05) {
                         g.lineStyle(2, 0xffffff, burstA * 0.9);
-                        const rays = 6;
-                        const rO = baseR * 0.30;
+                        const rays = 8;
+                        const rO = baseR * 0.34;
                         const rI = baseR * 0.10;
                         for (let i = 0; i < rays; i++) {
                             const a = (i / rays) * Math.PI * 2 + progress * Math.PI;
@@ -2814,32 +2864,85 @@ export class GameRenderer {
                 }
 
                 case 1: { // VAMPIRISM — necromancer life-drain spiral
-                    // Outer translucent boundary so the drain area is visible.
-                    // Tier-coloured ring distinguishes T0..T6 skulls.
+                    // Boundary ring + dark-purple drain pool fill.
                     g.lineStyle(3, tierColor, alpha * 0.9);
                     g.drawCircle(sx, sy, r);
                     g.beginFill(0x4a0a4a, alpha * 0.18);
                     g.drawCircle(sx, sy, r);
                     g.endFill();
                     g.lineStyle(0);
-                    // Twin-spiral inward-pulling streams. Two phase-offset rings
-                    // of particles spiraling toward center for clear visual flow.
-                    const vampParticles = 24;
+
+                    // Secondary inner ring (tier-tinted) and a pulsing dark
+                    // necrotic core fill — adds layered depth so the field
+                    // doesn't feel like one flat circle.
+                    const innerPulse = 0.55 + 0.45 * Math.sin(elapsed * 0.014);
+                    g.lineStyle(2, 0xff60ff, alpha * 0.5 * innerPulse);
+                    g.drawCircle(sx, sy, r * 0.65);
+                    g.lineStyle(0);
+                    g.beginFill(0x1a0008, alpha * 0.25 * innerPulse);
+                    g.drawCircle(sx, sy, r * 0.55);
+                    g.endFill();
+
+                    // Twin-spiral inward streams — magenta motes pulling toward
+                    // the caster. Two phase-offset rings of particles.
+                    const vampParticles = 32;
                     for (let i = 0; i < vampParticles; i++) {
                         const a = (i / vampParticles) * Math.PI * 2 + elapsed * 0.005;
                         const dist = r * (1.0 - progress) * (0.4 + 0.6 * ((i % 2) === 0 ? 1 : 0.65));
                         const px = sx + Math.cos(a) * dist;
                         const py = sy + Math.sin(a) * dist;
-                        // Trail dot — bright magenta
                         g.beginFill(0xff60ff, alpha * 0.85);
                         g.drawCircle(px, py, 4 + (1 - progress) * 3);
                         g.endFill();
-                        // Outer dim halo for blob feel
                         g.beginFill(0xcc20cc, alpha * 0.35);
                         g.drawCircle(px, py, 7 + (1 - progress) * 4);
                         g.endFill();
                     }
-                    // Throbbing core glow — red blood pulse.
+
+                    // SOUL TENDRILS — 6 sinuous arcs from random rim points
+                    // curving toward the center. Drawn as bezier-ish polyline
+                    // (3 segments each) with a slight perpendicular wobble.
+                    const tendrils = 6;
+                    for (let t = 0; t < tendrils; t++) {
+                        const startA = (t / tendrils) * Math.PI * 2 + elapsed * 0.002;
+                        const startR = r * 0.95;
+                        const sxT = sx + Math.cos(startA) * startR;
+                        const syT = sy + Math.sin(startA) * startR;
+                        const segs = 6;
+                        const tendrilA = alpha * (0.55 + 0.35 * Math.sin(elapsed * 0.01 + t)) * (1 - progress * 0.3);
+                        g.lineStyle(3, 0xff80ff, tendrilA);
+                        let prevX = sxT, prevY = syT;
+                        for (let s = 1; s <= segs; s++) {
+                            const tt = s / segs;
+                            // Drift inward, with a perpendicular sinusoidal wobble
+                            const wobble = Math.sin(tt * Math.PI * 2 + elapsed * 0.012 + t * 1.3) * 6 * (1 - tt);
+                            const cx = sx + (sxT - sx) * (1 - tt) + Math.cos(startA + Math.PI / 2) * wobble;
+                            const cy = sy + (syT - sy) * (1 - tt) + Math.sin(startA + Math.PI / 2) * wobble;
+                            g.moveTo(prevX, prevY);
+                            g.lineTo(cx, cy);
+                            prevX = cx; prevY = cy;
+                        }
+                        g.lineStyle(0);
+                    }
+
+                    // SKULL GLYPH at center — a small skull shape (two eye
+                    // sockets + jaw line) overlaid on the pulse for the
+                    // necromancer signature read. Tier-tinted, fades with
+                    // pulse.
+                    const skullSize = r * 0.16 * (0.9 + 0.15 * Math.sin(elapsed * 0.018));
+                    if (skullSize > 4) {
+                        g.beginFill(0xe0c0e8, alpha * 0.85);
+                        g.drawCircle(sx, sy - skullSize * 0.25, skullSize); // cranium
+                        g.drawRect(sx - skullSize * 0.7, sy + skullSize * 0.35, skullSize * 1.4, skullSize * 0.55); // jaw
+                        g.endFill();
+                        // Eye sockets (dark)
+                        g.beginFill(0x100008, alpha * 0.95);
+                        g.drawCircle(sx - skullSize * 0.4, sy - skullSize * 0.2, skullSize * 0.22);
+                        g.drawCircle(sx + skullSize * 0.4, sy - skullSize * 0.2, skullSize * 0.22);
+                        g.endFill();
+                    }
+
+                    // Throbbing blood-red core — outer halo + inner highlight.
                     const corePulse = 0.6 + 0.4 * Math.sin(elapsed * 0.02);
                     g.beginFill(0xff2030, alpha * 0.5 * corePulse);
                     g.drawCircle(sx, sy, r * 0.35 * (1 - progress * 0.6));
@@ -2851,11 +2954,21 @@ export class GameRenderer {
                 }
 
                 case 2: { // STASIS_FIELD — mystic AoE freeze
-                    // Frosted area fill so the field is unmistakable.
+                    // Initial freeze-flash — bright white pop that fades in
+                    // the first 15% of the effect for the "moment of freeze".
+                    if (progress < 0.15) {
+                        const flashA = (1 - progress / 0.15) * alpha;
+                        g.beginFill(0xffffff, flashA * 0.6);
+                        g.drawCircle(sx, sy, r * 1.15);
+                        g.endFill();
+                    }
+
+                    // Frosted area fill.
                     g.beginFill(0x6090d0, alpha * 0.22);
                     g.drawCircle(sx, sy, r);
                     g.endFill();
-                    // Outer glow ring — chunky, bright cyan-blue.
+
+                    // Triple-stroke outer ring.
                     g.lineStyle(6, 0x60a0ff, alpha * 0.55);
                     g.drawCircle(sx, sy, r);
                     g.lineStyle(4, 0xb0e0ff, alpha * 0.95);
@@ -2863,22 +2976,86 @@ export class GameRenderer {
                     g.lineStyle(2, 0xffffff, alpha * 0.7);
                     g.drawCircle(sx, sy, r * 0.92);
                     g.lineStyle(0);
-                    // Twelve rotating ice shards on the edge — diamond-shaped
-                    // for that "frozen crystal" feel.
+
+                    // ICE FRACTURE LINES — 8 radial cracks from center to
+                    // edge with perpendicular jag, suggesting the ground
+                    // freezing solid under the field. Drawn semi-transparent
+                    // so they read as fissures, not bolts.
+                    const fractures = 8;
+                    for (let i = 0; i < fractures; i++) {
+                        const a = (i / fractures) * Math.PI * 2 + elapsed * 0.0008;
+                        const segs = 4;
+                        let prevX = sx, prevY = sy;
+                        g.lineStyle(2, 0xd0eaff, alpha * 0.55);
+                        for (let s = 1; s <= segs; s++) {
+                            const tt = s / segs;
+                            const jag = Math.sin(tt * 6 + i * 1.3) * (r * 0.04);
+                            const cx = sx + Math.cos(a) * r * tt + Math.cos(a + Math.PI / 2) * jag;
+                            const cy = sy + Math.sin(a) * r * tt + Math.sin(a + Math.PI / 2) * jag;
+                            g.moveTo(prevX, prevY);
+                            g.lineTo(cx, cy);
+                            prevX = cx; prevY = cy;
+                        }
+                        g.lineStyle(0);
+                    }
+
+                    // HEX GRID OVERLAY — faint hexagonal pattern across the
+                    // field suggesting crystal lattice formation. Drawn as
+                    // 7 hex centers in a flower-of-life arrangement.
+                    const hexR = r * 0.22;
+                    const hexCenters = [
+                        [0, 0],
+                        [Math.cos(0) * hexR * 1.6, Math.sin(0) * hexR * 1.6],
+                        [Math.cos(Math.PI / 3) * hexR * 1.6, Math.sin(Math.PI / 3) * hexR * 1.6],
+                        [Math.cos(2 * Math.PI / 3) * hexR * 1.6, Math.sin(2 * Math.PI / 3) * hexR * 1.6],
+                        [Math.cos(Math.PI) * hexR * 1.6, Math.sin(Math.PI) * hexR * 1.6],
+                        [Math.cos(4 * Math.PI / 3) * hexR * 1.6, Math.sin(4 * Math.PI / 3) * hexR * 1.6],
+                        [Math.cos(5 * Math.PI / 3) * hexR * 1.6, Math.sin(5 * Math.PI / 3) * hexR * 1.6],
+                    ];
+                    g.lineStyle(1.5, 0xe0f0ff, alpha * 0.45);
+                    for (const [hcx, hcy] of hexCenters) {
+                        const cx0 = sx + hcx;
+                        const cy0 = sy + hcy;
+                        const verts = [];
+                        for (let v = 0; v < 6; v++) {
+                            const va = v * Math.PI / 3 + elapsed * 0.0006;
+                            verts.push(cx0 + Math.cos(va) * hexR);
+                            verts.push(cy0 + Math.sin(va) * hexR);
+                        }
+                        g.drawPolygon(verts);
+                    }
+                    g.lineStyle(0);
+
+                    // Twelve rotating ice shards on the edge (existing).
                     for (let i = 0; i < 12; i++) {
                         const a = (i / 12) * Math.PI * 2 + elapsed * 0.003;
                         const cx = sx + Math.cos(a) * r * 0.78;
                         const cy = sy + Math.sin(a) * r * 0.78;
-                        // Glow halo
                         g.beginFill(0xa0d0ff, alpha * 0.35);
                         g.drawCircle(cx, cy, 7);
                         g.endFill();
-                        // Crystal body
                         g.beginFill(0xe0f0ff, alpha * 0.95);
                         g.drawPolygon([cx, cy - 5, cx + 4, cy, cx, cy + 5, cx - 4, cy]);
                         g.endFill();
                     }
-                    // Inner snowflake bursts — twinkle
+
+                    // FROST WISPS — 10 small white motes drifting outward
+                    // from random points, rising up slightly (frozen mist).
+                    for (let i = 0; i < 10; i++) {
+                        const seed = i * 0.683;
+                        const a = seed * Math.PI * 2;
+                        const phase = (progress * 1.5 + seed) % 1.0;
+                        const dist = r * (0.3 + 0.55 * phase);
+                        const wx = sx + Math.cos(a) * dist;
+                        const wy = sy + Math.sin(a) * dist - phase * 14;
+                        const wA = alpha * (1 - phase) * 0.85;
+                        if (wA <= 0.05) continue;
+                        g.beginFill(0xffffff, wA * 0.8);
+                        g.drawCircle(wx, wy, 2 + (1 - phase) * 1.5);
+                        g.endFill();
+                    }
+
+                    // Inner snowflake twinkles (existing).
                     for (let i = 0; i < 8; i++) {
                         const a = (i / 8) * Math.PI * 2 - elapsed * 0.004;
                         const dr = r * (0.25 + 0.4 * Math.abs(Math.sin(elapsed * 0.005 + i)));
@@ -3210,23 +3387,83 @@ export class GameRenderer {
                 }
 
                 case 8: { // TRAP_TRIGGER — closing circle snap + flash
-                    // Circle rapidly closes inward then flashes
                     const closeR = r * (1.0 - progress);
                     const flashAlpha = progress < 0.3 ? 1.0 : Math.max(0, 1.0 - (progress - 0.3) / 0.7);
-                    // Closing tier-coloured outer ring + warm amber inner —
-                    // tier reads even at the moment of detonation.
+
+                    // SNAP FLASH — bright orange-white flash at snap moment,
+                    // bigger than before so the trigger reads as VIOLENT.
+                    if (progress < 0.25) {
+                        const sA = (1 - progress / 0.25);
+                        g.beginFill(0xffffff, sA * 0.85);
+                        g.drawCircle(sx, sy, r * 0.5);
+                        g.endFill();
+                        g.beginFill(0xffaa00, sA * 0.7);
+                        g.drawCircle(sx, sy, r * 0.85);
+                        g.endFill();
+                    }
+
+                    // Closing tier-coloured outer ring + warm amber inner.
                     g.lineStyle(4, tierColor, flashAlpha * 0.95);
                     g.drawCircle(sx, sy, closeR);
                     g.lineStyle(2, 0xffcc44, flashAlpha * 0.6);
                     g.drawCircle(sx, sy, closeR * 0.7);
                     g.lineStyle(0);
-                    // Flash fill at moment of snap
-                    if (progress < 0.2) {
-                        g.beginFill(0xffaa00, (0.2 - progress) * 3);
-                        g.drawCircle(sx, sy, r);
+
+                    // JAW-SHUTTING TEETH — 8 inward-pointing triangles closing
+                    // toward center as the ring shrinks. Reads as a snare
+                    // SNAPPING shut on a target. Bright steel-color so the
+                    // bite moment is unmistakable.
+                    const teeth = 8;
+                    for (let i = 0; i < teeth; i++) {
+                        const a = (i / teeth) * Math.PI * 2 + elapsed * 0.001;
+                        const tipR = closeR + 4;
+                        const baseR = closeR + 18;
+                        const tipX = sx + Math.cos(a) * tipR;
+                        const tipY = sy + Math.sin(a) * tipR;
+                        // Two base points perpendicular to the radial direction
+                        const perpA = a + Math.PI / 2;
+                        const halfBase = 5;
+                        const b1X = sx + Math.cos(a) * baseR + Math.cos(perpA) * halfBase;
+                        const b1Y = sy + Math.sin(a) * baseR + Math.sin(perpA) * halfBase;
+                        const b2X = sx + Math.cos(a) * baseR - Math.cos(perpA) * halfBase;
+                        const b2Y = sy + Math.sin(a) * baseR - Math.sin(perpA) * halfBase;
+                        // Steel body
+                        g.beginFill(0xa0a0b0, flashAlpha * 0.92);
+                        g.drawPolygon([tipX, tipY, b1X, b1Y, b2X, b2Y]);
+                        g.endFill();
+                        // Bright edge highlight
+                        g.beginFill(0xffffff, flashAlpha * 0.75);
+                        g.drawPolygon([
+                            tipX, tipY,
+                            (tipX + b1X) / 2, (tipY + b1Y) / 2,
+                            (tipX + b2X) / 2, (tipY + b2Y) / 2,
+                        ]);
                         g.endFill();
                     }
-                    // Inward-rushing particles
+
+                    // BLOOD SPATTER — 8 small dark-red flecks flying OUTWARD
+                    // from the snap point after the bite lands (progress >
+                    // 0.3). Sells the "trap drew blood" impact.
+                    if (progress >= 0.25) {
+                        const sprayT = (progress - 0.25) / 0.75;
+                        for (let i = 0; i < 8; i++) {
+                            const seed = i * 0.737;
+                            const a = (seed * Math.PI * 2) % (Math.PI * 2);
+                            const dist = sprayT * (40 + seed * 22);
+                            const fx_ = sx + Math.cos(a) * dist;
+                            const fy_ = sy + Math.sin(a) * dist + sprayT * sprayT * 12;
+                            const flA = alpha * (1 - sprayT) * 0.85;
+                            if (flA <= 0.04) continue;
+                            g.beginFill(0x8c1010, flA);
+                            g.drawCircle(fx_, fy_, 2.5);
+                            g.endFill();
+                            g.beginFill(0xc8302a, flA * 0.7);
+                            g.drawCircle(fx_, fy_, 1.5);
+                            g.endFill();
+                        }
+                    }
+
+                    // Inward-rushing amber pellets just outside the closing ring.
                     for (let i = 0; i < 8; i++) {
                         const a = (i / 8) * Math.PI * 2;
                         const pr = closeR + 8;
@@ -3238,48 +3475,110 @@ export class GameRenderer {
                 }
 
                 case 9: { // SMOKE_POOF — rogue cloak vanish
-                    // A puff of smoke at the caster, expanding and fading.
-                    // Tier tints the smoke so a T6 cloak feels distinct from
-                    // a T0 — but it stays smoky-grey at the core for the
-                    // unmistakable "vanish" read.
                     const puffR = r * (0.6 + progress * 1.4);
-                    // Outer translucent puff cluster — 6 overlapping circles
-                    // with offsets that rotate slowly so it billows.
-                    for (let i = 0; i < 6; i++) {
-                        const a = (i / 6) * Math.PI * 2 + elapsed * 0.002;
-                        const dist = puffR * 0.45;
+
+                    // 12 (was 6) overlapping puff circles, rotating slowly
+                    // for a billowy expand-and-drift feel.
+                    for (let i = 0; i < 12; i++) {
+                        const a = (i / 12) * Math.PI * 2 + elapsed * 0.002;
+                        const dist = puffR * (0.30 + 0.20 * (i % 2));
                         const px = sx + Math.cos(a) * dist;
                         const py = sy + Math.sin(a) * dist;
-                        const pr = puffR * (0.65 + 0.1 * Math.sin(elapsed * 0.01 + i));
-                        // Tier tint outer
+                        const pr = puffR * (0.55 + 0.12 * Math.sin(elapsed * 0.01 + i));
                         g.beginFill(tierColor, alpha * 0.18);
                         g.drawCircle(px, py, pr);
                         g.endFill();
-                        // Smoky grey core
                         g.beginFill(0x808080, alpha * 0.32);
                         g.drawCircle(px, py, pr * 0.78);
                         g.endFill();
-                        // Inner dark wisp
                         g.beginFill(0x404040, alpha * 0.4);
                         g.drawCircle(px, py, pr * 0.45);
                         g.endFill();
                     }
-                    // Central bright flash at the start — the "POP" of the cast
-                    if (progress < 0.25) {
-                        const flashA = 1.0 - progress / 0.25;
-                        g.beginFill(0xffffff, flashA * 0.85);
-                        g.drawCircle(sx, sy, puffR * 0.35 * (1 + progress));
-                        g.endFill();
+
+                    // DAGGER SILHOUETTES briefly fanning outward at the
+                    // start — 4 small diamond-edged shapes pointing
+                    // outward, fading by 30% of duration. Sells "blades
+                    // drawn during the vanish" without committing to
+                    // long-lasting daggers.
+                    if (progress < 0.35) {
+                        const dagA = (1 - progress / 0.35) * alpha;
+                        const dCount = 4;
+                        for (let i = 0; i < dCount; i++) {
+                            const a = (i / dCount) * Math.PI * 2 + Math.PI / 4;
+                            const reach = puffR * (0.55 + progress * 0.6);
+                            const dx = sx + Math.cos(a) * reach;
+                            const dy = sy + Math.sin(a) * reach;
+                            const cs = Math.cos(a), sn = Math.sin(a);
+                            // Steel sliver: long, narrow diamond
+                            g.beginFill(0xb0b0c0, dagA * 0.85);
+                            g.drawPolygon([
+                                dx + cs * 8,        dy + sn * 8,
+                                dx + sn * 2.5,      dy - cs * 2.5,
+                                dx - cs * 4,        dy - sn * 4,
+                                dx - sn * 2.5,      dy + cs * 2.5,
+                            ]);
+                            g.endFill();
+                            // Bright edge highlight
+                            g.beginFill(0xffffff, dagA * 0.9);
+                            g.drawPolygon([
+                                dx + cs * 7,    dy + sn * 7,
+                                dx + sn * 1,    dy - cs * 1,
+                                dx - cs * 2,    dy - sn * 2,
+                                dx - sn * 1,    dy + cs * 1,
+                            ]);
+                            g.endFill();
+                        }
+                    }
+
+                    // POP flash at the start — three-layer (white core,
+                    // tier-tinted mid, dark-purple outer ring fading in).
+                    if (progress < 0.30) {
+                        const flashA = 1.0 - progress / 0.30;
+                        // Outer chromatic ring
+                        g.lineStyle(4, tierColor, flashA * 0.75);
+                        g.drawCircle(sx, sy, puffR * 0.7 * (1 + progress * 1.2));
+                        g.lineStyle(0);
+                        // Mid tier halo
                         g.beginFill(tierColor, flashA * 0.55);
                         g.drawCircle(sx, sy, puffR * 0.55 * (1 + progress));
                         g.endFill();
+                        // Bright white core
+                        g.beginFill(0xffffff, flashA * 0.85);
+                        g.drawCircle(sx, sy, puffR * 0.35 * (1 + progress));
+                        g.endFill();
                     }
-                    // Drifting wisps that float upward (the "smoke rising" feel)
-                    for (let i = 0; i < 8; i++) {
+
+                    // EMBER FLECKS — 10 small bright sparks drifting outward
+                    // and upward, color-shifting through warm orange (the
+                    // "burnt cloth" / smoke-grenade flavor). Seeded for
+                    // stable per-frame motion.
+                    for (let i = 0; i < 10; i++) {
+                        const seed = i * 0.439;
+                        const phase = (progress * 1.6 + seed) % 1.0;
+                        const a = (seed * Math.PI * 2 + elapsed * 0.001) % (Math.PI * 2);
+                        const dist = puffR * 0.4 + phase * puffR * 0.7;
+                        const lift = phase * 28;
+                        const ex = sx + Math.cos(a) * dist;
+                        const ey = sy + Math.sin(a) * dist - lift;
+                        const eA = alpha * (1 - phase) * 0.95;
+                        if (eA <= 0.05) continue;
+                        // Outer warm orange halo
+                        g.beginFill(0xff8030, eA * 0.6);
+                        g.drawCircle(ex, ey, 3);
+                        g.endFill();
+                        // Bright yellow-white core
+                        g.beginFill(0xffff80, eA * 0.95);
+                        g.drawCircle(ex, ey, 1.5);
+                        g.endFill();
+                    }
+
+                    // Drifting grey wisps rising upward — 12 (was 8).
+                    for (let i = 0; i < 12; i++) {
                         const seed = i * 0.83;
                         const driftA = (seed * 1.7) % (Math.PI * 2);
                         const lift = 18 * progress * (1 + (i & 1));
-                        const wx = sx + Math.cos(driftA) * (puffR * 0.4) + (i - 4) * 3;
+                        const wx = sx + Math.cos(driftA) * (puffR * 0.4) + (i - 6) * 3;
                         const wy = sy + Math.sin(driftA) * (puffR * 0.2) - lift;
                         g.beginFill(0xa0a0a0, alpha * 0.55);
                         g.drawCircle(wx, wy, 4 - progress * 2);
@@ -3289,36 +3588,72 @@ export class GameRenderer {
                 }
 
                 case 10: { // WIZARD_BURST — arcane release at cast
-                    // Tight glyph + radial spokes + sparkle ring. Reads as
-                    // "I am the caster, behold this spell" without competing
-                    // visually with the projectile.
                     const burstR = r * (0.5 + progress * 0.6);
-                    // Filled magic-circle floor
+
+                    // Filled magic-circle floor.
                     g.beginFill(tierColor, alpha * 0.18);
                     g.drawCircle(sx, sy, burstR);
                     g.endFill();
-                    // Two counter-rotating runic rings
+
+                    // EXPANDING RUNE-RING WAVES — two staggered rings sweep
+                    // outward beyond the burst radius for a propagating-magic
+                    // feel. Each ring is a thin tier-colored stroke that
+                    // expands + fades.
+                    for (let w = 0; w < 2; w++) {
+                        const waveDelay = w * 0.20;
+                        const wt = Math.max(0, (progress - waveDelay)) / Math.max(0.001, 1 - waveDelay);
+                        if (wt <= 0 || wt >= 1) continue;
+                        const wR = burstR * (1.0 + wt * 0.9);
+                        const wA = alpha * (1 - wt) * 0.75;
+                        g.lineStyle(2.5, tierColor, wA);
+                        g.drawCircle(sx, sy, wR);
+                        g.lineStyle(1.5, 0xffffff, wA * 0.6);
+                        g.drawCircle(sx, sy, wR * 0.97);
+                        g.lineStyle(0);
+                    }
+
+                    // Two main runic rings.
                     g.lineStyle(3, tierColor, alpha * 0.85);
                     g.drawCircle(sx, sy, burstR);
                     g.lineStyle(2, 0xffffff, alpha * 0.85);
                     g.drawCircle(sx, sy, burstR * 0.78);
                     g.lineStyle(0);
-                    // Six rune-points orbiting outward
+
+                    // GLYPH HEXAGRAM — two interlocking triangles (Star of
+                    // David shape) inscribed in the inner ring, rotating
+                    // slowly. Bright magical signature for the cast moment.
+                    const glyphR = burstR * 0.55;
+                    const rot = elapsed * 0.003;
+                    g.lineStyle(2, tierColor, alpha * 0.75);
+                    // Upright triangle
+                    g.drawPolygon([
+                        sx + Math.cos(rot - Math.PI / 2) * glyphR,             sy + Math.sin(rot - Math.PI / 2) * glyphR,
+                        sx + Math.cos(rot + Math.PI / 6) * glyphR,             sy + Math.sin(rot + Math.PI / 6) * glyphR,
+                        sx + Math.cos(rot + 5 * Math.PI / 6) * glyphR,         sy + Math.sin(rot + 5 * Math.PI / 6) * glyphR,
+                    ]);
+                    // Inverted triangle
+                    g.drawPolygon([
+                        sx + Math.cos(rot + Math.PI / 2) * glyphR,             sy + Math.sin(rot + Math.PI / 2) * glyphR,
+                        sx + Math.cos(rot - Math.PI / 6) * glyphR,             sy + Math.sin(rot - Math.PI / 6) * glyphR,
+                        sx + Math.cos(rot + 7 * Math.PI / 6) * glyphR,         sy + Math.sin(rot + 7 * Math.PI / 6) * glyphR,
+                    ]);
+                    g.lineStyle(0);
+
+                    // Six rune-points orbiting on the inner ring.
                     const runes = 6;
                     for (let i = 0; i < runes; i++) {
                         const a = (i / runes) * Math.PI * 2 + elapsed * 0.006;
                         const px = sx + Math.cos(a) * burstR;
                         const py = sy + Math.sin(a) * burstR;
-                        // Outer halo
                         g.beginFill(tierColor, alpha * 0.55);
                         g.drawCircle(px, py, 8);
                         g.endFill();
-                        // Bright diamond core
                         g.beginFill(0xffffff, alpha * 0.95);
                         g.drawPolygon([px, py - 5, px + 4, py, px, py + 5, px - 4, py]);
                         g.endFill();
                     }
-                    // Radial spokes that fade as the burst expands
+
+                    // Radial spokes that fade as the burst expands.
                     const spokeA = alpha * (1.0 - progress * 0.7);
                     g.lineStyle(2, 0xffffff, spokeA);
                     for (let i = 0; i < 8; i++) {
@@ -3329,14 +3664,39 @@ export class GameRenderer {
                         g.lineTo(sx + Math.cos(a) * outer, sy + Math.sin(a) * outer);
                     }
                     g.lineStyle(0);
-                    // Initial flash at cast moment
-                    if (progress < 0.2) {
-                        const flashA = 1.0 - progress / 0.2;
+
+                    // SPARKLE PARTICLES converging inward at cast — 8 tiny
+                    // motes streaming from edge toward center during the
+                    // first 30% (energy gathering moment).
+                    if (progress < 0.30) {
+                        const gt = progress / 0.30;
+                        const eased = 1 - Math.pow(1 - gt, 2);
+                        for (let i = 0; i < 8; i++) {
+                            const a = (i / 8) * Math.PI * 2;
+                            const dist = burstR * 1.4 * (1 - eased);
+                            const px = sx + Math.cos(a) * dist;
+                            const py = sy + Math.sin(a) * dist;
+                            g.beginFill(0xffffff, alpha * 0.9);
+                            g.drawCircle(px, py, 2 + (1 - eased) * 2);
+                            g.endFill();
+                            g.beginFill(tierColor, alpha * 0.55);
+                            g.drawCircle(px, py, 5 + (1 - eased) * 3);
+                            g.endFill();
+                        }
+                    }
+
+                    // Initial flash at cast — bigger + chromatic edge.
+                    if (progress < 0.25) {
+                        const flashA = 1.0 - progress / 0.25;
                         g.beginFill(0xffffff, flashA * 0.85);
-                        g.drawCircle(sx, sy, burstR * 0.4);
+                        g.drawCircle(sx, sy, burstR * 0.5);
+                        g.endFill();
+                        g.beginFill(tierColor, flashA * 0.65);
+                        g.drawCircle(sx, sy, burstR * 0.75);
                         g.endFill();
                     }
-                    // Bright pulsing core
+
+                    // Bright pulsing core.
                     g.beginFill(tierColor, alpha * 0.75);
                     g.drawCircle(sx, sy, burstR * 0.18);
                     g.endFill();
