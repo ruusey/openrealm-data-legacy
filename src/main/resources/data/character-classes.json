@@ -25,7 +25,7 @@
 		},
 		"startingEquipment": {
 			"0": 91,
-			"1": 32
+			"1": 207
 		},
 		"classAbilityId": 207,
 		"abilityTree": {
@@ -70,7 +70,7 @@
 		},
 		"startingEquipment": {
 			"0": 17,
-			"1": 32
+			"1": 214
 		},
 		"classAbilityId": 214,
 		"abilityTree": {
@@ -115,7 +115,7 @@
 		},
 		"startingEquipment": {
 			"0": 121,
-			"1": 106
+			"1": 221
 		},
 		"classAbilityId": 221,
 		"abilityTree": {
@@ -160,7 +160,7 @@
 		},
 		"startingEquipment": {
 			"0": 137,
-			"1": 106
+			"1": 228
 		},
 		"classAbilityId": 228,
 		"abilityTree": {
@@ -205,7 +205,7 @@
 		},
 		"startingEquipment": {
 			"0": 75,
-			"1": 60
+			"1": 235
 		},
 		"classAbilityId": 235,
 		"abilityTree": {
@@ -250,7 +250,7 @@
 		},
 		"startingEquipment": {
 			"0": 75,
-			"1": 60
+			"1": 242
 		},
 		"classAbilityId": 242,
 		"abilityTree": {
@@ -295,7 +295,7 @@
 		},
 		"startingEquipment": {
 			"0": 75,
-			"1": 60
+			"1": 263
 		},
 		"classAbilityId": 263,
 		"abilityTree": {
@@ -340,7 +340,7 @@
 		},
 		"startingEquipment": {
 			"0": 91,
-			"1": 32
+			"1": 249
 		},
 		"classAbilityId": 249,
 		"abilityTree": {
@@ -385,7 +385,7 @@
 		},
 		"startingEquipment": {
 			"0": 121,
-			"1": 106
+			"1": 200
 		},
 		"classAbilityId": 200,
 		"abilityTree": {
@@ -430,7 +430,7 @@
 		},
 		"startingEquipment": {
 			"0": 121,
-			"1": 106
+			"1": 256
 		},
 		"classAbilityId": 256,
 		"abilityTree": {
@@ -475,7 +475,7 @@
 		},
 		"startingEquipment": {
 			"0": 91,
-			"1": 32
+			"1": 279
 		},
 		"classAbilityId": 279,
 		"abilityTree": {
@@ -520,7 +520,7 @@
 		},
 		"startingEquipment": {
 			"0": 137,
-			"1": 106
+			"1": 270
 		},
 		"classAbilityId": 270,
 		"abilityTree": {
@@ -565,7 +565,7 @@
 		},
 		"startingEquipment": {
 			"0": 17,
-			"1": 32
+			"1": 288
 		},
 		"classAbilityId": 288,
 		"abilityTree": {
@@ -610,7 +610,7 @@
 		},
 		"startingEquipment": {
 			"0": 91,
-			"1": 32
+			"1": 298
 		},
 		"classAbilityId": 298,
 		"abilityTree": {
