@@ -17,7 +17,7 @@ import { Minimap } from './minimap.js';
 import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js';
 import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260511g';
 import { initUiAtlas } from './ui-atlas.js';
-import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar } from './ui-widgets.js';
+import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, updatePartyFrames } from './ui-widgets.js';
 
 // Boot the UI atlas loader as soon as the module evaluates. Mount happens
 // later from startGame() so the sprite HUD doesn't float over the login
@@ -1952,6 +1952,14 @@ function setupNetworkHandlers() {
         game.handlePlayerState(data);
     });
 
+    // Phase 4 — party MVP. Server pushes the full roster snapshot on roster
+    // change + at ~2Hz. partyId=0 means "you are no longer in a party" → the
+    // client tears down the party UI rows.
+    network.on(PacketId.PARTY_UPDATE, (data) => {
+        game.partyId = data.partyId || 0;
+        game.partyMembers = Array.isArray(data.members) ? data.members : [];
+    });
+
     // Server reconciliation: server sends authoritative position + last processed input seq.
     // Client discards acknowledged inputs and replays remaining ones from server position.
     network.on(PacketId.PLAYER_POS_ACK, (data) => {
@@ -2271,6 +2279,11 @@ function tryUseAbility(tx, ty, abilityIndex = 0) {
     if (!game.playerId) return false;
     const now = Date.now();
     if (now - _lastAbilityCastMs < ABILITY_COOLDOWN_MS) return false;
+    // Per-ability cooldown — block the cast (and the optimistic mana
+    // deduction) while the slot's CD overlay is still draining. Without
+    // this gate, spamming the key during CD burns mana on every press
+    // since the server silently rejects the duplicate sends.
+    if (isHotbarOnCooldown(abilityIndex + 1)) return false;
     // Cost: prefer the new Ability data; fall back to the legacy GameItem.
     const ab = getHotbarAbility(abilityIndex);
     let cost = ab ? (ab.mpCost || 0) : 0;
@@ -2282,6 +2295,14 @@ function tryUseAbility(tx, ty, abilityIndex = 0) {
     network.sendUseAbility(game.playerId, tx, ty, abilityIndex);
     _lastAbilityCastMs = now;
     if (cost > 0) game.mana = Math.max(0, game.mana - cost);
+    // Cooldown overlay — drive it off the bound Ability's baseCooldownMs.
+    // Fall back to the global ABILITY_COOLDOWN_MS for legacy slots with no
+    // ability data. The overlay slot index is 1-based (cell 0 = passive),
+    // so add 1 to the active-slot index.
+    const cdMs = (ab && ab.baseCooldownMs && Number(ab.baseCooldownMs) > 0)
+        ? Number(ab.baseCooldownMs)
+        : ABILITY_COOLDOWN_MS;
+    triggerHotbarCooldown(abilityIndex + 1, cdMs);
     return true;
 }
 
@@ -2690,11 +2711,14 @@ function processInput(dt) {
     // first bag slot, which is what made shift+# look broken for gauntlets
     // and boots.
     const shiftHeld = input.isKeyDown('ShiftLeft') || input.isKeyDown('ShiftRight');
-    for (let n = 1; n <= 8; n++) {
+    // Inventory hot-swap now REQUIRES shift. Plain 1-4 is reserved for ability
+    // casts (handled above); without this gate, pressing 1 to cast also moved
+    // the item in bag slot 5 into the weapon slot, swapping equipment mid-fight.
+    for (let n = 1; n <= 8 && shiftHeld; n++) {
         const key = `Digit${n}`;
         if (input.isKeyDown(key) && !input.chatMode && !input.menuOpen) {
             input.keys[key] = false;
-            const bagStart = shiftHeld ? 13 : 5;
+            const bagStart = 13;
             const slotIdx = bagStart + (n - 1);
             const item = game.inventory[slotIdx];
             if (item && item.itemId >= 0) {
@@ -3205,6 +3229,12 @@ function updateInventoryUI() {
             itemData:     game.itemData     || {}
         });
     } catch (e) { /* fail-soft */ }
+
+    // Phase 4: party frames. Roster comes from PartyUpdatePacket; if empty,
+    // updatePartyFrames hides the container.
+    try {
+        updatePartyFrames(game.playerId, game.realmId, game.partyMembers || []);
+    } catch (e) { /* fail-soft */ }
 }
 
 // Expose a global the ui-widgets ability-slot click handler can call without
@@ -3215,6 +3245,78 @@ window.__webclientFireAbilityFromUI = function(idx) {
     const world = renderer.getWorldCoords(input.mouseX, input.mouseY, game);
     tryUseAbility(world.x, world.y, idx);
 };
+
+// Phase 2D — right-click on an ability cell opens an "Invest 1 skill point?"
+// confirm modal. On confirm, send InvestSkillPointPacket. Locked-once-spent,
+// so the modal explicitly says so. No-ops if the slot is unbound, the pool
+// is empty, or the ability is already at its cap (server re-validates).
+window.__webclientInvestSkillPoint = function(slotIdx) {
+    if (!game.playerId) return;
+    const cls = game.characterClasses && game.characterClasses[game.classId];
+    const tree = cls && cls.abilityTree;
+    if (!tree || !tree.defaultHotbar) return;
+    const abilityId = tree.defaultHotbar[slotIdx] || 0;
+    const ab = abilityId && game.abilityData ? game.abilityData[abilityId] : null;
+    if (!ab) return;
+    const cap = (ab.maxSkillPoints && ab.maxSkillPoints > 0) ? ab.maxSkillPoints : 5;
+    const current = (game.hotbarInvested && game.hotbarInvested[slotIdx]) || 0;
+    if (current >= cap) {
+        addChatMessage('SYSTEM', `${ab.name} is already at the skill cap (${cap}/${cap}).`);
+        return;
+    }
+    if ((game.availableSkillPoints || 0) <= 0) {
+        addChatMessage('SYSTEM', 'No skill points available.');
+        return;
+    }
+    _showInvestSkillPointModal(ab, current, cap, () => {
+        network.sendInvestSkillPoint(game.playerId, slotIdx);
+    });
+};
+
+function _showInvestSkillPointModal(ab, current, cap, onConfirm) {
+    // Remove any prior modal to avoid stacking.
+    document.querySelectorAll('.invest-sp-modal').forEach(n => n.remove());
+    const overlay = document.createElement('div');
+    overlay.className = 'invest-sp-modal';
+    overlay.style.cssText = [
+        'position:fixed', 'inset:0', 'background:rgba(0,0,0,0.55)',
+        'z-index:9999', 'display:flex', 'align-items:center',
+        'justify-content:center', 'font-family:sans-serif',
+    ].join(';');
+    const box = document.createElement('div');
+    box.style.cssText = [
+        'background:#1c1418', 'border:2px solid #c8a86e', 'color:#e8d8b8',
+        'padding:18px 22px', 'min-width:340px', 'max-width:440px',
+        'box-shadow:0 6px 20px rgba(0,0,0,0.6)', 'border-radius:4px',
+    ].join(';');
+    box.innerHTML =
+        `<div style="font-size:16px;font-weight:700;margin-bottom:8px;color:#ff9020">` +
+        `Spend 1 skill point?</div>` +
+        `<div style="font-size:13px;line-height:1.4;margin-bottom:8px">` +
+        `Add a point to <b style="color:#fff0a0">${(ab.name||'?')}</b>.<br>` +
+        `Currently <b>${current}/${cap}</b> — this confirms once and only adds 1 point.` +
+        `</div>` +
+        `<div style="font-size:11px;line-height:1.3;color:#a09080;margin-bottom:12px">` +
+        `Skill points are <b>locked once spent</b>. There is no respec.</div>` +
+        `<div style="display:flex;gap:8px;justify-content:flex-end">` +
+        `<button class="sp-cancel" style="padding:6px 14px;background:#3a2a2a;` +
+        `color:#e8d8b8;border:1px solid #5a4040;cursor:pointer">Cancel</button>` +
+        `<button class="sp-confirm" style="padding:6px 14px;background:#ff9020;` +
+        `color:#1c1418;border:1px solid #ffb050;font-weight:700;cursor:pointer">Confirm (+1)</button>` +
+        `</div>`;
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    box.querySelector('.sp-cancel').addEventListener('click', close);
+    box.querySelector('.sp-confirm').addEventListener('click', () => {
+        close();
+        if (typeof onConfirm === 'function') onConfirm();
+    });
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    document.addEventListener('keydown', function esc(e) {
+        if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); }
+    });
+}
 
 // ---- Realm Transition Screen ----
 const TRANSITION_DURATION_MS = 2000;

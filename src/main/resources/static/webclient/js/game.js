@@ -15,7 +15,9 @@ export const StatusEffect = {
     INVISIBLE: 0, HEALING: 1, PARALYZED: 2, STUNNED: 3, SPEEDY: 4,
     HEAL: 5, INVINCIBLE: 6, NONE: 8, TELEPORT: 9, DAZED: 11,
     DAMAGING: 14, STASIS: 15, CURSED: 16, POISONED: 17,
-    ARMORED: 18, BERSERK: 19, SLOWED: 21, ARMOR_BROKEN: 22
+    ARMORED: 18, BERSERK: 19, SLOWED: 21, ARMOR_BROKEN: 22,
+    // Phase 3 — class kit-specific status effects added during the combat rework.
+    TAUNT_TARGET: 23, BRACED: 24, PROTECTED: 25, PHALANX_DOME: 26
 };
 
 export const CLASS_NAMES = ['Rogue', 'Archer', 'Wizard', 'Priest', 'Warrior', 'Knight', 'Paladin', 'Assassin', 'Necromancer', 'Mystic', 'Trickster', 'Sorcerer', 'Huntress', 'Ninja'];
@@ -34,7 +36,8 @@ const STATUS_EFFECT_NAMES = {
     0: 'Invisible', 1: 'Healing', 2: 'Paralyzed', 3: 'Stunned', 4: 'Speedy',
     5: 'Healed', 6: 'Invincible', 8: 'None', 9: 'Teleported', 11: 'Dazed',
     14: 'Damaging', 15: 'Stasis', 16: 'Cursed', 17: 'Poisoned',
-    18: 'Armored', 19: 'Berserk', 21: 'Slowed', 22: 'Armor Broken'
+    18: 'Armored', 19: 'Berserk', 21: 'Slowed', 22: 'Armor Broken',
+    23: 'Taunt Target', 24: 'Braced', 25: 'Protected', 26: 'Phalanx Dome'
 };
 
 const ENCH_COLORS = {
@@ -222,6 +225,21 @@ export class GameState {
         // this in renderPlayer so a dye applies instantly on the dyer's
         // screen, before the UpdatePacket round-trip.
         this.dyeId = 0;
+
+        // Phase 2D — skill point pool + per-hotbar-slot invested counts. Wired
+        // by handleUpdate() from the server's UpdatePacket. Drives the orange
+        // pips next to each ability cell and the "Skill Level X/Y" line in
+        // the ability tooltip.
+        this.availableSkillPoints = 0;
+        this.hotbarInvested = [0, 0, 0, 0];
+
+        // Phase 4 — party MVP. partyId == 0 → not in a party. partyMembers is
+        // the full roster snapshot from the latest PartyUpdatePacket; the
+        // local player is included so the UI can render themselves at the
+        // top of the stack with consistent styling. ui-widgets reads this
+        // every render frame to draw teammate HP/MP bars.
+        this.partyId = 0;
+        this.partyMembers = [];
 
         // Realm transition screen state
         this.transitionActive = false;
@@ -983,6 +1001,20 @@ export class GameState {
             if (packet.hpPotions !== undefined) this.hpPotions = packet.hpPotions;
             if (packet.mpPotions !== undefined) this.mpPotions = packet.mpPotions;
             if (packet.dyeId !== undefined) this.dyeId = packet.dyeId;
+            if (packet.availableSkillPoints !== undefined) {
+                this.availableSkillPoints = packet.availableSkillPoints;
+            }
+            if (packet.investedSlot0 !== undefined) {
+                // Bump a counter so the ability tooltip knows when to redraw
+                // (it watches this value on every render frame).
+                this._spStateVersion = (this._spStateVersion || 0) + 1;
+                this.hotbarInvested = [
+                    packet.investedSlot0 || 0,
+                    packet.investedSlot1 || 0,
+                    packet.investedSlot2 || 0,
+                    packet.investedSlot3 || 0,
+                ];
+            }
             this.playerName = packet.playerName;
         }
         const player = this.players.get(packet.playerId);

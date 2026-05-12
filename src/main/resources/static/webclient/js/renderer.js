@@ -4605,6 +4605,11 @@ export class GameRenderer {
         [StatusEffect.POISONED,     'Pois',  0x40CC40],   // DoT
         [StatusEffect.CURSED,       'Curse', 0xAA2255],   // damage taken up
         [StatusEffect.ARMOR_BROKEN, 'Armr-', 0x7060CC],   // defense down
+        // Phase 3 — combat-rework statuses
+        [StatusEffect.BRACED,        'Def+',  0x88AADD],   // Knight Brace / Paladin Shield — 1.5x DEF
+        [StatusEffect.TAUNT_TARGET,  'Taunt', 0xFF5050],   // Knight Taunt — aggro magnet
+        [StatusEffect.PROTECTED,     'Vit+',  0xFFD060],   // Priest Aura — +5 VIT
+        [StatusEffect.PHALANX_DOME,  'Dome',  0x60C0FF],   // Knight Phalanx — bullet shield bubble
     ];
 
     /**

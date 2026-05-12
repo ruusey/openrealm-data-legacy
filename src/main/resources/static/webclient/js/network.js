@@ -159,6 +159,10 @@ export class GameNetwork {
         this.send(PacketWriters.useAbility(playerId, posX, posY, abilityIndex));
     }
 
+    sendInvestSkillPoint(playerId, slot) {
+        this.send(PacketWriters.investSkillPoint(playerId, slot));
+    }
+
     sendMoveItem(playerId, targetSlot, fromSlot, drop, consume) {
         console.log(`[NET] Sending MoveItem: target=${targetSlot} from=${fromSlot} drop=${drop} consume=${consume}`);
         this.send(PacketWriters.moveItem(playerId, targetSlot, fromSlot, drop, consume));

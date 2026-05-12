@@ -25,7 +25,9 @@
 		],
 		"legacyItemId": 210,
 		"legacyRow": 2,
-		"legacyCol": 3
+		"legacyCol": 3,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 600
 	},
 	{
 		"id": 10001,
@@ -62,9 +64,11 @@
 		"tags": [
 			"legacy_port"
 		],
-		"legacyItemId": 28,
-		"legacyRow": 5,
-		"legacyCol": 11
+		"legacyItemId": 217,
+		"legacyRow": 3,
+		"legacyCol": 3,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 100
 	},
 	{
 		"id": 10002,
@@ -103,7 +107,9 @@
 		],
 		"legacyItemId": 224,
 		"legacyRow": 4,
-		"legacyCol": 3
+		"legacyCol": 3,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 100
 	},
 	{
 		"id": 10003,
@@ -133,6 +139,13 @@
 				"stat": "WIS",
 				"coeff": 0.3,
 				"target": "RADIUS"
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 20,
+				"target": "HEAL",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"tags": [
@@ -141,7 +154,9 @@
 		],
 		"legacyItemId": 231,
 		"legacyRow": 5,
-		"legacyCol": 3
+		"legacyCol": 3,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1000
 	},
 	{
 		"id": 10004,
@@ -170,17 +185,19 @@
 		],
 		"scalings": [],
 		"tags": [
-			"visual_at_self:12",
-			"self_buff"
+			"self_buff",
+			"visual_at_self:40"
 		],
 		"legacyItemId": 238,
 		"legacyRow": 6,
-		"legacyCol": 3
+		"legacyCol": 3,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 600
 	},
 	{
 		"id": 10005,
 		"name": "Shield Slam",
-		"description": "Surge forward with a thundering shield slam at the targeted spot. Stuns enemies in the impact radius.",
+		"description": "Hurl a tight fan of stunning shields forward at your enemies.",
 		"iconKey": "rotmg-abilities.png",
 		"classId": 5,
 		"slotHint": 0,
@@ -189,6 +206,12 @@
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
+			{
+				"type": "PROJECTILE_GROUP",
+				"projectileGroupId": 18,
+				"fanSpread": 0.1,
+				"originOffset": 0.0
+			},
 			{
 				"type": "STATUS_APPLY",
 				"statusId": "3",
@@ -199,18 +222,20 @@
 		"scalings": [
 			{
 				"stat": "ATT",
-				"coeff": 1.5,
+				"coeff": 1.0,
 				"target": "DAMAGE"
 			}
 		],
 		"tags": [
-			"aoe_targeted",
-			"force_push"
+			"ranged",
+			"knight_slam"
 		],
 		"legacyItemId": 245,
 		"legacyRow": 7,
 		"legacyCol": 3,
-		"baseDamage": 250
+		"baseDamage": 0,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 300
 	},
 	{
 		"id": 10006,
@@ -231,17 +256,26 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 80,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 200,
 		"tags": [
-			"holy",
 			"aoe_targeted",
-			"armor_pierce"
+			"armor_pierce",
+			"smite"
 		],
 		"legacyItemId": 266,
 		"legacyRow": 10,
-		"legacyCol": 3
+		"legacyCol": 3,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 400
 	},
 	{
 		"id": 10007,
@@ -269,16 +303,25 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 30,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 100,
 		"tags": [
-			"curse",
-			"aoe_targeted"
+			"aoe_targeted",
+			"poison"
 		],
 		"legacyItemId": 249,
 		"legacyRow": 8,
-		"legacyCol": 0
+		"legacyCol": 0,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 350
 	},
 	{
 		"id": 10008,
@@ -310,12 +353,14 @@
 		],
 		"baseDamage": 120,
 		"tags": [
-			"curse",
-			"aoe_targeted"
+			"aoe_targeted",
+			"drain"
 		],
 		"legacyItemId": 203,
 		"legacyRow": 0,
-		"legacyCol": 3
+		"legacyCol": 3,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 500
 	},
 	{
 		"id": 10009,
@@ -336,16 +381,25 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 40,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 150,
 		"tags": [
-			"fire",
-			"aoe_targeted"
+			"aoe_targeted",
+			"arcane"
 		],
 		"legacyItemId": 259,
 		"legacyRow": 9,
-		"legacyCol": 3
+		"legacyCol": 3,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 250
 	},
 	{
 		"id": 10010,
@@ -377,12 +431,14 @@
 		],
 		"baseDamage": 120,
 		"tags": [
-			"curse",
-			"aoe_targeted"
+			"aoe_targeted",
+			"snare_trap"
 		],
 		"legacyItemId": 282,
 		"legacyRow": 11,
-		"legacyCol": 3
+		"legacyCol": 3,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 400
 	},
 	{
 		"id": 10011,
@@ -403,16 +459,25 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 40,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 150,
 		"tags": [
-			"fire",
-			"aoe_targeted"
+			"aoe_targeted",
+			"lightning"
 		],
 		"legacyItemId": 273,
 		"legacyRow": 12,
-		"legacyCol": 3
+		"legacyCol": 3,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 250
 	},
 	{
 		"id": 10012,
@@ -444,12 +509,14 @@
 		],
 		"baseDamage": 100,
 		"tags": [
-			"curse",
-			"aoe_targeted"
+			"aoe_targeted",
+			"poison"
 		],
 		"legacyItemId": 291,
 		"legacyRow": 1,
-		"legacyCol": 3
+		"legacyCol": 3,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 400
 	},
 	{
 		"id": 10013,
@@ -470,16 +537,25 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 40,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 180,
 		"tags": [
-			"fire",
-			"aoe_targeted"
+			"aoe_targeted",
+			"shuriken"
 		],
 		"legacyItemId": 300,
 		"legacyRow": 16,
-		"legacyCol": 12
+		"legacyCol": 12,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 250
 	},
 	{
 		"id": 10100,
@@ -516,12 +592,14 @@
 		"tags": [
 			"aoe",
 			"cc",
-			"frost",
-			"aoe_targeted"
+			"aoe_targeted",
+			"frost"
 		],
 		"legacyItemId": 225,
 		"legacyRow": 4,
-		"legacyCol": 4
+		"legacyCol": 4,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1500
 	},
 	{
 		"id": 10101,
@@ -555,7 +633,9 @@
 		],
 		"legacyItemId": 226,
 		"legacyRow": 4,
-		"legacyCol": 5
+		"legacyCol": 5,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 2000
 	},
 	{
 		"id": 10102,
@@ -576,6 +656,13 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 600,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"tags": [
@@ -589,7 +676,9 @@
 		"legacyItemId": 227,
 		"legacyRow": 4,
 		"legacyCol": 6,
-		"baseDamage": 2000
+		"baseDamage": 2000,
+		"maxSkillPoints": 3,
+		"cdReductionPerPointMs": 10000
 	},
 	{
 		"id": 10200,
@@ -610,7 +699,15 @@
 				"target": "SELF"
 			}
 		],
-		"scalings": [],
+		"scalings": [
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 1000,
+				"target": "STATUS_DURATION_MS",
+				"curve": "LINEAR",
+				"cap": 0.0
+			}
+		],
 		"tags": [
 			"self_buff",
 			"taunt",
@@ -618,7 +715,9 @@
 		],
 		"legacyItemId": 246,
 		"legacyRow": 7,
-		"legacyCol": 4
+		"legacyCol": 4,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 0
 	},
 	{
 		"id": 10201,
@@ -645,7 +744,15 @@
 				"target": "SELF"
 			}
 		],
-		"scalings": [],
+		"scalings": [
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 1000,
+				"target": "STATUS_DURATION_MS",
+				"curve": "LINEAR",
+				"cap": 0.0
+			}
+		],
 		"tags": [
 			"self_buff",
 			"defensive",
@@ -653,7 +760,9 @@
 		],
 		"legacyItemId": 247,
 		"legacyRow": 7,
-		"legacyCol": 5
+		"legacyCol": 5,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 0
 	},
 	{
 		"id": 10202,
@@ -682,7 +791,9 @@
 		],
 		"legacyItemId": 248,
 		"legacyRow": 7,
-		"legacyCol": 6
+		"legacyCol": 6,
+		"maxSkillPoints": 3,
+		"cdReductionPerPointMs": 20000
 	},
 	{
 		"id": 10301,
@@ -703,15 +814,25 @@
 				"target": "ENEMIES_HIT"
 			}
 		],
-		"scalings": [],
+		"scalings": [
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 2000,
+				"target": "STATUS_DURATION_MS",
+				"curve": "LINEAR",
+				"cap": 0.0
+			}
+		],
 		"tags": [
 			"aoe_targeted",
-			"curse",
-			"outline_ring"
+			"outline_ring",
+			"mark"
 		],
-		"legacyItemId": 29,
-		"legacyRow": 5,
-		"legacyCol": 12
+		"legacyItemId": 218,
+		"legacyRow": 3,
+		"legacyCol": 4,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 0
 	},
 	{
 		"id": 10302,
@@ -737,9 +858,11 @@
 			"self_buff",
 			"visual_at_self:12"
 		],
-		"legacyItemId": 30,
-		"legacyRow": 5,
-		"legacyCol": 13
+		"legacyItemId": 219,
+		"legacyRow": 3,
+		"legacyCol": 5,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1000
 	},
 	{
 		"id": 10303,
@@ -767,6 +890,13 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 500,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"tags": [
@@ -776,9 +906,11 @@
 			"rain_arrows"
 		],
 		"baseDamage": 1500,
-		"legacyItemId": 31,
-		"legacyRow": 5,
-		"legacyCol": 14
+		"legacyItemId": 220,
+		"legacyRow": 3,
+		"legacyCol": 6,
+		"maxSkillPoints": 3,
+		"cdReductionPerPointMs": 15000
 	},
 	{
 		"id": 10400,
@@ -811,7 +943,9 @@
 		],
 		"legacyItemId": 232,
 		"legacyRow": 5,
-		"legacyCol": 4
+		"legacyCol": 4,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 3000
 	},
 	{
 		"id": 10401,
@@ -832,6 +966,13 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 400,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 1000,
@@ -843,7 +984,9 @@
 		],
 		"legacyItemId": 233,
 		"legacyRow": 5,
-		"legacyCol": 5
+		"legacyCol": 5,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 5000
 	},
 	{
 		"id": 10402,
@@ -879,7 +1022,9 @@
 		],
 		"legacyItemId": 234,
 		"legacyRow": 5,
-		"legacyCol": 6
+		"legacyCol": 6,
+		"maxSkillPoints": 3,
+		"cdReductionPerPointMs": 30000
 	},
 	{
 		"id": 10500,
@@ -908,12 +1053,14 @@
 		],
 		"scalings": [],
 		"tags": [
-			"dash_trail",
-			"self_buff"
+			"self_buff",
+			"dash_trail"
 		],
 		"legacyItemId": 211,
 		"legacyRow": 2,
-		"legacyCol": 4
+		"legacyCol": 4,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1000
 	},
 	{
 		"id": 10501,
@@ -945,12 +1092,14 @@
 		],
 		"baseDamage": 150,
 		"tags": [
-			"curse",
-			"aoe_targeted"
+			"aoe_targeted",
+			"caltrops"
 		],
 		"legacyItemId": 212,
 		"legacyRow": 2,
-		"legacyCol": 5
+		"legacyCol": 5,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1000
 	},
 	{
 		"id": 10502,
@@ -971,18 +1120,27 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 500,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 1500,
 		"tags": [
-			"curse",
 			"aoe_targeted",
 			"armor_pierce",
-			"ultimate"
+			"ultimate",
+			"slash"
 		],
 		"legacyItemId": 213,
 		"legacyRow": 2,
-		"legacyCol": 6
+		"legacyCol": 6,
+		"maxSkillPoints": 3,
+		"cdReductionPerPointMs": 10000
 	},
 	{
 		"id": 10600,
@@ -1011,12 +1169,15 @@
 		],
 		"scalings": [],
 		"tags": [
-			"taunt_visual",
-			"self_buff"
+			"self_buff",
+			"warcry",
+			"visual_at_self:36"
 		],
 		"legacyItemId": 239,
 		"legacyRow": 6,
-		"legacyCol": 4
+		"legacyCol": 4,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1500
 	},
 	{
 		"id": 10601,
@@ -1044,17 +1205,25 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 50,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 250,
 		"tags": [
-			"fire",
-			"force_push",
-			"aoe_targeted"
+			"aoe_targeted",
+			"slash"
 		],
 		"legacyItemId": 240,
 		"legacyRow": 6,
-		"legacyCol": 5
+		"legacyCol": 5,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 900
 	},
 	{
 		"id": 10602,
@@ -1089,13 +1258,15 @@
 		],
 		"scalings": [],
 		"tags": [
+			"self_buff",
 			"ultimate",
-			"visual_at_self:12",
-			"self_buff"
+			"visual_at_self:41"
 		],
 		"legacyItemId": 241,
 		"legacyRow": 6,
-		"legacyCol": 6
+		"legacyCol": 6,
+		"maxSkillPoints": 3,
+		"cdReductionPerPointMs": 10000
 	},
 	{
 		"id": 10700,
@@ -1131,16 +1302,25 @@
 				"stat": "WIS",
 				"coeff": 0.3,
 				"target": "RADIUS"
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 15,
+				"target": "HEAL",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"tags": [
-			"bless",
 			"aoe_ally",
-			"heal"
+			"heal",
+			"bloom"
 		],
 		"legacyItemId": 267,
 		"legacyRow": 10,
-		"legacyCol": 4
+		"legacyCol": 4,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1200
 	},
 	{
 		"id": 10701,
@@ -1161,14 +1341,24 @@
 				"target": "SELF"
 			}
 		],
-		"scalings": [],
+		"scalings": [
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 1000,
+				"target": "STATUS_DURATION_MS",
+				"curve": "LINEAR",
+				"cap": 0.0
+			}
+		],
 		"tags": [
-			"brace_visual",
-			"self_buff"
+			"self_buff",
+			"visual_at_self:38"
 		],
 		"legacyItemId": 268,
 		"legacyRow": 10,
-		"legacyCol": 5
+		"legacyCol": 5,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1200
 	},
 	{
 		"id": 10702,
@@ -1196,19 +1386,28 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 500,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 1500,
 		"tags": [
-			"from_sky",
-			"holy",
 			"aoe_targeted",
 			"armor_pierce",
+			"from_sky",
+			"holy",
 			"ultimate"
 		],
 		"legacyItemId": 269,
 		"legacyRow": 10,
-		"legacyCol": 6
+		"legacyCol": 6,
+		"maxSkillPoints": 3,
+		"cdReductionPerPointMs": 12000
 	},
 	{
 		"id": 10800,
@@ -1246,12 +1445,14 @@
 		],
 		"baseDamage": 200,
 		"tags": [
-			"curse",
-			"aoe_targeted"
+			"aoe_targeted",
+			"poison"
 		],
 		"legacyItemId": 251,
 		"legacyRow": 8,
-		"legacyCol": 2
+		"legacyCol": 2,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1400
 	},
 	{
 		"id": 10801,
@@ -1279,7 +1480,9 @@
 		],
 		"legacyItemId": 252,
 		"legacyRow": 8,
-		"legacyCol": 3
+		"legacyCol": 3,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1600
 	},
 	{
 		"id": 10802,
@@ -1307,18 +1510,27 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 500,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 1400,
 		"tags": [
-			"curse",
 			"aoe_targeted",
 			"armor_pierce",
-			"ultimate"
+			"ultimate",
+			"poison"
 		],
 		"legacyItemId": 255,
 		"legacyRow": 8,
-		"legacyCol": 6
+		"legacyCol": 6,
+		"maxSkillPoints": 3,
+		"cdReductionPerPointMs": 10000
 	},
 	{
 		"id": 10900,
@@ -1346,16 +1558,25 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 80,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 300,
 		"tags": [
-			"fire",
-			"aoe_targeted"
+			"aoe_targeted",
+			"bone"
 		],
 		"legacyItemId": 204,
 		"legacyRow": 0,
-		"legacyCol": 4
+		"legacyCol": 4,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1200
 	},
 	{
 		"id": 10901,
@@ -1384,12 +1605,14 @@
 		],
 		"scalings": [],
 		"tags": [
-			"visual_at_self:4",
-			"self_buff"
+			"self_buff",
+			"visual_at_self:43"
 		],
 		"legacyItemId": 205,
 		"legacyRow": 0,
-		"legacyCol": 5
+		"legacyCol": 5,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1800
 	},
 	{
 		"id": 10902,
@@ -1417,18 +1640,27 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 500,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 1500,
 		"tags": [
-			"curse",
 			"aoe_targeted",
 			"armor_pierce",
-			"ultimate"
+			"ultimate",
+			"drain"
 		],
 		"legacyItemId": 206,
 		"legacyRow": 0,
-		"legacyCol": 6
+		"legacyCol": 6,
+		"maxSkillPoints": 3,
+		"cdReductionPerPointMs": 12000
 	},
 	{
 		"id": 12000,
@@ -1471,7 +1703,9 @@
 		],
 		"legacyItemId": 260,
 		"legacyRow": 9,
-		"legacyCol": 4
+		"legacyCol": 4,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1200
 	},
 	{
 		"id": 12001,
@@ -1494,12 +1728,14 @@
 		],
 		"scalings": [],
 		"tags": [
-			"brace_visual",
-			"self_buff"
+			"self_buff",
+			"visual_at_self:38"
 		],
 		"legacyItemId": 261,
 		"legacyRow": 9,
-		"legacyCol": 5
+		"legacyCol": 5,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1400
 	},
 	{
 		"id": 12002,
@@ -1531,13 +1767,16 @@
 		],
 		"baseDamage": 0,
 		"tags": [
-			"outline_ring",
 			"aoe_targeted",
+			"time",
+			"outline_ring",
 			"ultimate"
 		],
 		"legacyItemId": 262,
 		"legacyRow": 9,
-		"legacyCol": 6
+		"legacyCol": 6,
+		"maxSkillPoints": 3,
+		"cdReductionPerPointMs": 20000
 	},
 	{
 		"id": 12100,
@@ -1565,17 +1804,26 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 2000,
+				"target": "STATUS_DURATION_MS",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 0,
 		"tags": [
-			"curse",
-			"outline_ring",
-			"aoe_targeted"
+			"aoe_targeted",
+			"mark",
+			"outline_ring"
 		],
 		"legacyItemId": 283,
 		"legacyRow": 11,
-		"legacyCol": 4
+		"legacyCol": 4,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 0
 	},
 	{
 		"id": 12101,
@@ -1604,12 +1852,14 @@
 		],
 		"scalings": [],
 		"tags": [
-			"visual_at_self:12",
-			"self_buff"
+			"self_buff",
+			"visual_at_self:28"
 		],
 		"legacyItemId": 284,
 		"legacyRow": 11,
-		"legacyCol": 5
+		"legacyCol": 5,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1400
 	},
 	{
 		"id": 12102,
@@ -1644,13 +1894,15 @@
 		],
 		"scalings": [],
 		"tags": [
+			"self_buff",
 			"ultimate",
-			"visual_at_self:12",
-			"self_buff"
+			"visual_at_self:28"
 		],
 		"legacyItemId": 285,
 		"legacyRow": 11,
-		"legacyCol": 6
+		"legacyCol": 6,
+		"maxSkillPoints": 3,
+		"cdReductionPerPointMs": 12000
 	},
 	{
 		"id": 12200,
@@ -1678,16 +1930,25 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 60,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 250,
 		"tags": [
-			"fire",
-			"aoe_targeted"
+			"aoe_targeted",
+			"lightning"
 		],
 		"legacyItemId": 274,
 		"legacyRow": 12,
-		"legacyCol": 4
+		"legacyCol": 4,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1100
 	},
 	{
 		"id": 12201,
@@ -1710,12 +1971,14 @@
 		],
 		"scalings": [],
 		"tags": [
-			"visual_at_self:10",
-			"self_buff"
+			"self_buff",
+			"visual_at_self:42"
 		],
 		"legacyItemId": 275,
 		"legacyRow": 12,
-		"legacyCol": 5
+		"legacyCol": 5,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1400
 	},
 	{
 		"id": 12202,
@@ -1743,17 +2006,26 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 500,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 1400,
 		"tags": [
-			"fire",
 			"aoe_targeted",
+			"lightning",
 			"ultimate"
 		],
 		"legacyItemId": 276,
 		"legacyRow": 12,
-		"legacyCol": 6
+		"legacyCol": 6,
+		"maxSkillPoints": 3,
+		"cdReductionPerPointMs": 12000
 	},
 	{
 		"id": 12300,
@@ -1785,12 +2057,14 @@
 		],
 		"baseDamage": 120,
 		"tags": [
-			"fire",
-			"aoe_targeted"
+			"aoe_targeted",
+			"snare_trap"
 		],
 		"legacyItemId": 292,
 		"legacyRow": 1,
-		"legacyCol": 4
+		"legacyCol": 4,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1300
 	},
 	{
 		"id": 12301,
@@ -1818,7 +2092,9 @@
 		],
 		"legacyItemId": 293,
 		"legacyRow": 1,
-		"legacyCol": 5
+		"legacyCol": 5,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1600
 	},
 	{
 		"id": 12302,
@@ -1846,18 +2122,27 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 500,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 1500,
 		"tags": [
-			"fire",
 			"aoe_targeted",
 			"armor_pierce",
-			"ultimate"
+			"ultimate",
+			"explosion"
 		],
 		"legacyItemId": 294,
 		"legacyRow": 1,
-		"legacyCol": 6
+		"legacyCol": 6,
+		"maxSkillPoints": 3,
+		"cdReductionPerPointMs": 12000
 	},
 	{
 		"id": 12400,
@@ -1880,12 +2165,14 @@
 		],
 		"scalings": [],
 		"tags": [
-			"dash_trail",
-			"self_buff"
+			"self_buff",
+			"dash_trail"
 		],
 		"legacyItemId": 301,
 		"legacyRow": 16,
-		"legacyCol": 13
+		"legacyCol": 13,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 900
 	},
 	{
 		"id": 12401,
@@ -1908,12 +2195,14 @@
 		],
 		"scalings": [],
 		"tags": [
-			"visual_at_self:13",
-			"self_buff"
+			"self_buff",
+			"visual_at_self:44"
 		],
 		"legacyItemId": 302,
 		"legacyRow": 16,
-		"legacyCol": 14
+		"legacyCol": 14,
+		"maxSkillPoints": 5,
+		"cdReductionPerPointMs": 1400
 	},
 	{
 		"id": 12402,
@@ -1934,17 +2223,26 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 600,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
 		"baseDamage": 1600,
 		"tags": [
-			"fire",
 			"aoe_targeted",
 			"armor_pierce",
-			"ultimate"
+			"ultimate",
+			"death_bloom"
 		],
 		"legacyItemId": 303,
 		"legacyRow": 16,
-		"legacyCol": 15
+		"legacyCol": 15,
+		"maxSkillPoints": 3,
+		"cdReductionPerPointMs": 12000
 	}
 ]

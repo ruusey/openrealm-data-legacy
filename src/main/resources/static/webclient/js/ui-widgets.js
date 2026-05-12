@@ -88,6 +88,113 @@ export async function mountSpriteHud() {
  *  over the login / character-select screens after the user leaves
  *  game. Loot-ext stays hidden on re-show — the next updateLootExt()
  *  tick reveals it only if the player is actually standing on loot. */
+// -------------------------------------------------------------------
+// Phase 4 — Party MVP UI.
+// Renders a stack of teammate cards in the upper-left corner: name +
+// HP bar + MP bar + level pill. Local player is skipped (already shown
+// in the main HUD). Members in a different realm are dimmed.
+// -------------------------------------------------------------------
+
+let _partyContainer = null;
+let _partyMemberEls = new Map();  // playerId → row element
+
+function _ensurePartyContainer() {
+    if (_partyContainer) return _partyContainer;
+    _partyContainer = document.createElement('div');
+    _partyContainer.id = 'party-frames';
+    _partyContainer.style.cssText = [
+        'position:fixed', 'top:54px', 'left:10px', 'z-index:50',
+        'display:flex', 'flex-direction:column', 'gap:4px',
+        'font-family:sans-serif', 'pointer-events:none', 'user-select:none',
+    ].join(';');
+    document.body.appendChild(_partyContainer);
+    return _partyContainer;
+}
+
+function _buildPartyRow(m) {
+    const row = document.createElement('div');
+    row.dataset.playerId = String(m.playerId);
+    row.style.cssText = [
+        'width:160px', 'padding:4px 6px',
+        'background:rgba(20,16,24,0.85)', 'border:1px solid #4a3a4a',
+        'box-sizing:border-box', 'color:#e8d8b8', 'font-size:11px',
+        'box-shadow:0 1px 3px rgba(0,0,0,0.45)',
+    ].join(';');
+    const head = document.createElement('div');
+    head.className = 'pf-head';
+    head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:3px';
+    const name = document.createElement('span');
+    name.className = 'pf-name';
+    name.style.cssText = 'font-weight:700;color:#fff0a0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:115px';
+    const lvl = document.createElement('span');
+    lvl.className = 'pf-lvl';
+    lvl.style.cssText = 'font-size:10px;color:#a09080;flex-shrink:0';
+    head.appendChild(name); head.appendChild(lvl);
+    row.appendChild(head);
+
+    const hpWrap = document.createElement('div');
+    hpWrap.style.cssText = 'position:relative;height:8px;background:#2a1010;border:1px solid #3a2020;margin-bottom:2px';
+    const hpBar = document.createElement('div');
+    hpBar.className = 'pf-hp';
+    hpBar.style.cssText = 'position:absolute;left:0;top:0;bottom:0;background:#c81030;transition:width 200ms linear';
+    hpWrap.appendChild(hpBar);
+    row.appendChild(hpWrap);
+
+    const mpWrap = document.createElement('div');
+    mpWrap.style.cssText = 'position:relative;height:6px;background:#101020;border:1px solid #2a2050';
+    const mpBar = document.createElement('div');
+    mpBar.className = 'pf-mp';
+    mpBar.style.cssText = 'position:absolute;left:0;top:0;bottom:0;background:#5070ff;transition:width 200ms linear';
+    mpWrap.appendChild(mpBar);
+    row.appendChild(mpWrap);
+
+    return row;
+}
+
+/** Repaint the party frames against the current game.partyMembers list. Skips
+ *  the local player (already in the main HUD) and dims rows for members in
+ *  another realm. Idempotent — safe to call every frame. */
+export function updatePartyFrames(localPlayerId, localRealmId, partyMembers) {
+    const c = _ensurePartyContainer();
+    const list = Array.isArray(partyMembers) ? partyMembers : [];
+    if (list.length === 0) {
+        c.style.display = 'none';
+        _partyMemberEls.clear();
+        c.innerHTML = '';
+        return;
+    }
+    c.style.display = '';
+    const seen = new Set();
+    for (const m of list) {
+        if (!m || m.playerId === localPlayerId) continue;
+        seen.add(m.playerId);
+        let row = _partyMemberEls.get(m.playerId);
+        if (!row) {
+            row = _buildPartyRow(m);
+            c.appendChild(row);
+            _partyMemberEls.set(m.playerId, row);
+        }
+        // Name + level
+        row.querySelector('.pf-name').textContent = m.name || '?';
+        row.querySelector('.pf-lvl').textContent = 'L' + (m.level || 0);
+        // HP/MP fill widths
+        const hpPct = m.maxHealth > 0 ? Math.max(0, Math.min(100, (m.health / m.maxHealth) * 100)) : 0;
+        const mpPct = m.maxMana   > 0 ? Math.max(0, Math.min(100, (m.mana   / m.maxMana  ) * 100)) : 0;
+        row.querySelector('.pf-hp').style.width = hpPct + '%';
+        row.querySelector('.pf-mp').style.width = mpPct + '%';
+        // Dim if in a different realm
+        const sameRealm = !localRealmId || !m.realmId || m.realmId === localRealmId;
+        row.style.opacity = sameRealm ? '1.0' : '0.45';
+    }
+    // Remove rows for members no longer in the party.
+    for (const [pid, row] of Array.from(_partyMemberEls.entries())) {
+        if (!seen.has(pid)) {
+            row.remove();
+            _partyMemberEls.delete(pid);
+        }
+    }
+}
+
 export function setSpriteHudVisible(visible) {
     if (!_mounted) return;
     for (const ref of Object.keys(_panelEls)) {
@@ -482,9 +589,22 @@ function _buildAbilityTooltipHTML(data, cellIdx) {
         }
 
         // ---- Cost/CD/Cast grid ----
+        // Phase 2D — show effective cooldown given invested skill points if
+        // the ability declares a per-point CD reduction.
+        const cellIdxForData = cellIdx;
+        const investedHere = (window.__game && window.__game.hotbarInvested && cellIdxForData >= 1)
+            ? (window.__game.hotbarInvested[cellIdxForData - 1] || 0) : 0;
+        const effCd = (data.baseCooldownMs > 0)
+            ? Math.max(500, data.baseCooldownMs - investedHere * (data.cdReductionPerPointMs || 0))
+            : 0;
         const rows = [];
         if (data.mpCost > 0)            rows.push(['MP Cost',  `${data.mpCost}`,                    '#a070d8']);
-        if (data.baseCooldownMs > 0)    rows.push(['Cooldown', `${(data.baseCooldownMs/1000).toFixed(1)}s`, '#c8a86e']);
+        if (effCd > 0) {
+            const cdLabel = (effCd === data.baseCooldownMs)
+                ? `${(effCd/1000).toFixed(1)}s`
+                : `${(effCd/1000).toFixed(1)}s (base ${(data.baseCooldownMs/1000).toFixed(1)}s)`;
+            rows.push(['Cooldown', cdLabel, '#c8a86e']);
+        }
         rows.push(['Cast', data.baseCastMs > 0 ? `${(data.baseCastMs/1000).toFixed(1)}s` : 'Instant', '#b8b0a0']);
         if (rows.length) {
             lines.push('<div class="atip-stats">' +
@@ -493,6 +613,37 @@ function _buildAbilityTooltipHTML(data, cellIdx) {
                     + `<span style="color:${c};font-weight:600">${_esc(v)}</span></div>`
                 ).join('') +
                 '</div>');
+        }
+
+        // ---- Skill level + per-level effect (Phase 2D) ----
+        if (data.__kind === 'active') {
+            const cap = (data.maxSkillPoints && data.maxSkillPoints > 0) ? data.maxSkillPoints : 5;
+            const lvl = investedHere;
+            const perLevelBits = [];
+            if (data.cdReductionPerPointMs > 0) {
+                perLevelBits.push(`−${(data.cdReductionPerPointMs/1000).toFixed(1)}s cooldown`);
+            }
+            // SKILL_POINTS scalings contribute "+coeff per level" toward target.
+            if (Array.isArray(data.scalings)) {
+                for (const sc of data.scalings) {
+                    const stat = String(sc.stat || '').toUpperCase();
+                    if (stat !== 'SKILL_POINTS' && stat !== 'SKILLPOINTS' && stat !== 'SP') continue;
+                    const tgt = String(sc.target || '?').replace(/_/g, ' ').toLowerCase();
+                    perLevelBits.push(`+${sc.coeff} ${tgt}`);
+                }
+            }
+            const perLevel = perLevelBits.length ? perLevelBits.join(' · ') : 'no level effect declared';
+            const colour = lvl >= cap ? '#ffd060' : '#ff9020';
+            lines.push(
+                `<div class="atip-section-header">Skill Level</div>` +
+                `<div class="atip-stat" style="margin-bottom:2px">` +
+                `<span class="atip-stat-label">Invested</span>` +
+                `<span style="color:${colour};font-weight:700">${lvl}/${cap}</span></div>` +
+                `<div class="atip-effect-line">Per level: ${_esc(perLevel)}</div>` +
+                ((window.__game && (window.__game.availableSkillPoints || 0) > 0 && lvl < cap)
+                    ? `<div class="atip-effect-line" style="color:#a0c0a0">Right-click to invest (pool: ${window.__game.availableSkillPoints})</div>`
+                    : '')
+            );
         }
 
         // ---- Effects list ----
@@ -618,7 +769,15 @@ function _buildAbilityTooltipHTML(data, cellIdx) {
     return lines.join('');
 }
 
+// Track which ability cell is currently hovered so we can re-render the
+// tooltip the moment a SkillPoint change arrives via UpdatePacket.
+let _hoveredAbilityCell = null;
+let _hoveredAbilityIdx = -1;
+let _lastSeenSpStateVersion = -1;
+
 function _onAbilitySlotHover(el, cellIdx) {
+    _hoveredAbilityCell = el;
+    _hoveredAbilityIdx = cellIdx;
     const tip = _ensureAbilityTooltip();
     const data = el._abilityData || null;
     if (!data) { tip.style.display = 'none'; return; }
@@ -639,6 +798,8 @@ function _onAbilitySlotHover(el, cellIdx) {
     });
 }
 function _onAbilitySlotLeave() {
+    _hoveredAbilityCell = null;
+    _hoveredAbilityIdx = -1;
     const tip = _abilityTipEl;
     if (tip) tip.style.display = 'none';
 }
@@ -702,6 +863,20 @@ function _ensureAbilityTooltip() {
  */
 export function updateAbilityBar(ctx) {
     if (!_mounted || !ctx || !ctx.classModel) return;
+    // Auto-refresh the ability tooltip whenever the SP state version bumps,
+    // so investing a point updates the displayed level + effective CD without
+    // requiring a mouse-off/mouse-on.
+    const spVer = (window.__game && window.__game._spStateVersion) || 0;
+    if (spVer !== _lastSeenSpStateVersion && _hoveredAbilityCell) {
+        _lastSeenSpStateVersion = spVer;
+        const tip = _abilityTipEl;
+        const data = _hoveredAbilityCell._abilityData || null;
+        if (tip && data && tip.style.display !== 'none') {
+            tip.innerHTML = _buildAbilityTooltipHTML(data, _hoveredAbilityIdx);
+        }
+    } else {
+        _lastSeenSpStateVersion = spVer;
+    }
     const tree = ctx.classModel.abilityTree;
     const hotbar = (tree && tree.defaultHotbar) || [0, 0, 0, 0];
     const passiveId = (tree && tree.passive) || 0;
@@ -727,6 +902,9 @@ export function updateAbilityBar(ctx) {
     }
 
     // Cells 1..4 — hotbar bindings (slot 0..3).
+    // Always read invested counts fresh — even if the cell is wired, the pip
+    // refresh must run every frame so SP investment is reflected immediately.
+    const investedArr = (window.__game && window.__game.hotbarInvested) || [0,0,0,0];
     for (let s = 0; s < 4; s++) {
         const el = _hotbarSlotEls[s + 1];
         if (!el) continue;
@@ -735,6 +913,11 @@ export function updateAbilityBar(ctx) {
         if (ab) {
             el._abilityData = Object.assign({ __kind: 'active' }, ab);
             _paintAbilityIcon(el, ab, ctx);
+            // Phase 2D — pips reflect invested level / cap. Default cap is 5;
+            // ultimates (or any ability that declares it) override via
+            // maxSkillPoints in abilities.json.
+            const cap = (ab.maxSkillPoints && ab.maxSkillPoints > 0) ? ab.maxSkillPoints : 5;
+            _paintHotbarPips(s + 1, investedArr[s] || 0, cap);
             if (!el._abilityWired) {
                 el._abilityWired = true;
                 el.style.cursor = 'pointer';
@@ -745,12 +928,20 @@ export function updateAbilityBar(ctx) {
                         window.__webclientFireAbilityFromUI(s);
                     }
                 });
+                el.addEventListener('contextmenu', (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    if (typeof window.__webclientInvestSkillPoint === 'function') {
+                        window.__webclientInvestSkillPoint(s);
+                    }
+                });
                 el.addEventListener('mouseenter', () => _onAbilitySlotHover(el, s + 1));
                 el.addEventListener('mouseleave', _onAbilitySlotLeave);
             }
         } else {
             el._abilityData = null;
             _clearAbilityIcon(el);
+            _paintHotbarPips(s + 1, 0, 0);
         }
     }
 }
@@ -781,8 +972,15 @@ function _paintAbilityIcon(el, data, ctx) {
 }
 
 function _clearAbilityIcon(el) {
-    // Remove any existing icon/label children — keep the slot div itself.
-    while (el.firstChild) el.removeChild(el.firstChild);
+    // Remove icon/label children but PRESERVE the cooldown overlay AND the
+    // skill-point pip column — repaints happen every UI tick and these are
+    // stateful DOM nodes that animate or read from game state independently.
+    const children = Array.from(el.childNodes);
+    for (const c of children) {
+        if (c.classList && c.classList.contains('ability-cd-overlay')) continue;
+        if (c.classList && c.classList.contains('ability-sp-pipcol')) continue;
+        el.removeChild(c);
+    }
 }
 
 /** Render the passive's NAME as the slot content (no icon — we don't have
@@ -821,13 +1019,22 @@ function _bindHotbarSlots() {
     if (!root || !panel) return;
     const s = getDisplayScale();
     const cells = gridCells('panel.hud.equipment.grid');
-    for (let i = 0; i < cells.length; i++) {
+    // Phase 2D — only the first and last cells get an INWARD nudge so the
+    // bar has a few pixels of breathing room on each side (HP potion on
+    // the left, MP potion on the right). Middle cells stay put so spacing
+    // between adjacent cells doesn't change.
+    const EDGE_GAP_PX = 6;
+    const cellCount = cells.length;
+    for (let i = 0; i < cellCount; i++) {
         const cell = cells[i];
         const slot = document.createElement('div');
         slot.className = 'ui-atlas-slot ability-slot';
         slot.dataset.abilitySlot = String(i);
         slot.style.position = 'absolute';
-        slot.style.left = ((cell.x - panel.x) * s) + 'px';
+        let offsetPx = 0;
+        if (i === 0)            offsetPx =  EDGE_GAP_PX;   // first cell — gap from HP potion
+        else if (i === cellCount - 1) offsetPx = -EDGE_GAP_PX; // last cell — gap from MP potion
+        slot.style.left = (((cell.x - panel.x) * s) + offsetPx) + 'px';
         slot.style.top  = ((cell.y - panel.y) * s) + 'px';
         slot.style.width  = (cell.w * s) + 'px';
         slot.style.height = (cell.h * s) + 'px';
@@ -842,6 +1049,146 @@ function _bindHotbarSlots() {
         _styleIconHolder(slot);
         root.appendChild(slot);
         _hotbarSlotEls[i] = slot;
+
+        // Cooldown overlay — semi-opaque black anchored to the TOP of the cell,
+        // height = remaining/total. Shrinks downward as the cooldown ticks, so
+        // the bottom of the cell is revealed first. Pointer-events:none so the
+        // overlay never eats clicks. Started hidden; triggerHotbarCooldown()
+        // wakes it up.
+        const cd = document.createElement('div');
+        cd.className = 'ability-cd-overlay';
+        cd.style.position = 'absolute';
+        cd.style.left = '0';
+        cd.style.right = '0';
+        cd.style.top = '0';
+        cd.style.height = '0';
+        cd.style.background = 'rgba(0, 0, 0, 0.65)';
+        cd.style.pointerEvents = 'none';
+        cd.style.zIndex = '5';
+        slot.appendChild(cd);
+        _hotbarCdOverlays[i] = cd;
+
+        // Phase 2D — skill-point pips. Stack of small orange squares anchored
+        // to the right edge, top-down. We always create the maximum 5 (so the
+        // DOM nodes are stable) and let _paintAbilityIcon hide the extras for
+        // ult cells. The passive cell (i === 0) doesn't show pips.
+        const pipCol = document.createElement('div');
+        pipCol.className = 'ability-sp-pipcol';
+        pipCol.style.position = 'absolute';
+        // Sit INSIDE the cell on the right edge so the pips never escape the
+        // cell footprint into the adjacent HUD elements (potion containers).
+        pipCol.style.right = '2px';
+        pipCol.style.top = '2px';
+        pipCol.style.display = 'flex';
+        pipCol.style.flexDirection = 'column';
+        pipCol.style.gap = '1px';
+        pipCol.style.pointerEvents = 'none';
+        pipCol.style.zIndex = '6';
+        const pipNodes = [];
+        for (let p = 0; p < 5; p++) {
+            const pip = document.createElement('div');
+            pip.className = 'ability-sp-pip';
+            pip.style.width = '5px';
+            pip.style.height = '5px';
+            pip.style.border = '1px solid #2a1a08';
+            pip.style.boxSizing = 'border-box';
+            pip.style.background = '#3a2a20';  // empty (dark)
+            pipCol.appendChild(pip);
+            pipNodes.push(pip);
+        }
+        slot.appendChild(pipCol);
+        _hotbarPipCols[i] = pipCol;
+        _hotbarPipNodes[i] = pipNodes;
+    }
+}
+
+// Phase 2D — skill-point pip state per cell (5 cells: 0 = passive, 1..4 = slots).
+const _hotbarPipCols = new Array(5).fill(null);
+const _hotbarPipNodes = new Array(5).fill(null);
+
+/**
+ * Refresh the orange pip column for cell `cellIdx` based on the current
+ * invested level + cap. cellIdx 0 (passive) always hides. cellIdx 1..4 show
+ * up to {@code cap} pips with {@code invested} filled orange. Pass cap=0 to
+ * hide entirely (no ability bound).
+ */
+function _paintHotbarPips(cellIdx, invested, cap) {
+    const col = _hotbarPipCols[cellIdx];
+    const pips = _hotbarPipNodes[cellIdx];
+    if (!col || !pips) return;
+    if (cellIdx === 0 || cap <= 0) {
+        col.style.display = 'none';
+        return;
+    }
+    col.style.display = 'flex';
+    const max = Math.max(0, Math.min(5, cap));
+    for (let i = 0; i < pips.length; i++) {
+        if (i >= max) {
+            pips[i].style.display = 'none';
+            continue;
+        }
+        pips[i].style.display = 'block';
+        pips[i].style.background = (i < invested) ? '#ff9020' : '#3a2a20';
+    }
+}
+
+// -------------------------------------------------------------------
+// Hotbar cooldown overlay state — see _bindHotbarSlots above.
+// -------------------------------------------------------------------
+const _hotbarCdOverlays = new Array(5).fill(null);  // 0 = passive, 1..4 = slots
+// {startMs, totalMs} per hotbar slot index (0..4). Null = not cooling down.
+const _hotbarCdState   = new Array(5).fill(null);
+let   _hotbarCdLoopRunning = false;
+
+/** Returns true if the given hotbar cell (1..4) is currently cooling. Used by
+ *  the cast gate so spam-pressing during a cooldown doesn't burn MP / send
+ *  packets the server will reject. */
+export function isHotbarOnCooldown(slotIdx) {
+    if (slotIdx < 1 || slotIdx > 4) return false;
+    const st = _hotbarCdState[slotIdx];
+    if (!st) return false;
+    return (performance.now() - st.startMs) < st.totalMs;
+}
+
+/** Start (or restart) a cooldown shade on hotbar cell `slotIdx`. Cell 0 is the
+ *  passive cell — we never trigger cooldowns there. Cells 1..4 are the actives.
+ *  durationMs: total cooldown duration in milliseconds. */
+export function triggerHotbarCooldown(slotIdx, durationMs) {
+    if (slotIdx < 1 || slotIdx > 4) return;
+    if (!_hotbarCdOverlays[slotIdx]) return;
+    if (!durationMs || durationMs <= 0) {
+        _hotbarCdState[slotIdx] = null;
+        _hotbarCdOverlays[slotIdx].style.height = '0';
+        return;
+    }
+    _hotbarCdState[slotIdx] = { startMs: performance.now(), totalMs: durationMs };
+    _hotbarCdOverlays[slotIdx].style.height = '100%';
+    if (!_hotbarCdLoopRunning) {
+        _hotbarCdLoopRunning = true;
+        requestAnimationFrame(_hotbarCdTick);
+    }
+}
+
+function _hotbarCdTick() {
+    const now = performance.now();
+    let anyActive = false;
+    for (let i = 1; i <= 4; i++) {
+        const st = _hotbarCdState[i];
+        const ov = _hotbarCdOverlays[i];
+        if (!st || !ov) continue;
+        const remaining = st.totalMs - (now - st.startMs);
+        if (remaining <= 0) {
+            _hotbarCdState[i] = null;
+            ov.style.height = '0';
+        } else {
+            ov.style.height = ((remaining / st.totalMs) * 100).toFixed(1) + '%';
+            anyActive = true;
+        }
+    }
+    if (anyActive) {
+        requestAnimationFrame(_hotbarCdTick);
+    } else {
+        _hotbarCdLoopRunning = false;
     }
 }
 

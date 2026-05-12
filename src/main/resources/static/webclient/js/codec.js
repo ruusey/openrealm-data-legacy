@@ -356,7 +356,10 @@ export const PacketId = {
     FORGE_ENCHANT: 30, FORGE_DISENCHANT: 31,
     OPEN_FAME_STORE: 32, BUY_FAME_ITEM: 33,
     OPEN_POTION_STORAGE: 34, POTION_STORAGE_UPDATE: 35, POTION_STORAGE_MOVE: 36,
-    SPLIT_STACK: 37
+    SPLIT_STACK: 37,
+    HOTBAR_SWAP: 39,
+    INVEST_SKILL_POINT: 40,
+    PARTY_UPDATE: 41
 };
 
 // ---- Packet Readers (server → client packets read from binary) ----
@@ -374,6 +377,13 @@ export const PacketReaders = {
             hpPotions: r.readByte(), mpPotions: r.readByte()
         };
         out.dyeId = r.remaining() >= 4 ? r.readInt() : 0;
+        // Phase 2D — skill point pool + per-slot invested counts. Read defensively
+        // so a webclient running against an older game server doesn't desync.
+        out.availableSkillPoints = r.remaining() >= 4 ? r.readInt() : 0;
+        out.investedSlot0 = r.remaining() >= 1 ? r.readByte() : 0;
+        out.investedSlot1 = r.remaining() >= 1 ? r.readByte() : 0;
+        out.investedSlot2 = r.remaining() >= 1 ? r.readByte() : 0;
+        out.investedSlot3 = r.remaining() >= 1 ? r.readByte() : 0;
         return out;
     },
     [PacketId.PLAYER_STATE](r) {
@@ -428,6 +438,22 @@ export const PacketReaders = {
             targetPosX: r.readFloat(), targetPosY: r.readFloat(),
             tier: r.readByte()
         };
+    },
+    [PacketId.PARTY_UPDATE](r) {
+        const partyId = r.readLong();
+        const members = r.readArray(rr => ({
+            playerId: rr.readLong(),
+            name: rr.readString(),
+            classId: rr.readInt(),
+            health: rr.readInt(),
+            maxHealth: rr.readInt(),
+            mana: rr.readInt(),
+            maxMana: rr.readInt(),
+            level: rr.readInt(),
+            realmId: rr.readLong(),
+            effectIds: rr.readShortArray()
+        }));
+        return { partyId, members };
     },
     [PacketId.PLAYER_SHOOT](r) {
         return {
@@ -536,6 +562,12 @@ export const PacketWriters = {
             w.writeLong(playerId); w.writeFloat(posX); w.writeFloat(posY);
             // Phase 2A: which hotbar slot (0..3). Keys 1..4 map to slots 0..3.
             w.writeByte(abilityIndex & 0xff);
+        });
+    },
+
+    investSkillPoint(playerId, slot) {
+        return buildPacket(PacketId.INVEST_SKILL_POINT, w => {
+            w.writeLong(playerId); w.writeByte(slot & 0xff);
         });
     },
 

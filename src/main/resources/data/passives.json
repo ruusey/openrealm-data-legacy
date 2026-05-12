@@ -4,7 +4,7 @@
 		"name": "Arcane Surge",
 		"classId": 2,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Every Nth basic attack is empowered: deals 1.5× damage and emits an arcane burst. N drops as WIS rises (every 5th down to every 2nd).",
+		"description": "Every Nth basic attack is empowered — deals 1.5x damage and flashes a wizard burst at the target. N decreases as WIS rises (from every 5 down to every 2).",
 		"triggers": [
 			{
 				"event": "ON_BASIC_ATTACK",
@@ -36,7 +36,7 @@
 		"name": "Deflect",
 		"classId": 5,
 		"iconKey": "rotmg-abilities.png",
-		"description": "When struck by a projectile, chance to reflect it back at the attacker for extra damage. Proc chance scales with DEF (up to 25%); reflected damage scales with DEF.",
+		"description": "Chance to deflect an incoming projectile back at the source. Proc scales with DEF. Returned shot does 1 + DEF*0.005 of the original damage and is now drawn as a chain-lightning arc to the attacker.",
 		"triggers": [
 			{
 				"event": "ON_PROJECTILE_HIT_SELF",
@@ -63,7 +63,7 @@
 		"name": "Hawkeye",
 		"classId": 1,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Every Nth basic attack is empowered: deals 1.5× damage and emits a flash. N drops as DEX rises (every 5th down to every 2nd).",
+		"description": "Every Nth basic attack is empowered — deals 1.5x damage. N decreases as DEX rises (from every 5 down to every 2).",
 		"triggers": [
 			{
 				"event": "ON_BASIC_ATTACK",
@@ -107,7 +107,7 @@
 		"name": "Shadow Step",
 		"classId": 0,
 		"iconKey": "rotmg-abilities.png",
-		"description": "On taking damage you have a chance to vanish briefly.",
+		"description": "Chance on taking damage to gain INVISIBLE 1s, scaling with SPD.",
 		"triggers": [],
 		"tags": [
 			"flavor"
@@ -118,7 +118,7 @@
 		"name": "Bloodlust",
 		"classId": 4,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Killing an enemy temporarily boosts your damage.",
+		"description": "On kill, +5 ATT for 3s. Stacks via refresh, not stacks. Best on combo-heavy weapons.",
 		"triggers": [],
 		"tags": [
 			"flavor"
@@ -129,7 +129,7 @@
 		"name": "Holy Resolve",
 		"classId": 6,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Below half HP your defenses tighten.",
+		"description": "While below 50% HP, gain BRACED automatically every 10s.",
 		"triggers": [],
 		"tags": [
 			"flavor"
@@ -140,7 +140,7 @@
 		"name": "Lethal Wound",
 		"classId": 7,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Your basic attacks have a chance to apply POISONED.",
+		"description": "Basic attacks have a chance to apply POISONED 2s. Chance scales with DEX.",
 		"triggers": [],
 		"tags": [
 			"flavor"
@@ -151,7 +151,7 @@
 		"name": "Necrotic Aura",
 		"classId": 8,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Nearby enemies feel a creeping CURSE.",
+		"description": "Enemies within 4 tiles slowly accumulate CURSED stacks. Stacks refresh while in range.",
 		"triggers": [],
 		"tags": [
 			"flavor"
@@ -162,7 +162,7 @@
 		"name": "Arcane Mastery",
 		"classId": 9,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Your abilities cost slightly less mana.",
+		"description": "10% MP cost reduction on all class abilities.",
 		"triggers": [],
 		"tags": [
 			"flavor"
@@ -173,7 +173,7 @@
 		"name": "Wild Instinct",
 		"classId": 10,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Above 75% HP your DEX is sharpened.",
+		"description": "While above 75% HP, gain +5 DEX.",
 		"triggers": [],
 		"tags": [
 			"flavor"
@@ -184,7 +184,7 @@
 		"name": "Static Charge",
 		"classId": 11,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Your basic attacks crackle, occasionally stunning.",
+		"description": "Basic attacks have a small chance to STUN 0.5s.",
 		"triggers": [],
 		"tags": [
 			"flavor"
@@ -195,7 +195,7 @@
 		"name": "Sleight of Hand",
 		"classId": 12,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Casting a trap occasionally hastens you.",
+		"description": "Casting a trap grants 1s SPEEDY.",
 		"triggers": [],
 		"tags": [
 			"flavor"
@@ -206,7 +206,7 @@
 		"name": "Reflexes",
 		"classId": 13,
 		"iconKey": "rotmg-abilities.png",
-		"description": "On dodge you gain a flash of invisibility.",
+		"description": "On dodge (proc on hit-miss), gain INVISIBLE 0.6s.",
 		"triggers": [],
 		"tags": [
 			"flavor"
