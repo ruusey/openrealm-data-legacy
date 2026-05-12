@@ -23,11 +23,13 @@
 			"visual_at_self:9",
 			"self_buff"
 		],
-		"legacyItemId": 210,
-		"legacyRow": 2,
-		"legacyCol": 3,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 600
+		"cdReductionPerPointMs": 600,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 2,
+		"col": 3,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10001,
@@ -64,11 +66,13 @@
 		"tags": [
 			"legacy_port"
 		],
-		"legacyItemId": 217,
-		"legacyRow": 3,
-		"legacyCol": 3,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 100
+		"cdReductionPerPointMs": 100,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 3,
+		"col": 3,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10002,
@@ -105,11 +109,13 @@
 		"tags": [
 			"legacy_port"
 		],
-		"legacyItemId": 224,
-		"legacyRow": 4,
-		"legacyCol": 3,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 100
+		"cdReductionPerPointMs": 100,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 4,
+		"col": 3,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10003,
@@ -152,11 +158,13 @@
 			"aoe_ally",
 			"heal"
 		],
-		"legacyItemId": 231,
-		"legacyRow": 5,
-		"legacyCol": 3,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1000
+		"cdReductionPerPointMs": 1000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 5,
+		"col": 3,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10004,
@@ -188,11 +196,13 @@
 			"self_buff",
 			"visual_at_self:40"
 		],
-		"legacyItemId": 238,
-		"legacyRow": 6,
-		"legacyCol": 3,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 600
+		"cdReductionPerPointMs": 600,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 6,
+		"col": 3,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10005,
@@ -230,12 +240,14 @@
 			"ranged",
 			"knight_slam"
 		],
-		"legacyItemId": 245,
-		"legacyRow": 7,
-		"legacyCol": 3,
 		"baseDamage": 0,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 300
+		"cdReductionPerPointMs": 300,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 7,
+		"col": 3,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10006,
@@ -271,11 +283,13 @@
 			"armor_pierce",
 			"smite"
 		],
-		"legacyItemId": 266,
-		"legacyRow": 10,
-		"legacyCol": 3,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 400
+		"cdReductionPerPointMs": 400,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 10,
+		"col": 3,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10007,
@@ -317,11 +331,13 @@
 			"aoe_targeted",
 			"poison"
 		],
-		"legacyItemId": 249,
-		"legacyRow": 8,
-		"legacyCol": 0,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 350
+		"cdReductionPerPointMs": 350,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 8,
+		"col": 0,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10008,
@@ -356,11 +372,13 @@
 			"aoe_targeted",
 			"drain"
 		],
-		"legacyItemId": 203,
-		"legacyRow": 0,
-		"legacyCol": 3,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 500
+		"cdReductionPerPointMs": 500,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 0,
+		"col": 3,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10009,
@@ -395,11 +413,13 @@
 			"aoe_targeted",
 			"arcane"
 		],
-		"legacyItemId": 259,
-		"legacyRow": 9,
-		"legacyCol": 3,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 250
+		"cdReductionPerPointMs": 250,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 9,
+		"col": 3,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10010,
@@ -434,11 +454,13 @@
 			"aoe_targeted",
 			"snare_trap"
 		],
-		"legacyItemId": 282,
-		"legacyRow": 11,
-		"legacyCol": 3,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 400
+		"cdReductionPerPointMs": 400,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 11,
+		"col": 3,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10011,
@@ -473,11 +495,13 @@
 			"aoe_targeted",
 			"lightning"
 		],
-		"legacyItemId": 273,
-		"legacyRow": 12,
-		"legacyCol": 3,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 250
+		"cdReductionPerPointMs": 250,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 12,
+		"col": 3,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10012,
@@ -512,11 +536,13 @@
 			"aoe_targeted",
 			"poison"
 		],
-		"legacyItemId": 291,
-		"legacyRow": 1,
-		"legacyCol": 3,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 400
+		"cdReductionPerPointMs": 400,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 1,
+		"col": 3,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10013,
@@ -551,11 +577,13 @@
 			"aoe_targeted",
 			"shuriken"
 		],
-		"legacyItemId": 300,
-		"legacyRow": 16,
-		"legacyCol": 12,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 250
+		"cdReductionPerPointMs": 250,
+		"spriteKey": "openrealm-items.png",
+		"row": 16,
+		"col": 12,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10100,
@@ -595,11 +623,13 @@
 			"aoe_targeted",
 			"frost"
 		],
-		"legacyItemId": 225,
-		"legacyRow": 4,
-		"legacyCol": 4,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1500
+		"cdReductionPerPointMs": 1500,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 4,
+		"col": 4,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10101,
@@ -631,11 +661,13 @@
 			"mobility",
 			"instant"
 		],
-		"legacyItemId": 226,
-		"legacyRow": 4,
-		"legacyCol": 5,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 2000
+		"cdReductionPerPointMs": 2000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 4,
+		"col": 5,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10102,
@@ -673,12 +705,14 @@
 			"aoe_targeted",
 			"armor_pierce"
 		],
-		"legacyItemId": 227,
-		"legacyRow": 4,
-		"legacyCol": 6,
 		"baseDamage": 2000,
 		"maxSkillPoints": 3,
-		"cdReductionPerPointMs": 10000
+		"cdReductionPerPointMs": 10000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 4,
+		"col": 6,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10200,
@@ -713,11 +747,13 @@
 			"taunt",
 			"taunt_visual"
 		],
-		"legacyItemId": 246,
-		"legacyRow": 7,
-		"legacyCol": 4,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 0
+		"cdReductionPerPointMs": 0,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 7,
+		"col": 4,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10201,
@@ -758,11 +794,13 @@
 			"defensive",
 			"brace_visual"
 		],
-		"legacyItemId": 247,
-		"legacyRow": 7,
-		"legacyCol": 5,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 0
+		"cdReductionPerPointMs": 0,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 7,
+		"col": 5,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10202,
@@ -789,11 +827,13 @@
 			"ultimate",
 			"phalanx"
 		],
-		"legacyItemId": 248,
-		"legacyRow": 7,
-		"legacyCol": 6,
 		"maxSkillPoints": 3,
-		"cdReductionPerPointMs": 20000
+		"cdReductionPerPointMs": 20000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 7,
+		"col": 6,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10301,
@@ -828,11 +868,13 @@
 			"outline_ring",
 			"mark"
 		],
-		"legacyItemId": 218,
-		"legacyRow": 3,
-		"legacyCol": 4,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 0
+		"cdReductionPerPointMs": 0,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 3,
+		"col": 4,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10302,
@@ -858,11 +900,13 @@
 			"self_buff",
 			"visual_at_self:12"
 		],
-		"legacyItemId": 219,
-		"legacyRow": 3,
-		"legacyCol": 5,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1000
+		"cdReductionPerPointMs": 1000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 3,
+		"col": 5,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10303,
@@ -906,11 +950,13 @@
 			"rain_arrows"
 		],
 		"baseDamage": 1500,
-		"legacyItemId": 220,
-		"legacyRow": 3,
-		"legacyCol": 6,
 		"maxSkillPoints": 3,
-		"cdReductionPerPointMs": 15000
+		"cdReductionPerPointMs": 15000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 3,
+		"col": 6,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10400,
@@ -941,11 +987,13 @@
 			"aoe_ally",
 			"cleanse"
 		],
-		"legacyItemId": 232,
-		"legacyRow": 5,
-		"legacyCol": 4,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 3000
+		"cdReductionPerPointMs": 3000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 5,
+		"col": 4,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10401,
@@ -982,11 +1030,13 @@
 			"from_sky",
 			"holy"
 		],
-		"legacyItemId": 233,
-		"legacyRow": 5,
-		"legacyCol": 5,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 5000
+		"cdReductionPerPointMs": 5000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 5,
+		"col": 5,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10402,
@@ -1020,11 +1070,13 @@
 			"outline_ring",
 			"ultimate"
 		],
-		"legacyItemId": 234,
-		"legacyRow": 5,
-		"legacyCol": 6,
 		"maxSkillPoints": 3,
-		"cdReductionPerPointMs": 30000
+		"cdReductionPerPointMs": 30000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 5,
+		"col": 6,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10500,
@@ -1056,11 +1108,13 @@
 			"self_buff",
 			"dash_trail"
 		],
-		"legacyItemId": 211,
-		"legacyRow": 2,
-		"legacyCol": 4,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1000
+		"cdReductionPerPointMs": 1000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 2,
+		"col": 4,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10501,
@@ -1095,11 +1149,13 @@
 			"aoe_targeted",
 			"caltrops"
 		],
-		"legacyItemId": 212,
-		"legacyRow": 2,
-		"legacyCol": 5,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1000
+		"cdReductionPerPointMs": 1000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 2,
+		"col": 5,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10502,
@@ -1136,11 +1192,13 @@
 			"ultimate",
 			"slash"
 		],
-		"legacyItemId": 213,
-		"legacyRow": 2,
-		"legacyCol": 6,
 		"maxSkillPoints": 3,
-		"cdReductionPerPointMs": 10000
+		"cdReductionPerPointMs": 10000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 2,
+		"col": 6,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10600,
@@ -1173,11 +1231,13 @@
 			"warcry",
 			"visual_at_self:36"
 		],
-		"legacyItemId": 239,
-		"legacyRow": 6,
-		"legacyCol": 4,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1500
+		"cdReductionPerPointMs": 1500,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 6,
+		"col": 4,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10601,
@@ -1219,11 +1279,13 @@
 			"aoe_targeted",
 			"slash"
 		],
-		"legacyItemId": 240,
-		"legacyRow": 6,
-		"legacyCol": 5,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 900
+		"cdReductionPerPointMs": 900,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 6,
+		"col": 5,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10602,
@@ -1262,11 +1324,13 @@
 			"ultimate",
 			"visual_at_self:41"
 		],
-		"legacyItemId": 241,
-		"legacyRow": 6,
-		"legacyCol": 6,
 		"maxSkillPoints": 3,
-		"cdReductionPerPointMs": 10000
+		"cdReductionPerPointMs": 10000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 6,
+		"col": 6,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10700,
@@ -1316,11 +1380,13 @@
 			"heal",
 			"bloom"
 		],
-		"legacyItemId": 267,
-		"legacyRow": 10,
-		"legacyCol": 4,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1200
+		"cdReductionPerPointMs": 1200,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 10,
+		"col": 4,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10701,
@@ -1354,11 +1420,13 @@
 			"self_buff",
 			"visual_at_self:38"
 		],
-		"legacyItemId": 268,
-		"legacyRow": 10,
-		"legacyCol": 5,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1200
+		"cdReductionPerPointMs": 1200,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 10,
+		"col": 5,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10702,
@@ -1403,11 +1471,13 @@
 			"holy",
 			"ultimate"
 		],
-		"legacyItemId": 269,
-		"legacyRow": 10,
-		"legacyCol": 6,
 		"maxSkillPoints": 3,
-		"cdReductionPerPointMs": 12000
+		"cdReductionPerPointMs": 12000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 10,
+		"col": 6,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10800,
@@ -1448,11 +1518,13 @@
 			"aoe_targeted",
 			"poison"
 		],
-		"legacyItemId": 251,
-		"legacyRow": 8,
-		"legacyCol": 2,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1400
+		"cdReductionPerPointMs": 1400,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 8,
+		"col": 2,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10801,
@@ -1478,11 +1550,13 @@
 			"visual_at_self:9",
 			"self_buff"
 		],
-		"legacyItemId": 252,
-		"legacyRow": 8,
-		"legacyCol": 3,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1600
+		"cdReductionPerPointMs": 1600,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 8,
+		"col": 3,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10802,
@@ -1526,11 +1600,13 @@
 			"ultimate",
 			"poison"
 		],
-		"legacyItemId": 255,
-		"legacyRow": 8,
-		"legacyCol": 6,
 		"maxSkillPoints": 3,
-		"cdReductionPerPointMs": 10000
+		"cdReductionPerPointMs": 10000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 8,
+		"col": 6,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10900,
@@ -1572,11 +1648,13 @@
 			"aoe_targeted",
 			"bone"
 		],
-		"legacyItemId": 204,
-		"legacyRow": 0,
-		"legacyCol": 4,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1200
+		"cdReductionPerPointMs": 1200,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 0,
+		"col": 4,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10901,
@@ -1608,11 +1686,13 @@
 			"self_buff",
 			"visual_at_self:43"
 		],
-		"legacyItemId": 205,
-		"legacyRow": 0,
-		"legacyCol": 5,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1800
+		"cdReductionPerPointMs": 1800,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 0,
+		"col": 5,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 10902,
@@ -1656,11 +1736,13 @@
 			"ultimate",
 			"drain"
 		],
-		"legacyItemId": 206,
-		"legacyRow": 0,
-		"legacyCol": 6,
 		"maxSkillPoints": 3,
-		"cdReductionPerPointMs": 12000
+		"cdReductionPerPointMs": 12000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 0,
+		"col": 6,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 12000,
@@ -1701,11 +1783,13 @@
 			"frost",
 			"aoe_targeted"
 		],
-		"legacyItemId": 260,
-		"legacyRow": 9,
-		"legacyCol": 4,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1200
+		"cdReductionPerPointMs": 1200,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 9,
+		"col": 4,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 12001,
@@ -1731,11 +1815,13 @@
 			"self_buff",
 			"visual_at_self:38"
 		],
-		"legacyItemId": 261,
-		"legacyRow": 9,
-		"legacyCol": 5,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1400
+		"cdReductionPerPointMs": 1400,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 9,
+		"col": 5,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 12002,
@@ -1772,11 +1858,13 @@
 			"outline_ring",
 			"ultimate"
 		],
-		"legacyItemId": 262,
-		"legacyRow": 9,
-		"legacyCol": 6,
 		"maxSkillPoints": 3,
-		"cdReductionPerPointMs": 20000
+		"cdReductionPerPointMs": 20000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 9,
+		"col": 6,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 12100,
@@ -1819,11 +1907,13 @@
 			"mark",
 			"outline_ring"
 		],
-		"legacyItemId": 283,
-		"legacyRow": 11,
-		"legacyCol": 4,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 0
+		"cdReductionPerPointMs": 0,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 11,
+		"col": 4,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 12101,
@@ -1855,11 +1945,13 @@
 			"self_buff",
 			"visual_at_self:28"
 		],
-		"legacyItemId": 284,
-		"legacyRow": 11,
-		"legacyCol": 5,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1400
+		"cdReductionPerPointMs": 1400,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 11,
+		"col": 5,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 12102,
@@ -1898,11 +1990,13 @@
 			"ultimate",
 			"visual_at_self:28"
 		],
-		"legacyItemId": 285,
-		"legacyRow": 11,
-		"legacyCol": 6,
 		"maxSkillPoints": 3,
-		"cdReductionPerPointMs": 12000
+		"cdReductionPerPointMs": 12000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 11,
+		"col": 6,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 12200,
@@ -1944,11 +2038,13 @@
 			"aoe_targeted",
 			"lightning"
 		],
-		"legacyItemId": 274,
-		"legacyRow": 12,
-		"legacyCol": 4,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1100
+		"cdReductionPerPointMs": 1100,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 12,
+		"col": 4,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 12201,
@@ -1974,11 +2070,13 @@
 			"self_buff",
 			"visual_at_self:42"
 		],
-		"legacyItemId": 275,
-		"legacyRow": 12,
-		"legacyCol": 5,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1400
+		"cdReductionPerPointMs": 1400,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 12,
+		"col": 5,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 12202,
@@ -2021,11 +2119,13 @@
 			"lightning",
 			"ultimate"
 		],
-		"legacyItemId": 276,
-		"legacyRow": 12,
-		"legacyCol": 6,
 		"maxSkillPoints": 3,
-		"cdReductionPerPointMs": 12000
+		"cdReductionPerPointMs": 12000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 12,
+		"col": 6,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 12300,
@@ -2060,11 +2160,13 @@
 			"aoe_targeted",
 			"snare_trap"
 		],
-		"legacyItemId": 292,
-		"legacyRow": 1,
-		"legacyCol": 4,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1300
+		"cdReductionPerPointMs": 1300,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 1,
+		"col": 4,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 12301,
@@ -2090,11 +2192,13 @@
 			"visual_at_self:9",
 			"self_buff"
 		],
-		"legacyItemId": 293,
-		"legacyRow": 1,
-		"legacyCol": 5,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1600
+		"cdReductionPerPointMs": 1600,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 1,
+		"col": 5,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 12302,
@@ -2138,11 +2242,13 @@
 			"ultimate",
 			"explosion"
 		],
-		"legacyItemId": 294,
-		"legacyRow": 1,
-		"legacyCol": 6,
 		"maxSkillPoints": 3,
-		"cdReductionPerPointMs": 12000
+		"cdReductionPerPointMs": 12000,
+		"spriteKey": "rotmg-abilities.png",
+		"row": 1,
+		"col": 6,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 12400,
@@ -2168,11 +2274,13 @@
 			"self_buff",
 			"dash_trail"
 		],
-		"legacyItemId": 301,
-		"legacyRow": 16,
-		"legacyCol": 13,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 900
+		"cdReductionPerPointMs": 900,
+		"spriteKey": "openrealm-items.png",
+		"row": 16,
+		"col": 13,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 12401,
@@ -2198,11 +2306,13 @@
 			"self_buff",
 			"visual_at_self:44"
 		],
-		"legacyItemId": 302,
-		"legacyRow": 16,
-		"legacyCol": 14,
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1400
+		"cdReductionPerPointMs": 1400,
+		"spriteKey": "openrealm-items.png",
+		"row": 16,
+		"col": 14,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"id": 12402,
@@ -2239,10 +2349,12 @@
 			"ultimate",
 			"death_bloom"
 		],
-		"legacyItemId": 303,
-		"legacyRow": 16,
-		"legacyCol": 15,
 		"maxSkillPoints": 3,
-		"cdReductionPerPointMs": 12000
+		"cdReductionPerPointMs": 12000,
+		"spriteKey": "openrealm-items.png",
+		"row": 16,
+		"col": 15,
+		"spriteSize": 8,
+		"spriteHeight": 0
 	}
 ]

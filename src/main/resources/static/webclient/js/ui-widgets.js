@@ -946,20 +946,31 @@ export function updateAbilityBar(ctx) {
     }
 }
 
-/** Render an icon inside a slot div. For Phase 2C we reuse the legacy
- *  ability-item sprite (legacyItemId / legacyRow / legacyCol on the ported
- *  ability) since we don't have dedicated ability iconography yet. */
-function _paintAbilityIcon(el, data, ctx) {
+/** Render an icon inside a slot div.
+ *  Ability sprites use the standard spriteKey/row/col convention (same as
+ *  items, enemies, tiles). Falls back to a name-label tile if the sprite
+ *  can't be resolved (missing sheet / 0 spriteSize / etc.). */
+function _paintAbilityIcon(el, data, _ctx) {
     _clearAbilityIcon(el);
-    // Try the legacy item sprite first.
-    let sprite = null;
-    if (data.legacyItemId && ctx.itemData) sprite = ctx.itemData[data.legacyItemId];
-    if (sprite) {
-        _setSlotIcon(el, sprite);
-        return;
+    if (data.spriteKey && typeof window.getItemSpriteUrl === 'function') {
+        // getItemSpriteUrl reads spriteKey / row / col / spriteSize /
+        // spriteHeight off any object. We pass a synthetic item-like
+        // object with itemId set so the function's cache-key + early
+        // returns behave correctly.
+        const url = window.getItemSpriteUrl({
+            itemId:       data.id,
+            spriteKey:    data.spriteKey,
+            row:          data.row || 0,
+            col:          data.col || 0,
+            spriteSize:   data.spriteSize || 8,
+            spriteHeight: data.spriteHeight || 0,
+        });
+        if (url) {
+            el.style.backgroundImage = `url("${url}")`;
+            return;
+        }
     }
-    // Fall back to a text label so empty/missing-sprite cells still tell
-    // the player something is bound.
+    // No usable sprite — render the name as a label so the cell isn't blank.
     const label = document.createElement('div');
     label.className = 'ability-cell-label';
     label.textContent = data.name ? data.name.slice(0, 8) : '?';

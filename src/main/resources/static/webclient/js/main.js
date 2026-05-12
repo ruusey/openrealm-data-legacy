@@ -17,7 +17,7 @@ import { Minimap } from './minimap.js';
 import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js';
 import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260511g';
 import { initUiAtlas } from './ui-atlas.js';
-import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, updatePartyFrames } from './ui-widgets.js';
+import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown } from './ui-widgets.js';
 
 // Boot the UI atlas loader as soon as the module evaluates. Mount happens
 // later from startGame() so the sprite HUD doesn't float over the login
@@ -3230,11 +3230,10 @@ function updateInventoryUI() {
         });
     } catch (e) { /* fail-soft */ }
 
-    // Phase 4: party frames. Roster comes from PartyUpdatePacket; if empty,
-    // updatePartyFrames hides the container.
-    try {
-        updatePartyFrames(game.playerId, game.realmId, game.partyMembers || []);
-    } catch (e) { /* fail-soft */ }
+    // Phase 4: party frames now live in the nearby side panel ("Players In
+    // Party" section) — see trade.js _renderPartySection. The earlier
+    // floating-frames overlay was removed since the side-panel rows already
+    // carry name + HP/MP + realm-dim and feel more native to the HUD.
 }
 
 // Expose a global the ui-widgets ability-slot click handler can call without

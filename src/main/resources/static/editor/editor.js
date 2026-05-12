@@ -100,8 +100,13 @@ let selectedAnim = null;
 let dirtyAnimations = false;
 // Class dye masks: per-classId 8x8 grid where each cell is 0=none, 1=accessory, 2=clothing
 let classMasks = [];
+// Abilities tab — viewer for character-classes + abilities + passives.
+let characterClasses = [];
+let abilitiesData = [];
+let passivesData = [];
 let selectedClassMask = null; // the entry being edited (built lazily from animations[] when missing)
 let dirtyClassMasks = false;
+let dirtyAbilities = false;
 let cmCurrentBrush = 1; // active paint brush: 0/1/2
 let cmIsDrawing = false;
 let cmIsErasing = false;
@@ -196,7 +201,7 @@ async function init() {
   await loadSpriteSheets();
   if (SPRITE_SHEETS.length > 0) currentSheet = SPRITE_SHEETS[0];
   populateSheetSelect();
-  await Promise.all([loadMtimes(), loadTiles(), loadTerrains(), loadItems(), loadProjGroups(), loadMaps(), loadEnemies(), loadLootData(), loadLootContainers(), loadAnimations(), loadClassMasks(), loadPortals(), loadSetPieces(), loadRealmEvents(), loadImages()]);
+  await Promise.all([loadMtimes(), loadTiles(), loadTerrains(), loadItems(), loadProjGroups(), loadMaps(), loadEnemies(), loadLootData(), loadLootContainers(), loadAnimations(), loadClassMasks(), loadPortals(), loadSetPieces(), loadRealmEvents(), loadAbilitiesData(), loadImages()]);
   renderSheet();
   renderTileList();
   renderTerrainList();
@@ -327,6 +332,20 @@ async function loadClassMasks() {
     }
     if (!Array.isArray(classMasks)) classMasks = [];
     classMasks.sort((a, b) => (a.classId ?? 0) - (b.classId ?? 0));
+}
+
+async function loadAbilitiesData() {
+    try {
+        characterClasses = await (await fetch(`${BASE}/character-classes.json`)).json();
+        abilitiesData    = await (await fetch(`${BASE}/abilities.json`)).json();
+        passivesData     = await (await fetch(`${BASE}/passives.json`)).json();
+    } catch (e) {
+        characterClasses = []; abilitiesData = []; passivesData = [];
+    }
+    if (!Array.isArray(characterClasses)) characterClasses = [];
+    if (!Array.isArray(abilitiesData))    abilitiesData = [];
+    if (!Array.isArray(passivesData))     passivesData = [];
+    characterClasses.sort((a, b) => (a.classId ?? 0) - (b.classId ?? 0));
 }
 
 async function loadLootData() {
@@ -3835,6 +3854,343 @@ function _cmFramePainted(frame) {
   return false;
 }
 
+// ========== Abilities Tab — class kit viewer ==========
+// Renders one card per class showing:
+//   • class sprite (idle frame from rotmg-classes-N.png) + name
+//   • passive (name + description)
+//   • each of the 4 hotbar abilities with icon, tags, MP/CD, effects,
+//     scalings, per-skill-point levers
+// Read-only — the JSON is still edited via the regular tabs / file edits.
+// The viewer's job is to make a class's full kit legible at a glance.
+
+const _STATUS_NAMES_VIEWER = {
+    '0':'INVISIBLE', '1':'HEALING', '2':'PARALYZED', '3':'STUNNED', '4':'SPEEDY',
+    '5':'HEAL', '6':'INVINCIBLE', '9':'TELEPORT', '11':'DAZED', '14':'DAMAGING',
+    '15':'STASIS', '16':'CURSED', '17':'POISONED', '18':'ARMORED', '19':'BERSERK',
+    '21':'SLOWED', '22':'ARMOR_BROKEN', '23':'TAUNT_TARGET', '24':'BRACED',
+    '25':'PROTECTED', '26':'PHALANX_DOME'
+};
+
+function _statusNameViewer(id) {
+    return _STATUS_NAMES_VIEWER[String(id)] || ('#' + id);
+}
+
+function _abilityById(id) {
+    return abilitiesData.find(a => a.id === id) || null;
+}
+function _passiveById(id) {
+    return passivesData.find(p => p.id === id) || null;
+}
+function _itemById(id) {
+    return items.find(i => i.itemId === id) || null;
+}
+
+function _drawIdleClassSprite(canvas, classId, scale) {
+    const mask = classMasks.find(c => c.classId === classId);
+    if (!mask) return;
+    const img = images[mask.spriteKey];
+    if (!img || !mask.frames || !mask.frames.length) return;
+    // Find the first frame whose animKeys include "idle_side[0]" (the
+    // canonical stand-still pose). Fall back to the first frame.
+    const idle = mask.frames.find(f =>
+        Array.isArray(f.animKeys) && f.animKeys.some(k => /idle/i.test(k))
+    ) || mask.frames[0];
+    const size = mask.spriteSize || 8;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, idle.col * size, idle.row * size, size, size,
+                  0, 0, canvas.width, canvas.height);
+}
+
+function _drawAbilityIconForViewer(canvas, ability) {
+    if (!ability || !ability.spriteKey) return;
+    const sw = ability.spriteSize || 8;
+    const sh = ability.spriteHeight || sw;
+    const img = images[ability.spriteKey];
+    if (!img) return;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, (ability.col || 0) * sw, (ability.row || 0) * sh, sw, sh,
+                  0, 0, canvas.width, canvas.height);
+}
+
+function _fmtDurMs(ms) {
+    if (!ms || ms <= 0) return 'instant';
+    if (ms >= 60000) {
+        const m = Math.floor(ms / 60000);
+        const s = Math.floor((ms % 60000) / 1000);
+        return s ? `${m}m ${s}s` : `${m}m`;
+    }
+    if (ms >= 1000) return (ms / 1000).toFixed(ms % 1000 ? 1 : 0) + 's';
+    return ms + 'ms';
+}
+
+function _renderEffectLines(effects) {
+    if (!Array.isArray(effects) || !effects.length) return '<em style="color:#665">no direct effects</em>';
+    const lines = [];
+    for (const e of effects) {
+        const t = String(e.type || '').toUpperCase();
+        if (t === 'STATUS_APPLY') {
+            const tgt = (e.target || 'TARGET').replace(/_/g, ' ').toLowerCase();
+            lines.push(`Apply <b style="color:#c8a86e">${_statusNameViewer(e.statusId)}</b> for <b>${_fmtDurMs(e.baseDurationMs)}</b> → ${tgt}`);
+        } else if (t === 'PROJECTILE_GROUP') {
+            lines.push(`Fires projectile group <b>${e.projectileGroupId}</b>`);
+        } else if (t === 'HEAL') {
+            const tgt = (e.target || 'SELF').replace(/_/g, ' ').toLowerCase();
+            lines.push(`Heal <b style="color:#7fd17a">${e.baseMagnitude || 0}</b> HP → ${tgt}`);
+        } else if (t === 'CLEANSE') {
+            lines.push(`Cleanse status effects (up to <b>${e.baseMagnitude || '∞'}</b>) → allies`);
+        } else if (t === 'SHIELD') {
+            lines.push(`Shield <b>${e.baseMagnitude || 0}</b> HP`);
+        } else if (t === 'TELEPORT') {
+            lines.push('Teleport to target');
+        } else {
+            lines.push(t);
+        }
+    }
+    return lines.map(l => `<div class="kit-effect">• ${l}</div>`).join('');
+}
+
+function _renderScalingLines(scalings) {
+    if (!Array.isArray(scalings) || !scalings.length) return '<em style="color:#665">no stat scaling</em>';
+    const lines = [];
+    for (const sc of scalings) {
+        const stat = String(sc.stat || '?').toUpperCase();
+        const tgt  = String(sc.target || '?').replace(/_/g, ' ');
+        const curve = String(sc.curve || 'LINEAR').toUpperCase();
+        const cap  = sc.cap || 0;
+        const coeff = sc.coeff;
+        const isSP = stat === 'SKILL_POINTS' || stat === 'SKILLPOINTS' || stat === 'SP';
+        let body;
+        if (isSP) {
+            body = `<b style="color:#ff9020">+${coeff}</b> ${tgt.toLowerCase()} per skill point`;
+        } else if (curve === 'LINEAR_THRESHOLD' && cap) {
+            body = `+${coeff}/<b>${stat}</b> over ${cap} → ${tgt.toLowerCase()}`;
+        } else {
+            body = `+${coeff}×<b>${stat}</b> → ${tgt.toLowerCase()}`;
+        }
+        lines.push(`<div class="kit-scaling">${body}</div>`);
+    }
+    return lines.join('');
+}
+
+function _renderAbilityCard(ab, slotIdx, classId) {
+    if (!ab) return `<div class="kit-ability empty">Slot ${slotIdx + 1}: <em>empty</em></div>`;
+    const tagPills = (ab.tags || [])
+        .map(t => `<span class="kit-tag">${t}</span>`).join('');
+    const mp = ab.mpCost > 0 ? `<span class="kit-stat"><span class="kit-stat-lbl">MP</span>${ab.mpCost}</span>` : '';
+    const cd = ab.baseCooldownMs > 0
+        ? `<span class="kit-stat"><span class="kit-stat-lbl">CD</span>${_fmtDurMs(ab.baseCooldownMs)}</span>` : '';
+    const base = ab.baseDamage > 0
+        ? `<span class="kit-stat"><span class="kit-stat-lbl">DMG</span>${ab.baseDamage}</span>` : '';
+    const cap = (ab.maxSkillPoints && ab.maxSkillPoints > 0) ? ab.maxSkillPoints : 5;
+    const cdRed = ab.cdReductionPerPointMs > 0
+        ? `<div class="kit-spline">SP per-level: <b>−${ab.cdReductionPerPointMs}ms</b> CD &nbsp;·&nbsp; cap <b>${cap}</b></div>`
+        : `<div class="kit-spline">SP cap: <b>${cap}</b></div>`;
+    const iconId = `kit-icon-${classId}-${slotIdx}`;
+    return `
+      <div class="kit-ability">
+        <div class="kit-row">
+          <canvas id="${iconId}" class="kit-icon kit-icon-editable"
+                  data-ability-id="${ab.id}" title="Click to change sprite"
+                  width="40" height="40"></canvas>
+          <div class="kit-ability-head">
+            <div class="kit-ability-title">
+              <span class="kit-slot-label">${slotIdx + 1}</span>
+              <b>${ab.name || '?'}</b>
+              <span class="kit-id">#${ab.id}</span>
+            </div>
+            <div class="kit-stats-row">${mp}${cd}${base}</div>
+          </div>
+        </div>
+        <div class="kit-desc">${ab.description || ''}</div>
+        <div class="kit-tags">${tagPills}</div>
+        <div class="kit-section-hdr">Effects</div>
+        ${_renderEffectLines(ab.effects)}
+        <div class="kit-section-hdr">Scaling</div>
+        ${_renderScalingLines(ab.scalings)}
+        ${cdRed}
+      </div>`;
+}
+
+function _renderClassCard(cls) {
+    const passive = cls.abilityTree ? _passiveById(cls.abilityTree.passive) : null;
+    const hot = (cls.abilityTree && cls.abilityTree.defaultHotbar) || [0, 0, 0, 0];
+    const abs = hot.map(id => _abilityById(id));
+    const spriteId = `kit-sprite-${cls.classId}`;
+    const passiveHtml = passive
+        ? `<div class="kit-passive">
+             <div class="kit-section-hdr">Passive — <b style="color:#c8a86e">${passive.name || '?'}</b></div>
+             <div class="kit-desc">${passive.description || ''}</div>
+           </div>`
+        : `<div class="kit-passive"><em style="color:#665">no passive bound</em></div>`;
+    return `
+      <div class="kit-card" data-class="${(cls.className || '').toLowerCase()}">
+        <div class="kit-card-head">
+          <canvas id="${spriteId}" class="kit-sprite" width="64" height="64"></canvas>
+          <div>
+            <div class="kit-class-name">${cls.className || ('Class ' + cls.classId)}</div>
+            <div class="kit-class-meta">classId ${cls.classId}</div>
+          </div>
+        </div>
+        ${passiveHtml}
+        ${abs.map((a, i) => _renderAbilityCard(a, i, cls.classId)).join('')}
+      </div>`;
+}
+
+function renderAbilitiesTab() {
+    const grid = document.getElementById('abilitiesGrid');
+    const countEl = document.getElementById('abilitiesCount');
+    const searchEl = document.getElementById('abilitiesSearch');
+    if (!grid) return;
+    countEl.textContent = characterClasses.length + ' classes';
+    const filter = (searchEl?.value || '').trim().toLowerCase();
+    grid.innerHTML = characterClasses
+        .filter(c => {
+            if (!filter) return true;
+            if ((c.className || '').toLowerCase().includes(filter)) return true;
+            const hot = c.abilityTree?.defaultHotbar || [];
+            return hot.some(id => {
+                const a = _abilityById(id);
+                return a && (a.name || '').toLowerCase().includes(filter);
+            });
+        })
+        .map(_renderClassCard).join('');
+    // Draw the sprites + icons after the HTML is in the DOM.
+    for (const c of characterClasses) {
+        const spr = document.getElementById('kit-sprite-' + c.classId);
+        if (spr) _drawIdleClassSprite(spr, c.classId, 8);
+        const hot = c.abilityTree?.defaultHotbar || [];
+        for (let i = 0; i < hot.length; i++) {
+            const canvas = document.getElementById('kit-icon-' + c.classId + '-' + i);
+            if (canvas) _drawAbilityIconForViewer(canvas, _abilityById(hot[i]));
+        }
+    }
+    if (searchEl && !searchEl._wired) {
+        searchEl._wired = true;
+        searchEl.addEventListener('input', renderAbilitiesTab);
+    }
+    // Click delegation for the editable icons (wired once on the grid root).
+    if (grid && !grid._iconClickWired) {
+        grid._iconClickWired = true;
+        grid.addEventListener('click', (e) => {
+            const cnv = e.target.closest && e.target.closest('.kit-icon-editable');
+            if (!cnv) return;
+            const aid = parseInt(cnv.dataset.abilityId, 10);
+            if (!Number.isFinite(aid)) return;
+            _openAbilityIconPicker(aid);
+        });
+    }
+}
+
+// ---------------- Ability icon picker ----------------
+// Modal that lets you reassign an ability's icon sprite by picking a game
+// item. The item's standard sprite fields (spriteKey, row, col, spriteSize,
+// spriteHeight) are copied onto the ability so it renders the same way
+// every other entity does.
+
+function _openAbilityIconPicker(abilityId) {
+    const ability = _abilityById(abilityId);
+    if (!ability) return;
+
+    // Build picker overlay
+    document.querySelectorAll('.ability-icon-picker').forEach(n => n.remove());
+    const overlay = document.createElement('div');
+    overlay.className = 'ability-icon-picker';
+    overlay.style.cssText = [
+        'position:fixed', 'inset:0', 'background:rgba(0,0,0,0.6)',
+        'z-index:9999', 'display:flex', 'align-items:center', 'justify-content:center',
+    ].join(';');
+
+    const box = document.createElement('div');
+    box.style.cssText = [
+        'background:#1c1620', 'border:2px solid #c8a86e', 'border-radius:6px',
+        'width:760px', 'max-width:95vw', 'max-height:85vh',
+        'display:flex', 'flex-direction:column', 'overflow:hidden',
+    ].join(';');
+
+    box.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #3a2a38;background:#221820">
+        <h3 style="margin:0;font-size:14px;color:#c8a86e">Pick icon for &nbsp;<span style="color:#fff0a0">${ability.name || ('#' + ability.id)}</span></h3>
+        <input id="aipSearch" type="text" placeholder="Search items..."
+               style="flex:1;font-size:11px;padding:3px 6px;background:#1a1218;border:1px solid #3a2a38;color:#e0d8c8;border-radius:3px;margin-left:auto">
+        <button id="aipCloseBtn" style="background:#533;color:#fcc;border:1px solid #744;padding:3px 10px;border-radius:3px;cursor:pointer;font-size:12px">Close</button>
+      </div>
+      <div id="aipList" style="flex:1;overflow-y:auto;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;background:#15101a"></div>
+    `;
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+
+    const list = box.querySelector('#aipList');
+    const search = box.querySelector('#aipSearch');
+
+    const ABILITY_SHEETS = new Set([
+        'rotmg-abilities.png', 'rotmg-items.png', 'rotmg-bows.png',
+        'rotmg-staves.png', 'rotmg-swords.png',
+    ]);
+
+    function _pickerRender() {
+        const q = (search.value || '').trim().toLowerCase();
+        list.innerHTML = '';
+        const candidates = items.filter(it => {
+            if (!it.spriteKey) return false;
+            // Default filter — items whose sprite lives on an ability/equipment
+            // sheet. The search box ignores the sheet filter so you can pick
+            // anything by name.
+            if (!q && !ABILITY_SHEETS.has(it.spriteKey)) return false;
+            if (q && !(it.name || '').toLowerCase().includes(q)) return false;
+            return true;
+        }).slice(0, 400); // hard cap so the grid doesn't lock up
+        for (const it of candidates) {
+            const card = document.createElement('div');
+            card.style.cssText = [
+                'background:#1c1620', 'border:1px solid #3a2a38', 'border-radius:3px',
+                'padding:6px', 'display:flex', 'flex-direction:column',
+                'align-items:center', 'gap:4px', 'cursor:pointer', 'user-select:none',
+            ].join(';');
+            card.title = it.name + ' (id ' + it.itemId + ')';
+            card.dataset.itemId = String(it.itemId);
+            card.addEventListener('mouseenter', () => { card.style.borderColor = '#c8a86e'; });
+            card.addEventListener('mouseleave', () => { card.style.borderColor = '#3a2a38'; });
+            const cnv = document.createElement('canvas');
+            cnv.width = 48; cnv.height = 48;
+            cnv.style.cssText = 'image-rendering:pixelated;background:#0e0c12';
+            drawSpritePreview(cnv, it.spriteKey, it.row, it.col, it.spriteSize, it.spriteHeight);
+            card.appendChild(cnv);
+            const lbl = document.createElement('div');
+            lbl.style.cssText = 'font-size:10px;color:#cdb;text-align:center;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis';
+            lbl.textContent = (it.name || '').substring(0, 18);
+            card.appendChild(lbl);
+            card.addEventListener('click', () => {
+                _applyIconChoice(ability, it);
+                overlay.remove();
+            });
+            list.appendChild(card);
+        }
+        if (candidates.length === 0) {
+            list.innerHTML = '<div style="color:#665;grid-column:1/-1;text-align:center;padding:20px">no items match</div>';
+        }
+    }
+
+    search.addEventListener('input', _pickerRender);
+    box.querySelector('#aipCloseBtn').addEventListener('click', () => overlay.remove());
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+    _pickerRender();
+}
+
+function _applyIconChoice(ability, item) {
+    if (!ability || !item) return;
+    ability.spriteKey    = item.spriteKey || 'rotmg-abilities.png';
+    ability.row          = item.row != null ? item.row : 0;
+    ability.col          = item.col != null ? item.col : 0;
+    ability.spriteSize   = item.spriteSize != null ? item.spriteSize : 8;
+    ability.spriteHeight = item.spriteHeight != null ? item.spriteHeight : 0;
+    markDirty('abilities');
+    renderAbilitiesTab();
+}
+
 function renderClassMaskList(filter = '') {
   const list = document.getElementById('cmListView');
   list.innerHTML = '';
@@ -5317,11 +5673,15 @@ function switchTab(tab) {
   // UI Atlas owns its own canvas in the right-hand panel; hide the shared
   // sheet panel + resize handle when active so it can use the full width.
   document.getElementById('uiatlasTab').style.display = tab === 'uiatlas' ? 'flex' : 'none';
+  // Abilities tab is similarly full-width — hide the shared sheet panel.
+  document.getElementById('abilitiesTab').style.display = tab === 'abilities' ? 'flex' : 'none';
   const _shared = document.querySelector('.sheet-panel');
   const _handle = document.getElementById('resizeHandle');
-  if (_shared) _shared.style.display = tab === 'uiatlas' ? 'none' : '';
-  if (_handle) _handle.style.display = tab === 'uiatlas' ? 'none' : '';
+  const _fullWidthTabs = (tab === 'uiatlas' || tab === 'abilities');
+  if (_shared) _shared.style.display = _fullWidthTabs ? 'none' : '';
+  if (_handle) _handle.style.display = _fullWidthTabs ? 'none' : '';
   if (tab === 'uiatlas' && typeof uiAtlasOnShow === 'function') uiAtlasOnShow();
+  if (tab === 'abilities') renderAbilitiesTab();
 }
 
 // ========== SAVE ==========
@@ -5340,6 +5700,7 @@ function markDirty(which) {
   if (which === 'lootContainers') dirtyLootContainers = true;
   if (which === 'setpieces') dirtySetPieces = true;
   if (which === 'realmEvents') dirtyRealmEvents = true;
+  if (which === 'abilities') dirtyAbilities = true;
   saveBtn.disabled = false;
   const parts = [];
   if (dirtyTiles) parts.push('tiles');
@@ -5356,6 +5717,7 @@ function markDirty(which) {
   if (dirtySetPieces) parts.push('set pieces');
   if (dirtyRealmEvents) parts.push('realm events');
   if (typeof dirtyUiAtlas !== 'undefined' && dirtyUiAtlas) parts.push('ui atlas');
+  if (dirtyAbilities) parts.push('abilities');
   saveStatus.textContent = `(unsaved: ${parts.join(', ')})`;
   saveStatus.style.color = '#fa0';
 }
@@ -5398,6 +5760,7 @@ async function saveAll() {
     { dirty: () => dirtySetPieces,   clear: () => { dirtySetPieces = false; },   endpoint: '/gamedata/setpieces',   filename: 'setpieces.json',    data: setpieces,   indent: '\t',  label: 'set pieces' },
     { dirty: () => dirtyRealmEvents, clear: () => { dirtyRealmEvents = false; }, endpoint: '/gamedata/realm-events', filename: 'realm-events.json', data: realmEvents, indent: '\t',  label: 'realm events' },
     { dirty: () => (typeof dirtyUiAtlas !== 'undefined' && dirtyUiAtlas), clear: () => { if (typeof dirtyUiAtlas !== 'undefined') dirtyUiAtlas = false; }, endpoint: '/gamedata/file/ui-components.json', filename: 'ui-components.json', data: (typeof uiAtlasData !== 'undefined' ? uiAtlasData : null), indent: 2, label: 'ui atlas' },
+    { dirty: () => dirtyAbilities,   clear: () => { dirtyAbilities = false; },   endpoint: '/gamedata/file/abilities.json', filename: 'abilities.json', data: abilitiesData, indent: '\t', label: 'abilities' },
   ];
 
   try {

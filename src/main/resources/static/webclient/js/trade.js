@@ -137,7 +137,22 @@ export function updateNearbyPlayers(game, network, renderer, addChatMessage) {
 
     _nearbyDeps = { game, network, renderer, addChatMessage };
 
-    const nearby = game.getNearbyPlayers(16);
+    // Phase 4 — render the party section above the nearby list (idempotent).
+    _renderPartySection(game, network, addChatMessage);
+
+    // Collect party member ids so we can exclude them from the nearby list
+    // (they have their own dedicated section above).
+    const partyIds = new Set();
+    const partyMembers = Array.isArray(game.partyMembers) ? game.partyMembers : [];
+    for (const m of partyMembers) {
+        if (m && m.playerId != null) partyIds.add(String(m.playerId));
+    }
+
+    const nearbyAll = game.getNearbyPlayers(16);
+    const nearby = nearbyAll.filter(p => {
+        const pid = String(p.id != null ? p.id : p.shortId);
+        return !partyIds.has(pid);
+    });
     _nearbyById.clear();
     for (const p of nearby) {
         _nearbyById.set(String(p.id != null ? p.id : p.shortId), p);
@@ -205,6 +220,89 @@ export function updateNearbyPlayers(game, network, renderer, addChatMessage) {
                 ? '700' : '600';
         }
         container.appendChild(entry);
+    }
+}
+
+// Phase 4 — party section.
+// Renders the "Players In Party" list above the nearby list. Mirrors the
+// .nearby-player row styling so the panel feels consistent. Gold-highlights
+// names so party members are visually distinct. Idempotent — rebuilds the
+// list each refresh tick so HP/MP updates from PartyUpdatePacket land here
+// without extra plumbing.
+
+let _partyLeaveWired = false;
+
+function _renderPartySection(game, network, addChatMessage) {
+    const section = document.getElementById('party-section');
+    const list = document.getElementById('party-players');
+    const countEl = document.getElementById('party-count');
+    const leaveBtn = document.getElementById('party-leave-btn');
+    if (!section || !list || !countEl) return;
+
+    const members = Array.isArray(game.partyMembers) ? game.partyMembers : [];
+    if (!game.partyId || members.length === 0) {
+        section.style.display = 'none';
+        list.innerHTML = '';
+        return;
+    }
+    section.style.display = '';
+    countEl.textContent = members.length + '/4';
+
+    if (!_partyLeaveWired && leaveBtn) {
+        _partyLeaveWired = true;
+        leaveBtn.addEventListener('click', () => {
+            if (!game.playerId) return;
+            network.send(PacketWriters.command(game.playerId, 3,
+                JSON.stringify({ command: 'party', args: ['leave'] })));
+            if (addChatMessage) addChatMessage('SYSTEM', 'Leaving party…');
+        });
+    }
+
+    list.innerHTML = '';
+    for (const m of members) {
+        if (!m || m.playerId === game.playerId) continue; // skip self
+        const row = document.createElement('div');
+        row.className = 'nearby-player party-player';
+        row.dataset.pid = String(m.playerId);
+        // gold-tinted background so party rows pop against the nearby list
+        row.style.background = 'rgba(60,48,18,0.45)';
+
+        const cnv = document.createElement('canvas');
+        cnv.className = 'np-icon';
+        cnv.width = 32;
+        cnv.height = 32;
+        if (typeof window.drawClassIcon === 'function') {
+            window.drawClassIcon(cnv, m.classId || 0, 0);
+        }
+        row.appendChild(cnv);
+
+        const nameWrap = document.createElement('div');
+        nameWrap.style.cssText = 'display:flex;flex-direction:column;gap:1px;flex:1;min-width:0';
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'np-name';
+        nameSpan.textContent = (m.name || '?').substring(0, 14);
+        nameSpan.style.color = '#fff0a0';
+        nameSpan.style.fontWeight = '700';
+        nameWrap.appendChild(nameSpan);
+
+        // HP + MP mini bars
+        const hpPct = m.maxHealth > 0 ? Math.max(0, Math.min(100, (m.health / m.maxHealth) * 100)) : 0;
+        const mpPct = m.maxMana > 0 ? Math.max(0, Math.min(100, (m.mana / m.maxMana) * 100)) : 0;
+        const bars = document.createElement('div');
+        bars.style.cssText = 'display:flex;flex-direction:column;gap:1px;width:100%';
+        bars.innerHTML =
+            `<div style="position:relative;height:5px;background:#2a1010;border:1px solid #3a2020">` +
+            `<div style="position:absolute;left:0;top:0;bottom:0;background:#c81030;width:${hpPct}%"></div></div>` +
+            `<div style="position:relative;height:4px;background:#101020;border:1px solid #2a2050">` +
+            `<div style="position:absolute;left:0;top:0;bottom:0;background:#5070ff;width:${mpPct}%"></div></div>`;
+        nameWrap.appendChild(bars);
+        row.appendChild(nameWrap);
+
+        // Dim if member is in a different realm.
+        const sameRealm = !game.realmId || !m.realmId || m.realmId === game.realmId;
+        row.style.opacity = sameRealm ? '1.0' : '0.55';
+
+        list.appendChild(row);
     }
 }
 
@@ -375,6 +473,7 @@ function showPlayerContextMenu(event, player, anchorEl, game, network, addChatMe
         <div class="ctx-header" style="color:${nameColor}">${escHtml(name)}</div>
         <div class="ctx-option" data-action="trade">Trade with ${escHtml(name)}</div>
         <div class="ctx-option" data-action="tp">Teleport to ${escHtml(name)}</div>
+        <div class="ctx-option" data-action="party-invite" style="color:#fff0a0">Invite to Party</div>
     `;
 
     // Append to body and position next to the clicked entry. Tooltip
@@ -415,6 +514,13 @@ function showPlayerContextMenu(event, player, anchorEl, game, network, addChatMe
         network.send(PacketWriters.command(game.playerId, 3,
             JSON.stringify({ command: 'tp', args: [name] })));
         addChatMessage('SYSTEM', `Teleporting to ${name}`);
+        hideContextMenu();
+    };
+
+    menu.querySelector('[data-action="party-invite"]').onclick = () => {
+        network.send(PacketWriters.command(game.playerId, 3,
+            JSON.stringify({ command: 'party', args: ['invite', name] })));
+        addChatMessage('SYSTEM', `Party invite sent to ${name}`);
         hideContextMenu();
     };
 

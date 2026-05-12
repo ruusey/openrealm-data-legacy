@@ -39,6 +39,7 @@
       <button class="tab" data-tab="setpieces">SetPieces</button>
       <button class="tab" data-tab="realmevents">Events</button>
       <button class="tab" data-tab="uiatlas">UI Atlas</button>
+      <button class="tab" data-tab="abilities">Abilities</button>
     </div>
     <div class="toolbar">
       <label>Sheet:
@@ -940,6 +941,18 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Abilities Tab — class kit viewer. Read-only for now: shows each class's
+       sprite + passive + 4 hotbar abilities with their mechanics. -->
+  <div class="panel" id="abilitiesTab" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+    <div style="display:flex;gap:10px;align-items:center;padding:8px 10px;background:#221820;border-bottom:1px solid #3a2a38">
+      <h2 style="margin:0;font-size:14px">Class Kits</h2>
+      <span id="abilitiesCount" style="font-size:11px;color:#887868"></span>
+      <input type="text" id="abilitiesSearch" placeholder="Filter by class / ability..."
+             style="flex:1;max-width:300px;font-size:11px;padding:3px 6px;background:#1a1218;border:1px solid #3a2a38;color:#e0d8c8;border-radius:3px;margin-left:auto">
+    </div>
+    <div id="abilitiesGrid" style="flex:1;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px;align-content:start;background:#15101a"></div>
   </div>
 
   </div> <!-- .main -->
