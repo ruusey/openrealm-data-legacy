@@ -4086,109 +4086,96 @@ function renderAbilitiesTab() {
 }
 
 // ---------------- Ability icon picker ----------------
-// Modal that lets you reassign an ability's icon sprite by picking a game
-// item. The item's standard sprite fields (spriteKey, row, col, spriteSize,
-// spriteHeight) are copied onto the ability so it renders the same way
-// every other entity does.
+// Picks an ability's icon using the standard sprite-sheet picker (same one
+// every other tab uses): the abilities grid is hidden, the sheet panel is
+// shown so you can switch sheets via the dropdown, dial in spriteSize /
+// gridHeight if needed, and click a cell. We capture {spriteKey, row, col,
+// spriteSize, spriteHeight} from the sheet selector + click, write them to
+// the ability, mark dirty, and pop back to the grid.
+
+let abilityPickerTarget = null;  // ability id awaiting an icon pick (null = inactive)
 
 function _openAbilityIconPicker(abilityId) {
     const ability = _abilityById(abilityId);
     if (!ability) return;
-
-    // Build picker overlay
-    document.querySelectorAll('.ability-icon-picker').forEach(n => n.remove());
-    const overlay = document.createElement('div');
-    overlay.className = 'ability-icon-picker';
-    overlay.style.cssText = [
-        'position:fixed', 'inset:0', 'background:rgba(0,0,0,0.6)',
-        'z-index:9999', 'display:flex', 'align-items:center', 'justify-content:center',
-    ].join(';');
-
-    const box = document.createElement('div');
-    box.style.cssText = [
-        'background:#1c1620', 'border:2px solid #c8a86e', 'border-radius:6px',
-        'width:760px', 'max-width:95vw', 'max-height:85vh',
-        'display:flex', 'flex-direction:column', 'overflow:hidden',
-    ].join(';');
-
-    box.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #3a2a38;background:#221820">
-        <h3 style="margin:0;font-size:14px;color:#c8a86e">Pick icon for &nbsp;<span style="color:#fff0a0">${ability.name || ('#' + ability.id)}</span></h3>
-        <input id="aipSearch" type="text" placeholder="Search items..."
-               style="flex:1;font-size:11px;padding:3px 6px;background:#1a1218;border:1px solid #3a2a38;color:#e0d8c8;border-radius:3px;margin-left:auto">
-        <button id="aipCloseBtn" style="background:#533;color:#fcc;border:1px solid #744;padding:3px 10px;border-radius:3px;cursor:pointer;font-size:12px">Close</button>
-      </div>
-      <div id="aipList" style="flex:1;overflow-y:auto;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;background:#15101a"></div>
-    `;
-    overlay.appendChild(box);
-    document.body.appendChild(overlay);
-
-    const list = box.querySelector('#aipList');
-    const search = box.querySelector('#aipSearch');
-
-    const ABILITY_SHEETS = new Set([
-        'rotmg-abilities.png', 'rotmg-items.png', 'rotmg-bows.png',
-        'rotmg-staves.png', 'rotmg-swords.png',
-    ]);
-
-    function _pickerRender() {
-        const q = (search.value || '').trim().toLowerCase();
-        list.innerHTML = '';
-        const candidates = items.filter(it => {
-            if (!it.spriteKey) return false;
-            // Default filter — items whose sprite lives on an ability/equipment
-            // sheet. The search box ignores the sheet filter so you can pick
-            // anything by name.
-            if (!q && !ABILITY_SHEETS.has(it.spriteKey)) return false;
-            if (q && !(it.name || '').toLowerCase().includes(q)) return false;
-            return true;
-        }).slice(0, 400); // hard cap so the grid doesn't lock up
-        for (const it of candidates) {
-            const card = document.createElement('div');
-            card.style.cssText = [
-                'background:#1c1620', 'border:1px solid #3a2a38', 'border-radius:3px',
-                'padding:6px', 'display:flex', 'flex-direction:column',
-                'align-items:center', 'gap:4px', 'cursor:pointer', 'user-select:none',
-            ].join(';');
-            card.title = it.name + ' (id ' + it.itemId + ')';
-            card.dataset.itemId = String(it.itemId);
-            card.addEventListener('mouseenter', () => { card.style.borderColor = '#c8a86e'; });
-            card.addEventListener('mouseleave', () => { card.style.borderColor = '#3a2a38'; });
-            const cnv = document.createElement('canvas');
-            cnv.width = 48; cnv.height = 48;
-            cnv.style.cssText = 'image-rendering:pixelated;background:#0e0c12';
-            drawSpritePreview(cnv, it.spriteKey, it.row, it.col, it.spriteSize, it.spriteHeight);
-            card.appendChild(cnv);
-            const lbl = document.createElement('div');
-            lbl.style.cssText = 'font-size:10px;color:#cdb;text-align:center;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis';
-            lbl.textContent = (it.name || '').substring(0, 18);
-            card.appendChild(lbl);
-            card.addEventListener('click', () => {
-                _applyIconChoice(ability, it);
-                overlay.remove();
-            });
-            list.appendChild(card);
-        }
-        if (candidates.length === 0) {
-            list.innerHTML = '<div style="color:#665;grid-column:1/-1;text-align:center;padding:20px">no items match</div>';
-        }
-    }
-
-    search.addEventListener('input', _pickerRender);
-    box.querySelector('#aipCloseBtn').addEventListener('click', () => overlay.remove());
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
-    _pickerRender();
+    abilityPickerTarget = abilityId;
+    // Hide the abilities grid + show the shared sheet panel. Mirrors what
+    // switchTab() does for the non-fullscreen tabs but stays on 'abilities'
+    // so cancelling lands the user back on the grid.
+    document.getElementById('abilitiesTab').style.display = 'none';
+    const sheetPanel = document.querySelector('.sheet-panel');
+    const handle = document.getElementById('resizeHandle');
+    if (sheetPanel) sheetPanel.style.display = '';
+    if (handle) handle.style.display = '';
+    // Mount + populate the picker banner.
+    _ensureAbilityPickerBanner();
+    _updateAbilityPickerBanner(ability);
+    // Engage standard pick mode so the next sheet click delivers a row/col.
+    pickMode = true;
+    document.body.style.cursor = 'crosshair';
 }
 
-function _applyIconChoice(ability, item) {
-    if (!ability || !item) return;
-    ability.spriteKey    = item.spriteKey || 'rotmg-abilities.png';
-    ability.row          = item.row != null ? item.row : 0;
-    ability.col          = item.col != null ? item.col : 0;
-    ability.spriteSize   = item.spriteSize != null ? item.spriteSize : 8;
-    ability.spriteHeight = item.spriteHeight != null ? item.spriteHeight : 0;
+function _ensureAbilityPickerBanner() {
+    if (document.getElementById('abilityPickBanner')) return;
+    const banner = document.createElement('div');
+    banner.id = 'abilityPickBanner';
+    banner.style.cssText = [
+        'position:fixed', 'top:8px', 'left:50%', 'transform:translateX(-50%)',
+        'z-index:9999', 'background:#1c1620', 'border:2px solid #c8a86e',
+        'padding:8px 14px', 'border-radius:4px', 'font-size:12px',
+        'color:#e8d8b8', 'display:flex', 'gap:12px', 'align-items:center',
+        'box-shadow:0 2px 8px rgba(0,0,0,0.5)',
+    ].join(';');
+    banner.innerHTML = `
+      <span style="color:#c8a86e">Picking icon for:</span>
+      <span id="abilityPickName" style="color:#fff0a0;font-weight:700">?</span>
+      <span style="color:#665">— pick the sheet in the toolbar, then click a cell.</span>
+      <button id="abilityPickCancelBtn"
+              style="margin-left:8px;background:#533;color:#fcc;border:1px solid #744;padding:3px 10px;border-radius:3px;cursor:pointer;font-size:11px">
+        Cancel
+      </button>`;
+    document.body.appendChild(banner);
+    banner.querySelector('#abilityPickCancelBtn').addEventListener('click', _cancelAbilityPick);
+}
+
+function _updateAbilityPickerBanner(ability) {
+    const banner = document.getElementById('abilityPickBanner');
+    if (!banner) return;
+    banner.style.display = '';
+    banner.querySelector('#abilityPickName').textContent =
+        (ability && ability.name) ? ability.name : ('#' + (ability ? ability.id : '?'));
+}
+
+function _hideAbilityPickerBanner() {
+    const banner = document.getElementById('abilityPickBanner');
+    if (banner) banner.style.display = 'none';
+}
+
+function _cancelAbilityPick() {
+    abilityPickerTarget = null;
+    pickMode = false;
+    document.body.style.cursor = '';
+    _hideAbilityPickerBanner();
+    // Re-render the abilities tab by re-entering it via switchTab so the
+    // shared sheet panel / handle hide rules apply consistently.
+    switchTab('abilities');
+}
+
+// Called from the shared sheet-click dispatcher (sheet click handler in
+// editor.js). Returns true if it consumed the click, false to let the
+// per-tab pick handlers run.
+function _handleAbilitySpritePick(currentSheet, row, col) {
+    if (abilityPickerTarget == null) return false;
+    const ability = _abilityById(abilityPickerTarget);
+    if (!ability) { _cancelAbilityPick(); return true; }
+    ability.spriteKey    = currentSheet;
+    ability.row          = row;
+    ability.col          = col;
+    ability.spriteSize   = gridSize;
+    ability.spriteHeight = (typeof gridHeight === 'number' && gridHeight > 0) ? gridHeight : 0;
     markDirty('abilities');
-    renderAbilitiesTab();
+    _cancelAbilityPick();  // also re-renders the tab
+    return true;
 }
 
 function renderClassMaskList(filter = '') {
@@ -5647,6 +5634,17 @@ function removeWave(idx) {
 }
 
 function switchTab(tab) {
+  // If the ability icon picker is mid-pick and the user navigates anywhere
+  // other than back into the abilities tab, drop the pending pick so the
+  // sheet click handler doesn't accidentally apply a sprite to a stale
+  // ability target. The picker cancels itself on completion, so this
+  // branch only matters for manual tab switches.
+  if (typeof abilityPickerTarget !== 'undefined' && abilityPickerTarget != null && tab !== 'abilities') {
+    abilityPickerTarget = null;
+    pickMode = false;
+    document.body.style.cursor = '';
+    _hideAbilityPickerBanner && _hideAbilityPickerBanner();
+  }
   activeTab = tab;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
   document.getElementById('tilesTab').style.display = tab === 'tiles' ? '' : 'none';
@@ -5861,6 +5859,13 @@ function bindEvents() {
       return;
     }
     if (!pickMode) return;
+
+    // Phase 4 — ability icon picker has priority: when active, the next
+    // sheet click is captured and applied to the awaiting ability, then
+    // we return to the abilities grid.
+    if (typeof _handleAbilitySpritePick === 'function' && _handleAbilitySpritePick(currentSheet, row, col)) {
+        return;
+    }
 
     if (activeTab === 'tiles' && selectedTile) {
       document.getElementById('detailRow').value = row;

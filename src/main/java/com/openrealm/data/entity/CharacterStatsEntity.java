@@ -38,6 +38,10 @@ public class CharacterStatsEntity extends TemporalEntity {
 	// CharacterStatsDto for the rationale. 0 / null = no dye.
 	private Integer dyeId;
 
+	// Persisted skill-point progression. See CharacterStatsDto.
+	private Integer availableSkillPoints;
+	private java.util.Map<Integer, Integer> abilitySkillPoints;
+
 	public static CharacterStatsEntity characterDefaults(final Integer characterClass) {
 		final CharacterClassModel model = GameDataManager.CHARACTER_CLASSES.get(characterClass);
 		return CharacterStatsEntity.builder()

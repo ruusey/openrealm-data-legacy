@@ -41,6 +41,13 @@ public class CharacterStatsDto extends TemporalDto{
 	// Cleared on character death (character is deleted on permadeath).
 	private Integer dyeId;
 
+	// Skill point progression. `availableSkillPoints` is the unspent pool the
+	// player can invest; `abilitySkillPoints` maps ability-id -> points spent
+	// in that ability (locked once allocated). Persisted across logout so
+	// progression survives a session.
+	private Integer availableSkillPoints;
+	private java.util.Map<Integer, Integer> abilitySkillPoints;
+
 
 	public static CharacterStatsDto characterDefaults(final Integer characterClass) {
 		final CharacterClassModel model = GameDataManager.CHARACTER_CLASSES.get(characterClass);

@@ -293,46 +293,40 @@
 	},
 	{
 		"id": 10007,
-		"name": "Poison Strike",
+		"name": "Shadow Dagger",
 		"classId": 7,
 		"slotHint": 0,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Venomous flick. POISON enemies.",
-		"mpCost": 40,
-		"baseCooldownMs": 3500,
+		"description": "Hurl a fan of throwing-stars at the target point. Armor-piercing.",
+		"mpCost": 35,
+		"baseCooldownMs": 2500,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
-		"effects": [
-			{
-				"type": "STATUS_APPLY",
-				"statusId": "17",
-				"baseDurationMs": 4000,
-				"target": "ENEMIES_HIT"
-			}
-		],
+		"effects": [],
 		"scalings": [
 			{
 				"stat": "DEX",
-				"coeff": 5.0,
+				"coeff": 6.0,
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
 			},
 			{
 				"stat": "SKILL_POINTS",
-				"coeff": 30,
+				"coeff": 35,
 				"target": "DAMAGE",
 				"curve": "LINEAR",
 				"cap": 0.0
 			}
 		],
-		"baseDamage": 100,
+		"baseDamage": 120,
 		"tags": [
 			"aoe_targeted",
-			"poison"
+			"armor_pierce",
+			"shuriken"
 		],
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 350,
+		"cdReductionPerPointMs": 250,
 		"spriteKey": "rotmg-abilities.png",
 		"row": 8,
 		"col": 0,
@@ -1481,20 +1475,20 @@
 	},
 	{
 		"id": 10800,
-		"name": "Toxic Cloud",
+		"name": "Smoke Bomb",
 		"classId": 7,
 		"slotHint": 1,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Lingering poison. POISON + SLOW.",
-		"mpCost": 65,
-		"baseCooldownMs": 14000,
+		"description": "Burst a smoke bomb at the target — enemies inside are PARALYZED briefly and SLOWED. You vanish into INVISIBLE 2s.",
+		"mpCost": 55,
+		"baseCooldownMs": 12000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "17",
-				"baseDurationMs": 5000,
+				"statusId": "3",
+				"baseDurationMs": 900,
 				"target": "ENEMIES_HIT"
 			},
 			{
@@ -1502,24 +1496,23 @@
 				"statusId": "21",
 				"baseDurationMs": 4000,
 				"target": "ENEMIES_HIT"
-			}
-		],
-		"scalings": [
+			},
 			{
-				"stat": "DEX",
-				"coeff": 8.0,
-				"target": "DAMAGE",
-				"curve": "LINEAR_THRESHOLD",
-				"cap": 75.0
+				"type": "STATUS_APPLY",
+				"statusId": "0",
+				"baseDurationMs": 2000,
+				"target": "SELF"
 			}
 		],
-		"baseDamage": 200,
+		"scalings": [],
+		"baseDamage": 0,
 		"tags": [
 			"aoe_targeted",
-			"poison"
+			"smoke",
+			"self_buff"
 		],
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1400,
+		"cdReductionPerPointMs": 1200,
 		"spriteKey": "rotmg-abilities.png",
 		"row": 8,
 		"col": 2,
@@ -1560,11 +1553,11 @@
 	},
 	{
 		"id": 10802,
-		"name": "Venom Burst",
+		"name": "Death Mark",
 		"classId": 7,
 		"slotHint": 3,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Concentrated venom. Armor-pierce + POISON.",
+		"description": "Brand enemies in a wide radius with a death-mark — initial armor-piercing burst, plus CURSED (+25% dmg taken) and ARMOR_BROKEN (def ignored) for 8s.",
 		"mpCost": 175,
 		"baseCooldownMs": 75000,
 		"baseCastMs": 0,
@@ -1572,7 +1565,13 @@
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "17",
+				"statusId": "16",
+				"baseDurationMs": 8000,
+				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "22",
 				"baseDurationMs": 6000,
 				"target": "ENEMIES_HIT"
 			}
@@ -1591,6 +1590,11 @@
 				"target": "DAMAGE",
 				"curve": "LINEAR",
 				"cap": 0.0
+			},
+			{
+				"stat": "DEX",
+				"coeff": 0.6,
+				"target": "RADIUS"
 			}
 		],
 		"baseDamage": 1400,
@@ -1598,7 +1602,7 @@
 			"aoe_targeted",
 			"armor_pierce",
 			"ultimate",
-			"poison"
+			"mark"
 		],
 		"maxSkillPoints": 3,
 		"cdReductionPerPointMs": 10000,
@@ -1700,19 +1704,12 @@
 		"classId": 8,
 		"slotHint": 3,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Rip souls. Armor-pierce + long CURSE.",
-		"mpCost": 175,
+		"description": "Open a soul vortex at the target. Initial armor-piercing blast plus a 10s field that saps 50 HP/s from enemies caught inside and channels that life back into allies in the cast radius.",
+		"mpCost": 200,
 		"baseCooldownMs": 90000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
-		"effects": [
-			{
-				"type": "STATUS_APPLY",
-				"statusId": "16",
-				"baseDurationMs": 8000,
-				"target": "ENEMIES_HIT"
-			}
-		],
+		"effects": [],
 		"scalings": [
 			{
 				"stat": "WIS",
@@ -1734,7 +1731,8 @@
 			"aoe_targeted",
 			"armor_pierce",
 			"ultimate",
-			"drain"
+			"drain",
+			"soul_harvest"
 		],
 		"maxSkillPoints": 3,
 		"cdReductionPerPointMs": 12000,

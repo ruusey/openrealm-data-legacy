@@ -1774,6 +1774,94 @@ export class GameRenderer {
                     break;
                 }
 
+                case 45: { // SOUL_VORTEX — Necromancer ult: swirling drain vortex
+                    // Persistent ground field. Rendered as a swirling violet
+                    // disc with inward-spiraling soul-streamers and floating
+                    // ember motes — reads as "souls being pulled to the
+                    // center". Refreshed by the server per-tick so the
+                    // animation runs smoothly for the full 10s lifetime.
+                    const violet   = 0x8030c0;
+                    const crimson  = 0xc01040;
+                    const wisp     = 0xff80ff;
+                    const dark     = 0x200818;
+                    // Ground halo + outer boundary ring
+                    g.beginFill(dark, alpha * 0.55);
+                    g.drawCircle(sx, sy, r);
+                    g.endFill();
+                    g.beginFill(violet, alpha * 0.25);
+                    g.drawCircle(sx, sy, r * 0.92);
+                    g.endFill();
+                    g.lineStyle(3, crimson, alpha * 0.9);
+                    g.drawCircle(sx, sy, r);
+                    g.lineStyle(2, violet, alpha * 0.85);
+                    g.drawCircle(sx, sy, r * 0.78);
+                    g.lineStyle(0);
+                    // Three spiraling arms drawn as chained line segments.
+                    // Each arm spirals inward from the rim to the center,
+                    // rotated by elapsed time so the whole vortex churns.
+                    const arms = 3;
+                    const segs = 28;
+                    const rotSpeed = 0.006;
+                    for (let arm = 0; arm < arms; arm++) {
+                        const armOff = (arm / arms) * Math.PI * 2;
+                        g.lineStyle(3, wisp, alpha * 0.95);
+                        let prevX, prevY;
+                        for (let s = 0; s <= segs; s++) {
+                            const t = s / segs;                    // 0 (rim) → 1 (center)
+                            const rr = r * (1 - t * 0.95) + 2;
+                            const a = armOff + t * Math.PI * 2.8 + elapsed * rotSpeed;
+                            const px = sx + Math.cos(a) * rr;
+                            const py = sy + Math.sin(a) * rr;
+                            if (s > 0) {
+                                g.moveTo(prevX, prevY);
+                                g.lineTo(px, py);
+                            }
+                            prevX = px; prevY = py;
+                        }
+                        // Darker trailing edge for depth
+                        g.lineStyle(2, crimson, alpha * 0.7);
+                        for (let s = 0; s <= segs; s++) {
+                            const t = s / segs;
+                            const rr = r * (1 - t * 0.95) + 2;
+                            const a = armOff + t * Math.PI * 2.8 + elapsed * rotSpeed - 0.18;
+                            const px = sx + Math.cos(a) * rr;
+                            const py = sy + Math.sin(a) * rr;
+                            if (s > 0) {
+                                g.moveTo(prevX, prevY);
+                                g.lineTo(px, py);
+                            }
+                            prevX = px; prevY = py;
+                        }
+                        g.lineStyle(0);
+                    }
+                    // Drifting soul motes — small wisps that orbit and pulse
+                    const motes = 14;
+                    for (let i = 0; i < motes; i++) {
+                        const seed = i * 0.421 + 0.137;
+                        const phase = (progress * 1.2 + seed) % 1.0;
+                        const moteA = Math.sin(phase * Math.PI) * alpha;
+                        if (moteA <= 0.05) continue;
+                        const orbA = seed * Math.PI * 2 + elapsed * 0.004 + phase * 2;
+                        const orbR = r * (0.15 + 0.7 * ((seed * 17) % 1)) * (1 - phase * 0.4);
+                        const mx = sx + Math.cos(orbA) * orbR;
+                        const my = sy + Math.sin(orbA) * orbR;
+                        g.beginFill(violet, moteA * 0.8);
+                        g.drawCircle(mx, my, 5);
+                        g.endFill();
+                        g.beginFill(wisp, moteA);
+                        g.drawCircle(mx, my, 2.2);
+                        g.endFill();
+                    }
+                    // Bright core — the "sink" everything spirals into
+                    g.beginFill(crimson, alpha * 0.8);
+                    g.drawCircle(sx, sy, 9);
+                    g.endFill();
+                    g.beginFill(wisp, alpha);
+                    g.drawCircle(sx, sy, 4);
+                    g.endFill();
+                    break;
+                }
+
                 case 22: { // POISON_CLOUD — sickly green bubbling cloud
                     const toxic = 0x60c020, deep = 0x305010, glow = 0xaaff80;
                     g.beginFill(deep, alpha * 0.35);

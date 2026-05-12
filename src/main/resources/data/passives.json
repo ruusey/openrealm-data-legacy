@@ -129,10 +129,11 @@
 		"name": "Holy Resolve",
 		"classId": 6,
 		"iconKey": "rotmg-abilities.png",
-		"description": "While below 50% HP, gain BRACED automatically every 10s.",
+		"description": "While your HP is below 50%, you are continuously BRACED (1.5x DEF). Effect drops the moment you heal above the threshold.",
 		"triggers": [],
 		"tags": [
-			"flavor"
+			"support",
+			"stance"
 		]
 	},
 	{
@@ -140,10 +141,23 @@
 		"name": "Lethal Wound",
 		"classId": 7,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Basic attacks have a chance to apply POISONED 2s. Chance scales with DEX.",
-		"triggers": [],
+		"description": "Your basic attacks have a 15% base chance (+1% per DEX, max 60%) to apply POISONED for 3s on hit.",
+		"triggers": [
+			{
+				"event": "ON_BULLET_HIT_ENEMY",
+				"conditions": [
+					{
+						"stat": "DEX",
+						"coeff": 0.01,
+						"target": "PROC_CHANCE",
+						"cap": 0.6
+					}
+				]
+			}
+		],
 		"tags": [
-			"flavor"
+			"on_hit",
+			"poison"
 		]
 	},
 	{
@@ -151,10 +165,11 @@
 		"name": "Necrotic Aura",
 		"classId": 8,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Enemies within 4 tiles slowly accumulate CURSED stacks. Stacks refresh while in range.",
+		"description": "Enemies within 5 tiles are continuously CURSED, taking 25% more damage from all sources. The debuff drops the moment they leave the aura.",
 		"triggers": [],
 		"tags": [
-			"flavor"
+			"aura",
+			"debuff"
 		]
 	},
 	{
