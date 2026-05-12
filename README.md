@@ -2,7 +2,7 @@
 
 ### Backend Data Service, Web Client & Game Editor for [OpenRealm](https://github.com/ruusey/openrealm)
 
-### CreditS:
+### Credits:
 * [@Mingau244](https://github.com/Mingau244)
 * [@Aurusenth](https://github.com/Aurusenth)
 
