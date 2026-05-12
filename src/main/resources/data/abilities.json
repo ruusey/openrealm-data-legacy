@@ -544,7 +544,7 @@
 		"classId": 13,
 		"slotHint": 0,
 		"iconKey": "rotmg-abilities.png",
-		"description": "A spinning shuriken volley.",
+		"description": "Hurl 3 spinning shurikens in a tight line toward the cursor. Fast, pierces until colliding with an enemy or terrain. Sprite tier escalates with skill points (Steel → Demonbane).",
 		"mpCost": 35,
 		"baseCooldownMs": 2500,
 		"baseCastMs": 0,
@@ -568,8 +568,7 @@
 		],
 		"baseDamage": 180,
 		"tags": [
-			"aoe_targeted",
-			"shuriken"
+			"shuriken_volley"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 250,
@@ -2254,7 +2253,7 @@
 		"classId": 13,
 		"slotHint": 1,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Burst forward. SPEEDY 4s.",
+		"description": "Dash along a streak of lightning to the cursor (~5 tiles). On arrival you gain SPEEDY 4s. Blocked tiles cancel the dash mid-flight.",
 		"mpCost": 50,
 		"baseCooldownMs": 9000,
 		"baseCastMs": 0,
@@ -2270,7 +2269,7 @@
 		"scalings": [],
 		"tags": [
 			"self_buff",
-			"dash_trail"
+			"shadow_dash"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 900,
@@ -2286,7 +2285,7 @@
 		"classId": 13,
 		"slotHint": 2,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Whirling blades. DAMAGING 5s.",
+		"description": "Three shurikens orbit you in a whirling guard for 5s. DAMAGING (1.5× damage) for the duration. The blades are visual — the buff itself is what cuts.",
 		"mpCost": 60,
 		"baseCooldownMs": 14000,
 		"baseCastMs": 0,
@@ -2302,7 +2301,7 @@
 		"scalings": [],
 		"tags": [
 			"self_buff",
-			"visual_at_self:44"
+			"blade_orbit"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 1400,
@@ -2318,7 +2317,7 @@
 		"classId": 13,
 		"slotHint": 3,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Unleash every blade. Armor-piercing burst.",
+		"description": "Unleash a 5-second spiraling blade-blender at the cursor. Shurikens whirl through the radius, shredding enemies inside for armor-piercing damage every second. Blade tier scales with skill points (Crimson → Obsidian → Demonbane).",
 		"mpCost": 175,
 		"baseCooldownMs": 90000,
 		"baseCastMs": 0,
@@ -2342,10 +2341,9 @@
 		],
 		"baseDamage": 1600,
 		"tags": [
-			"aoe_targeted",
 			"armor_pierce",
 			"ultimate",
-			"death_bloom"
+			"blade_blender"
 		],
 		"maxSkillPoints": 3,
 		"cdReductionPerPointMs": 12000,

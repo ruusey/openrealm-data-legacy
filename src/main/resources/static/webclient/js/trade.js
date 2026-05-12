@@ -296,6 +296,44 @@ function _renderPartySection(game, network, addChatMessage) {
             `<div style="position:relative;height:4px;background:#101020;border:1px solid #2a2050">` +
             `<div style="position:absolute;left:0;top:0;bottom:0;background:#5070ff;width:${mpPct}%"></div></div>`;
         nameWrap.appendChild(bars);
+
+        // Ability cooldown strip — 4 mini icons under the HP/MP bars showing
+        // each hotbar slot's current cooldown. cdEnd is an epoch-millis from
+        // the server; the live tick loop (_paintPartyCooldowns) recomputes
+        // remaining fraction each frame so the dark overlay drains smoothly
+        // between the 0.5s PartyUpdatePacket refreshes.
+        const cdStrip = document.createElement('div');
+        cdStrip.className = 'party-cd-strip';
+        cdStrip.style.cssText = 'display:flex;gap:2px;margin-top:2px';
+        const bindings = Array.isArray(m.hotbarBindings) ? m.hotbarBindings : [];
+        const cdEnds   = Array.isArray(m.abilityCooldownEnds) ? m.abilityCooldownEnds : [];
+        for (let i = 0; i < 4; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'party-cd-cell';
+            cell.style.cssText = 'position:relative;width:18px;height:18px;background:#1a1208;border:1px solid #3a2a18;image-rendering:pixelated;background-size:contain;background-repeat:no-repeat;background-position:center';
+            const aid = bindings[i] || 0;
+            const ab  = aid && game.abilityData ? game.abilityData[aid] : null;
+            if (ab && ab.spriteKey && typeof window.getItemSpriteUrl === 'function') {
+                const url = window.getItemSpriteUrl({
+                    itemId:       ab.id,
+                    spriteKey:    ab.spriteKey,
+                    row:          ab.row || 0,
+                    col:          ab.col || 0,
+                    spriteSize:   ab.spriteSize || 8,
+                    spriteHeight: ab.spriteHeight || 0,
+                });
+                if (url) cell.style.backgroundImage = `url("${url}")`;
+            }
+            const overlay = document.createElement('div');
+            overlay.className = 'party-cd-overlay';
+            overlay.style.cssText = 'position:absolute;left:0;right:0;top:0;background:rgba(0,0,0,0.65);height:0%;pointer-events:none';
+            cell.appendChild(overlay);
+            const baseCd = (ab && ab.baseCooldownMs) ? ab.baseCooldownMs : 0;
+            cell.dataset.cdEnd  = String(cdEnds[i] != null ? cdEnds[i] : 0);
+            cell.dataset.baseCd = String(baseCd);
+            cdStrip.appendChild(cell);
+        }
+        nameWrap.appendChild(cdStrip);
         row.appendChild(nameWrap);
 
         // Dim if member is in a different realm.
@@ -304,6 +342,34 @@ function _renderPartySection(game, network, addChatMessage) {
 
         list.appendChild(row);
     }
+    _ensurePartyCooldownTicker();
+}
+
+// rAF loop that drains the dark overlay on every .party-cd-cell smoothly
+// between server-side party refreshes. Started lazily on first party render
+// and never torn down — costs ~4 cells × 4 members per frame.
+let _partyCdTickerStarted = false;
+function _ensurePartyCooldownTicker() {
+    if (_partyCdTickerStarted) return;
+    _partyCdTickerStarted = true;
+    const tick = () => {
+        const now = Date.now();
+        document.querySelectorAll('.party-cd-cell').forEach(cell => {
+            const end  = parseFloat(cell.dataset.cdEnd) || 0;
+            const base = parseFloat(cell.dataset.baseCd) || 0;
+            const overlay = cell.querySelector('.party-cd-overlay');
+            if (!overlay) return;
+            if (end <= now || base <= 0) {
+                overlay.style.height = '0%';
+                return;
+            }
+            const remaining = Math.min(end - now, base);
+            const pct = Math.max(0, Math.min(100, (remaining / base) * 100));
+            overlay.style.height = pct + '%';
+        });
+        requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
 }
 
 function _wireNearbyDelegation(container) {

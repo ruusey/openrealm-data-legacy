@@ -431,6 +431,21 @@ export class GameRenderer {
         }
         // Persistent fallback graphics for bullets that have no sprite texture.
         this._bulletFallbackGfx = new PIXI.Graphics();
+
+        // FX sprite pool — used by visual-effect handlers that need real
+        // sprite textures (currently the ninja blade-orbit + blade-blender
+        // effects paint actual shuriken icons rather than procedural stars).
+        // Sized for the worst case (~12 sprites per effect × small number of
+        // concurrent effects). Parented to entityLayer so they Z-sort with
+        // other entities.
+        this._fxSpritePool = [];
+        const FX_SPRITE_POOL_SIZE = 64;
+        for (let i = 0; i < FX_SPRITE_POOL_SIZE; i++) {
+            const s = new PIXI.Sprite();
+            s.anchor.set(0.5, 0.5);
+            s.visible = false;
+            this._fxSpritePool.push(s);
+        }
     }
 
     async loadTexture(key, url) {
@@ -1058,7 +1073,17 @@ export class GameRenderer {
                 spr.width = size; spr.height = size;
                 const tfAngle = Math.PI / 2;
                 const angleOffset = projGroup ? parseAngleTemplate(projGroup.angleOffset) : 0;
-                spr.rotation = -bullet.angle + tfAngle + (angleOffset > 0 ? angleOffset : 0);
+                // "spinning" projectile groups (shurikens) override the
+                // flight-angle rotation with a continuous time-based spin so
+                // the sprite reads as a thrown blade rather than a static
+                // pointing arrow. Spin rate is ~6 rad/s (a hair under one
+                // rev/sec) which feels fast enough to read as motion without
+                // stuttering at 60fps.
+                if (projGroup && projGroup.spinning) {
+                    spr.rotation = (Date.now() * 0.006) % (Math.PI * 2);
+                } else {
+                    spr.rotation = -bullet.angle + tfAngle + (angleOffset > 0 ? angleOffset : 0);
+                }
                 spr.visible = true;
                 this.entityLayer.addChild(spr);
             } else {
@@ -1676,6 +1701,31 @@ export class GameRenderer {
         // effects exist this frame, otherwise last-frame draws would linger.
         const g = this._fxGraphics;
         g.clear();
+        // Hide all FX sprites at the start of the frame. Handlers below
+        // claim sprites by index as needed; anything not claimed stays
+        // invisible. Sprites stay parented so we don't pay the addChild
+        // cost every frame.
+        let fxSpriteCount = 0;
+        for (let i = 0; i < this._fxSpritePool.length; i++) this._fxSpritePool[i].visible = false;
+        const claimFxSprite = () => {
+            if (fxSpriteCount >= this._fxSpritePool.length) return null;
+            const s = this._fxSpritePool[fxSpriteCount++];
+            if (!s.parent) this.entityLayer.addChild(s);
+            s.visible = true;
+            return s;
+        };
+        // Shuriken sprite cache — keyed by tier 0..5 = col 10..15 on row 16
+        // of openrealm-items.png. Identical to the bullet renderer's cache
+        // pattern; the texture is shared so we don't keep extracting it.
+        const shurikenTex = (tier) => {
+            const col = 10 + Math.max(0, Math.min(5, tier|0));
+            const cacheKey = 'shuriken:' + col;
+            if (!(cacheKey in this._bulletTexCache)) {
+                this._bulletTexCache[cacheKey] = this.getRegion(
+                    'openrealm-items.png', col, 16, 8, 8);
+            }
+            return this._bulletTexCache[cacheKey];
+        };
         if (!gameState.visualEffects || gameState.visualEffects.length === 0) return;
         const now = Date.now();
 
@@ -1859,6 +1909,69 @@ export class GameRenderer {
                     g.beginFill(wisp, alpha);
                     g.drawCircle(sx, sy, 4);
                     g.endFill();
+                    break;
+                }
+
+                case 46: { // BLADE_ORBIT — 3 shurikens spinning around the player
+                    // Three real shuriken sprites (the same icon from items
+                    // 298-303 keyed by tier) orbit the caster 120° apart at
+                    // ~2 rev/s, each spinning on its own axis. Sprites are
+                    // claimed from the FX pool so they Z-sort with entities
+                    // and we don't pay the per-frame allocation cost.
+                    const orbitTex = shurikenTex(fx.tier);
+                    if (orbitTex) {
+                        const orbitR = Math.max(28, r);
+                        const SPR_SIZE = 28 * SCALE;
+                        const orbitSpeed = 0.006;
+                        const spinSpeed  = 0.018;
+                        for (let i = 0; i < 3; i++) {
+                            const spr = claimFxSprite();
+                            if (!spr) break;
+                            if (spr.texture !== orbitTex) spr.texture = orbitTex;
+                            const orbA = (i / 3) * Math.PI * 2 + elapsed * orbitSpeed;
+                            spr.x = sx + Math.cos(orbA) * orbitR;
+                            spr.y = sy + Math.sin(orbA) * orbitR;
+                            spr.width = SPR_SIZE;
+                            spr.height = SPR_SIZE;
+                            spr.rotation = elapsed * spinSpeed + i * 0.7;
+                            spr.alpha = alpha;
+                        }
+                    }
+                    break;
+                }
+
+                case 47: { // BLADE_BLENDER — spiraling shuriken field DoT
+                    // Death Blossom ult: 9 real shuriken sprites following an
+                    // Archimedean spiral that rotates over time. A dark
+                    // ground halo + faint ring sells the "hazard zone".
+                    g.beginFill(0x100808, alpha * 0.45);
+                    g.drawCircle(sx, sy, r);
+                    g.endFill();
+                    g.lineStyle(2, 0xc02030, alpha * 0.6);
+                    g.drawCircle(sx, sy, r);
+                    g.lineStyle(0);
+                    const blenderTex = shurikenTex(fx.tier);
+                    if (blenderTex) {
+                        const blades = 9;
+                        const SPR_SIZE = 26 * SCALE;
+                        const spiralTurns = 1.4;
+                        const rotPhase  = elapsed * 0.0045;
+                        const spinPhase = elapsed * 0.020;
+                        for (let i = 0; i < blades; i++) {
+                            const spr = claimFxSprite();
+                            if (!spr) break;
+                            if (spr.texture !== blenderTex) spr.texture = blenderTex;
+                            const t = (i + 1) / (blades + 1);
+                            const rr = r * (0.15 + 0.85 * t);
+                            const a = rotPhase + t * Math.PI * 2 * spiralTurns;
+                            spr.x = sx + Math.cos(a) * rr;
+                            spr.y = sy + Math.sin(a) * rr;
+                            spr.width = SPR_SIZE;
+                            spr.height = SPR_SIZE;
+                            spr.rotation = spinPhase + i * 0.9;
+                            spr.alpha = alpha;
+                        }
+                    }
                     break;
                 }
 

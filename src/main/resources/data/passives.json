@@ -218,13 +218,26 @@
 	},
 	{
 		"id": 11013,
-		"name": "Reflexes",
+		"name": "Kage Bunshin",
 		"classId": 13,
 		"iconKey": "rotmg-abilities.png",
-		"description": "On dodge (proc on hit-miss), gain INVISIBLE 0.6s.",
-		"triggers": [],
+		"description": "On taking a hit, small chance (scaling with DEX, max 12%) to leave behind a shadow clone identical to you. The clone walks toward the attacker and taunts enemies for 3s before vanishing in a puff of smoke. You still take the hit.",
+		"triggers": [
+			{
+				"event": "ON_PROJECTILE_HIT_SELF",
+				"conditions": [
+					{
+						"stat": "DEX",
+						"coeff": 0.002,
+						"target": "PROC_CHANCE",
+						"cap": 0.12
+					}
+				]
+			}
+		],
 		"tags": [
-			"flavor"
+			"defensive",
+			"reactive"
 		]
 	}
 ]

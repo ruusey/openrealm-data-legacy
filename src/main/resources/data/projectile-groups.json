@@ -9864,5 +9864,143 @@
 				"effects": []
 			}
 		]
+	},
+	{
+		"projectileGroupId": 1000,
+		"row": 16,
+		"col": 10,
+		"spriteKey": "openrealm-items.png",
+		"angleOffset": "0",
+		"spinning": true,
+		"projectiles": [
+			{
+				"projectileId": 0,
+				"positionMode": 0,
+				"damage": 0,
+				"range": 2048,
+				"size": 32,
+				"magnitude": 6,
+				"flags": [],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "0",
+				"effects": []
+			}
+		]
+	},
+	{
+		"projectileGroupId": 1001,
+		"row": 16,
+		"col": 11,
+		"spriteKey": "openrealm-items.png",
+		"angleOffset": "0",
+		"spinning": true,
+		"projectiles": [
+			{
+				"projectileId": 0,
+				"positionMode": 0,
+				"damage": 0,
+				"range": 2048,
+				"size": 32,
+				"magnitude": 6,
+				"flags": [],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "0",
+				"effects": []
+			}
+		]
+	},
+	{
+		"projectileGroupId": 1002,
+		"row": 16,
+		"col": 12,
+		"spriteKey": "openrealm-items.png",
+		"angleOffset": "0",
+		"spinning": true,
+		"projectiles": [
+			{
+				"projectileId": 0,
+				"positionMode": 0,
+				"damage": 0,
+				"range": 2048,
+				"size": 32,
+				"magnitude": 6,
+				"flags": [],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "0",
+				"effects": []
+			}
+		]
+	},
+	{
+		"projectileGroupId": 1003,
+		"row": 16,
+		"col": 13,
+		"spriteKey": "openrealm-items.png",
+		"angleOffset": "0",
+		"spinning": true,
+		"projectiles": [
+			{
+				"projectileId": 0,
+				"positionMode": 0,
+				"damage": 0,
+				"range": 2048,
+				"size": 32,
+				"magnitude": 6,
+				"flags": [],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "0",
+				"effects": []
+			}
+		]
+	},
+	{
+		"projectileGroupId": 1004,
+		"row": 16,
+		"col": 14,
+		"spriteKey": "openrealm-items.png",
+		"angleOffset": "0",
+		"spinning": true,
+		"projectiles": [
+			{
+				"projectileId": 0,
+				"positionMode": 0,
+				"damage": 0,
+				"range": 2048,
+				"size": 32,
+				"magnitude": 6,
+				"flags": [],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "0",
+				"effects": []
+			}
+		]
+	},
+	{
+		"projectileGroupId": 1005,
+		"row": 16,
+		"col": 15,
+		"spriteKey": "openrealm-items.png",
+		"angleOffset": "0",
+		"spinning": true,
+		"projectiles": [
+			{
+				"projectileId": 0,
+				"positionMode": 0,
+				"damage": 0,
+				"range": 2048,
+				"size": 32,
+				"magnitude": 6,
+				"flags": [],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "0",
+				"effects": []
+			}
+		]
 	}
 ]

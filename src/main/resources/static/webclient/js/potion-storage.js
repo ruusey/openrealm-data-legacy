@@ -24,6 +24,10 @@ let _network = null;
 let _game = null;
 let _itemSpriteResolver = null;
 let _dragSrcStorageIdx = -1;
+// Set on mousemove while a storage-cell mousedown is held — lets the click
+// handler distinguish a click (no movement) from the end of a drag.
+let _dragMovedFromCell = false;
+let _dragStartX = 0, _dragStartY = 0;
 
 /** Initialize the UI module. Wires the network reference + game state +
  *  sprite-url resolver so we don't need to reach into globals at call
@@ -149,11 +153,49 @@ function _buildModal() {
             if (!_items[i]) return;
             if (window.__invDragActive) return;
             _dragSrcStorageIdx = i;
+            _dragMovedFromCell = false;
+            _dragStartX = e.clientX; _dragStartY = e.clientY;
+            // Intentionally NO e.preventDefault() — preventDefault on
+            // mousedown can suppress the subsequent click event chain, and
+            // we rely on click to trigger the storage→inventory shortcut.
+        });
+        // Left-click on a non-empty storage cell sends the stack to the
+        // first empty inventory slot (no drag required). Skipped if the
+        // mousedown turned into an actual drag (movement detected in
+        // window mousemove below) so drag-and-drop still works.
+        cell.addEventListener('click', (e) => {
+            if (e.button !== 0) return;
+            if (_dragMovedFromCell) return;
+            if (!_items[i]) return;
+            const invIdx = _firstEmptyInvSlot();
+            if (invIdx >= 0 && _network && _game && _game.playerId != null) {
+                _network.sendPotionStorageMove(_game.playerId, 1, i, 0, invIdx);
+            }
+        });
+        // Right-click — same as left-click. Symmetric with the inventory's
+        // right-click-to-storage shortcut so the user can move stacks in
+        // both directions with whichever mouse button is closer to hand.
+        cell.addEventListener('contextmenu', (e) => {
             e.preventDefault();
+            e.stopPropagation();
+            if (!_items[i]) return;
+            const invIdx = _firstEmptyInvSlot();
+            if (invIdx >= 0 && _network && _game && _game.playerId != null) {
+                _network.sendPotionStorageMove(_game.playerId, 1, i, 0, invIdx);
+            }
         });
         _grid[side].appendChild(cell);
     }
 
+    // Track pointer movement after a storage-cell press so the click handler
+    // can distinguish a stationary click (transfer to first-empty-inv) from
+    // a drag (drop on target cell).
+    window.addEventListener('mousemove', (e) => {
+        if (_dragSrcStorageIdx < 0 || _dragMovedFromCell) return;
+        const dx = e.clientX - _dragStartX;
+        const dy = e.clientY - _dragStartY;
+        if (dx * dx + dy * dy > 16) _dragMovedFromCell = true;
+    });
     // Window-level mouseup catches storage→inventory drops anywhere.
     window.addEventListener('mouseup', (e) => {
         if (_dragSrcStorageIdx < 0) return;
@@ -243,6 +285,38 @@ function _hitTestStorageCell(clientX, clientY) {
         }
     }
     return -1;
+}
+
+/** First empty inventory backpack slot (5..20), or -1 if all full. Skips the
+ *  equipment slots (0..4) since potion storage items aren't equippable. */
+function _firstEmptyInvSlot() {
+    if (!_game || !_game.inventory) return -1;
+    for (let i = 5; i <= 20; i++) {
+        const it = _game.inventory[i];
+        if (!it || it.itemId < 0 || !it.uid) return i;
+    }
+    return -1;
+}
+
+/** First empty potion-storage slot, or -1 if storage is full. */
+export function firstEmptyStorageSlot() {
+    for (let i = 0; i < STORAGE_SIZE; i++) {
+        if (!_items[i]) return i;
+    }
+    return -1;
+}
+
+/** Send an inventory slot's contents to the first empty storage cell.
+ *  Server-side whitelist will reject non-stackable, non-gem items. Returns
+ *  true if a packet was sent (a target slot was found and we had network
+ *  state available). */
+export function sendInvToStorage(invSlotIdx) {
+    if (!_isOpen) return false;
+    const dstStorage = firstEmptyStorageSlot();
+    if (dstStorage < 0) return false;
+    if (!_network || !_game || _game.playerId == null) return false;
+    _network.sendPotionStorageMove(_game.playerId, 0, invSlotIdx, 1, dstStorage);
+    return true;
 }
 
 /** Walk the existing inventory cells (slots 0-19) to find which one the

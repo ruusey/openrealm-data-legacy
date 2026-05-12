@@ -5,19 +5,19 @@ if (window.location.search) {
     window.history.replaceState({}, '', window.location.pathname);
 }
 
-import { ApiClient } from './api.js';
-import { GameNetwork } from './network.js';
-import { GameState, CLASS_NAMES, ProjectileFlag, StatusEffect, saveSettings } from './game.js';
-import { GameRenderer } from './renderer.js';
-import { InputHandler } from './input.js';
-import { PacketId, PacketWriters } from './codec.js';
-import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js';
-import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js';
-import { Minimap } from './minimap.js';
-import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js';
-import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260511g';
-import { initUiAtlas } from './ui-atlas.js';
-import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown } from './ui-widgets.js';
+import { ApiClient } from './api.js?v=20260512a';
+import { GameNetwork } from './network.js?v=20260512a';
+import { GameState, CLASS_NAMES, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260512a';
+import { GameRenderer } from './renderer.js?v=20260512a';
+import { InputHandler } from './input.js?v=20260512a';
+import { PacketId, PacketWriters } from './codec.js?v=20260512a';
+import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260512a';
+import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260512a';
+import { Minimap } from './minimap.js?v=20260512a';
+import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260512a';
+import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260512a';
+import { initUiAtlas } from './ui-atlas.js?v=20260512a';
+import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown } from './ui-widgets.js?v=20260512a';
 
 // Boot the UI atlas loader as soon as the module evaluates. Mount happens
 // later from startGame() so the sprite HUD doesn't float over the login
@@ -3178,8 +3178,13 @@ function updateInventoryUI() {
     const equipEl = document.getElementById('equip-slots');
     const invEl = document.getElementById('inv-slots');
 
-    // Only rebuild if inventory changed
-    const invKey = game.inventory.map(i => i ? `${i.itemId}x${i.stackCount || 1}#${(i.enchantments || []).length}` : -1).join(',') + ':' + selectedSlot + ':bag' + activeBag;
+    // Only rebuild if inventory CONTENTS changed. selectedSlot is intentionally
+    // NOT in the cache key — single-click selects a slot, and if that triggered
+    // a full DOM rebuild, the second click of a double-click landed on a
+    // freshly detached DOM node (so dblclick never registered, and consume
+    // failed). Selection highlight is applied via _refreshSelectedHighlight
+    // below instead of rebuilding.
+    const invKey = game.inventory.map(i => i ? `${i.itemId}x${i.stackCount || 1}#${(i.enchantments || []).length}` : -1).join(',') + ':bag' + activeBag;
     if (!updateInventoryUI._logged && game.inventory.length > 0) {
         updateInventoryUI._logged = true;
         // Inventory log removed for performance
@@ -3243,6 +3248,21 @@ function updateInventoryUI() {
     // Party" section) — see trade.js _renderPartySection. The earlier
     // floating-frames overlay was removed since the side-panel rows already
     // carry name + HP/MP + realm-dim and feel more native to the HUD.
+
+    _refreshSelectedHighlight();
+}
+
+// Apply the .selected highlight to whichever slot matches selectedSlot
+// without rebuilding the DOM. Called from updateInventoryUI and from
+// onSlotClick so single-click selection no longer detaches the slot's DOM
+// node (which broke double-click-to-consume).
+function _refreshSelectedHighlight() {
+    document.querySelectorAll('#equip-slots .inv-slot, #inv-slots .inv-slot')
+        .forEach(el => {
+            const idx = parseInt(el.dataset.slotIdx);
+            if (!Number.isNaN(idx) && idx === selectedSlot) el.classList.add('selected');
+            else el.classList.remove('selected');
+        });
 }
 
 // Expose a global the ui-widgets ability-slot click handler can call without
@@ -3822,7 +3842,12 @@ function createSlot(item, label, slotIdx, isLoot = false) {
     // Right click (desktop) = drop
     div.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); onSlotRightClick(slotIdx, item, e); });
 
-    // Drag start (desktop only - skip on touch devices to not interfere with taps)
+    // Drag start (desktop only - skip on touch devices to not interfere with taps).
+    // We do NOT call e.preventDefault() here — preventDefault on mousedown can
+    // suppress the subsequent click/dblclick event chain in some browsers,
+    // which breaks the double-click-to-consume flow. The cost is just that the
+    // browser may briefly highlight the slot as text-selectable during a drag,
+    // which user-select: none on .inv-slot already prevents visually.
     div.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return; // left click only
         // Skip if this is a touch-originated mouse event
@@ -3830,7 +3855,6 @@ function createSlot(item, label, slotIdx, isLoot = false) {
         // Fallback: skip if we've seen a recent touch event (within 500ms)
         if (Date.now() - lastTouchTime < 500) return;
         if (item && item.itemId >= 0) {
-            e.preventDefault();
             startDrag(slotIdx, item, e);
         }
     });
@@ -3872,6 +3896,20 @@ function onSlotClick(slotIdx, item, isRightClick = false) {
         return;
     }
 
+    // Potion-storage quick-store: when the modal is open, left-click on any
+    // eligible (stackable / gem) inventory item routes it to the first empty
+    // storage cell via the auto-place sentinel (toIdx=-1). Saves the user from
+    // having to drag every stack across the screen. Mirrors the right-click
+    // shortcut already wired into onSlotRightClick.
+    if (isPotionStorageOpen() && !isRightClick && item && item.itemId >= 0
+            && slotIdx >= 0 && slotIdx <= 20) {
+        const eligible = !!item.stackable || item.category === 'gem';
+        if (eligible) {
+            network.sendPotionStorageMove(game.playerId, 0, slotIdx, 1, -1);
+            return;
+        }
+    }
+
     // Ground loot: single click = pick up to first empty inv slot.
     // Phase 1B: ground-loot range shifted 20-27 -> 21-28.
     if (slotIdx >= 21 && slotIdx <= 28 && item && item.itemId >= 0) {
@@ -3886,7 +3924,6 @@ function onSlotClick(slotIdx, item, isRightClick = false) {
         // Nothing selected - select this slot if it has an item
         if (item && item.itemId >= 0) {
             selectedSlot = slotIdx;
-            lastInvKey = '';
         }
     } else {
         if (slotIdx === selectedSlot) {
@@ -3898,8 +3935,12 @@ function onSlotClick(slotIdx, item, isRightClick = false) {
         } else {
             selectedSlot = -1;
         }
-        lastInvKey = ''; lastLootKey = '';
+        lastLootKey = '';
     }
+    // Update just the .selected CSS without rebuilding the slot DOM, so a
+    // pending second click of a double-click lands on the same element and
+    // the native dblclick/timer-based path fires.
+    _refreshSelectedHighlight();
 }
 
 function onSlotRightClick(slotIdx, item, ev) {

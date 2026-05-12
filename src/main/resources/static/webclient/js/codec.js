@@ -66,6 +66,7 @@ export class BinaryReader {
     }
 
     readShortArray() { return this.readArray(r => r.readShort()); }
+    readIntArray() { return this.readArray(r => r.readInt()); }
     readLongArray() { return this.readArray(r => r.readLong()); }
     readBooleanArray() { return this.readArray(r => r.readBoolean()); }
 }
@@ -451,7 +452,9 @@ export const PacketReaders = {
             maxMana: rr.readInt(),
             level: rr.readInt(),
             realmId: rr.readLong(),
-            effectIds: rr.readShortArray()
+            effectIds: rr.readShortArray(),
+            hotbarBindings: rr.readIntArray(),
+            abilityCooldownEnds: rr.readLongArray()
         }));
         return { partyId, members };
     },
