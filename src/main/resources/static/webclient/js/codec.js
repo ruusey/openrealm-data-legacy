@@ -454,7 +454,8 @@ export const PacketReaders = {
             realmId: rr.readLong(),
             effectIds: rr.readShortArray(),
             hotbarBindings: rr.readIntArray(),
-            abilityCooldownEnds: rr.readLongArray()
+            abilityCooldownEnds: rr.readLongArray(),
+            hotbarInvested: rr.readIntArray()
         }));
         return { partyId, members };
     },

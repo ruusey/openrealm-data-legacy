@@ -482,7 +482,12 @@ const _STATUS_NAMES = {
     '11': 'DAZED',   '14': 'DAMAGING','15': 'STASIS',  '16': 'CURSED',
     '17': 'POISONED','18': 'ARMORED', '19': 'BERSERK', '21': 'SLOWED',
     '22': 'ARMOR_BROKEN', '23': 'TAUNT_TARGET', '24': 'BRACED', '25': 'PROTECTED',
-    '26': 'PHALANX_DOME'
+    '26': 'PHALANX_DOME',
+    // Phase 3 (post-rework) palette — keep in sync with the server's
+    // StatusEffectType enum and the webclient game.js StatusEffect map.
+    // Without these, tooltips fell back to "#21" / "#32" placeholders.
+    '27': 'WEAKEN', '28': 'BLIND', '29': 'WARDED', '30': 'MANA_FOUNT',
+    '31': 'VULNERABLE', '32': 'GROUNDED', '33': 'MARKED'
 };
 const _EVENT_LABEL = {
     ON_PROJECTILE_HIT_SELF: 'When struck by a projectile',
@@ -554,7 +559,7 @@ function _statSpan(name) {
     return `<span style="color:${color};font-weight:600">${_esc(upper)}</span>`;
 }
 
-function _buildAbilityTooltipHTML(data, cellIdx) {
+function _buildAbilityTooltipHTML(data, cellIdx, overrideInvested) {
     const stats = (typeof window !== 'undefined' && window.__game && window.__game.getComputedStats)
         ? window.__game.getComputedStats() : null;
     const kind = data.__kind;
@@ -579,13 +584,14 @@ function _buildAbilityTooltipHTML(data, cellIdx) {
     }
 
     if (kind === 'active') {
-        // Compute invested level FIRST so the damage block below can
-        // include SKILL_POINTS-scaled contributions. cellIdx is the 1-based
-        // hotbar slot for actives (1..4), 0 for the passive cell — we read
-        // hotbarInvested[cellIdx-1] which the game state mirrors off the
-        // player's abilitySkillPoints map.
-        const investedHere = (window.__game && window.__game.hotbarInvested && cellIdx >= 1)
-            ? (window.__game.hotbarInvested[cellIdx - 1] || 0) : 0;
+        // Compute invested level. For the local player's own hotbar we read
+        // window.__game.hotbarInvested[cellIdx-1]. When this tooltip is
+        // rendered for a PARTY MEMBER's ability (hover on party panel cell),
+        // the caller passes `overrideInvested` so we use THEIR level instead.
+        const investedHere = (typeof overrideInvested === 'number')
+            ? (overrideInvested | 0)
+            : ((window.__game && window.__game.hotbarInvested && cellIdx >= 1)
+                ? (window.__game.hotbarInvested[cellIdx - 1] || 0) : 0);
 
         // ---- Damage line with breakdown ----
         if (data.baseDamage > 0) {
@@ -828,6 +834,61 @@ function _onAbilitySlotLeave() {
     const tip = _abilityTipEl;
     if (tip) tip.style.display = 'none';
 }
+
+// Globals exposed for the party-panel cells in trade.js — same tooltip,
+// rendered with the TEAMMATE's invested level instead of the local one.
+window.__showPartyAbilityTooltip = function(abilityData, teammateInvested, ev) {
+    if (!abilityData) return;
+    const tip = _ensureAbilityTooltip();
+    const data = Object.assign({ __kind: 'active' }, abilityData);
+    // cellIdx is irrelevant when overrideInvested is supplied (the function
+    // skips the local hotbarInvested lookup). Pass 1 just so the "Key 1"
+    // subtitle doesn't blow up; truthiness of "Active Ability" is what we
+    // actually want.
+    tip.innerHTML = _buildAbilityTooltipHTML(data, 1, teammateInvested | 0);
+    tip.style.display = 'block';
+    // Party-panel cells live on the LEFT edge of the HUD. Anchoring the
+    // tooltip centered-above-the-cursor (the old behavior) caused the
+    // panel to clip off-screen to the left. Anchor it to the RIGHT of
+    // the cell instead, with a small gap. Auto-flip below if the cell
+    // is near the top of the screen.
+    if (ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect) {
+        const cellRect = ev.currentTarget.getBoundingClientRect();
+        const gap = 10;
+        tip.style.transform = 'translate(0, -50%)';
+        tip.style.left = (cellRect.right + gap) + 'px';
+        tip.style.top  = (cellRect.top + cellRect.height / 2) + 'px';
+        requestAnimationFrame(() => {
+            const trect = tip.getBoundingClientRect();
+            // If clipped on the right, fall back to placing the tooltip
+            // ABOVE the cell (still readable, doesn't clip horizontally).
+            if (trect.right > window.innerWidth - 8) {
+                tip.style.transform = 'translate(0, -100%)';
+                tip.style.left = (cellRect.left) + 'px';
+                tip.style.top  = (cellRect.top - 6) + 'px';
+            }
+            // If clipped vertically (cell near top of screen), drop below.
+            const t2 = tip.getBoundingClientRect();
+            if (t2.top < 4) {
+                tip.style.transform = 'translate(0, 0)';
+                tip.style.top = (cellRect.bottom + 6) + 'px';
+            }
+        });
+    } else if (ev && typeof ev.clientX === 'number') {
+        // Defensive fallback when the caller didn't pass a DOM event.
+        tip.style.transform = 'translate(0, -50%)';
+        tip.style.left = (ev.clientX + 12) + 'px';
+        tip.style.top  = (ev.clientY) + 'px';
+    }
+};
+window.__moveAbilityTooltip = function(ev) {
+    // No-op — party tooltip is now anchored to the cell, not the cursor.
+    // The mouseenter call positions it once; mousemove shouldn't drag it.
+};
+window.__hideAbilityTooltip = function() {
+    const tip = _abilityTipEl;
+    if (tip) tip.style.display = 'none';
+};
 let _abilityTipEl = null;
 function _ensureAbilityTooltip() {
     if (_abilityTipEl) return _abilityTipEl;

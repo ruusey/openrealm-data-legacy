@@ -242,21 +242,23 @@
                     <span class="potion-key" id="mp-potion-key">X</span>
                 </div>
             </div>
-            <div id="nearby-section">
-                <!-- Phase 4: party section sits above the nearby list. Hidden
-                     until the player joins a party. -->
-                <div id="party-section" style="display:none;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #3a2a38;">
-                    <div id="party-label-row" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;">
-                        <span style="font-size:10px;color:#c8a86e;text-transform:uppercase;letter-spacing:1px;">
-                            Players In Party
-                            <span id="party-count" style="color:#fff0a0;margin-left:4px;">0/4</span>
-                        </span>
-                        <button id="party-leave-btn" type="button"
-                                style="font-size:9px;padding:1px 6px;background:#3a2a2a;color:#e8d8b8;border:1px solid #5a4040;cursor:pointer;font-family:inherit;">Leave</button>
-                    </div>
-                    <div id="party-players"></div>
+            <!-- Phase 4: party panel sits as its own panel ABOVE the nearby
+                 panel. Both are siblings (not nested) so each renders its
+                 own chrome and they stack visibly one above the other under
+                 the player preview. Hidden until the player joins a party. -->
+            <div id="party-section" style="display:none">
+                <div id="party-label-row">
+                    <span class="left-panel-title">
+                        Players In Party
+                        <span id="party-count" style="color:#fff0a0;margin-left:4px;">0/4</span>
+                    </span>
+                    <button id="party-leave-btn" type="button"
+                            style="font-size:9px;padding:1px 6px;background:#3a2a2a;color:#e8d8b8;border:1px solid #5a4040;cursor:pointer;font-family:inherit;">Leave</button>
                 </div>
-                <div id="nearby-label" style="font-size:10px;color:#887868;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Players Nearby</div>
+                <div id="party-players"></div>
+            </div>
+            <div id="nearby-section">
+                <div id="nearby-label" class="left-panel-title">Players Nearby</div>
                 <div id="nearby-players"></div>
             </div>
         </div>

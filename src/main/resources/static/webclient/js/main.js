@@ -1933,6 +1933,18 @@ function setupNetworkHandlers() {
         if (game.transitionActive && data.from === 'SYSTEM' && !game.transitionZoneName) {
             game.transitionZoneName = data.message;
         }
+        // Party-invite hook: server sends "X invited you to a party. Type
+        // /party accept or /party decline." We sniff that pattern and
+        // surface a left-side prompt with Accept / Decline buttons so the
+        // invitee doesn't have to type the chat command. Match is loose
+        // (anchored on "invited you to a party") so wording tweaks don't
+        // break it. The inviter's name is whatever precedes that phrase.
+        if (data.from === 'SYSTEM') {
+            const m = String(data.message || '').match(/^(.+?) invited you to a party/);
+            if (m) {
+                _showPartyInvitePrompt(m[1]);
+            }
+        }
         // Look up sender's chatRole from player map for name coloring
         const senderRole = game.getPlayerRoleByName(data.from);
         addChatMessage(data.from, data.message, senderRole);
@@ -4311,6 +4323,69 @@ const CHAT_NAME_COLORS = {
     'SYSTEM':   '#c8a86e',
     'Overseer': '#e8c840',
 };
+
+// ---- Party invite prompt ---------------------------------------------------
+// Left-side floating panel with Accept / Decline buttons. Triggered when the
+// server's "X invited you to a party" system message lands; auto-dismisses
+// after 60s (matches the server-side invite TTL). Sends the same chat
+// command the player would have typed, so the existing server handler
+// processes it unchanged.
+let _partyInviteEl = null;
+let _partyInviteTimer = null;
+function _showPartyInvitePrompt(inviterName) {
+    _hidePartyInvitePrompt();
+    if (!inviterName || game.playerId == null) return;
+    const wrap = document.createElement('div');
+    _partyInviteEl = wrap;
+    wrap.id = 'party-invite-prompt';
+    wrap.style.cssText = [
+        'position:fixed', 'left:14px',
+        // Sit below the player-info / nameplate column on the left edge,
+        // above the chat. 28% from the top keeps it clear of both even on
+        // shorter screens.
+        'top:28%', 'z-index:9000',
+        'min-width:200px', 'padding:10px 12px',
+        'background:#1a1218ee', 'border:1px solid #5a4458',
+        'border-radius:6px',
+        'color:#e8d8b8', 'font-family:OryxSimplex, monospace',
+        'box-shadow:0 4px 18px rgba(0,0,0,0.55)',
+    ].join(';');
+    wrap.innerHTML =
+        `<div style="font-size:11px;color:#c8a86e;letter-spacing:1px;margin-bottom:4px">PARTY INVITE</div>` +
+        `<div style="font-size:13px;margin-bottom:10px"><b style="color:#fff0a0">${_escHtml(inviterName)}</b> wants you in their party.</div>` +
+        `<div style="display:flex;gap:6px">` +
+            `<button id="party-invite-accept" style="flex:1;padding:6px 10px;background:#2a4a2a;color:#fff;border:1px solid #4f8c4f;border-radius:3px;cursor:pointer;font-weight:700">Accept</button>` +
+            `<button id="party-invite-decline" style="flex:1;padding:6px 10px;background:#4a2a2a;color:#fff;border:1px solid #8c4f4f;border-radius:3px;cursor:pointer;font-weight:700">Decline</button>` +
+        `</div>`;
+    document.body.appendChild(wrap);
+    document.getElementById('party-invite-accept').addEventListener('click', () => {
+        _sendPartyCmd('accept');
+        _hidePartyInvitePrompt();
+    });
+    document.getElementById('party-invite-decline').addEventListener('click', () => {
+        _sendPartyCmd('decline');
+        _hidePartyInvitePrompt();
+    });
+    // Auto-dismiss after 60s — matches PartyManager invite TTL so the
+    // prompt doesn't linger after the server already evicted the invite.
+    _partyInviteTimer = setTimeout(_hidePartyInvitePrompt, 60_000);
+}
+function _hidePartyInvitePrompt() {
+    if (_partyInviteTimer) { clearTimeout(_partyInviteTimer); _partyInviteTimer = null; }
+    if (_partyInviteEl && _partyInviteEl.parentNode) {
+        _partyInviteEl.parentNode.removeChild(_partyInviteEl);
+    }
+    _partyInviteEl = null;
+}
+function _sendPartyCmd(sub) {
+    network.send(PacketWriters.command(game.playerId, 3,
+            JSON.stringify({ command: 'party', args: [sub] })));
+}
+function _escHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'
+    })[c]);
+}
 const DEFAULT_NAME_COLOR = '#4080e0';
 
 function getNameColor(from, role) {

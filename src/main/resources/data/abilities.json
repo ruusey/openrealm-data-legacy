@@ -175,11 +175,11 @@
 	},
 	{
 		"id": 10004,
-		"name": "Defiant Stance",
+		"name": "Battle Lust",
 		"classId": 4,
 		"slotHint": 0,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Plant your feet. DAMAGING 4s and WARDED 4s — incoming debuffs slide off you while you grind through the fight.",
+		"description": "Drop into a frenzy. BERSERK + DAMAGING 5s — you hit harder and faster, no defense. The Warrior is a DPS, not a tank.",
 		"mpCost": 50,
 		"baseCooldownMs": 6000,
 		"baseCastMs": 0,
@@ -187,14 +187,14 @@
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "14",
-				"baseDurationMs": 4000,
+				"statusId": "19",
+				"baseDurationMs": 5000,
 				"target": "SELF"
 			},
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "29",
-				"baseDurationMs": 4000,
+				"statusId": "14",
+				"baseDurationMs": 5000,
 				"target": "SELF"
 			}
 		],
@@ -346,7 +346,7 @@
 		"classId": 8,
 		"slotHint": 0,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Curse the ground. CURSED enemies in radius.",
+		"description": "Crimson tendrils snake from the cursor to every enemy in radius — they bite, leech, and apply CURSED 5s (+25% damage taken). Setup tool for Necromancer's bigger spells.",
 		"mpCost": 45,
 		"baseCooldownMs": 5000,
 		"baseCastMs": 0,
@@ -371,7 +371,7 @@
 		"baseDamage": 120,
 		"tags": [
 			"aoe_targeted",
-			"drain"
+			"vampiric"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 500,
@@ -424,26 +424,26 @@
 	},
 	{
 		"id": 10010,
-		"name": "Hex Bolt",
+		"name": "Sabotage Mark",
 		"classId": 10,
 		"slotHint": 0,
 		"iconKey": "rotmg-abilities.png",
-		"description": "A whispered hex. Enemies caught become VULNERABLE 5s (incoming debuffs hit double-duration) and CURSED 5s (+25% damage taken). Setup tool — fire BEFORE your big shots.",
+		"description": "Mark a single target for the party's bag. The struck enemy is MARKED 15s (if it dies during the window, the whole party's loot-upgrade chance is +25%) and CURSED 8s. The Trickster's UNIQUE party-loot tool.",
 		"mpCost": 40,
-		"baseCooldownMs": 4000,
+		"baseCooldownMs": 6000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "31",
-				"baseDurationMs": 5000,
+				"statusId": "33",
+				"baseDurationMs": 15000,
 				"target": "ENEMIES_HIT"
 			},
 			{
 				"type": "STATUS_APPLY",
 				"statusId": "16",
-				"baseDurationMs": 5000,
+				"baseDurationMs": 8000,
 				"target": "ENEMIES_HIT"
 			}
 		],
@@ -512,36 +512,37 @@
 	},
 	{
 		"id": 10012,
-		"name": "Snare Net",
+		"name": "Piercing Shot",
 		"classId": 12,
 		"slotHint": 0,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Throw a weighted net. Enemies caught are GROUNDED 3s (can't dash or teleport) and SLOWED 5s.",
+		"description": "A heavyweight bow shot at the cursor — single-target armor-pierce burst. Huntress is a DPS, no CC; just numbers go up.",
 		"mpCost": 40,
-		"baseCooldownMs": 5000,
+		"baseCooldownMs": 4000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
-		"effects": [
-			{
-				"type": "STATUS_APPLY",
-				"statusId": "32",
-				"baseDurationMs": 3000,
-				"target": "ENEMIES_HIT"
-			}
-		],
+		"effects": [],
 		"scalings": [
 			{
 				"stat": "DEX",
-				"coeff": 5.0,
+				"coeff": 10.0,
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
 				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 70,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
-		"baseDamage": 100,
+		"baseDamage": 240,
 		"tags": [
 			"aoe_targeted",
-			"snare_trap"
+			"armor_pierce",
+			"shuriken"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 400,
@@ -1003,38 +1004,54 @@
 	},
 	{
 		"id": 10401,
-		"name": "Holy Beam",
+		"name": "Hymn of Vigor",
 		"classId": 3,
 		"slotHint": 2,
 		"iconKey": "rotmg-abilities.png",
-		"description": "A heavenly beam crashes down on the targeted location. Armor-piercing high damage.",
+		"description": "Lift the party with a sacred chant. Allies in radius gain DAMAGING + SPEEDY + MANA_FOUNT 6s — the Priest is a pure BUFFER, no damage skills.",
 		"mpCost": 90,
-		"baseCooldownMs": 60000,
+		"baseCooldownMs": 20000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
-		"effects": [],
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "14",
+				"baseDurationMs": 6000,
+				"target": "ALLIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "4",
+				"baseDurationMs": 6000,
+				"target": "ALLIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "30",
+				"baseDurationMs": 6000,
+				"target": "ALLIES_HIT"
+			}
+		],
 		"scalings": [
 			{
 				"stat": "WIS",
-				"coeff": 30.0,
-				"target": "DAMAGE",
-				"curve": "LINEAR_THRESHOLD",
-				"cap": 75.0
+				"coeff": 0.6,
+				"target": "RADIUS"
 			},
 			{
 				"stat": "SKILL_POINTS",
-				"coeff": 400,
-				"target": "DAMAGE",
+				"coeff": 1000,
+				"target": "STATUS_DURATION_MS",
 				"curve": "LINEAR",
 				"cap": 0.0
 			}
 		],
-		"baseDamage": 1000,
+		"baseDamage": 0,
 		"tags": [
-			"aoe_targeted",
-			"armor_pierce",
-			"from_sky",
-			"holy"
+			"aoe_ally",
+			"bloom",
+			"bless"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 5000,
@@ -1072,8 +1089,7 @@
 		],
 		"tags": [
 			"aoe_ally",
-			"bless",
-			"outline_ring",
+			"sanctuary",
 			"ultimate"
 		],
 		"maxSkillPoints": 3,
@@ -1130,26 +1146,32 @@
 	},
 	{
 		"id": 10501,
-		"name": "Caltrops",
+		"name": "Sabotage",
 		"classId": 0,
 		"slotHint": 2,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Scatter caltrops. Enemies caught take damage, WEAKEN 4s (-35% outgoing dmg) and SLOWED 3s.",
-		"mpCost": 50,
-		"baseCooldownMs": 8000,
+		"description": "Mark a single target for sabotage. The struck enemy gets VULNERABLE 8s (+40% damage taken & debuff durations doubled), WEAKEN 8s, and ARMOR_BROKEN 6s. Rogue's UNIQUE party-setup tool — pick one priority kill.",
+		"mpCost": 55,
+		"baseCooldownMs": 10000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "27",
-				"baseDurationMs": 4000,
+				"statusId": "31",
+				"baseDurationMs": 8000,
 				"target": "ENEMIES_HIT"
 			},
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "21",
-				"baseDurationMs": 3000,
+				"statusId": "27",
+				"baseDurationMs": 8000,
+				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "22",
+				"baseDurationMs": 6000,
 				"target": "ENEMIES_HIT"
 			}
 		],
@@ -1162,13 +1184,13 @@
 				"cap": 75.0
 			}
 		],
-		"baseDamage": 150,
+		"baseDamage": 80,
 		"tags": [
 			"aoe_targeted",
-			"caltrops"
+			"mark"
 		],
 		"maxSkillPoints": 5,
-		"cdReductionPerPointMs": 1000,
+		"cdReductionPerPointMs": 800,
 		"spriteKey": "rotmg-abilities.png",
 		"row": 2,
 		"col": 5,
@@ -1177,11 +1199,11 @@
 	},
 	{
 		"id": 10502,
-		"name": "Assassinate",
+		"name": "Phantom Strike",
 		"classId": 0,
 		"slotHint": 3,
 		"iconKey": "rotmg-abilities.png",
-		"description": "A surgical strike. Armor-piercing burst. Every other enemy in the radius is BLINDED 4s — survivors can't see you reposition.",
+		"description": "A spectral burst at the cursor — shadow afterimage flashes outward and skeletal hands grasp from below. Armor-piercing damage. Every enemy hit is BLINDED 4s (viewport shrinks) so survivors can't see you reposition.",
 		"mpCost": 175,
 		"baseCooldownMs": 75000,
 		"baseCastMs": 0,
@@ -1215,7 +1237,7 @@
 			"aoe_targeted",
 			"armor_pierce",
 			"ultimate",
-			"slash"
+			"phantom_strike"
 		],
 		"maxSkillPoints": 3,
 		"cdReductionPerPointMs": 10000,
@@ -1227,33 +1249,48 @@
 	},
 	{
 		"id": 10600,
-		"name": "War Cry",
+		"name": "Frenzied Howl",
 		"classId": 4,
 		"slotHint": 1,
 		"iconKey": "rotmg-abilities.png",
-		"description": "A roaring shockwave. Allies in radius gain SPEEDY 5s; enemies are WEAKENED 5s (–35% damage dealt). Pure setup tool — fight from advantage.",
+		"description": "A blood-curdling roar at the cursor. Heavy damage + WEAKEN 5s + STUN 1.2s on every enemy caught. Pure DPS — no ally buff, just pain.",
 		"mpCost": 70,
-		"baseCooldownMs": 14000,
+		"baseCooldownMs": 12000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "4",
-				"baseDurationMs": 5000,
-				"target": "ALLIES_HIT"
-			},
-			{
-				"type": "STATUS_APPLY",
 				"statusId": "27",
 				"baseDurationMs": 5000,
 				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "3",
+				"baseDurationMs": 1200,
+				"target": "ENEMIES_HIT"
 			}
 		],
-		"scalings": [],
+		"scalings": [
+			{
+				"stat": "ATT",
+				"coeff": 8.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 60,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
+			}
+		],
+		"baseDamage": 280,
 		"tags": [
 			"aoe_targeted",
-			"aoe_ally",
 			"warcry"
 		],
 		"maxSkillPoints": 5,
@@ -1434,35 +1471,46 @@
 	},
 	{
 		"id": 10701,
-		"name": "Holy Shield",
+		"name": "Holy Aegis",
 		"classId": 6,
 		"slotHint": 2,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Brace your faith. BRACED 5s.",
-		"mpCost": 70,
-		"baseCooldownMs": 12000,
+		"description": "Raise a golden bulwark around every ally within 5 tiles. ALLIES_HIT gain BRACED 6s (1.5× DEF) and WARDED 4s — new debuffs slide off the party while it's up.",
+		"mpCost": 80,
+		"baseCooldownMs": 18000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
 				"statusId": "24",
-				"baseDurationMs": 5000,
-				"target": "SELF"
+				"baseDurationMs": 6000,
+				"target": "ALLIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "29",
+				"baseDurationMs": 4000,
+				"target": "ALLIES_HIT"
 			}
 		],
 		"scalings": [
 			{
+				"stat": "WIS",
+				"coeff": 0.5,
+				"target": "RADIUS"
+			},
+			{
 				"stat": "SKILL_POINTS",
-				"coeff": 1000,
+				"coeff": 800,
 				"target": "STATUS_DURATION_MS",
 				"curve": "LINEAR",
 				"cap": 0.0
 			}
 		],
 		"tags": [
-			"self_buff",
-			"visual_at_self:38"
+			"aoe_ally",
+			"bless"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 1200,
@@ -1474,45 +1522,58 @@
 	},
 	{
 		"id": 10702,
-		"name": "Divine Verdict",
+		"name": "Heaven's Mercy",
 		"classId": 6,
 		"slotHint": 3,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Heaven's judgment. Armor-piercing + STUN.",
-		"mpCost": 175,
-		"baseCooldownMs": 90000,
+		"description": "Call down the host of heaven. Every ally in 7 tiles is fully HEALED, gains INVINCIBLE 4s, and has every debuff CLEANSED. The Paladin's wipe-saver.",
+		"mpCost": 200,
+		"baseCooldownMs": 120000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
+				"type": "HEAL",
+				"baseMagnitude": 600,
+				"target": "ALLIES_HIT"
+			},
+			{
 				"type": "STATUS_APPLY",
-				"statusId": "3",
-				"baseDurationMs": 2000,
-				"target": "ENEMIES_HIT"
+				"statusId": "6",
+				"baseDurationMs": 4000,
+				"target": "ALLIES_HIT"
+			},
+			{
+				"type": "CLEANSE",
+				"target": "ALLIES_HIT",
+				"baseMagnitude": 99
 			}
 		],
 		"scalings": [
 			{
 				"stat": "WIS",
-				"coeff": 25.0,
-				"target": "DAMAGE",
-				"curve": "LINEAR_THRESHOLD",
-				"cap": 75.0
+				"coeff": 0.8,
+				"target": "RADIUS"
+			},
+			{
+				"stat": "WIS",
+				"coeff": 4.0,
+				"target": "HEAL"
 			},
 			{
 				"stat": "SKILL_POINTS",
-				"coeff": 500,
-				"target": "DAMAGE",
+				"coeff": 200,
+				"target": "HEAL",
 				"curve": "LINEAR",
 				"cap": 0.0
 			}
 		],
-		"baseDamage": 1500,
+		"baseDamage": 0,
 		"tags": [
-			"aoe_targeted",
-			"armor_pierce",
-			"from_sky",
-			"holy",
+			"aoe_ally",
+			"sanctuary",
+			"heal",
+			"cleanse",
 			"ultimate"
 		],
 		"maxSkillPoints": 3,
@@ -1525,41 +1586,37 @@
 	},
 	{
 		"id": 10800,
-		"name": "Smoke Bomb",
+		"name": "Quickflick",
 		"classId": 7,
 		"slotHint": 1,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Burst a smoke bomb at the target — enemies inside are PARALYZED briefly and SLOWED. You vanish into INVISIBLE 2s.",
+		"description": "A precision flick of a dagger at the cursor. Single-target armor-pierce burst — Assassin's mid-CD damage button. No utility, just pain.",
 		"mpCost": 55,
-		"baseCooldownMs": 12000,
+		"baseCooldownMs": 6000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
-		"effects": [
+		"effects": [],
+		"scalings": [
 			{
-				"type": "STATUS_APPLY",
-				"statusId": "3",
-				"baseDurationMs": 900,
-				"target": "ENEMIES_HIT"
+				"stat": "DEX",
+				"coeff": 12.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
 			},
 			{
-				"type": "STATUS_APPLY",
-				"statusId": "21",
-				"baseDurationMs": 4000,
-				"target": "ENEMIES_HIT"
-			},
-			{
-				"type": "STATUS_APPLY",
-				"statusId": "0",
-				"baseDurationMs": 2000,
-				"target": "SELF"
+				"stat": "SKILL_POINTS",
+				"coeff": 90,
+				"target": "DAMAGE",
+				"curve": "LINEAR",
+				"cap": 0.0
 			}
 		],
-		"scalings": [],
-		"baseDamage": 0,
+		"baseDamage": 320,
 		"tags": [
 			"aoe_targeted",
-			"smoke",
-			"self_buff"
+			"armor_pierce",
+			"shuriken"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 1200,
@@ -1712,33 +1769,48 @@
 	},
 	{
 		"id": 10901,
-		"name": "Death Pact",
+		"name": "Curse Field",
 		"classId": 8,
 		"slotHint": 2,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Bargain. DAMAGING + HEALING 5s.",
+		"description": "Sow a field of black hex at the cursor. Every enemy caught is CURSED 8s (+25% damage taken) and ARMOR_BROKEN 6s (def ignored). The Necromancer's strongest setup tool — pure debuff, no self-buff.",
 		"mpCost": 70,
-		"baseCooldownMs": 18000,
+		"baseCooldownMs": 16000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "14",
-				"baseDurationMs": 5000,
-				"target": "SELF"
+				"statusId": "16",
+				"baseDurationMs": 8000,
+				"target": "ENEMIES_HIT"
 			},
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "1",
-				"baseDurationMs": 5000,
-				"target": "SELF"
+				"statusId": "22",
+				"baseDurationMs": 6000,
+				"target": "ENEMIES_HIT"
 			}
 		],
-		"scalings": [],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 0.4,
+				"target": "RADIUS"
+			},
+			{
+				"stat": "SKILL_POINTS",
+				"coeff": 1500,
+				"target": "STATUS_DURATION_MS",
+				"curve": "LINEAR",
+				"cap": 0.0
+			}
+		],
+		"baseDamage": 0,
 		"tags": [
-			"self_buff",
-			"visual_at_self:43"
+			"aoe_targeted",
+			"curse",
+			"outline_ring"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 1800,
@@ -1841,11 +1913,11 @@
 	},
 	{
 		"id": 12001,
-		"name": "Mana Shield",
+		"name": "Curse of Stillness",
 		"classId": 9,
 		"slotHint": 2,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Weave a barrier. ARMORED 4s.",
+		"description": "A time-warp at the cursor — enemies caught are GROUNDED 5s (dashes/teleports refuse), SLOWED 6s, and briefly PARALYZED 1s. The Mystic is a DEBUFFER; movement-lock is the bread.",
 		"mpCost": 70,
 		"baseCooldownMs": 14000,
 		"baseCastMs": 0,
@@ -1853,15 +1925,34 @@
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "18",
-				"baseDurationMs": 4000,
-				"target": "SELF"
+				"statusId": "32",
+				"baseDurationMs": 5000,
+				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "21",
+				"baseDurationMs": 6000,
+				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "2",
+				"baseDurationMs": 1000,
+				"target": "ENEMIES_HIT"
 			}
 		],
-		"scalings": [],
+		"scalings": [
+			{
+				"stat": "WIS",
+				"coeff": 0.4,
+				"target": "RADIUS"
+			}
+		],
+		"baseDamage": 0,
 		"tags": [
-			"self_buff",
-			"visual_at_self:38"
+			"aoe_targeted",
+			"stasis_lock"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 1400,
@@ -2015,20 +2106,20 @@
 	},
 	{
 		"id": 12102,
-		"name": "Mirror Curse",
+		"name": "Jackpot",
 		"classId": 10,
 		"slotHint": 3,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Reflect every enemy in the radius back at themselves. They take initial damage, then VULNERABLE 8s, CURSED 8s, and WEAKEN 6s — every party shot in the next window crits the lobby.",
+		"description": "A gambler's grand prize — every enemy in a WIDE radius gets MARKED 12s. Every marked enemy that dies inside the window upgrades the whole party's loot roll by +25% (stacks across kills). The Trickster's UNIQUE party-payday ult.",
 		"mpCost": 180,
-		"baseCooldownMs": 100000,
+		"baseCooldownMs": 90000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "31",
-				"baseDurationMs": 8000,
+				"statusId": "33",
+				"baseDurationMs": 12000,
 				"target": "ENEMIES_HIT"
 			},
 			{
@@ -2036,24 +2127,16 @@
 				"statusId": "16",
 				"baseDurationMs": 8000,
 				"target": "ENEMIES_HIT"
-			},
-			{
-				"type": "STATUS_APPLY",
-				"statusId": "27",
-				"baseDurationMs": 6000,
-				"target": "ENEMIES_HIT"
 			}
 		],
 		"scalings": [
 			{
 				"stat": "DEX",
-				"coeff": 20.0,
-				"target": "DAMAGE",
-				"curve": "LINEAR_THRESHOLD",
-				"cap": 75.0
+				"coeff": 0.8,
+				"target": "RADIUS"
 			}
 		],
-		"baseDamage": 800,
+		"baseDamage": 0,
 		"tags": [
 			"aoe_targeted",
 			"ultimate",
@@ -2070,11 +2153,11 @@
 	},
 	{
 		"id": 12200,
-		"name": "Mana Surge",
+		"name": "Mana Drain",
 		"classId": 11,
 		"slotHint": 1,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Channel an arcane font. Allies in 6-tile radius gain MANA_FOUNT 6s (×2 MP regen). Centered on you — the party's mana battery.",
+		"description": "Tear arcane essence from the targeted area. Enemies caught are WEAKENED 6s (–35% damage dealt), ARMOR_BROKEN 5s (def ignored), and briefly PARALYZED 1s. The Sorcerer is a DEBUFFER — break them before the party closes.",
 		"mpCost": 60,
 		"baseCooldownMs": 14000,
 		"baseCastMs": 0,
@@ -2082,23 +2165,34 @@
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "30",
+				"statusId": "27",
 				"baseDurationMs": 6000,
-				"target": "ALLIES_HIT"
+				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "22",
+				"baseDurationMs": 5000,
+				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "2",
+				"baseDurationMs": 1000,
+				"target": "ENEMIES_HIT"
 			}
 		],
 		"scalings": [
 			{
 				"stat": "WIS",
-				"coeff": 1.0,
+				"coeff": 0.5,
 				"target": "RADIUS"
 			}
 		],
 		"baseDamage": 0,
 		"tags": [
-			"aoe_ally",
-			"arcane",
-			"visual_at_self:38"
+			"aoe_targeted",
+			"arcane"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 1100,
@@ -2114,7 +2208,7 @@
 		"classId": 11,
 		"slotHint": 2,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Reality stops where you point. Enemies in the AoE are GROUNDED 4s — dashes, blinks, and teleports refuse to fire — plus brief PARALYZED 1s on the front lip.",
+		"description": "A frozen-time field snaps shut at the cursor. Enemies inside are PARALYZED 1.5s (can't move OR attack) and GROUNDED 4s (dashes, blinks, and teleports refuse to fire). Pure setup tool — pin a target for the party to burst.",
 		"mpCost": 60,
 		"baseCooldownMs": 14000,
 		"baseCastMs": 0,
@@ -2129,15 +2223,14 @@
 			{
 				"type": "STATUS_APPLY",
 				"statusId": "2",
-				"baseDurationMs": 1000,
+				"baseDurationMs": 1500,
 				"target": "ENEMIES_HIT"
 			}
 		],
 		"scalings": [],
 		"tags": [
 			"aoe_targeted",
-			"time",
-			"outline_ring"
+			"stasis_lock"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 1400,
@@ -2153,7 +2246,7 @@
 		"classId": 11,
 		"slotHint": 3,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Rip a hole in reality at the cursor. Armor-piercing burst PLUS VULNERABLE 8s on every enemy caught — debuff durations double inside that window. Coordinate with party hex/curse stacks.",
+		"description": "Rip a hole in reality at the cursor. Armor-piercing burst, brief STUN, plus VULNERABLE 8s on every enemy caught — they take +40% damage AND any new debuff applied lasts twice as long. Open the burst window the party closes.",
 		"mpCost": 175,
 		"baseCooldownMs": 90000,
 		"baseCastMs": 0,
@@ -2191,7 +2284,7 @@
 		"baseDamage": 1400,
 		"tags": [
 			"aoe_targeted",
-			"arcane",
+			"reality_tear",
 			"armor_pierce",
 			"ultimate"
 		],

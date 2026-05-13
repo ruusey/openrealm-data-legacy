@@ -231,6 +231,10 @@ export function updateNearbyPlayers(game, network, renderer, addChatMessage) {
 // without extra plumbing.
 
 let _partyLeaveWired = false;
+// Tracks the DOM-affecting "shape" of the last party render. Used to skip
+// full rebuilds when only HP/MP/cooldown VALUES changed — those are
+// patched in place to avoid the rebuild-induced overlay flicker.
+let _lastPartyShapeKey = '';
 
 function _renderPartySection(game, network, addChatMessage) {
     const section = document.getElementById('party-section');
@@ -243,6 +247,7 @@ function _renderPartySection(game, network, addChatMessage) {
     if (!game.partyId || members.length === 0) {
         section.style.display = 'none';
         list.innerHTML = '';
+        _lastPartyShapeKey = '';
         return;
     }
     section.style.display = '';
@@ -256,6 +261,33 @@ function _renderPartySection(game, network, addChatMessage) {
                 JSON.stringify({ command: 'party', args: ['leave'] })));
             if (addChatMessage) addChatMessage('SYSTEM', 'Leaving party…');
         });
+    }
+
+    // Build a "shape key" from data that affects DOM STRUCTURE (which
+    // rows exist, which slot has which ability, who's in which realm).
+    // HP/MP/cooldown VALUES are intentionally NOT in the key — those
+    // mutate frequently and are patched in-place by the bar/rAF updates
+    // below. Without this guard the full panel rebuilt every game tick,
+    // which is why the cooldown overlays flashed: each rebuild reset the
+    // overlay height to 0 for one frame before the rAF ticker corrected
+    // it on the next.
+    const shapeBits = [String(game.partyId)];
+    for (const m of members) {
+        if (!m) continue;
+        const hb = Array.isArray(m.hotbarBindings) ? m.hotbarBindings.join('-') : '0-0-0-0';
+        const inv = Array.isArray(m.hotbarInvested) ? m.hotbarInvested.join('-') : '0-0-0-0';
+        shapeBits.push(m.playerId + ':' + m.classId + ':' + hb + ':' + inv + ':' + (m.realmId || 0));
+    }
+    const shapeKey = shapeBits.join('|');
+    const sameShape = (_lastPartyShapeKey === shapeKey);
+    _lastPartyShapeKey = shapeKey;
+
+    // Same shape — just patch live values (HP/MP bars + cooldown packet
+    // data on each cell) without touching the DOM tree.
+    if (sameShape && list.children.length > 0) {
+        _patchPartyMemberRows(game, members);
+        _ensurePartyCooldownTicker();
+        return;
     }
 
     list.innerHTML = '';
@@ -307,10 +339,11 @@ function _renderPartySection(game, network, addChatMessage) {
         cdStrip.style.cssText = 'display:flex;gap:2px;margin-top:2px';
         const bindings = Array.isArray(m.hotbarBindings) ? m.hotbarBindings : [];
         const cdEnds   = Array.isArray(m.abilityCooldownEnds) ? m.abilityCooldownEnds : [];
+        const teammateInvested = Array.isArray(m.hotbarInvested) ? m.hotbarInvested : [0,0,0,0];
         for (let i = 0; i < 4; i++) {
             const cell = document.createElement('div');
             cell.className = 'party-cd-cell';
-            cell.style.cssText = 'position:relative;width:18px;height:18px;background:#1a1208;border:1px solid #3a2a18;image-rendering:pixelated;background-size:contain;background-repeat:no-repeat;background-position:center';
+            cell.style.cssText = 'position:relative;width:18px;height:18px;background:#1a1208;border:1px solid #3a2a18;image-rendering:pixelated;background-size:contain;background-repeat:no-repeat;background-position:center;cursor:help';
             const aid = bindings[i] || 0;
             const ab  = aid && game.abilityData ? game.abilityData[aid] : null;
             if (ab && ab.spriteKey && typeof window.getItemSpriteUrl === 'function') {
@@ -326,11 +359,38 @@ function _renderPartySection(game, network, addChatMessage) {
             }
             const overlay = document.createElement('div');
             overlay.className = 'party-cd-overlay';
-            overlay.style.cssText = 'position:absolute;left:0;right:0;top:0;background:rgba(0,0,0,0.65);height:0%;pointer-events:none';
-            cell.appendChild(overlay);
+            // Compute the cooldown fill height INLINE so the overlay paints
+            // at the correct value on the very first frame after the DOM
+            // is rebuilt. Without this, the rebuild-rate path was setting
+            // height: 0%, the rAF ticker corrected to e.g. 60% on the next
+            // frame, and the overlay visibly flashed every refresh tick.
             const baseCd = (ab && ab.baseCooldownMs) ? ab.baseCooldownMs : 0;
-            cell.dataset.cdEnd  = String(cdEnds[i] != null ? cdEnds[i] : 0);
+            const cdEnd  = cdEnds[i] != null ? cdEnds[i] : 0;
+            let initialPct = 0;
+            if (baseCd > 0 && cdEnd > Date.now()) {
+                const remaining = Math.min(cdEnd - Date.now(), baseCd);
+                initialPct = Math.max(0, Math.min(100, (remaining / baseCd) * 100));
+            }
+            overlay.style.cssText = 'position:absolute;left:0;right:0;top:0;background:rgba(0,0,0,0.65);height:' + initialPct + '%;pointer-events:none';
+            cell.appendChild(overlay);
+            cell.dataset.cdEnd  = String(cdEnd);
             cell.dataset.baseCd = String(baseCd);
+            // Hover the teammate's ability slot — opens the SAME ability
+            // tooltip the player sees on their own hotbar, but rendered
+            // against the TEAMMATE's invested level so the damage / scaling /
+            // effective CD shown is accurate to what that player would do.
+            if (ab && typeof window.__showPartyAbilityTooltip === 'function') {
+                const teammateInv = teammateInvested[i] || 0;
+                cell.addEventListener('mouseenter', (ev) => {
+                    window.__showPartyAbilityTooltip(ab, teammateInv, ev);
+                });
+                cell.addEventListener('mousemove', (ev) => {
+                    if (typeof window.__moveAbilityTooltip === 'function') window.__moveAbilityTooltip(ev);
+                });
+                cell.addEventListener('mouseleave', () => {
+                    if (typeof window.__hideAbilityTooltip === 'function') window.__hideAbilityTooltip();
+                });
+            }
             cdStrip.appendChild(cell);
         }
         nameWrap.appendChild(cdStrip);
@@ -349,6 +409,45 @@ function _renderPartySection(game, network, addChatMessage) {
 // between server-side party refreshes. Started lazily on first party render
 // and never torn down — costs ~4 cells × 4 members per frame.
 let _partyCdTickerStarted = false;
+// Patch live values (HP/MP bar widths, party-cd-cell dataset cooldown
+// end-times, realm-dim opacity) on the EXISTING rows without touching
+// the DOM tree. Called every refresh when the party "shape" hasn't
+// changed — see _lastPartyShapeKey above.
+function _patchPartyMemberRows(game, members) {
+    const list = document.getElementById('party-players');
+    if (!list) return;
+    const rows = list.querySelectorAll('.party-player');
+    let rowIdx = 0;
+    for (const m of members) {
+        if (!m || m.playerId === game.playerId) continue;
+        const row = rows[rowIdx++];
+        if (!row) continue;
+        // HP / MP bars — width % only. innerHTML of `bars` is the second
+        // child of nameWrap (first is the name span). Walk the bar fill
+        // children directly.
+        const fills = row.querySelectorAll('.party-player div[style*="background:#c81030"], ' +
+                                            '.party-player div[style*="background:#5070ff"]');
+        const hpPct = m.maxHealth > 0 ? Math.max(0, Math.min(100, (m.health / m.maxHealth) * 100)) : 0;
+        const mpPct = m.maxMana   > 0 ? Math.max(0, Math.min(100, (m.mana   / m.maxMana)   * 100)) : 0;
+        if (fills.length >= 2) {
+            fills[0].style.width = hpPct + '%';
+            fills[1].style.width = mpPct + '%';
+        }
+        // Cooldown cell data — feed the rAF ticker fresh end-times. The
+        // ticker recomputes overlay height from these every frame so we
+        // don't touch the overlay element directly here.
+        const cells = row.querySelectorAll('.party-cd-cell');
+        const cdEnds = Array.isArray(m.abilityCooldownEnds) ? m.abilityCooldownEnds : [];
+        for (let i = 0; i < cells.length; i++) {
+            const c = cells[i];
+            c.dataset.cdEnd = String(cdEnds[i] != null ? cdEnds[i] : 0);
+        }
+        // Realm-dim opacity.
+        const sameRealm = !game.realmId || !m.realmId || m.realmId === game.realmId;
+        row.style.opacity = sameRealm ? '1.0' : '0.55';
+    }
+}
+
 function _ensurePartyCooldownTicker() {
     if (_partyCdTickerStarted) return;
     _partyCdTickerStarted = true;

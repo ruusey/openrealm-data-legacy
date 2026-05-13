@@ -2038,6 +2038,298 @@ export class GameRenderer {
                     break;
                 }
 
+                case 48: { // REALITY_TEAR — Sorcerer ult: a jagged void rift
+                    // Three layered visuals stack:
+                    //   1. Pitch-black void disc with violet inner glow
+                    //   2. Cracking radial lines fanning outward, rotating
+                    //   3. Orbiting void fragments — small dark shards with
+                    //      violet trim that drift outward over the lifetime
+                    const voidBlack = 0x0a0010;
+                    const voidViolet = 0x8030ff;
+                    const voidEdge  = 0xff60ff;
+                    // Disc + glow
+                    g.beginFill(voidBlack, alpha);
+                    g.drawCircle(sx, sy, r * 0.85);
+                    g.endFill();
+                    g.beginFill(voidViolet, alpha * 0.35);
+                    g.drawCircle(sx, sy, r);
+                    g.endFill();
+                    // Radial cracks
+                    const cracks = 6;
+                    g.lineStyle(3, voidEdge, alpha * 0.95);
+                    for (let i = 0; i < cracks; i++) {
+                        const a = (i / cracks) * Math.PI * 2 + elapsed * 0.0012;
+                        const innerR = r * 0.5;
+                        const outerR = r * 1.15;
+                        const jx = Math.cos(a) * innerR;
+                        const jy = Math.sin(a) * innerR;
+                        const ex = Math.cos(a) * outerR;
+                        const ey = Math.sin(a) * outerR;
+                        g.moveTo(sx + jx, sy + jy);
+                        // Two-segment jagged line for "fractured" feel
+                        const midA = a + 0.15;
+                        g.lineTo(sx + Math.cos(midA) * r * 0.8, sy + Math.sin(midA) * r * 0.8);
+                        g.lineTo(sx + ex, sy + ey);
+                    }
+                    g.lineStyle(1, voidViolet, alpha * 0.5);
+                    g.drawCircle(sx, sy, r * 0.85);
+                    g.lineStyle(0);
+                    // Orbiting shards — small dark rhombi
+                    const shards = 10;
+                    for (let i = 0; i < shards; i++) {
+                        const seed = i * 0.473;
+                        const orbA = seed * Math.PI * 2 + elapsed * 0.0035;
+                        const orbR = r * (0.4 + 0.55 * ((seed * 13) % 1));
+                        const px = sx + Math.cos(orbA) * orbR;
+                        const py = sy + Math.sin(orbA) * orbR;
+                        g.beginFill(voidEdge, alpha * 0.9);
+                        g.drawCircle(px, py, 4);
+                        g.endFill();
+                        g.beginFill(voidBlack, alpha);
+                        g.drawCircle(px, py, 2.2);
+                        g.endFill();
+                    }
+                    // Bright violet core
+                    g.beginFill(0xffffff, alpha);
+                    g.drawCircle(sx, sy, 4);
+                    g.endFill();
+                    g.beginFill(voidEdge, alpha * 0.85);
+                    g.drawCircle(sx, sy, 9);
+                    g.endFill();
+                    break;
+                }
+
+                case 49: { // PHANTOM_STRIKE — Rogue ult afterimage + bone hands
+                    // Two layered effects:
+                    //   1. Shadow-flash expansion ring (fades out fast)
+                    //   2. Six radial bone-rib hands reaching outward —
+                    //      simple line skeleton with knuckle dots
+                    const shadow = 0x1a0820;
+                    const bone   = 0xf0eadc;
+                    const blood  = 0xa01030;
+                    // Initial shadow flash — large expanding ring on first 30%
+                    if (progress < 0.30) {
+                        const flashT = progress / 0.30;
+                        const fr = r * (0.3 + flashT * 0.9);
+                        g.lineStyle(5, shadow, (1 - flashT) * 0.95);
+                        g.drawCircle(sx, sy, fr);
+                        g.beginFill(blood, (1 - flashT) * 0.45);
+                        g.drawCircle(sx, sy, fr * 0.5);
+                        g.endFill();
+                    }
+                    // Bone-rib hands — 6 radial "arms" with finger joints
+                    const hands = 6;
+                    const handLen = r * 0.9;
+                    g.lineStyle(3, bone, alpha * 0.95);
+                    for (let i = 0; i < hands; i++) {
+                        const a = (i / hands) * Math.PI * 2 - Math.PI / 2 + elapsed * 0.0005;
+                        const cosA = Math.cos(a), sinA = Math.sin(a);
+                        // Wrist → palm → fingertip
+                        const wx = sx + cosA * (r * 0.15);
+                        const wy = sy + sinA * (r * 0.15);
+                        const fx = sx + cosA * handLen;
+                        const fy = sy + sinA * handLen;
+                        g.moveTo(wx, wy);
+                        g.lineTo(fx, fy);
+                        // Knuckle joints
+                        for (let k = 1; k <= 3; k++) {
+                            const kx = sx + cosA * (r * 0.15 + k * (handLen - r * 0.15) / 4);
+                            const ky = sy + sinA * (r * 0.15 + k * (handLen - r * 0.15) / 4);
+                            g.lineStyle(0);
+                            g.beginFill(bone, alpha);
+                            g.drawCircle(kx, ky, 3);
+                            g.endFill();
+                            g.lineStyle(3, bone, alpha * 0.95);
+                        }
+                        g.lineStyle(2, blood, alpha * 0.55);
+                        // Two "finger" splits at the tip — fan of 3 short lines
+                        for (let f = -1; f <= 1; f++) {
+                            const fA = a + f * 0.18;
+                            g.moveTo(fx, fy);
+                            g.lineTo(sx + Math.cos(fA) * (handLen + 8), sy + Math.sin(fA) * (handLen + 8));
+                        }
+                        g.lineStyle(3, bone, alpha * 0.95);
+                    }
+                    g.lineStyle(0);
+                    // Dark central skull-shadow
+                    g.beginFill(shadow, alpha);
+                    g.drawCircle(sx, sy, 10);
+                    g.endFill();
+                    // Eye-glints
+                    g.beginFill(blood, alpha);
+                    g.drawCircle(sx - 3, sy - 1, 1.6);
+                    g.drawCircle(sx + 3, sy - 1, 1.6);
+                    g.endFill();
+                    break;
+                }
+
+                case 50: { // STASIS_LOCK — Sorcerer / Mystic frozen-time clock
+                    // Frozen clock face with ticking minute/hour arms, ice
+                    // spikes around the perimeter, blue-white halo.
+                    const ice    = 0x80c0ff;
+                    const frost  = 0xe0f4ff;
+                    const deepBlue = 0x102040;
+                    g.beginFill(deepBlue, alpha * 0.5);
+                    g.drawCircle(sx, sy, r);
+                    g.endFill();
+                    g.beginFill(ice, alpha * 0.25);
+                    g.drawCircle(sx, sy, r * 0.85);
+                    g.endFill();
+                    // Outer ring + tick marks
+                    g.lineStyle(3, frost, alpha * 0.95);
+                    g.drawCircle(sx, sy, r);
+                    g.lineStyle(2, ice, alpha * 0.85);
+                    g.drawCircle(sx, sy, r * 0.85);
+                    for (let i = 0; i < 12; i++) {
+                        const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+                        const cosA = Math.cos(a), sinA = Math.sin(a);
+                        const inner = i % 3 === 0 ? r * 0.78 : r * 0.83;
+                        g.moveTo(sx + cosA * inner, sy + sinA * inner);
+                        g.lineTo(sx + cosA * r * 0.95, sy + sinA * r * 0.95);
+                    }
+                    // Clock arms — ticking forward incredibly slowly (because
+                    // time itself is mostly frozen). One full revolution
+                    // takes ~16 seconds, way slower than the duration.
+                    g.lineStyle(4, frost, alpha);
+                    const minuteA = elapsed * 0.0004 - Math.PI / 2;
+                    g.moveTo(sx, sy);
+                    g.lineTo(sx + Math.cos(minuteA) * r * 0.65, sy + Math.sin(minuteA) * r * 0.65);
+                    g.lineStyle(3, ice, alpha);
+                    const hourA = elapsed * 0.0001 - Math.PI / 2;
+                    g.moveTo(sx, sy);
+                    g.lineTo(sx + Math.cos(hourA) * r * 0.4, sy + Math.sin(hourA) * r * 0.4);
+                    g.lineStyle(0);
+                    // Ice spikes around the perimeter — 8 outward triangles
+                    const spikes = 8;
+                    for (let i = 0; i < spikes; i++) {
+                        const a = (i / spikes) * Math.PI * 2 + Math.PI / spikes;
+                        const cosA = Math.cos(a), sinA = Math.sin(a);
+                        const tip = r * 1.15;
+                        const base = r * 0.95;
+                        const halfWidth = 6;
+                        const pA = a + Math.PI / 2;
+                        const px = Math.cos(pA), py = Math.sin(pA);
+                        g.beginFill(frost, alpha);
+                        g.moveTo(sx + cosA * tip, sy + sinA * tip);
+                        g.lineTo(sx + cosA * base + px * halfWidth, sy + sinA * base + py * halfWidth);
+                        g.lineTo(sx + cosA * base - px * halfWidth, sy + sinA * base - py * halfWidth);
+                        g.closePath();
+                        g.endFill();
+                    }
+                    // Central hub
+                    g.beginFill(frost, alpha);
+                    g.drawCircle(sx, sy, 4);
+                    g.endFill();
+                    break;
+                }
+
+                case 51: { // SANCTUARY_DOME — Priest / Paladin golden dome
+                    const gold    = 0xffd060;
+                    const goldHi  = 0xfff0a0;
+                    const goldDim = 0xc8a040;
+                    // Translucent dome fill + outline
+                    g.beginFill(gold, alpha * 0.18);
+                    g.drawCircle(sx, sy, r);
+                    g.endFill();
+                    g.lineStyle(4, gold, alpha * 0.95);
+                    g.drawCircle(sx, sy, r);
+                    g.lineStyle(2, goldHi, alpha * 0.8);
+                    g.drawCircle(sx, sy, r * 0.97);
+                    g.drawCircle(sx, sy, r * 1.03);
+                    g.lineStyle(0);
+                    // Eight rising light pillars along the rim — vertical
+                    // gradients that pulse out as time progresses.
+                    const pillars = 8;
+                    const pillarPhase = (elapsed * 0.003) % 1;
+                    for (let i = 0; i < pillars; i++) {
+                        const a = (i / pillars) * Math.PI * 2 + elapsed * 0.0008;
+                        const cosA = Math.cos(a), sinA = Math.sin(a);
+                        const baseR = r * 0.92;
+                        const px = sx + cosA * baseR;
+                        const py = sy + sinA * baseR;
+                        const pHeight = r * 0.42 * (0.7 + 0.3 * Math.sin(elapsed * 0.005 + i));
+                        g.beginFill(goldHi, alpha * 0.55);
+                        g.drawCircle(px, py - pHeight * 0.5, 5);
+                        g.endFill();
+                        g.lineStyle(3, gold, alpha * 0.75);
+                        g.moveTo(px, py);
+                        g.lineTo(px, py - pHeight);
+                    }
+                    g.lineStyle(0);
+                    // Central holy cross — 4 radiating beams
+                    const crossLen = r * 0.35;
+                    g.lineStyle(5, goldHi, alpha);
+                    g.moveTo(sx - crossLen, sy); g.lineTo(sx + crossLen, sy);
+                    g.moveTo(sx, sy - crossLen); g.lineTo(sx, sy + crossLen);
+                    g.lineStyle(2, gold, alpha * 0.85);
+                    g.moveTo(sx - crossLen * 0.7, sy - crossLen * 0.7);
+                    g.lineTo(sx + crossLen * 0.7, sy + crossLen * 0.7);
+                    g.moveTo(sx + crossLen * 0.7, sy - crossLen * 0.7);
+                    g.lineTo(sx - crossLen * 0.7, sy + crossLen * 0.7);
+                    g.lineStyle(0);
+                    // Bright center pulse
+                    g.beginFill(0xffffff, alpha * (0.55 + 0.35 * Math.sin(elapsed * 0.008)));
+                    g.drawCircle(sx, sy, 6);
+                    g.endFill();
+                    g.beginFill(goldHi, alpha);
+                    g.drawCircle(sx, sy, 3);
+                    g.endFill();
+                    break;
+                }
+
+                case 52: { // VAMPIRIC_LATCH — Necromancer drain tendrils
+                    // Persistent ground halo + crimson tendrils that snap
+                    // outward from a central pulse. Drains read as siphoning
+                    // life back to the caster (visual only — server does the
+                    // actual heal).
+                    const blood = 0xc02040;
+                    const dark  = 0x300810;
+                    const fleshy = 0xff80a0;
+                    g.beginFill(dark, alpha * 0.5);
+                    g.drawCircle(sx, sy, r);
+                    g.endFill();
+                    g.lineStyle(2, blood, alpha * 0.9);
+                    g.drawCircle(sx, sy, r);
+                    g.lineStyle(0);
+                    // Eight snaking tendrils. Each tendril is a chain of
+                    // segments oscillating perpendicular to its outward axis.
+                    const tendrils = 8;
+                    const segs = 6;
+                    for (let i = 0; i < tendrils; i++) {
+                        const a = (i / tendrils) * Math.PI * 2;
+                        const cosA = Math.cos(a), sinA = Math.sin(a);
+                        const perpX = Math.cos(a + Math.PI / 2);
+                        const perpY = Math.sin(a + Math.PI / 2);
+                        const phase = elapsed * 0.004 + i;
+                        let prevX = sx, prevY = sy;
+                        g.lineStyle(3, blood, alpha * 0.95);
+                        for (let s = 1; s <= segs; s++) {
+                            const sT = s / segs;
+                            const sR = r * sT;
+                            const wave = Math.sin(phase + sT * Math.PI * 3) * 6 * sT;
+                            const px = sx + cosA * sR + perpX * wave;
+                            const py = sy + sinA * sR + perpY * wave;
+                            g.moveTo(prevX, prevY);
+                            g.lineTo(px, py);
+                            prevX = px; prevY = py;
+                        }
+                        // Endpoint pulsing "mouth" — biting at the rim
+                        g.lineStyle(0);
+                        g.beginFill(fleshy, alpha);
+                        g.drawCircle(prevX, prevY, 3.5);
+                        g.endFill();
+                    }
+                    // Central heart-pulse
+                    const pulse = 0.7 + 0.3 * Math.sin(elapsed * 0.009);
+                    g.beginFill(blood, alpha * pulse);
+                    g.drawCircle(sx, sy, 8);
+                    g.endFill();
+                    g.beginFill(fleshy, alpha);
+                    g.drawCircle(sx, sy, 4);
+                    g.endFill();
+                    break;
+                }
+
                 case 22: { // POISON_CLOUD — sickly green bubbling cloud
                     const toxic = 0x60c020, deep = 0x305010, glow = 0xaaff80;
                     g.beginFill(deep, alpha * 0.35);

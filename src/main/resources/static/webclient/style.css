@@ -790,6 +790,37 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
     min-height: 0;
     overflow-y: auto;
 }
+
+/* Phase 4 — Party panel. Visually identical chrome to #nearby-players
+   so the two left-rail panels read as a stacked pair, not nested. The
+   party section sits ABOVE #nearby-section in the DOM tree. */
+#party-section {
+    margin-top: 6px;
+    background: #1a1218cc;
+    border: 1px solid #3a2a38;
+    border-radius: 4px;
+    padding: 6px;
+    font-size: 11px;
+    z-index: 10;
+    position: relative;
+}
+#party-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+/* Shared left-rail title style so the "Players In Party" and "Players
+   Nearby" headers look identical (tan accent, small caps, letter-spaced
+   to match the rest of the panel headers in the sprite HUD). */
+.left-panel-title {
+    font-size: 10px;
+    color: #c8a86e;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 3px;
+    display: block;
+}
 #nearby-players {
     background: #1a1218cc;
     border: 1px solid #3a2a38;
