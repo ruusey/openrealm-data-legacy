@@ -137,6 +137,12 @@ public class PlayerDataService {
         // character save would silently null it out, so a logout (or any
         // other persist) would clear the player's dye.
         character.getStats().setDyeId(newData.getStats().getDyeId());
+        // Phase 2D skill-point progression. Same story as dyeId above —
+        // every field this method DOESN'T explicitly copy gets dropped on
+        // save, so without these two lines SP investments evaporate on the
+        // very next logout/persist tick. Copy the pool + per-ability map.
+        character.getStats().setAvailableSkillPoints(newData.getStats().getAvailableSkillPoints());
+        character.getStats().setAbilitySkillPoints(newData.getStats().getAbilitySkillPoints());
 
         character.removeItems();
 

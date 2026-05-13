@@ -165,7 +165,7 @@
 		"name": "Necrotic Aura",
 		"classId": 8,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Enemies within 5 tiles are continuously CURSED, taking 25% more damage from all sources. The debuff drops the moment they leave the aura.",
+		"description": "Enemies in melee range are continuously CURSED, taking 25% more damage from all sources. The debuff drops the moment they leave the aura — get up close to make it pay.",
 		"triggers": [],
 		"tags": [
 			"aura",
@@ -210,10 +210,23 @@
 		"name": "Sleight of Hand",
 		"classId": 12,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Casting a trap grants 1s SPEEDY.",
-		"triggers": [],
+		"description": "Your basic attacks have a 12% chance (+0.4% per DEX, max 40%) to MARK an enemy for the party. If a marked enemy dies while the mark is active, every qualifying player's loot-upgrade chance is boosted by +25% — better drops for everyone, not just you.",
+		"triggers": [
+			{
+				"event": "ON_BULLET_HIT_ENEMY",
+				"conditions": [
+					{
+						"stat": "DEX",
+						"coeff": 0.004,
+						"target": "PROC_CHANCE",
+						"cap": 0.4
+					}
+				]
+			}
+		],
 		"tags": [
-			"flavor"
+			"on_hit",
+			"party_buff"
 		]
 	},
 	{

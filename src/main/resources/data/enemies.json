@@ -7898,19 +7898,35 @@
 				"hpThreshold": 1,
 				"movement": {
 					"type": "FIGURE_EIGHT",
-					"speed": 1.2,
-					"radius": 70
+					"speed": 1.1,
+					"radius": 80
 				},
 				"attacks": [
 					{
 						"projectileGroupId": 217,
-						"cooldownMs": 500,
-						"burstCount": 3,
-						"burstDelayMs": 60
+						"aimMode": "FIXED_RING",
+						"shotCount": 5,
+						"fixedAngle": 0,
+						"angleIncrementPerFiring": 0.18,
+						"cooldownMs": 1100
 					},
 					{
 						"projectileGroupId": 218,
-						"cooldownMs": 374
+						"aimMode": "PLAYER",
+						"shotCount": 2,
+						"spreadAngle": 0.22,
+						"predictive": true,
+						"cooldownMs": 850
+					},
+					{
+						"projectileGroupId": 219,
+						"aimMode": "PLAYER",
+						"shotCount": 3,
+						"spreadAngle": 0.7,
+						"mirror": true,
+						"sourceNoise": 16,
+						"cooldownMs": 1700,
+						"minRange": 120
 					}
 				]
 			},
@@ -7926,21 +7942,39 @@
 				"attacks": [
 					{
 						"projectileGroupId": 217,
-						"cooldownMs": 200,
-						"burstCount": 3,
-						"burstDelayMs": 79
+						"aimMode": "FIXED_RING",
+						"shotCount": 8,
+						"fixedAngle": 0,
+						"angleIncrementPerFiring": 0.13,
+						"cooldownMs": 800
+					},
+					{
+						"projectileGroupId": 217,
+						"aimMode": "FIXED_RING",
+						"shotCount": 8,
+						"fixedAngle": 0.3927,
+						"angleIncrementPerFiring": -0.13,
+						"cooldownMs": 800
 					},
 					{
 						"projectileGroupId": 218,
-						"cooldownMs": 200,
+						"aimMode": "PLAYER",
+						"predictive": true,
+						"speedCount": 3,
+						"minSpeedMult": 0.7,
+						"maxSpeedMult": 1.55,
 						"burstCount": 3,
-						"burstDelayMs": 77
+						"burstDelayMs": 140,
+						"cooldownMs": 1200
 					},
 					{
 						"projectileGroupId": 219,
-						"cooldownMs": 223,
-						"burstCount": 2,
-						"burstDelayMs": 100
+						"aimMode": "PLAYER",
+						"shotCount": 5,
+						"spreadAngle": 0.9,
+						"mirror": true,
+						"predictive": true,
+						"cooldownMs": 1100
 					}
 				]
 			},
@@ -7949,29 +7983,51 @@
 				"hpThreshold": 0.25,
 				"movement": {
 					"type": "FLEE",
-					"speed": 2.2,
-					"fleeRange": 120
+					"speed": 2.0,
+					"fleeRange": 140
 				},
 				"attacks": [
 					{
 						"projectileGroupId": 217,
-						"cooldownMs": 150,
-						"burstCount": 4,
-						"burstDelayMs": 71
+						"aimMode": "FIXED_RING",
+						"shotCount": 6,
+						"fixedAngle": 0,
+						"angleIncrementPerFiring": 0.31,
+						"burstCount": 2,
+						"burstDelayMs": 90,
+						"angleOffsetPerBurst": 0.26,
+						"cooldownMs": 600
 					},
 					{
 						"projectileGroupId": 218,
-						"cooldownMs": 150,
-						"burstCount": 5,
-						"burstDelayMs": 88,
-						"angleOffsetPerBurst": 0.16
+						"aimMode": "PLAYER",
+						"predictive": true,
+						"burstCount": 6,
+						"burstDelayMs": 70,
+						"cooldownMs": 1000
+					},
+					{
+						"projectileGroupId": 218,
+						"aimMode": "PLAYER",
+						"shotCount": 4,
+						"spreadAngle": 1.2,
+						"mirror": true,
+						"angleOffsetPerBurst": 0.15,
+						"burstCount": 2,
+						"burstDelayMs": 160,
+						"sourceNoise": 20,
+						"cooldownMs": 850
 					},
 					{
 						"projectileGroupId": 219,
-						"cooldownMs": 192,
-						"burstCount": 4,
-						"burstDelayMs": 70,
-						"angleOffsetPerBurst": 0.18
+						"aimMode": "FIXED_RING",
+						"shotCount": 8,
+						"fixedAngle": 0,
+						"speedCount": 2,
+						"minSpeedMult": 0.65,
+						"maxSpeedMult": 1.45,
+						"angleIncrementPerFiring": 0.21,
+						"cooldownMs": 1400
 					}
 				]
 			}

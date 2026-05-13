@@ -525,8 +525,21 @@ function _applyScalingCurve(curveName, stat, coeff, cap) {
     }
 }
 
-function _scalingContribution(scaling, stats) {
-    const stat = _statValue(stats, scaling.stat);
+/** Returns true for the synthetic SKILL_POINTS stat — these scalings read
+ *  off the player's INVESTED level for the parent ability, not a real stat.
+ *  Server mirror lives in {@code AbilityScaling.isSkillPointScaling} /
+ *  statIndex() == 8. Without this gate, _statValue's lookup miss returned
+ *  0 and every SP-scaled damage line silently contributed nothing to the
+ *  tooltip total. */
+function _isSkillPointStat(stat) {
+    const s = String(stat || '').toUpperCase();
+    return s === 'SKILL_POINTS' || s === 'SKILLPOINTS' || s === 'SP';
+}
+
+function _scalingContribution(scaling, stats, investedLevel) {
+    const stat = _isSkillPointStat(scaling.stat)
+        ? (investedLevel | 0)
+        : _statValue(stats, scaling.stat);
     return _applyScalingCurve(scaling.curve, stat, scaling.coeff || 0, scaling.cap || 0);
 }
 
@@ -566,16 +579,29 @@ function _buildAbilityTooltipHTML(data, cellIdx) {
     }
 
     if (kind === 'active') {
+        // Compute invested level FIRST so the damage block below can
+        // include SKILL_POINTS-scaled contributions. cellIdx is the 1-based
+        // hotbar slot for actives (1..4), 0 for the passive cell — we read
+        // hotbarInvested[cellIdx-1] which the game state mirrors off the
+        // player's abilitySkillPoints map.
+        const investedHere = (window.__game && window.__game.hotbarInvested && cellIdx >= 1)
+            ? (window.__game.hotbarInvested[cellIdx - 1] || 0) : 0;
+
         // ---- Damage line with breakdown ----
         if (data.baseDamage > 0) {
             let total = data.baseDamage;
             const parts = [`${data.baseDamage}`];
             for (const sc of (data.scalings || [])) {
                 if (String(sc.target || '').toUpperCase() !== 'DAMAGE') continue;
-                const contrib = _scalingContribution(sc, stats);
+                const contrib = _scalingContribution(sc, stats, investedHere);
                 if (contrib > 0) {
                     total += contrib;
-                    parts.push(`<span style="color:#40c040">+${Math.floor(contrib)} (${_esc(sc.stat)})</span>`);
+                    // Per-scaling label — show SP as "SP×N" so the player
+                    // sees their invested level contributing to the total
+                    // (otherwise an SP scaling at 0 invested silently
+                    // doesn't show but at 3 invested adds e.g. +1500).
+                    const lbl = _isSkillPointStat(sc.stat) ? `SP×${investedHere}` : _esc(sc.stat);
+                    parts.push(`<span style="color:#40c040">+${Math.floor(contrib)} (${lbl})</span>`);
                 }
             }
             const isPierce = (data.tags || []).includes('armor_pierce');
@@ -589,11 +615,9 @@ function _buildAbilityTooltipHTML(data, cellIdx) {
         }
 
         // ---- Cost/CD/Cast grid ----
-        // Phase 2D — show effective cooldown given invested skill points if
-        // the ability declares a per-point CD reduction.
-        const cellIdxForData = cellIdx;
-        const investedHere = (window.__game && window.__game.hotbarInvested && cellIdxForData >= 1)
-            ? (window.__game.hotbarInvested[cellIdxForData - 1] || 0) : 0;
+        // Phase 2D — show effective cooldown given invested skill points
+        // (investedHere was computed at the top of this branch so the
+        // damage block could include SP scalings).
         const effCd = (data.baseCooldownMs > 0)
             ? Math.max(500, data.baseCooldownMs - investedHere * (data.cdReductionPerPointMs || 0))
             : 0;
@@ -685,11 +709,12 @@ function _buildAbilityTooltipHTML(data, cellIdx) {
         if (otherScalings.length) {
             const out = ['<div class="atip-section-header">Scaling</div>'];
             for (const sc of otherScalings) {
-                const contrib = _scalingContribution(sc, stats);
+                const contrib = _scalingContribution(sc, stats, investedHere);
                 const curve = String(sc.curve || 'LINEAR').toUpperCase();
                 const curveStr = curve === 'LINEAR' ? '' : ` <span style="color:#887868">[${curve}]</span>`;
+                const statLbl = _isSkillPointStat(sc.stat) ? `SP×${investedHere}` : _statSpan(sc.stat);
                 out.push(
-                    `<div class="atip-effect-line">• ${_statSpan(sc.stat)} × ${sc.coeff} → `
+                    `<div class="atip-effect-line">• ${statLbl} × ${sc.coeff} → `
                     + `<span style="color:#c8a86e">${_esc(String(sc.target).replace(/_/g, ' '))}</span>`
                     + curveStr
                     + ` <span style="color:#40c040">(current +${contrib.toFixed(2)})</span></div>`

@@ -1198,20 +1198,56 @@
 				"projectileId": 23,
 				"positionMode": 0,
 				"damage": 125,
+				"angle": -0.30,
+				"range": 450,
+				"size": 24,
+				"magnitude": 8,
+				"flags": [10, 25],
+				"effects": [{ "effectId": 2, "duration": 1500 }]
+			},
+			{
+				"projectileId": 23,
+				"positionMode": 0,
+				"damage": 125,
+				"angle": -0.15,
+				"range": 450,
+				"size": 24,
+				"magnitude": 8,
+				"flags": [10, 25],
+				"effects": [{ "effectId": 2, "duration": 1500 }]
+			},
+			{
+				"projectileId": 23,
+				"positionMode": 0,
+				"damage": 125,
 				"angle": 0,
 				"range": 450,
 				"size": 24,
 				"magnitude": 8,
-				"flags": [
-					10,
-					25
-				],
-				"effects": [
-					{
-						"effectId": 2,
-						"duration": 1500
-					}
-				]
+				"flags": [10, 25],
+				"effects": [{ "effectId": 2, "duration": 1500 }]
+			},
+			{
+				"projectileId": 23,
+				"positionMode": 0,
+				"damage": 125,
+				"angle": 0.15,
+				"range": 450,
+				"size": 24,
+				"magnitude": 8,
+				"flags": [10, 25],
+				"effects": [{ "effectId": 2, "duration": 1500 }]
+			},
+			{
+				"projectileId": 23,
+				"positionMode": 0,
+				"damage": 125,
+				"angle": 0.30,
+				"range": 450,
+				"size": 24,
+				"magnitude": 8,
+				"flags": [10, 25],
+				"effects": [{ "effectId": 2, "duration": 1500 }]
 			}
 		]
 	},
@@ -9214,15 +9250,20 @@
 			{
 				"projectileId": 217,
 				"positionMode": 0,
-				"damage": 135,
+				"damage": 110,
 				"angle": 0,
-				"range": 560,
-				"size": 24,
-				"magnitude": 3.9,
-				"flags": []
+				"range": 600,
+				"size": 22,
+				"magnitude": 4.2,
+				"flags": [],
+				"effects": [
+					{
+						"effectId": 21,
+						"duration": 300
+					}
+				]
 			}
-		],
-		"angleOffset": "{{PI/4}}"
+		]
 	},
 	{
 		"projectileGroupId": 218,
@@ -9233,12 +9274,16 @@
 			{
 				"projectileId": 218,
 				"positionMode": 0,
-				"damage": 160,
+				"damage": 130,
 				"angle": 0,
 				"range": 560,
-				"size": 24,
-				"magnitude": 4.3,
-				"flags": []
+				"size": 22,
+				"amplitude": 8,
+				"frequency": 6,
+				"magnitude": 3.8,
+				"flags": [
+					12
+				]
 			}
 		]
 	},
@@ -9251,15 +9296,25 @@
 			{
 				"projectileId": 219,
 				"positionMode": 0,
-				"damage": 160,
+				"damage": 180,
 				"angle": 0,
-				"range": 403,
-				"size": 24,
-				"magnitude": 4.2,
-				"flags": []
+				"range": 480,
+				"size": 30,
+				"amplitude": -10,
+				"frequency": 5,
+				"magnitude": 3.4,
+				"flags": [
+					13,
+					23
+				],
+				"effects": [
+					{
+						"effectId": 21,
+						"duration": 600
+					}
+				]
 			}
-		],
-		"angleOffset": "{{PI/4}}"
+		]
 	},
 	{
 		"projectileGroupId": 220,

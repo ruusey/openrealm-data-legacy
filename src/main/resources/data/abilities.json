@@ -5,7 +5,7 @@
 		"classId": 0,
 		"slotHint": 0,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Drop a smoke bomb. INVISIBLE for 2.5s.",
+		"description": "Drop a smoke bomb at the cursor. Enemies in radius are BLINDED 3s (their view shrinks). You gain INVISIBLE 2.5s.",
 		"mpCost": 50,
 		"baseCooldownMs": 6000,
 		"baseCastMs": 0,
@@ -16,11 +16,18 @@
 				"statusId": "0",
 				"baseDurationMs": 2500,
 				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "28",
+				"baseDurationMs": 3000,
+				"target": "ENEMIES_HIT"
 			}
 		],
 		"scalings": [],
 		"tags": [
-			"visual_at_self:9",
+			"aoe_targeted",
+			"smoke",
 			"self_buff"
 		],
 		"maxSkillPoints": 5,
@@ -168,11 +175,11 @@
 	},
 	{
 		"id": 10004,
-		"name": "Rally",
+		"name": "Defiant Stance",
 		"classId": 4,
 		"slotHint": 0,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Steel yourself. DAMAGING + SPEEDY 4s.",
+		"description": "Plant your feet. DAMAGING 4s and WARDED 4s — incoming debuffs slide off you while you grind through the fight.",
 		"mpCost": 50,
 		"baseCooldownMs": 6000,
 		"baseCastMs": 0,
@@ -186,7 +193,7 @@
 			},
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "4",
+				"statusId": "29",
 				"baseDurationMs": 4000,
 				"target": "SELF"
 			}
@@ -417,11 +424,11 @@
 	},
 	{
 		"id": 10010,
-		"name": "Snare",
+		"name": "Hex Bolt",
 		"classId": 10,
 		"slotHint": 0,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Lay a snare. SLOW + small damage.",
+		"description": "A whispered hex. Enemies caught become VULNERABLE 5s (incoming debuffs hit double-duration) and CURSED 5s (+25% damage taken). Setup tool — fire BEFORE your big shots.",
 		"mpCost": 40,
 		"baseCooldownMs": 4000,
 		"baseCastMs": 0,
@@ -429,8 +436,14 @@
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "21",
-				"baseDurationMs": 3500,
+				"statusId": "31",
+				"baseDurationMs": 5000,
+				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "16",
+				"baseDurationMs": 5000,
 				"target": "ENEMIES_HIT"
 			}
 		],
@@ -499,20 +512,20 @@
 	},
 	{
 		"id": 10012,
-		"name": "Smoke Trap",
+		"name": "Snare Net",
 		"classId": 12,
 		"slotHint": 0,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Drop a smoke trap. SLOW nearby enemies.",
+		"description": "Throw a weighted net. Enemies caught are GROUNDED 3s (can't dash or teleport) and SLOWED 5s.",
 		"mpCost": 40,
-		"baseCooldownMs": 4000,
+		"baseCooldownMs": 5000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "21",
-				"baseDurationMs": 4000,
+				"statusId": "32",
+				"baseDurationMs": 3000,
 				"target": "ENEMIES_HIT"
 			}
 		],
@@ -528,7 +541,7 @@
 		"baseDamage": 100,
 		"tags": [
 			"aoe_targeted",
-			"poison"
+			"snare_trap"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 400,
@@ -1077,7 +1090,7 @@
 		"classId": 0,
 		"slotHint": 1,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Streak forward. SPEEDY 3s + INVISIBLE 1.5s.",
+		"description": "Streak forward. SPEEDY 3s, INVISIBLE 1.5s, and WARDED 2s — new debuffs slide right off you for the duration.",
 		"mpCost": 60,
 		"baseCooldownMs": 10000,
 		"baseCastMs": 0,
@@ -1093,6 +1106,12 @@
 				"type": "STATUS_APPLY",
 				"statusId": "0",
 				"baseDurationMs": 1500,
+				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "29",
+				"baseDurationMs": 2000,
 				"target": "SELF"
 			}
 		],
@@ -1115,7 +1134,7 @@
 		"classId": 0,
 		"slotHint": 2,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Scatter caltrops. SLOW + small damage.",
+		"description": "Scatter caltrops. Enemies caught take damage, WEAKEN 4s (-35% outgoing dmg) and SLOWED 3s.",
 		"mpCost": 50,
 		"baseCooldownMs": 8000,
 		"baseCastMs": 0,
@@ -1123,8 +1142,14 @@
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
+				"statusId": "27",
+				"baseDurationMs": 4000,
+				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
 				"statusId": "21",
-				"baseDurationMs": 3500,
+				"baseDurationMs": 3000,
 				"target": "ENEMIES_HIT"
 			}
 		],
@@ -1156,12 +1181,19 @@
 		"classId": 0,
 		"slotHint": 3,
 		"iconKey": "rotmg-abilities.png",
-		"description": "A surgical strike. Armor-piercing burst.",
+		"description": "A surgical strike. Armor-piercing burst. Every other enemy in the radius is BLINDED 4s — survivors can't see you reposition.",
 		"mpCost": 175,
 		"baseCooldownMs": 75000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
-		"effects": [],
+		"effects": [
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "28",
+				"baseDurationMs": 4000,
+				"target": "ENEMIES_HIT"
+			}
+		],
 		"scalings": [
 			{
 				"stat": "DEX",
@@ -1199,7 +1231,7 @@
 		"classId": 4,
 		"slotHint": 1,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Roar. DAMAGING 5s + SPEEDY 5s.",
+		"description": "A roaring shockwave. Allies in radius gain SPEEDY 5s; enemies are WEAKENED 5s (–35% damage dealt). Pure setup tool — fight from advantage.",
 		"mpCost": 70,
 		"baseCooldownMs": 14000,
 		"baseCastMs": 0,
@@ -1207,22 +1239,22 @@
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "14",
+				"statusId": "4",
 				"baseDurationMs": 5000,
-				"target": "SELF"
+				"target": "ALLIES_HIT"
 			},
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "4",
+				"statusId": "27",
 				"baseDurationMs": 5000,
-				"target": "SELF"
+				"target": "ENEMIES_HIT"
 			}
 		],
 		"scalings": [],
 		"tags": [
-			"self_buff",
-			"warcry",
-			"visual_at_self:36"
+			"aoe_targeted",
+			"aoe_ally",
+			"warcry"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 1500,
@@ -1238,7 +1270,7 @@
 		"classId": 4,
 		"slotHint": 2,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Wild sweep. STUN nearby enemies.",
+		"description": "Wild sweep. STUN nearby enemies 1.5s and WEAKEN them 5s — they can't hit back, and even if they live they hit soft.",
 		"mpCost": 60,
 		"baseCooldownMs": 9000,
 		"baseCastMs": 0,
@@ -1248,6 +1280,12 @@
 				"type": "STATUS_APPLY",
 				"statusId": "3",
 				"baseDurationMs": 1500,
+				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "27",
+				"baseDurationMs": 5000,
 				"target": "ENEMIES_HIT"
 			}
 		],
@@ -1282,11 +1320,11 @@
 	},
 	{
 		"id": 10602,
-		"name": "Rampage",
+		"name": "Berserker Charge",
 		"classId": 4,
 		"slotHint": 3,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Lose yourself. BERSERK + DAMAGING + SPEEDY 6s.",
+		"description": "Unleash a 6s frenzy: BERSERK + DAMAGING + WARDED + SPEEDY. Every enemy in your starting radius is GROUNDED 3s — they can't dash, blink, or escape the fight.",
 		"mpCost": 175,
 		"baseCooldownMs": 90000,
 		"baseCastMs": 0,
@@ -1309,10 +1347,23 @@
 				"statusId": "4",
 				"baseDurationMs": 6000,
 				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "29",
+				"baseDurationMs": 6000,
+				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "32",
+				"baseDurationMs": 3000,
+				"target": "ENEMIES_HIT"
 			}
 		],
 		"scalings": [],
 		"tags": [
+			"aoe_targeted",
 			"self_buff",
 			"ultimate",
 			"visual_at_self:41"
@@ -1865,11 +1916,11 @@
 	},
 	{
 		"id": 12100,
-		"name": "Track",
+		"name": "Veil of Shadow",
 		"classId": 10,
 		"slotHint": 1,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Mark a zone. CURSED enemies take +25% damage.",
+		"description": "Sweep your cape — enemies in the cloud are BLINDED 4s (their viewport shrinks to ~3 tiles) and you slip away INVISIBLE 2s.",
 		"mpCost": 55,
 		"baseCooldownMs": 14000,
 		"baseCastMs": 0,
@@ -1877,9 +1928,15 @@
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "16",
-				"baseDurationMs": 8000,
+				"statusId": "28",
+				"baseDurationMs": 4000,
 				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "0",
+				"baseDurationMs": 2000,
+				"target": "SELF"
 			}
 		],
 		"scalings": [
@@ -1914,11 +1971,11 @@
 	},
 	{
 		"id": 12101,
-		"name": "Wildform",
+		"name": "Sleight Step",
 		"classId": 10,
 		"slotHint": 2,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Embrace the wild. SPEEDY + DAMAGING 4s.",
+		"description": "Bend probability. WARDED 4s (debuff immune), SPEEDY 3s, MANA_FOUNT 4s (×2 MP regen) — the trickster's emergency reset.",
 		"mpCost": 65,
 		"baseCooldownMs": 14000,
 		"baseCastMs": 0,
@@ -1926,13 +1983,19 @@
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "4",
+				"statusId": "29",
 				"baseDurationMs": 4000,
 				"target": "SELF"
 			},
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "14",
+				"statusId": "4",
+				"baseDurationMs": 3000,
+				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "30",
 				"baseDurationMs": 4000,
 				"target": "SELF"
 			}
@@ -1952,11 +2015,11 @@
 	},
 	{
 		"id": 12102,
-		"name": "Beast Unleashed",
+		"name": "Mirror Curse",
 		"classId": 10,
 		"slotHint": 3,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Fully shift. DAMAGING + ARMORED + SPEEDY 6s.",
+		"description": "Reflect every enemy in the radius back at themselves. They take initial damage, then VULNERABLE 8s, CURSED 8s, and WEAKEN 6s — every party shot in the next window crits the lobby.",
 		"mpCost": 180,
 		"baseCooldownMs": 100000,
 		"baseCastMs": 0,
@@ -1964,28 +2027,38 @@
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "14",
-				"baseDurationMs": 6000,
-				"target": "SELF"
+				"statusId": "31",
+				"baseDurationMs": 8000,
+				"target": "ENEMIES_HIT"
 			},
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "18",
-				"baseDurationMs": 6000,
-				"target": "SELF"
+				"statusId": "16",
+				"baseDurationMs": 8000,
+				"target": "ENEMIES_HIT"
 			},
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "4",
+				"statusId": "27",
 				"baseDurationMs": 6000,
-				"target": "SELF"
+				"target": "ENEMIES_HIT"
 			}
 		],
-		"scalings": [],
+		"scalings": [
+			{
+				"stat": "DEX",
+				"coeff": 20.0,
+				"target": "DAMAGE",
+				"curve": "LINEAR_THRESHOLD",
+				"cap": 75.0
+			}
+		],
+		"baseDamage": 800,
 		"tags": [
-			"self_buff",
+			"aoe_targeted",
 			"ultimate",
-			"visual_at_self:28"
+			"mark",
+			"outline_ring"
 		],
 		"maxSkillPoints": 3,
 		"cdReductionPerPointMs": 12000,
@@ -1997,43 +2070,35 @@
 	},
 	{
 		"id": 12200,
-		"name": "Chain Bolt",
+		"name": "Mana Surge",
 		"classId": 11,
 		"slotHint": 1,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Arcing lightning. Damage + brief STUN.",
+		"description": "Channel an arcane font. Allies in 6-tile radius gain MANA_FOUNT 6s (×2 MP regen). Centered on you — the party's mana battery.",
 		"mpCost": 60,
-		"baseCooldownMs": 11000,
+		"baseCooldownMs": 14000,
 		"baseCastMs": 0,
 		"castMovementSpeedMul": 0.0,
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "3",
-				"baseDurationMs": 1200,
-				"target": "ENEMIES_HIT"
+				"statusId": "30",
+				"baseDurationMs": 6000,
+				"target": "ALLIES_HIT"
 			}
 		],
 		"scalings": [
 			{
 				"stat": "WIS",
-				"coeff": 10.0,
-				"target": "DAMAGE",
-				"curve": "LINEAR_THRESHOLD",
-				"cap": 75.0
-			},
-			{
-				"stat": "SKILL_POINTS",
-				"coeff": 60,
-				"target": "DAMAGE",
-				"curve": "LINEAR",
-				"cap": 0.0
+				"coeff": 1.0,
+				"target": "RADIUS"
 			}
 		],
-		"baseDamage": 250,
+		"baseDamage": 0,
 		"tags": [
-			"aoe_targeted",
-			"lightning"
+			"aoe_ally",
+			"arcane",
+			"visual_at_self:38"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 1100,
@@ -2045,11 +2110,11 @@
 	},
 	{
 		"id": 12201,
-		"name": "Storm Brew",
+		"name": "Stasis Lock",
 		"classId": 11,
 		"slotHint": 2,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Crackling power. DAMAGING 5s.",
+		"description": "Reality stops where you point. Enemies in the AoE are GROUNDED 4s — dashes, blinks, and teleports refuse to fire — plus brief PARALYZED 1s on the front lip.",
 		"mpCost": 60,
 		"baseCooldownMs": 14000,
 		"baseCastMs": 0,
@@ -2057,15 +2122,22 @@
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "14",
-				"baseDurationMs": 5000,
-				"target": "SELF"
+				"statusId": "32",
+				"baseDurationMs": 4000,
+				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "2",
+				"baseDurationMs": 1000,
+				"target": "ENEMIES_HIT"
 			}
 		],
 		"scalings": [],
 		"tags": [
-			"self_buff",
-			"visual_at_self:42"
+			"aoe_targeted",
+			"time",
+			"outline_ring"
 		],
 		"maxSkillPoints": 5,
 		"cdReductionPerPointMs": 1400,
@@ -2077,11 +2149,11 @@
 	},
 	{
 		"id": 12202,
-		"name": "Thunderstorm",
+		"name": "Reality Tear",
 		"classId": 11,
 		"slotHint": 3,
 		"iconKey": "rotmg-abilities.png",
-		"description": "A localized storm. Big damage + STUN.",
+		"description": "Rip a hole in reality at the cursor. Armor-piercing burst PLUS VULNERABLE 8s on every enemy caught — debuff durations double inside that window. Coordinate with party hex/curse stacks.",
 		"mpCost": 175,
 		"baseCooldownMs": 90000,
 		"baseCastMs": 0,
@@ -2089,8 +2161,14 @@
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
+				"statusId": "31",
+				"baseDurationMs": 8000,
+				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
 				"statusId": "3",
-				"baseDurationMs": 2000,
+				"baseDurationMs": 1500,
 				"target": "ENEMIES_HIT"
 			}
 		],
@@ -2113,7 +2191,8 @@
 		"baseDamage": 1400,
 		"tags": [
 			"aoe_targeted",
-			"lightning",
+			"arcane",
+			"armor_pierce",
 			"ultimate"
 		],
 		"maxSkillPoints": 3,
@@ -2126,11 +2205,11 @@
 	},
 	{
 		"id": 12300,
-		"name": "Snare Trap",
+		"name": "Hunter's Mark",
 		"classId": 12,
 		"slotHint": 1,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Plant a snare. PARALYZE briefly.",
+		"description": "Mark the target. CURSED 6s (+25% damage taken) and VULNERABLE 6s (incoming debuffs double duration). Coordinate with party — every shot on the mark crits the lobby.",
 		"mpCost": 55,
 		"baseCooldownMs": 13000,
 		"baseCastMs": 0,
@@ -2138,8 +2217,14 @@
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "2",
-				"baseDurationMs": 2000,
+				"statusId": "16",
+				"baseDurationMs": 6000,
+				"target": "ENEMIES_HIT"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "31",
+				"baseDurationMs": 6000,
 				"target": "ENEMIES_HIT"
 			}
 		],
@@ -2167,11 +2252,11 @@
 	},
 	{
 		"id": 12301,
-		"name": "Misdirection",
+		"name": "Wolf Pack",
 		"classId": 12,
 		"slotHint": 2,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Confuse pursuers. INVISIBLE 3s.",
+		"description": "The pack runs with you. SPEEDY 6s, DAMAGING 5s, and WARDED 3s (debuff immune) — go in for the kill knowing nothing slows you down.",
 		"mpCost": 60,
 		"baseCooldownMs": 16000,
 		"baseCastMs": 0,
@@ -2179,7 +2264,19 @@
 		"effects": [
 			{
 				"type": "STATUS_APPLY",
-				"statusId": "0",
+				"statusId": "4",
+				"baseDurationMs": 6000,
+				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "14",
+				"baseDurationMs": 5000,
+				"target": "SELF"
+			},
+			{
+				"type": "STATUS_APPLY",
+				"statusId": "29",
 				"baseDurationMs": 3000,
 				"target": "SELF"
 			}
@@ -2199,11 +2296,11 @@
 	},
 	{
 		"id": 12302,
-		"name": "Combustion Trap",
+		"name": "Aimed Shot",
 		"classId": 12,
 		"slotHint": 3,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Detonate a hidden charge. Armor-pierce + STUN.",
+		"description": "Steady your aim and fire a single piercing arrow. Armor-pierce, massive damage, STUN 2s on every enemy hit — single-target executioner.",
 		"mpCost": 175,
 		"baseCooldownMs": 90000,
 		"baseCastMs": 0,

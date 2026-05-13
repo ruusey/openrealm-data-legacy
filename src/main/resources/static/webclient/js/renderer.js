@@ -435,15 +435,17 @@ export class GameRenderer {
         // FX sprite pool — used by visual-effect handlers that need real
         // sprite textures (currently the ninja blade-orbit + blade-blender
         // effects paint actual shuriken icons rather than procedural stars).
-        // Sized for the worst case (~12 sprites per effect × small number of
-        // concurrent effects). Parented to entityLayer so they Z-sort with
-        // other entities.
+        // Parented to uiLayer at construction so coords match the screen-
+        // space sx/sy the visual-effect switch produces (uiLayer doesn't get
+        // the camera transform reapplied). Per-frame parent swaps were
+        // crashing PIXI internals — keep it stable.
         this._fxSpritePool = [];
         const FX_SPRITE_POOL_SIZE = 64;
         for (let i = 0; i < FX_SPRITE_POOL_SIZE; i++) {
             const s = new PIXI.Sprite();
             s.anchor.set(0.5, 0.5);
             s.visible = false;
+            this.uiLayer.addChild(s);
             this._fxSpritePool.push(s);
         }
     }
@@ -692,11 +694,18 @@ export class GameRenderer {
         this.worldLayer.rotation = angle;
 
         // Clear UI layer (damage text, etc.) - keep healthbar graphics, the
-        // persistent VFX graphics, and the pooled-text container.
-        const keepers = [this.healthBarGraphics, this._fxGraphics, this._textContainer];
+        // persistent VFX graphics, the pooled-text container, AND the FX
+        // sprite pool (shuriken visuals for ninja blade-orbit/blender).
+        // Without the pool in `keepers`, this sweep destroyed every FX
+        // sprite on the very next frame after they were parented in the
+        // constructor — the subsequent renderVisualEffects then tried to
+        // set .visible/.texture on a destroyed Sprite and PIXI internals
+        // threw "Cannot set properties of null (setting '_parentID')".
+        const keepers = new Set([this.healthBarGraphics, this._fxGraphics, this._textContainer]);
+        if (this._fxSpritePool) for (const s of this._fxSpritePool) keepers.add(s);
         for (let i = this.uiLayer.children.length - 1; i >= 0; i--) {
             const child = this.uiLayer.children[i];
-            if (keepers.indexOf(child) !== -1) continue;
+            if (keepers.has(child)) continue;
             this.uiLayer.removeChildAt(i);
             child.destroy();
         }
@@ -960,6 +969,25 @@ export class GameRenderer {
             r.y = portal.pos.y + (portal.size || 32);
             buf.push(r);
         }
+        // BLIND status — clamp visible radius around the local player.
+        // Tunnel-vision feel: enemies, bullets, loot, and other players
+        // beyond ~3 tiles get culled in the entity-collect loops below.
+        // Server keeps authoritative positions; this only hides them on the
+        // client so projectiles seem to "come out of nowhere" until close.
+        const localPlayerForBlind = gameState.getLocalPlayer();
+        const isBlind = !!(localPlayerForBlind && localPlayerForBlind.effectIds
+                && Array.isArray(localPlayerForBlind.effectIds)
+                && localPlayerForBlind.effectIds.indexOf(28) !== -1);
+        const BLIND_RADIUS = 32 * 3; // ~3 tiles in world units
+        const BLIND_RADIUS_SQ = BLIND_RADIUS * BLIND_RADIUS;
+        const blindPx = localPlayerForBlind ? localPlayerForBlind.pos.x : 0;
+        const blindPy = localPlayerForBlind ? localPlayerForBlind.pos.y : 0;
+        const blindCull = (px, py) => {
+            if (!isBlind) return false;
+            const dx = px - blindPx, dy = py - blindPy;
+            return dx * dx + dy * dy > BLIND_RADIUS_SQ;
+        };
+
         for (const [id, enemy] of gameState.enemies) {
             // Invariant: derendered ↔ not in state. If an enemy's HP reached
             // zero (server-confirmed or client-predicted), evict it from the
@@ -972,6 +1000,7 @@ export class GameRenderer {
                 gameState.enemies.delete(id);
                 continue;
             }
+            if (blindCull(enemy.pos.x, enemy.pos.y)) continue;
             const r = this._acquireSortRec();
             r.type = 2; r.data = enemy; r.id = id;
             r.y = enemy.pos.y + (enemy.size || 32);
@@ -1050,6 +1079,14 @@ export class GameRenderer {
             const sx = bullet.pos.x * SCALE;
             const sy = bullet.pos.y * SCALE;
             if (Math.abs(sx - camX) > halfW || Math.abs(sy - camY) > halfH) return false;
+            // BLIND cull — bullets outside the tunnel-vision radius vanish.
+            // Own-player bullets are exempt so the player can still see what
+            // they're firing.
+            if (isBlind && (!bullet._predicted)
+                    && (bullet.srcEntityId === undefined || bullet.srcEntityId !== localPlayerForBlind.id)) {
+                const dx = bullet.pos.x - blindPx, dy = bullet.pos.y - blindPy;
+                if (dx * dx + dy * dy > BLIND_RADIUS_SQ) return false;
+            }
 
             const size = (bullet.size || 4) * SCALE;
             const projGroup = gameState.projectileGroups[bullet.projectileId];
@@ -1710,7 +1747,8 @@ export class GameRenderer {
         const claimFxSprite = () => {
             if (fxSpriteCount >= this._fxSpritePool.length) return null;
             const s = this._fxSpritePool[fxSpriteCount++];
-            if (!s.parent) this.entityLayer.addChild(s);
+            // Sprites stay permanently parented to uiLayer (see ctor). We
+            // just toggle .visible each frame to claim/release.
             s.visible = true;
             return s;
         };
@@ -1727,6 +1765,19 @@ export class GameRenderer {
             return this._bulletTexCache[cacheKey];
         };
         if (!gameState.visualEffects || gameState.visualEffects.length === 0) return;
+        // For "persistent-refresh" effects (blade orbit, blade blender) the
+        // server emits a fresh packet every ~250ms while the ability is
+        // active. Each packet has its own duration + start time, so without
+        // a dedupe the renderer paints them all on top of each other at
+        // different orbit phases (flicker / jitter). We only want the
+        // NEWEST of each persistent type to actually render.
+        const PERSISTENT_TYPES = new Set([46, 47]);
+        const newestByType = new Map();
+        for (const fx of gameState.visualEffects) {
+            if (!PERSISTENT_TYPES.has(fx.type)) continue;
+            const cur = newestByType.get(fx.type);
+            if (!cur || fx.startTime > cur.startTime) newestByType.set(fx.type, fx);
+        }
         const now = Date.now();
 
         // Tier-color palette: T0 white → T6 purple. Used by tiered ability
@@ -1736,6 +1787,12 @@ export class GameRenderer {
         const TIER_COLORS = GameRenderer.TIER_COLORS;
 
         for (const fx of gameState.visualEffects) {
+            // Skip duplicate persistent effects — only the newest of each
+            // type renders, computed above. Without this guard the previous
+            // packet keeps painting its blades at the wrong orbit phase
+            // until its duration expires, layering on top of the current
+            // packet and making the visual stutter.
+            if (PERSISTENT_TYPES.has(fx.type) && newestByType.get(fx.type) !== fx) continue;
             const elapsed = now - fx.startTime;
             const progress = Math.min(elapsed / fx.duration, 1.0);
             const alpha = 1.0 - progress; // fade out over duration
@@ -1912,29 +1969,32 @@ export class GameRenderer {
                     break;
                 }
 
-                case 46: { // BLADE_ORBIT — 3 shurikens spinning around the player
-                    // Three real shuriken sprites (the same icon from items
-                    // 298-303 keyed by tier) orbit the caster 120° apart at
-                    // ~2 rev/s, each spinning on its own axis. Sprites are
-                    // claimed from the FX pool so they Z-sort with entities
-                    // and we don't pay the per-frame allocation cost.
+                case 46: { // BLADE_ORBIT — 4 shurikens spinning around the player
+                    // Four real shuriken sprites (items 298-303 keyed by
+                    // tier) orbit the caster 90° apart. Rotation phase is
+                    // driven by the wall-clock `now`, NOT `elapsed`, so each
+                    // refresh packet picks up the SAME phase the previous
+                    // one ended at — blades sweep continuously instead of
+                    // resetting every 250ms. Constant alpha (1.0) keeps the
+                    // visual from fading mid-orbit; the dedupe-by-newest
+                    // guard above prevents stale packets from over-drawing.
                     const orbitTex = shurikenTex(fx.tier);
                     if (orbitTex) {
-                        const orbitR = Math.max(28, r);
-                        const SPR_SIZE = 28 * SCALE;
-                        const orbitSpeed = 0.006;
-                        const spinSpeed  = 0.018;
-                        for (let i = 0; i < 3; i++) {
+                        const orbitR = Math.max(36, r);
+                        const SPR_SIZE = 22 * SCALE;
+                        const orbitSpeed = 0.0028; // ~1 rev / 2.3s
+                        const spinSpeed  = 0.012;  // ~2 rev/s self
+                        for (let i = 0; i < 4; i++) {
                             const spr = claimFxSprite();
                             if (!spr) break;
                             if (spr.texture !== orbitTex) spr.texture = orbitTex;
-                            const orbA = (i / 3) * Math.PI * 2 + elapsed * orbitSpeed;
+                            const orbA = (i / 4) * Math.PI * 2 + now * orbitSpeed;
                             spr.x = sx + Math.cos(orbA) * orbitR;
                             spr.y = sy + Math.sin(orbA) * orbitR;
                             spr.width = SPR_SIZE;
                             spr.height = SPR_SIZE;
-                            spr.rotation = elapsed * spinSpeed + i * 0.7;
-                            spr.alpha = alpha;
+                            spr.rotation = now * spinSpeed + i * 0.7;
+                            spr.alpha = 1.0;
                         }
                     }
                     break;
@@ -1942,8 +2002,11 @@ export class GameRenderer {
 
                 case 47: { // BLADE_BLENDER — spiraling shuriken field DoT
                     // Death Blossom ult: 9 real shuriken sprites following an
-                    // Archimedean spiral that rotates over time. A dark
-                    // ground halo + faint ring sells the "hazard zone".
+                    // Archimedean spiral that rotates over time. Phase driven
+                    // by wall-clock so the spiral keeps sweeping uninterrupted
+                    // across the server's refresh packets. Ring + halo alpha
+                    // stay tied to the packet so the field visibly fades out
+                    // when the ability ends.
                     g.beginFill(0x100808, alpha * 0.45);
                     g.drawCircle(sx, sy, r);
                     g.endFill();
@@ -1953,10 +2016,10 @@ export class GameRenderer {
                     const blenderTex = shurikenTex(fx.tier);
                     if (blenderTex) {
                         const blades = 9;
-                        const SPR_SIZE = 26 * SCALE;
+                        const SPR_SIZE = 20 * SCALE;
                         const spiralTurns = 1.4;
-                        const rotPhase  = elapsed * 0.0045;
-                        const spinPhase = elapsed * 0.020;
+                        const rotPhase  = now * 0.0018;
+                        const spinPhase = now * 0.010;
                         for (let i = 0; i < blades; i++) {
                             const spr = claimFxSprite();
                             if (!spr) break;
@@ -1969,7 +2032,7 @@ export class GameRenderer {
                             spr.width = SPR_SIZE;
                             spr.height = SPR_SIZE;
                             spr.rotation = spinPhase + i * 0.9;
-                            spr.alpha = alpha;
+                            spr.alpha = 1.0;
                         }
                     }
                     break;

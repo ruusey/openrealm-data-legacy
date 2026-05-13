@@ -17,7 +17,14 @@ export const StatusEffect = {
     DAMAGING: 14, STASIS: 15, CURSED: 16, POISONED: 17,
     ARMORED: 18, BERSERK: 19, SLOWED: 21, ARMOR_BROKEN: 22,
     // Phase 3 — class kit-specific status effects added during the combat rework.
-    TAUNT_TARGET: 23, BRACED: 24, PROTECTED: 25, PHALANX_DOME: 26
+    TAUNT_TARGET: 23, BRACED: 24, PROTECTED: 25, PHALANX_DOME: 26,
+    // Phase 3 (post-rework) — expanded debuff palette so kits aren't all
+    // "apply slow + do damage". WEAKEN trims outgoing damage. BLIND clamps
+    // the local viewport. WARDED makes future debuffs no-op. MANA_FOUNT is
+    // HEALING's MP twin. VULNERABLE doubles incoming debuff duration.
+    // GROUNDED is slow + dash veto. MARKED_FOR_LOOT is the trickster passive.
+    WEAKEN: 27, BLIND: 28, WARDED: 29, MANA_FOUNT: 30,
+    VULNERABLE: 31, GROUNDED: 32, MARKED_FOR_LOOT: 33
 };
 
 export const CLASS_NAMES = ['Rogue', 'Archer', 'Wizard', 'Priest', 'Warrior', 'Knight', 'Paladin', 'Assassin', 'Necromancer', 'Mystic', 'Trickster', 'Sorcerer', 'Huntress', 'Ninja'];
@@ -37,7 +44,9 @@ const STATUS_EFFECT_NAMES = {
     5: 'Healed', 6: 'Invincible', 8: 'None', 9: 'Teleported', 11: 'Dazed',
     14: 'Damaging', 15: 'Stasis', 16: 'Cursed', 17: 'Poisoned',
     18: 'Armored', 19: 'Berserk', 21: 'Slowed', 22: 'Armor Broken',
-    23: 'Taunt Target', 24: 'Braced', 25: 'Protected', 26: 'Phalanx Dome'
+    23: 'Taunt Target', 24: 'Braced', 25: 'Protected', 26: 'Phalanx Dome',
+    27: 'Weakened', 28: 'Blinded', 29: 'Warded', 30: 'Mana Fount',
+    31: 'Vulnerable', 32: 'Grounded', 33: 'Marked'
 };
 
 const ENCH_COLORS = {

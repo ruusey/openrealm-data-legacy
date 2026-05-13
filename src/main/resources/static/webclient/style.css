@@ -490,6 +490,21 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
     pointer-events: none;
 }
 .inv-slot .slot-label { pointer-events: none; }
+
+/* Mobile "armed" ability slot — pulsing gold outline so the player can
+   see which hotbar slot is queued for a target tap. Cleared the moment
+   they tap on the canvas (cast resolved) or tap the same slot again
+   (disarm). Animation is GPU-cheap (just box-shadow). */
+[data-ability-slot].ability-armed {
+    outline: 2px solid #ffd060 !important;
+    outline-offset: -2px;
+    box-shadow: 0 0 12px 2px rgba(255, 208, 96, 0.6);
+    animation: ability-armed-pulse 0.8s ease-in-out infinite;
+}
+@keyframes ability-armed-pulse {
+    0%, 100% { box-shadow: 0 0 12px 2px rgba(255, 208, 96, 0.6); }
+    50%      { box-shadow: 0 0 18px 4px rgba(255, 208, 96, 0.9); }
+}
 .tier-0 { color: #aaa; } .tier-1 { color: #40c040; } .tier-2 { color: #4080e0; }
 .tier-3 { color: #c040c0; } .tier-4 { color: #c8a86e; } .tier-5 { color: #ff4040; }
 

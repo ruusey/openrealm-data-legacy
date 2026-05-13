@@ -3265,11 +3265,44 @@ function _refreshSelectedHighlight() {
         });
 }
 
+// Mobile "tap to arm, tap world to cast" state. -1 = no pending ability.
+// First tap on a hotbar slot arms it visually; the next canvas tap reads
+// this and fires the ability at the world-coord of that tap. Tapping a
+// different ability slot rotates the armed selection; tapping outside the
+// inventory pane while armed clears it WITHOUT firing if no world tap
+// landed (consistent with the drop-selected-item-on-canvas-tap path).
+let _pendingAbilitySlot = -1;
+
+function _setPendingAbilitySlot(idx) {
+    _pendingAbilitySlot = idx;
+    // Visual cue — outline the armed hotbar cell. The cell's dataset
+    // .abilitySlot is the UI cell index (0 = passive, 1..4 = active
+    // hotbar). Our `idx` is the hotbar slot (0..3), so match against
+    // (idx + 1). -1 disarms all cells.
+    const targetCellIdx = idx >= 0 ? idx + 1 : -1;
+    document.querySelectorAll('[data-ability-slot]')
+        .forEach(el => {
+            const cell = parseInt(el.dataset.abilitySlot);
+            if (!Number.isNaN(cell) && cell === targetCellIdx) el.classList.add('ability-armed');
+            else el.classList.remove('ability-armed');
+        });
+}
+
 // Expose a global the ui-widgets ability-slot click handler can call without
-// importing main.js (circular). Fires hotbar slot {idx} at the current cursor
-// world position — same gate as the keyboard path.
+// importing main.js (circular). On desktop fires immediately at the cursor;
+// on mobile/touch first arms the slot, second canvas tap fires at the world
+// coord of that tap.
 window.__webclientFireAbilityFromUI = function(idx) {
     if (typeof renderer === 'undefined' || !renderer) return;
+    if (isTouchDevice()) {
+        // Mobile: arm-then-tap. Re-tapping the same slot disarms.
+        if (_pendingAbilitySlot === idx) {
+            _setPendingAbilitySlot(-1);
+        } else {
+            _setPendingAbilitySlot(idx);
+        }
+        return;
+    }
     const world = renderer.getWorldCoords(input.mouseX, input.mouseY, game);
     tryUseAbility(world.x, world.y, idx);
 };
@@ -3859,24 +3892,17 @@ function createSlot(item, label, slotIdx, isLoot = false) {
         }
     });
 
-    // Touch-based drag start (with hold delay to distinguish from tap)
-    let touchHoldTimer = null;
-    div.addEventListener('touchstart', (e) => {
-        lastTouchTime = Date.now();
-        if (!item || item.itemId < 0) return;
-        const touch = e.touches[0];
-        touchHoldTimer = setTimeout(() => {
-            startDrag(slotIdx, item, { clientX: touch.clientX, clientY: touch.clientY });
-        }, 300); // Start drag after 300ms hold
-    }, { passive: true });
-
-    div.addEventListener('touchend', () => {
-        if (touchHoldTimer) { clearTimeout(touchHoldTimer); touchHoldTimer = null; }
-    });
-
-    div.addEventListener('touchmove', () => {
-        if (touchHoldTimer) { clearTimeout(touchHoldTimer); touchHoldTimer = null; }
-    }, { passive: true });
+    // Mobile/touch interaction is purely selection-based — no drag. The
+    // touchstart only records lastTouchTime so the mouse-side drag handler
+    // suppresses itself for synthetic mouse events. The actual selection /
+    // swap / consume logic comes from the synthesized click + dblclick the
+    // browser fires after the tap, which our click handler above already
+    // services (tap selects, second tap on another slot swaps, tap-tap on
+    // a consumable consumes one, tap on a loot slot picks up).
+    div.addEventListener('touchstart', () => { lastTouchTime = Date.now(); },
+            { passive: true });
+    div.addEventListener('touchend',   () => { lastTouchTime = Date.now(); },
+            { passive: true });
 
     return div;
 }
@@ -4000,17 +4026,45 @@ function toggleTradeSelection(slotIdx) {
     lastInvKey = ''; lastLootKey = '';
 }
 
-// Drop selected item when clicking game canvas (outside inventory)
-document.getElementById('game-canvas-container').addEventListener('click', () => {
-    // Blur chat input when clicking on game canvas — returns keyboard to game
-    document.getElementById('chat-input').blur();
+// Drop selected item when clicking game canvas (outside inventory).
+// Shared between mouse click + touch tap so mobile users can also tap
+// outside the inventory panel to drop a selected item to the ground.
+function _dropSelectedToGround() {
     if (selectedSlot >= 0 && selectedSlot <= 19 && currentScreen === 'game') {
-        // console.log(`[INV] Dropping item from slot ${selectedSlot} (canvas click)`);
         network.sendMoveItem(game.playerId, -1, selectedSlot, true, false);
         selectedSlot = -1;
         lastInvKey = '';
     }
+}
+document.getElementById('game-canvas-container').addEventListener('click', () => {
+    // Blur chat input when clicking on game canvas — returns keyboard to game
+    document.getElementById('chat-input').blur();
+    _dropSelectedToGround();
 });
+// Mobile: some browsers don't synthesize click after touchend on canvas
+// (especially with the touch-controls overlay capturing pointer events),
+// so wire touchend directly. The HUD / inventory panel already stops
+// propagation on their own touch handlers, so a tap there won't drop.
+//
+// This handler also doubles as the SECOND tap of the mobile ability-cast
+// flow: if an ability slot was previously armed, the tap location becomes
+// the cast target (world coord). Item drop only happens when no ability
+// is armed, so the two flows don't fight each other.
+document.getElementById('game-canvas-container').addEventListener('touchend', (e) => {
+    // Ignore multi-touch — the joystick + aim use two fingers and we
+    // don't want a stray release to drop the held item or fire abilities.
+    if (e.touches && e.touches.length > 0) return;
+    if (_pendingAbilitySlot >= 0 && renderer) {
+        const t = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0]
+                  : { clientX: input.mouseX, clientY: input.mouseY };
+        const world = renderer.getWorldCoords(t.clientX, t.clientY, game);
+        const slot = _pendingAbilitySlot;
+        _setPendingAbilitySlot(-1);
+        tryUseAbility(world.x, world.y, slot);
+        return;
+    }
+    if (selectedSlot >= 0) _dropSelectedToGround();
+}, { passive: true });
 
 // --- HUD hover detection (blocks shooting/ability over UI) ---
 document.getElementById('hud').addEventListener('mouseenter', () => { isMouseOverHud = true; });
