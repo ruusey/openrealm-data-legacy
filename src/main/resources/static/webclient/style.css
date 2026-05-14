@@ -2119,6 +2119,25 @@ body:has(#potion-storage-modal:not([hidden])) #portal-prompt { display: none !im
     image-rendering: crisp-edges;
     filter: drop-shadow(0 0 18px rgba(200, 168, 110, 0.5));
 }
+/* Mobile: the 70vw cap on portrait phones still renders the logo at
+   ~280px wide, which dominates the loading screen. Clamp the absolute
+   width and tighten the viewport cap so the logo reads as a header,
+   not a wall. Also shrink the .brand-logo wordmarks used on login /
+   char-select for the same reason. */
+@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
+    #transition-logo {
+        width: 180px;
+        max-width: 45vw;
+        margin: 0 auto 16px;
+    }
+    .brand-logo {
+        width: 160px;
+        max-width: 55vw;
+    }
+    .brand-logo-compact {
+        width: 120px;
+    }
+}
 
 #transition-zone {
     font-size: 22px;

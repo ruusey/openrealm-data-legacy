@@ -5,19 +5,19 @@ if (window.location.search) {
     window.history.replaceState({}, '', window.location.pathname);
 }
 
-import { ApiClient } from './api.js?v=20260512a';
-import { GameNetwork } from './network.js?v=20260512a';
-import { GameState, CLASS_NAMES, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260512a';
-import { GameRenderer } from './renderer.js?v=20260512a';
-import { InputHandler } from './input.js?v=20260512a';
-import { PacketId, PacketWriters } from './codec.js?v=20260512a';
-import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260512a';
-import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260512a';
-import { Minimap } from './minimap.js?v=20260512a';
-import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260512a';
-import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260512a';
-import { initUiAtlas } from './ui-atlas.js?v=20260512a';
-import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown } from './ui-widgets.js?v=20260512a';
+import { ApiClient } from './api.js?v=20260513a';
+import { GameNetwork } from './network.js?v=20260513a';
+import { GameState, CLASS_NAMES, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260513a';
+import { GameRenderer } from './renderer.js?v=20260513a';
+import { InputHandler } from './input.js?v=20260513a';
+import { PacketId, PacketWriters } from './codec.js?v=20260513a';
+import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260513a';
+import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260513a';
+import { Minimap } from './minimap.js?v=20260513a';
+import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260513a';
+import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260513a';
+import { initUiAtlas } from './ui-atlas.js?v=20260513a';
+import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260513a';
 
 // Boot the UI atlas loader as soon as the module evaluates. Mount happens
 // later from startGame() so the sprite HUD doesn't float over the login
@@ -1944,6 +1944,15 @@ function setupNetworkHandlers() {
             if (m) {
                 _showPartyInvitePrompt(m[1]);
             }
+            // /cdreset feedback — the server clears its per-slot cooldown
+            // array but the webclient drives its own local CD overlay +
+            // isHotbarOnCooldown gate. Without this sniff the local gate
+            // keeps blocking sends until the original CD elapses, so the
+            // admin command appears to do nothing on the casting client.
+            if (String(data.message || '').toLowerCase() === 'cooldowns reset') {
+                clearAllHotbarCooldowns();
+                _lastAbilityCastMs = 0;
+            }
         }
         // Look up sender's chatRole from player map for name coloring
         const senderRole = game.getPlayerRoleByName(data.from);
@@ -1992,6 +2001,19 @@ function setupNetworkHandlers() {
         }
     });
 
+    network.on(PacketId.ABILITY_CAST_START, (data) => {
+        // Track an in-progress cast per visible player. The renderer reads
+        // game.activeCasts[playerId] to draw a sprite-fill overlay (bottom→
+        // top) while the cast is active. Auto-cleared on completion by the
+        // renderer (no explicit cast-finish packet).
+        if (!data || data.playerId == null || !data.durationMs) return;
+        if (!game.activeCasts) game.activeCasts = {};
+        game.activeCasts[data.playerId] = {
+            abilityId: data.abilityId,
+            startTime: Date.now(),
+            durationMs: data.durationMs
+        };
+    });
     network.on(PacketId.CREATE_EFFECT, (data) => {
         // Visual particle effect — add to game's effect queue for rendering
         game.addVisualEffect({

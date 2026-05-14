@@ -358,6 +358,7 @@ export const PacketId = {
     OPEN_FAME_STORE: 32, BUY_FAME_ITEM: 33,
     OPEN_POTION_STORAGE: 34, POTION_STORAGE_UPDATE: 35, POTION_STORAGE_MOVE: 36,
     SPLIT_STACK: 37,
+    ABILITY_CAST_START: 38,
     HOTBAR_SWAP: 39,
     INVEST_SKILL_POINT: 40,
     PARTY_UPDATE: 41
@@ -438,6 +439,16 @@ export const PacketReaders = {
             duration: r.readShort(),
             targetPosX: r.readFloat(), targetPosY: r.readFloat(),
             tier: r.readByte()
+        };
+    },
+    [PacketId.ABILITY_CAST_START](r) {
+        return {
+            playerId: r.readLong(),
+            abilityId: r.readInt(),
+            slot: r.readByte(),
+            durationMs: r.readInt(),
+            worldTargetX: r.readFloat(),
+            worldTargetY: r.readFloat()
         };
     },
     [PacketId.PARTY_UPDATE](r) {

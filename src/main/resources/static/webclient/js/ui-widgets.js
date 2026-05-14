@@ -682,7 +682,8 @@ function _buildAbilityTooltipHTML(data, cellIdx, overrideInvested) {
             for (const e of data.effects) {
                 const t = String(e.type || '').toUpperCase();
                 if (t === 'PROJECTILE_GROUP') {
-                    out.push(`<div class="atip-effect-line">• Fires projectile group <b>${e.projectileGroupId}</b></div>`);
+                    // Skip: the description already conveys what the ability fires,
+                    // and the raw projectileGroupId is meaningless to players.
                 } else if (t === 'STATUS_APPLY') {
                     const status = _STATUS_NAMES[String(e.statusId)] || `#${e.statusId}`;
                     const dur = e.baseDurationMs > 0 ? ` for <b>${(e.baseDurationMs/1000).toFixed(1)}s</b>` : '';
@@ -1236,6 +1237,18 @@ const _hotbarCdOverlays = new Array(5).fill(null);  // 0 = passive, 1..4 = slots
 // {startMs, totalMs} per hotbar slot index (0..4). Null = not cooling down.
 const _hotbarCdState   = new Array(5).fill(null);
 let   _hotbarCdLoopRunning = false;
+
+/** Wipe every hotbar cooldown overlay + state entry. Used by the admin
+ *  /cdreset command — the server zeros its per-slot cooldowns and broadcasts
+ *  "Cooldowns reset" via SYSTEM chat; main.js sniffs that and calls us so the
+ *  local CD overlay (and the isHotbarOnCooldown gate that blocks resends)
+ *  doesn't keep us locked out. */
+export function clearAllHotbarCooldowns() {
+    for (let i = 1; i <= 4; i++) {
+        _hotbarCdState[i] = null;
+        if (_hotbarCdOverlays[i]) _hotbarCdOverlays[i].style.height = '0';
+    }
+}
 
 /** Returns true if the given hotbar cell (1..4) is currently cooling. Used by
  *  the cast gate so spam-pressing during a cooldown doesn't burn MP / send

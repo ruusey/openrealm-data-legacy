@@ -1374,6 +1374,36 @@ export class GameRenderer {
         }
         if (tex) e.body.visible = true;
 
+        // Cast overlay — opaque grey rectangle filling the player sprite
+        // bottom→top as the cast advances. Cleared (and removed from the
+        // gameState.activeCasts map) when the cast duration elapses, since
+        // the server doesn't emit an explicit cast-finish packet.
+        const _cast = gameState.activeCasts && gameState.activeCasts[player.playerId];
+        if (_cast && _cast.durationMs > 0) {
+            const _ce = Date.now() - _cast.startTime;
+            if (_ce >= _cast.durationMs) {
+                delete gameState.activeCasts[player.playerId];
+                if (e.castOverlay) e.castOverlay.visible = false;
+            } else {
+                const _cp = Math.max(0, Math.min(1, _ce / _cast.durationMs));
+                const _ch = size * _cp;
+                if (!e.castOverlay) {
+                    e.castOverlay = new PIXI.Graphics();
+                    bb.addChild(e.castOverlay);
+                }
+                e.castOverlay.clear();
+                e.castOverlay.beginFill(0x000000, 0.55);
+                e.castOverlay.drawRect(lx, ly + size - _ch, size, _ch);
+                e.castOverlay.endFill();
+                e.castOverlay.lineStyle(1.5, 0xc8a86e, 0.85);
+                e.castOverlay.drawRect(lx, ly + size - _ch, size, 0);
+                e.castOverlay.lineStyle(0);
+                e.castOverlay.visible = true;
+            }
+        } else if (e.castOverlay) {
+            e.castOverlay.visible = false;
+        }
+
         // HP and MP bars — lazy-allocate one Graphics, redraw via clear() (no alloc).
         const barWidth = size;
         const barHeight = 4;
