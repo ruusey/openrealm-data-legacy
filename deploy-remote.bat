@@ -195,10 +195,11 @@ echo     Seeding NEW game-data + sprite files only (preserving live edits)...
 ssh %SSH_OPTS% -i "%KEY_GCN%" %SSH_USER%@%PROD_DATA_IP% "sudo mkdir -p /opt/openrealm-data/data /opt/openrealm-data/sprites && sudo cp -n /home/ec2-user/openrealm-data/src/main/resources/data/*.json /opt/openrealm-data/data/ 2>/dev/null; sudo cp -n /home/ec2-user/openrealm-data/src/main/resources/entity/*.png /opt/openrealm-data/sprites/ 2>/dev/null; true"
 if !errorlevel! neq 0 ( echo     ERROR: data/sprite seed failed & exit /b 1 )
 
-echo     Bootstrapping OPENREALM_RELOAD_TOKEN in /opt/openrealm-data/env...
-:: Generate a token if one isn't already present, then ensure the data-dir
-:: env vars are set. Idempotent — reruns preserve the existing token.
-ssh %SSH_OPTS% -i "%KEY_GCN%" %SSH_USER%@%PROD_DATA_IP% "sudo bash -c 'F=/opt/openrealm-data/env; touch \"$F\"; if ! grep -q ^OPENREALM_RELOAD_TOKEN= \"$F\"; then echo OPENREALM_RELOAD_TOKEN=$(openssl rand -hex 32) >> \"$F\"; fi; if ! grep -q ^OPENREALM_DATA_DIR= \"$F\"; then echo OPENREALM_DATA_DIR=/opt/openrealm-data/data >> \"$F\"; fi; if ! grep -q ^OPENREALM_SPRITES_DIR= \"$F\"; then echo OPENREALM_SPRITES_DIR=/opt/openrealm-data/sprites >> \"$F\"; fi; if ! grep -q ^OPENREALM_RATE_LIMIT_TRUST_XFF= \"$F\"; then echo OPENREALM_RATE_LIMIT_TRUST_XFF=true >> \"$F\"; fi; chmod 600 \"$F\"'"
+echo     Bootstrapping /opt/openrealm-data/env (heal + idempotent upsert)...
+:: env-bootstrap.sh handles CR-stripping, dedup, trailing-newline, and
+:: delete-then-append upserts so the file converges to a single canonical
+:: line per managed key. Preserves OPENREALM_RELOAD_TOKEN across reruns.
+ssh %SSH_OPTS% -i "%KEY_GCN%" %SSH_USER%@%PROD_DATA_IP% "chmod +x /home/ec2-user/openrealm-data/env-bootstrap.sh && sudo /home/ec2-user/openrealm-data/env-bootstrap.sh"
 if !errorlevel! neq 0 ( echo     ERROR: env bootstrap failed & exit /b 1 )
 
 echo     Deploying openrealm-data.jar and restarting service...

@@ -50,22 +50,39 @@ public class ExternalDataConfig implements WebMvcConfigurer {
 		final String dataLoc = "file:" + ensureSlash(Paths.get(dataDir).toAbsolutePath().toString());
 		final String spritesLoc = "file:" + ensureSlash(Paths.get(spritesDir).toAbsolutePath().toString());
 
-		// /game-data/** — JSON files (file-system first), sprite sheets (file-system),
-		// then bundled classpath copies for both. Static editor / webclient assets
-		// also live behind /game-data/** because of the legacy
-		// spring.mvc.static-path-pattern setting.
+		// /game-data/*.json — editable JSON game data. File-system first so the
+		// editor's saves hot-reload without a redeploy; classpath copy is the
+		// first-boot fallback before the disk dir has been seeded. NOTE: matcher
+		// is one-level (`*.json`, not `**/*.json`) so nested paths fall through
+		// to the classpath-only catch-all below.
+		registry.addResourceHandler("/game-data/*.json")
+			.addResourceLocations(dataLoc, "classpath:/data/")
+			.setCacheControl(noStore);
+
+		// /game-data/*.png — sprite sheets. Same file-first precedence so sprite
+		// re-uploads from the editor land without a rebuild. Both classpath
+		// fallbacks (entity + ui) are in the chain because Open_Realm_User_-
+		// Interface_V1.png and the rest of the HUD chrome currently live under
+		// classpath:/ui/ — keep them resolvable until they're consolidated into
+		// classpath:/entity/.
+		registry.addResourceHandler("/game-data/*.png")
+			.addResourceLocations(spritesLoc, "classpath:/entity/", "classpath:/ui/")
+			.setCacheControl(noStore);
+
+		// /game-data/** — everything else under the static-path-pattern (the
+		// webclient app, editor app, admin dashboard, favicon, root index, …).
+		// CLASSPATH ONLY. The externalized data dir is for live-editable *game
+		// data* only; app code ships in the jar and is never overlaid by files
+		// on disk. This split is what prevents a stray /opt/openrealm-data/
+		// data/webclient/ from shadowing the bundled webclient — see the
+		// 2026-05-14 prod incident notes.
 		registry.addResourceHandler("/game-data/**")
-			.addResourceLocations(
-				dataLoc,
-				spritesLoc,
-				"classpath:/data/",
-				"classpath:/entity/",
-				"classpath:/ui/",
-				"classpath:/static/")
+			.addResourceLocations("classpath:/static/")
 			.setCacheControl(noStore);
 
 		// Direct sprite path used by the editor and any tooling that loads
-		// sheets at /entity/<name>.png. Same precedence as above.
+		// sheets at /entity/<name>.png. File-first like the /game-data/*.png
+		// handler so it picks up live-uploaded replacements.
 		registry.addResourceHandler("/entity/**")
 			.addResourceLocations(spritesLoc, "classpath:/entity/")
 			.setCacheControl(noStore);

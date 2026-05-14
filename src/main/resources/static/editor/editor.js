@@ -431,8 +431,11 @@ function drawTilePreview(canvas, tile) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const img = images[tile.spriteKey];
   if (!img) return;
-  const ss = tile.spriteSize || gridSize;
-  const sh = tile.spriteHeight || ss;
+  // Historical default is 8 for tiles missing spriteSize. Falling back to
+  // the editor's current Grid W would scale every legacy tile incorrectly
+  // when the user temporarily switches Grid W to 16 to pick a larger sprite.
+  const ss = (tile.spriteSize && tile.spriteSize > 0) ? tile.spriteSize : 8;
+  const sh = (tile.spriteHeight && tile.spriteHeight > 0) ? tile.spriteHeight : ss;
   ctx.drawImage(img, tile.col * ss, tile.row * sh, ss, sh, 0, 0, canvas.width, canvas.height);
 }
 
@@ -556,17 +559,50 @@ function deleteTile() {
   drawOverlay();
 }
 
-function goToSheet() {
-  if (!selectedTile) return;
-  if (selectedTile.spriteKey !== currentSheet) {
-    currentSheet = selectedTile.spriteKey;
+/**
+ * Scroll the sprite-sheet panel to the cell at (row, col) of the given
+ * spriteKey, switching sheets first if needed. Uses the entity's OWN
+ * spriteSize/spriteHeight for the pixel math (NOT the editor's global
+ * Grid W/H) so 16x16 sprites land on-screen correctly when the grid is
+ * set to 8 or vice versa. Also syncs Grid W/H to the entity's dims so
+ * the visible grid lines line up with the cell boundaries the artist
+ * wants to see — a strict UX win over silently scrolling to the wrong
+ * spot or showing misaligned cells.
+ */
+function navigateToSpriteCell(spriteKey, row, col, spriteSize, spriteHeight) {
+  if (!spriteKey) return;
+  if (spriteKey !== currentSheet) {
+    currentSheet = spriteKey;
     sheetSelect.value = currentSheet;
-    renderSheet();
   }
-  const ss = gridSize;
-  const px = selectedTile.col * ss * SCALE, py = selectedTile.row * ss * SCALE;
+  const ss = (spriteSize && spriteSize > 0) ? spriteSize : 8;
+  const sh = (spriteHeight && spriteHeight > 0) ? spriteHeight : ss;
+  // Sync the editor's Grid W/H to the entity so the cell lines drawn over
+  // the sheet match the sprite the user is editing. Idempotent — re-sync
+  // only triggers a render if values actually change.
+  let needsRender = (currentSheet !== sheetSelect.value);
+  if (gridSize !== ss) {
+    gridSize = ss;
+    const el = document.getElementById('gridSize'); if (el) el.value = ss;
+    needsRender = true;
+  }
+  const wantedGridH = (sh !== ss) ? sh : 0; // 0 = same as width
+  if (gridHeight !== wantedGridH) {
+    gridHeight = wantedGridH;
+    const el = document.getElementById('gridHeight'); if (el) el.value = wantedGridH;
+    needsRender = true;
+  }
+  if (needsRender) renderSheet();
+  const px = (col || 0) * ss * SCALE;
+  const py = (row || 0) * sh * SCALE;
   const scroll = document.querySelector('.sheet-scroll');
   scroll.scrollTo({ left: px - scroll.clientWidth / 2, top: py - scroll.clientHeight / 2, behavior: 'smooth' });
+}
+
+function goToSheet() {
+  if (!selectedTile) return;
+  navigateToSpriteCell(selectedTile.spriteKey, selectedTile.row, selectedTile.col,
+                       selectedTile.spriteSize, selectedTile.spriteHeight);
 }
 
 // ========== TERRAIN EDITOR ==========
@@ -874,9 +910,38 @@ function drawSpritePreview(canvas, spriteKey, row, col, spriteSize, spriteHeight
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const img = images[spriteKey];
   if (!img) return;
-  const sw = spriteSize || gridSize;
-  const sh = spriteHeight || sw;
+  // Fallback for spriteSize is the historical default 8 — NOT the editor's
+  // current Grid W. ~95% of legacy items in game-items.json have no spriteSize
+  // field at all (they predate 16x16 support); if we fell back to gridSize,
+  // changing Grid W to 16 would silently render every 8x8 item at 16x16 in
+  // the list previews. Fall back to 8 instead so legacy data stays correct
+  // regardless of the editor's grid setting. spriteHeight=0 still means
+  // "same as width" — that's the canonical encoding the renderer emits.
+  const sw = (spriteSize && spriteSize > 0) ? spriteSize : 8;
+  const sh = (spriteHeight && spriteHeight > 0) ? spriteHeight : sw;
   ctx.drawImage(img, col * sw, row * sh, sw, sh, 0, 0, canvas.width, canvas.height);
+}
+
+/**
+ * Render the currently-edited item's sprite into #itemPreviewCanvas. Reads
+ * directly from the form fields (not the saved item) so the preview tracks
+ * unsaved edits in real time. Mirrors updateEnemyPreview / updatePgTabPreview.
+ */
+function updateItemPreview() {
+  if (!selectedItem) return;
+  const cvs = document.getElementById('itemPreviewCanvas');
+  if (!cvs) return;
+  const spriteKey = document.getElementById('itemSprite').value;
+  const row = parseInt(document.getElementById('itemRow').value) || 0;
+  const col = parseInt(document.getElementById('itemCol').value) || 0;
+  const ss = parseInt(document.getElementById('itemSpriteSize').value) || 8;
+  const shRaw = parseInt(document.getElementById('itemSpriteHeight').value) || 0;
+  drawSpritePreview(cvs, spriteKey, row, col, ss, shRaw || ss);
+  const lbl = document.getElementById('itemPreviewLabel');
+  if (lbl) {
+    const sizeLbl = (shRaw && shRaw !== ss) ? `${ss}x${shRaw}px` : `${ss}px`;
+    lbl.textContent = `[${spriteKey} @ r${row} c${col} ${sizeLbl}]`;
+  }
 }
 
 function addItem() {
@@ -980,6 +1045,9 @@ function showItemDetail(item) {
   document.getElementById('effectDur').value = eff.duration || 0;
   document.getElementById('effectCd').value = eff.cooldownDuration || 0;
   document.getElementById('effectSelf').checked = !!eff.self;
+
+  // Paint the preview last so the sprite shows the just-loaded fields.
+  updateItemPreview();
 }
 
 function applyItemDetail() {
@@ -1037,6 +1105,7 @@ function applyItemDetail() {
 
   selectedItem = item;
   markDirty('items');
+  updateItemPreview();
 }
 
 // ========== PROJECTILE GROUP EDITOR ==========
@@ -4184,18 +4253,153 @@ function _cancelAbilityPick() {
 // Called from the shared sheet-click dispatcher (sheet click handler in
 // editor.js). Returns true if it consumed the click, false to let the
 // per-tab pick handlers run.
-function _handleAbilitySpritePick(currentSheet, row, col) {
+//
+// Accepts an optional (wPx, hPx) pair so the multi-cell drag-rect picker
+// can pass the actual selection dimensions. When the caller doesn't supply
+// them, we fall back to the editor's current Grid W/H (single-cell click).
+function _handleAbilitySpritePick(currentSheet, row, col, wPx, hPx) {
     if (abilityPickerTarget == null) return false;
     const ability = _abilityById(abilityPickerTarget);
     if (!ability) { _cancelAbilityPick(); return true; }
+    const w = (typeof wPx === 'number' && wPx > 0) ? wPx : gridSize;
+    const h = (typeof hPx === 'number' && hPx > 0) ? hPx : ((typeof gridHeight === 'number' && gridHeight > 0) ? gridHeight : w);
     ability.spriteKey    = currentSheet;
     ability.row          = row;
     ability.col          = col;
-    ability.spriteSize   = gridSize;
-    ability.spriteHeight = (typeof gridHeight === 'number' && gridHeight > 0) ? gridHeight : 0;
+    ability.spriteSize   = w;
+    ability.spriteHeight = (h !== w) ? h : 0;
     markDirty('abilities');
     _cancelAbilityPick();  // also re-renders the tab
     return true;
+}
+
+/**
+ * Apply a sprite selection to whichever detail view is currently active and
+ * in picker mode. Called from both the single-cell click handler (passes the
+ * editor's current Grid W/H as the dimensions) and the multi-cell drag-rect
+ * handler (passes the rect's actual pixel size). Keeping a single dispatcher
+ * here means every detail view picks up multi-cell selection "for free" —
+ * before this refactor only the animations tab supported drag-rect picking.
+ *
+ *   spriteKey  — sheet name
+ *   row, col   — top-left CELL of the picked region (in current Grid W/H)
+ *   wPx, hPx   — final dimensions in source pixels
+ *
+ * Per-detail-view spriteHeight is written as 0 when it equals spriteSize
+ * (the canonical "same as width" encoding that the renderer expects).
+ */
+function applyPickToActiveContext(spriteKey, row, col, wPx, hPx) {
+  const w = (typeof wPx === 'number' && wPx > 0) ? wPx : gridSize;
+  const h = (typeof hPx === 'number' && hPx > 0) ? hPx : ((typeof gridHeight === 'number' && gridHeight > 0) ? gridHeight : w);
+  const heightField = (h !== w) ? h : 0;
+
+  // Ability picker takes priority — it's cross-tab (user is editing an
+  // ability and the sheet panel happens to be on a different tab).
+  if (typeof _handleAbilitySpritePick === 'function'
+      && _handleAbilitySpritePick(spriteKey, row, col, w, h)) {
+    return true;
+  }
+
+  if (activeTab === 'tiles' && selectedTile) {
+    document.getElementById('detailSprite').value = spriteKey;
+    document.getElementById('detailRow').value = row;
+    document.getElementById('detailCol').value = col;
+    document.getElementById('detailSpriteSize').value = w;
+    document.getElementById('detailSpriteHeight').value = heightField;
+    updatePreview();
+    applyDetail();
+    if (typeof pickBtn !== 'undefined' && pickBtn) {
+      pickBtn.classList.remove('active');
+      pickBtn.textContent = 'Pick from Sheet';
+    }
+    return true;
+  }
+  if (activeTab === 'items' && selectedItem) {
+    document.getElementById('itemSprite').value = spriteKey;
+    document.getElementById('itemRow').value = row;
+    document.getElementById('itemCol').value = col;
+    document.getElementById('itemSpriteSize').value = w;
+    document.getElementById('itemSpriteHeight').value = heightField;
+    applyItemDetail();
+    const btn = document.getElementById('pickItemSpriteBtn');
+    if (btn) { btn.classList.remove('active'); btn.textContent = 'Pick Sprite'; }
+    return true;
+  }
+  if (activeTab === 'enemies' && selectedEnemy) {
+    document.getElementById('enemySprite').value = spriteKey;
+    document.getElementById('enemyRow').value = row;
+    document.getElementById('enemyCol').value = col;
+    document.getElementById('enemySpriteSize').value = w;
+    document.getElementById('enemySpriteHeight').value = heightField;
+    updateEnemyPreview();
+    applyEnemyDetail();
+    const btn = document.getElementById('pickEnemySpriteBtn');
+    if (btn) { btn.classList.remove('active'); btn.textContent = 'Pick Sprite'; }
+    return true;
+  }
+  if (activeTab === 'projgroups' && selectedPgTab) {
+    document.getElementById('pgDetailSprite').value = spriteKey;
+    document.getElementById('pgDetailRow').value = row;
+    document.getElementById('pgDetailCol').value = col;
+    document.getElementById('pgDetailSpriteSize').value = w;
+    document.getElementById('pgDetailSpriteHeight').value = heightField;
+    updatePgTabPreview();
+    applyPgTabDetail();
+    const btn = document.getElementById('pickPgSpriteBtn');
+    if (btn) { btn.classList.remove('active'); btn.textContent = 'Pick Sprite'; }
+    return true;
+  }
+  if (activeTab === 'portals' && selectedPortal) {
+    document.getElementById('portalSprite').value = spriteKey;
+    document.getElementById('portalRow').value = row;
+    document.getElementById('portalCol').value = col;
+    document.getElementById('portalSpriteSize').value = w;
+    document.getElementById('portalSpriteHeight').value = heightField;
+    updatePortalPreview();
+    applyPortalDetail();
+    const btn = document.getElementById('pickPortalSpriteBtn');
+    if (btn) { btn.classList.remove('active'); btn.textContent = 'Pick Sprite'; }
+    return true;
+  }
+  if (activeTab === 'lootcontainers' && selectedLootContainer) {
+    document.getElementById('lcSprite').value = spriteKey;
+    document.getElementById('lcRow').value = row;
+    document.getElementById('lcCol').value = col;
+    document.getElementById('lcSpriteSize').value = w;
+    document.getElementById('lcSpriteHeight').value = heightField;
+    updateLcPreview();
+    applyLcDetail();
+    const btn = document.getElementById('pickLcSpriteBtn');
+    if (btn) { btn.classList.remove('active'); btn.textContent = 'Pick Sprite'; }
+    return true;
+  }
+  if (activeTab === 'animations' && animPickingFrame) {
+    // Animations are different from the other detail views: each frame can
+    // override the parent animation's spriteSize with its own
+    // spriteWidth/spriteHeight. Only emit those overrides when the picked
+    // dimensions differ from the parent so single-cell picks stay clean.
+    const { anim, animName, frameIdx } = animPickingFrame;
+    if (currentSheet !== anim.spriteKey) {
+      anim.spriteKey = currentSheet;
+      document.getElementById('animSpriteKey').value = currentSheet;
+    }
+    if (!anim.spriteSize) anim.spriteSize = gridSize;
+    if (anim.spriteHeight == null) anim.spriteHeight = gridHeight;
+    document.getElementById('animSpriteSize').value = anim.spriteSize;
+    document.getElementById('animSpriteHeight').value = anim.spriteHeight || 0;
+    const parentW = anim.spriteSize;
+    const parentH = (anim.spriteHeight && anim.spriteHeight > 0) ? anim.spriteHeight : parentW;
+    const frame = { row, col };
+    if (w !== parentW) frame.spriteWidth  = w;
+    if (h !== parentH) frame.spriteHeight = h;
+    anim.animations[animName].frames[frameIdx] = frame;
+    markDirty('animations');
+    renderAnimSets(anim);
+    updateAnimPreview(anim);
+    animPickingFrame = null;
+    return true;
+  }
+  return false;
 }
 
 function renderClassMaskList(filter = '') {
@@ -5857,10 +6061,17 @@ function bindEvents() {
       scrollEl.style.cursor = 'crosshair';
       return;
     }
-    hoverInfo.textContent = pickMode
-      ? `Click to pick: Row ${row}, Col ${col}`
+    // pickArmed mirrors _dragSelArmed(): any active picker (per-tab pickMode,
+    // ability picker, or animation frame picker) shows the crosshair + the
+    // "click to pick" hint. Hint also advertises drag-rectangle multi-cell
+    // selection so artists know they can grab a 16x16 sprite from an 8x8
+    // sheet without first changing Grid W.
+    const pickArmed = pickMode || abilityPickerTarget != null
+        || (activeTab === 'animations' && animPickingFrame);
+    hoverInfo.textContent = pickArmed
+      ? `Click to pick: Row ${row}, Col ${col} — drag to select multiple cells (Shift = no snap)`
       : `Row: ${row}  Col: ${col}  (px: ${col * gridSize}, ${row * getGridH()})`;
-    scrollEl.style.cursor = pickMode ? 'crosshair' : '';
+    scrollEl.style.cursor = pickArmed ? 'crosshair' : '';
   });
 
   // Sheet click - pick sprite (works for both tiles and items).
@@ -5878,111 +6089,29 @@ function bindEvents() {
       handleSheetClickForSetPiece(currentSheet, row, col);
       return;
     }
-    if (!pickMode) return;
+    if (!pickMode && !animPickingFrame && abilityPickerTarget == null) return;
 
-    // Phase 4 — ability icon picker has priority: when active, the next
-    // sheet click is captured and applied to the awaiting ability, then
-    // we return to the abilities grid.
-    if (typeof _handleAbilitySpritePick === 'function' && _handleAbilitySpritePick(currentSheet, row, col)) {
-        return;
-    }
-
-    if (activeTab === 'tiles' && selectedTile) {
-      document.getElementById('detailRow').value = row;
-      document.getElementById('detailCol').value = col;
-      document.getElementById('detailSprite').value = currentSheet;
-      document.getElementById('detailSpriteSize').value = gridSize;
-      document.getElementById('detailSpriteHeight').value = gridHeight;
-      updatePreview();
-      applyDetail();
-      pickBtn.classList.remove('active');
-      pickBtn.textContent = 'Pick from Sheet';
-    } else if (activeTab === 'items' && selectedItem) {
-      document.getElementById('itemRow').value = row;
-      document.getElementById('itemCol').value = col;
-      document.getElementById('itemSprite').value = currentSheet;
-      document.getElementById('itemSpriteSize').value = gridSize;
-      document.getElementById('itemSpriteHeight').value = gridHeight;
-      applyItemDetail();
-      document.getElementById('pickItemSpriteBtn').classList.remove('active');
-      document.getElementById('pickItemSpriteBtn').textContent = 'Pick Sprite';
-    } else if (activeTab === 'enemies' && selectedEnemy) {
-      document.getElementById('enemyRow').value = row;
-      document.getElementById('enemyCol').value = col;
-      document.getElementById('enemySprite').value = currentSheet;
-      document.getElementById('enemySpriteSize').value = gridSize;
-      document.getElementById('enemySpriteHeight').value = gridHeight;
-      updateEnemyPreview();
-      applyEnemyDetail();
-      const btn = document.getElementById('pickEnemySpriteBtn');
-      btn.classList.remove('active');
-      btn.textContent = 'Pick Sprite';
-    } else if (activeTab === 'projgroups' && selectedPgTab) {
-      document.getElementById('pgDetailRow').value = row;
-      document.getElementById('pgDetailCol').value = col;
-      document.getElementById('pgDetailSprite').value = currentSheet;
-      document.getElementById('pgDetailSpriteSize').value = gridSize;
-      document.getElementById('pgDetailSpriteHeight').value = gridHeight;
-      updatePgTabPreview();
-      applyPgTabDetail();
-      const btn = document.getElementById('pickPgSpriteBtn');
-      btn.classList.remove('active');
-      btn.textContent = 'Pick Sprite';
-    } else if (activeTab === 'portals' && selectedPortal) {
-      document.getElementById('portalRow').value = row;
-      document.getElementById('portalCol').value = col;
-      document.getElementById('portalSprite').value = currentSheet;
-      document.getElementById('portalSpriteSize').value = gridSize;
-      document.getElementById('portalSpriteHeight').value = gridHeight;
-      updatePortalPreview();
-      applyPortalDetail();
-      const btn = document.getElementById('pickPortalSpriteBtn');
-      btn.classList.remove('active');
-      btn.textContent = 'Pick Sprite';
-    } else if (activeTab === 'lootcontainers' && selectedLootContainer) {
-      document.getElementById('lcRow').value = row;
-      document.getElementById('lcCol').value = col;
-      document.getElementById('lcSprite').value = currentSheet;
-      document.getElementById('lcSpriteSize').value = gridSize;
-      document.getElementById('lcSpriteHeight').value = gridHeight;
-      updateLcPreview();
-      applyLcDetail();
-      const btn = document.getElementById('pickLcSpriteBtn');
-      btn.classList.remove('active');
-      btn.textContent = 'Pick Sprite';
-    } else if (activeTab === 'animations' && animPickingFrame) {
-      // Single-cell click path. The drag-rectangle handler below catches
-      // anything that moved more than 2 px on mousedown; this branch only
-      // fires for a true single-cell click, so it produces a frame with no
-      // width/height override (defaults to the sheet's spriteSize).
-      const { anim, animName, frameIdx } = animPickingFrame;
-      if (currentSheet !== anim.spriteKey) {
-        anim.spriteKey = currentSheet;
-        document.getElementById('animSpriteKey').value = currentSheet;
-      }
-      anim.spriteSize = gridSize;
-      anim.spriteHeight = gridHeight;
-      document.getElementById('animSpriteSize').value = gridSize;
-      document.getElementById('animSpriteHeight').value = gridHeight;
-      anim.animations[animName].frames[frameIdx] = { row, col };
-      markDirty('animations');
-      renderAnimSets(anim);
-      updateAnimPreview(anim);
-      animPickingFrame = null;
-    }
+    // Single-cell click: dimensions are the editor's current Grid W/H.
+    applyPickToActiveContext(currentSheet, row, col, gridSize, getGridH());
     pickMode = false;
   });
 
   // ─────────────────────────────────────────────────────────────────────
-  // Drag-rectangle selection for animation frame picking.
-  // Lets the user drag across multiple cells to pick a frame whose
-  // spriteWidth / spriteHeight differ from the sheet default — i.e., an
-  // attack frame whose weapon overhangs the body cell. Default snaps to
-  // the grid; hold Shift to disable snapping for free-pixel rectangles.
+  // Drag-rectangle selection — works in any tab that's currently in pick
+  // mode (item/enemy/projgroup/portal/lootcontainer/ability/tile) plus the
+  // animations frame-picker. Drag across multiple cells to pick a sprite
+  // larger than one cell; hold Shift to disable snapping for free-pixel
+  // rectangles. Routed through applyPickToActiveContext so the multi-cell
+  // dimensions land in the right detail-view fields.
   // ─────────────────────────────────────────────────────────────────────
+  function _dragSelArmed() {
+    return (activeTab === 'animations' && animPickingFrame)
+        || abilityPickerTarget != null
+        || pickMode;
+  }
   let _dragSel = null;        // { startPxX, startPxY, snap, moved }
   scrollEl.addEventListener('mousedown', (e) => {
-    if (!(activeTab === 'animations' && animPickingFrame)) return;
+    if (!_dragSelArmed()) return;
     if (e.button !== 0) return;
     const rect = sheetCanvas.getBoundingClientRect();
     const px = (e.clientX - rect.left) / SCALE;
@@ -6005,7 +6134,7 @@ function bindEvents() {
     _dragSel = null;
     drawOverlay();    // wipe the in-progress selection rectangle
     if (!sel.moved) return;     // no drag → let the click handler do the single-cell pick
-    if (!(activeTab === 'animations' && animPickingFrame)) return;
+    if (!_dragSelArmed()) return;
     e.preventDefault();
     e.stopPropagation();
 
@@ -6030,27 +6159,7 @@ function bindEvents() {
     const h = Math.max(1, y1 - y0);
     const col = Math.floor(x0 / ss);
     const row = Math.floor(y0 / sh);
-
-    const { anim, animName, frameIdx } = animPickingFrame;
-    if (currentSheet !== anim.spriteKey) {
-      anim.spriteKey = currentSheet;
-      document.getElementById('animSpriteKey').value = currentSheet;
-    }
-    anim.spriteSize = gridSize;
-    anim.spriteHeight = gridHeight;
-    document.getElementById('animSpriteSize').value = gridSize;
-    document.getElementById('animSpriteHeight').value = gridHeight;
-
-    // Only emit width/height when they differ from the sheet's default,
-    // so a "normal" 1x1 cell drag still produces a clean {row, col} frame.
-    const frame = { row, col };
-    if (w !== ss) frame.spriteWidth = w;
-    if (h !== sh) frame.spriteHeight = h;
-    anim.animations[animName].frames[frameIdx] = frame;
-    markDirty('animations');
-    renderAnimSets(anim);
-    updateAnimPreview(anim);
-    animPickingFrame = null;
+    applyPickToActiveContext(currentSheet, row, col, w, h);
     pickMode = false;
   });
 
@@ -6149,13 +6258,8 @@ function bindEvents() {
   });
   document.getElementById('goToItemSheetBtn').addEventListener('click', () => {
     if (!selectedItem) return;
-    if (selectedItem.spriteKey !== currentSheet) {
-      currentSheet = selectedItem.spriteKey; sheetSelect.value = currentSheet; renderSheet();
-    }
-    const ss = gridSize;
-    const px = selectedItem.col * ss * SCALE, py = selectedItem.row * ss * SCALE;
-    const scroll = document.querySelector('.sheet-scroll');
-    scroll.scrollTo({ left: px - scroll.clientWidth / 2, top: py - scroll.clientHeight / 2, behavior: 'smooth' });
+    navigateToSpriteCell(selectedItem.spriteKey, selectedItem.row, selectedItem.col,
+                         selectedItem.spriteSize, selectedItem.spriteHeight);
   });
 
   // Simulate from item detail — fires the item's projectile group in player mode
@@ -6330,14 +6434,8 @@ function bindEvents() {
   });
   document.getElementById('goToEnemySheetBtn').addEventListener('click', () => {
     if (!selectedEnemy) return;
-    const ss = parseInt(document.getElementById('enemySpriteSize').value) || 8;
-    const esh = parseInt(document.getElementById('enemySpriteHeight').value) || ss;
-    if (selectedEnemy.spriteKey !== currentSheet) {
-      currentSheet = selectedEnemy.spriteKey; sheetSelect.value = currentSheet; renderSheet();
-    }
-    const px = selectedEnemy.col * ss * SCALE, py = selectedEnemy.row * esh * SCALE;
-    const scroll = document.querySelector('.sheet-scroll');
-    scroll.scrollTo({ left: px - scroll.clientWidth / 2, top: py - scroll.clientHeight / 2, behavior: 'smooth' });
+    navigateToSpriteCell(selectedEnemy.spriteKey, selectedEnemy.row, selectedEnemy.col,
+                         selectedEnemy.spriteSize, selectedEnemy.spriteHeight);
   });
   ['enemyRow','enemyCol','enemySprite','enemySpriteSize','enemySpriteHeight'].forEach(id => {
     document.getElementById(id).addEventListener('change', updateEnemyPreview);
@@ -6359,13 +6457,8 @@ function bindEvents() {
   });
   document.getElementById('goToPgSheetBtn').addEventListener('click', () => {
     if (!selectedPgTab) return;
-    if (selectedPgTab.spriteKey !== currentSheet) {
-      currentSheet = selectedPgTab.spriteKey; sheetSelect.value = currentSheet; renderSheet();
-    }
-    const ss = gridSize;
-    const px = (selectedPgTab.col || 0) * ss * SCALE, py = (selectedPgTab.row || 0) * ss * SCALE;
-    const scroll = document.querySelector('.sheet-scroll');
-    scroll.scrollTo({ left: px - scroll.clientWidth / 2, top: py - scroll.clientHeight / 2, behavior: 'smooth' });
+    navigateToSpriteCell(selectedPgTab.spriteKey, selectedPgTab.row, selectedPgTab.col,
+                         selectedPgTab.spriteSize, selectedPgTab.spriteHeight);
   });
   ['pgDetailRow','pgDetailCol','pgDetailSprite','pgDetailSpriteSize','pgDetailSpriteHeight'].forEach(id => {
     document.getElementById(id).addEventListener('change', updatePgTabPreview);
