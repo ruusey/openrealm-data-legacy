@@ -5135,6 +5135,293 @@ export class GameRenderer {
                     g.endFill();
                     break;
                 }
+
+                case 53: { // RAPIER_STAB — quick silver thrust + 4-axis sparkle flash
+                    // Heavy Debuffer Sidearm. Short life (~350ms) for a snappy "strike landed" pop.
+                    const silver = 0xe0e6ee, white = 0xffffff, steel = 0x8a98a8;
+                    const corePulse = 1.0 - progress;       // shrinks
+                    const armReach = r * (0.4 + 0.7 * progress);
+                    // 4-axis sparkle lines (N/S/E/W) — quick outward dashes
+                    g.lineStyle(4, steel, alpha * 0.85);
+                    for (let i = 0; i < 4; i++) {
+                        const a = (i / 4) * Math.PI * 2;
+                        const fx = sx + Math.cos(a) * (armReach * 0.35);
+                        const fy = sy + Math.sin(a) * (armReach * 0.35);
+                        const tx = sx + Math.cos(a) * armReach;
+                        const ty = sy + Math.sin(a) * armReach;
+                        g.moveTo(fx, fy); g.lineTo(tx, ty);
+                    }
+                    g.lineStyle(2, white, alpha);
+                    for (let i = 0; i < 4; i++) {
+                        const a = (i / 4) * Math.PI * 2;
+                        const fx = sx + Math.cos(a) * (armReach * 0.35);
+                        const fy = sy + Math.sin(a) * (armReach * 0.35);
+                        const tx = sx + Math.cos(a) * armReach;
+                        const ty = sy + Math.sin(a) * armReach;
+                        g.moveTo(fx, fy); g.lineTo(tx, ty);
+                    }
+                    g.lineStyle(0);
+                    // Sparkle stars at the tips
+                    for (let i = 0; i < 4; i++) {
+                        const a = (i / 4) * Math.PI * 2;
+                        const tx = sx + Math.cos(a) * armReach;
+                        const ty = sy + Math.sin(a) * armReach;
+                        g.beginFill(white, alpha * (1.0 - progress * 0.6));
+                        g.drawCircle(tx, ty, 3 + 2 * (1 - progress));
+                        g.endFill();
+                    }
+                    // Bright core flash
+                    g.beginFill(white, alpha * corePulse);
+                    g.drawCircle(sx, sy, 6 + 3 * corePulse);
+                    g.endFill();
+                    g.beginFill(silver, alpha * corePulse * 0.7);
+                    g.drawCircle(sx, sy, 10 + 4 * corePulse);
+                    g.endFill();
+                    break;
+                }
+
+                case 54: { // LOW_SWING — Heavy Debuffer Ankle Strike: bottom half arc
+                    // Half-sweep arc across the lower portion of the radius.
+                    const red = 0xc02830, steel = 0xa0a8b0, white = 0xffffff;
+                    const reach = r * 1.05;
+                    const segs = 10;
+                    // Sweep from -PI*0.85 to PI*0.15 (lower-left around to lower-right)
+                    const a0 = Math.PI * 0.15;
+                    const a1 = Math.PI * 0.85;
+                    g.lineStyle(8, 0x400810, alpha * 0.8);
+                    for (let s = 0; s < segs; s++) {
+                        const t0 = a0 + ((a1 - a0) * s) / segs;
+                        const t1 = a0 + ((a1 - a0) * (s + 1)) / segs;
+                        g.moveTo(sx + Math.cos(t0) * reach, sy + Math.sin(t0) * reach);
+                        g.lineTo(sx + Math.cos(t1) * reach, sy + Math.sin(t1) * reach);
+                    }
+                    g.lineStyle(5, red, alpha);
+                    for (let s = 0; s < segs; s++) {
+                        const t0 = a0 + ((a1 - a0) * s) / segs;
+                        const t1 = a0 + ((a1 - a0) * (s + 1)) / segs;
+                        g.moveTo(sx + Math.cos(t0) * reach, sy + Math.sin(t0) * reach);
+                        g.lineTo(sx + Math.cos(t1) * reach, sy + Math.sin(t1) * reach);
+                    }
+                    g.lineStyle(2, white, alpha * 0.9);
+                    for (let s = 0; s < segs; s++) {
+                        const t0 = a0 + ((a1 - a0) * s) / segs;
+                        const t1 = a0 + ((a1 - a0) * (s + 1)) / segs;
+                        g.moveTo(sx + Math.cos(t0) * reach, sy + Math.sin(t0) * reach);
+                        g.lineTo(sx + Math.cos(t1) * reach, sy + Math.sin(t1) * reach);
+                    }
+                    g.lineStyle(0);
+                    // Small ankle-level glint at center
+                    g.beginFill(steel, alpha * (1 - progress));
+                    g.drawCircle(sx, sy + 4, 4);
+                    g.endFill();
+                    break;
+                }
+
+                case 55: { // DISARM_FLOURISH — Heavy Debuffer ultimate: triple-ring + 8 sparkle stars
+                    const gold = 0xffd24c, white = 0xffffff, deep = 0x804808;
+                    // Three pulsing rings, each offset in time so they cascade outward
+                    for (let i = 0; i < 3; i++) {
+                        const ringP = (progress + i * 0.18) % 1.0;
+                        if (ringP > 0.85) continue;
+                        const ringR = r * (0.2 + ringP * 1.0);
+                        const ringA = alpha * (1.0 - ringP) * 0.9;
+                        g.lineStyle(6, deep, ringA * 0.6);
+                        g.drawCircle(sx, sy, ringR);
+                        g.lineStyle(3, gold, ringA);
+                        g.drawCircle(sx, sy, ringR);
+                        g.lineStyle(0);
+                    }
+                    // 8 sparkle stars at cardinal+diagonal points
+                    const starR = r * (0.7 + 0.25 * progress);
+                    const starPulse = 0.5 + 0.5 * Math.sin(elapsed * 0.024);
+                    for (let i = 0; i < 8; i++) {
+                        const a = (i / 8) * Math.PI * 2 + elapsed * 0.001;
+                        const tx = sx + Math.cos(a) * starR;
+                        const ty = sy + Math.sin(a) * starR;
+                        // 4-pointed star
+                        g.beginFill(gold, alpha);
+                        for (let k = 0; k < 4; k++) {
+                            const ka = (k / 4) * Math.PI * 2;
+                            const ox = tx + Math.cos(ka) * (5 + 2 * starPulse);
+                            const oy = ty + Math.sin(ka) * (5 + 2 * starPulse);
+                            if (k === 0) g.moveTo(ox, oy); else g.lineTo(ox, oy);
+                        }
+                        g.endFill();
+                        g.beginFill(white, alpha);
+                        g.drawCircle(tx, ty, 2);
+                        g.endFill();
+                    }
+                    // Central impact burst — bright early, fades out
+                    const earlyA = Math.max(0, 1 - progress * 2.5);
+                    if (earlyA > 0) {
+                        g.beginFill(white, alpha * earlyA);
+                        g.drawCircle(sx, sy, 10 + 8 * earlyA);
+                        g.endFill();
+                        g.beginFill(gold, alpha * earlyA * 0.85);
+                        g.drawCircle(sx, sy, 18 + 10 * earlyA);
+                        g.endFill();
+                    }
+                    break;
+                }
+
+                case 56: { // DIVINE_BEAM — Heavy Buffer: golden vertical light column + ground halo
+                    const gold = 0xffd44c, paleGold = 0xfff0a0, white = 0xffffff;
+                    const beamH = r * 2.2; // taller than wide
+                    const beamW = Math.max(12, r * 0.35);
+                    // Vertical light column rising from the ground
+                    const colA = alpha * (1.0 - progress * 0.4);
+                    // Outer column glow — wider, softer
+                    g.beginFill(paleGold, colA * 0.35);
+                    g.drawRect(sx - beamW, sy - beamH, beamW * 2, beamH);
+                    g.endFill();
+                    // Inner column — bright core
+                    g.beginFill(gold, colA * 0.65);
+                    g.drawRect(sx - beamW * 0.5, sy - beamH, beamW, beamH);
+                    g.endFill();
+                    // Hot white spine — thinnest, brightest
+                    g.beginFill(white, colA);
+                    g.drawRect(sx - 3, sy - beamH, 6, beamH);
+                    g.endFill();
+                    // Ground halo — concentric rings at impact
+                    g.lineStyle(5, gold, alpha * 0.9);
+                    g.drawCircle(sx, sy, r);
+                    g.lineStyle(3, white, alpha);
+                    g.drawCircle(sx, sy, r * 0.85);
+                    g.lineStyle(0);
+                    g.beginFill(paleGold, alpha * 0.45);
+                    g.drawCircle(sx, sy, r * 0.7);
+                    g.endFill();
+                    // Rising sparkle particles (heal feel)
+                    const sparkles = 8;
+                    for (let i = 0; i < sparkles; i++) {
+                        const seed = i * 0.713;
+                        const t = (progress + seed) % 1.0;
+                        const angle = seed * Math.PI * 2;
+                        const dist = r * (0.25 + 0.6 * ((seed * 11) % 1));
+                        const px = sx + Math.cos(angle) * dist;
+                        const py = sy + Math.sin(angle) * dist - t * r * 0.7;
+                        g.beginFill(white, alpha * (1 - t));
+                        g.drawCircle(px, py, 3);
+                        g.endFill();
+                        g.beginFill(gold, alpha * (1 - t) * 0.8);
+                        g.drawCircle(px, py, 5);
+                        g.endFill();
+                    }
+                    break;
+                }
+
+                case 57: { // FORTIFY_AURA — Heavy Buffer regen aura: hexagram + rising sparkles
+                    // Long-lived (5s); pulses gently so the ground sigil reads as
+                    // a persistent regen field, not a one-shot burst.
+                    const blue = 0x40a8ff, green = 0x60ff88, white = 0xffffff, deep = 0x103848;
+                    const pulse = 0.65 + 0.35 * Math.sin(elapsed * 0.005);
+                    // Outer ring
+                    g.lineStyle(4, deep, alpha * 0.85);
+                    g.drawCircle(sx, sy, r);
+                    g.lineStyle(2, blue, alpha * 0.9 * pulse);
+                    g.drawCircle(sx, sy, r);
+                    g.lineStyle(0);
+                    // 6-pointed star (two overlapping triangles)
+                    const innerR = r * 0.62;
+                    const drawTri = (rot, col, lineW) => {
+                        const pts = [];
+                        for (let i = 0; i < 3; i++) {
+                            const a = rot + (i / 3) * Math.PI * 2;
+                            pts.push({ x: sx + Math.cos(a) * innerR, y: sy + Math.sin(a) * innerR });
+                        }
+                        g.lineStyle(lineW, col, alpha * pulse);
+                        g.moveTo(pts[0].x, pts[0].y);
+                        g.lineTo(pts[1].x, pts[1].y);
+                        g.lineTo(pts[2].x, pts[2].y);
+                        g.lineTo(pts[0].x, pts[0].y);
+                        g.lineStyle(0);
+                    };
+                    drawTri(-Math.PI / 2, green, 3);
+                    drawTri( Math.PI / 2, blue, 3);
+                    // Rising sparkle particles — looping over the duration so the
+                    // aura constantly emits motion. Each sparkle has its own phase.
+                    const sparkles = 14;
+                    for (let i = 0; i < sparkles; i++) {
+                        const seed = i * 0.451;
+                        const cycle = ((elapsed * 0.0006) + seed) % 1.0;
+                        const angle = (i / sparkles) * Math.PI * 2 + elapsed * 0.0005;
+                        const dist = r * (0.3 + 0.55 * ((seed * 23) % 1));
+                        const px = sx + Math.cos(angle) * dist;
+                        const py = sy + Math.sin(angle) * dist - cycle * r * 0.65;
+                        const sA = (1 - cycle) * 0.9;
+                        const color = (i & 1) ? green : blue;
+                        g.beginFill(color, alpha * sA);
+                        g.drawCircle(px, py, 2.5);
+                        g.endFill();
+                        g.beginFill(white, alpha * sA * 0.7);
+                        g.drawCircle(px, py, 1.2);
+                        g.endFill();
+                    }
+                    // Central glint
+                    g.beginFill(white, alpha * pulse * 0.7);
+                    g.drawCircle(sx, sy, 4);
+                    g.endFill();
+                    break;
+                }
+
+                case 58: { // GROUND_POUND — Heavy DPS: dust ring + radial cracks + lingering dust
+                    const dust = 0xb89060, dark = 0x402810, lightDust = 0xe0c890, white = 0xffffff;
+                    // 1. Expanding dust ring — fast outward in first 40% of life
+                    const ringP = Math.min(1, progress / 0.4);
+                    const ringR = r * (0.2 + 0.8 * ringP);
+                    const ringA = alpha * (1 - ringP * 0.5);
+                    g.lineStyle(8, dark, ringA * 0.85);
+                    g.drawCircle(sx, sy, ringR);
+                    g.lineStyle(5, dust, ringA);
+                    g.drawCircle(sx, sy, ringR);
+                    g.lineStyle(2, lightDust, ringA * 0.9);
+                    g.drawCircle(sx, sy, ringR);
+                    g.lineStyle(0);
+                    // 2. 6 radial ground-crack lines fanning out from center
+                    const crackR = r * (0.5 + 0.55 * progress);
+                    g.lineStyle(4, dark, alpha * (1 - progress * 0.4));
+                    for (let i = 0; i < 6; i++) {
+                        const a = (i / 6) * Math.PI * 2 + 0.3;
+                        // Crack with a zig-zag near the end for texture
+                        const midR = crackR * 0.55;
+                        const midX = sx + Math.cos(a) * midR;
+                        const midY = sy + Math.sin(a) * midR;
+                        const jitterA = a + (i % 2 === 0 ? 0.15 : -0.15);
+                        const endX = sx + Math.cos(jitterA) * crackR;
+                        const endY = sy + Math.sin(jitterA) * crackR;
+                        g.moveTo(sx, sy);
+                        g.lineTo(midX, midY);
+                        g.lineTo(endX, endY);
+                    }
+                    g.lineStyle(0);
+                    // 3. Lingering dust puffs — small offset circles fading in second half of life
+                    const puffs = 8;
+                    for (let i = 0; i < puffs; i++) {
+                        const seed = i * 0.617;
+                        const angle = (i / puffs) * Math.PI * 2 + seed * 0.4;
+                        const dist = r * (0.3 + 0.5 * ((seed * 13) % 1));
+                        const px = sx + Math.cos(angle) * dist;
+                        const py = sy + Math.sin(angle) * dist - progress * 8;
+                        const puffR = 4 + 4 * progress;
+                        g.beginFill(dust, alpha * (1 - progress) * 0.75);
+                        g.drawCircle(px, py, puffR);
+                        g.endFill();
+                        g.beginFill(lightDust, alpha * (1 - progress) * 0.55);
+                        g.drawCircle(px, py, puffR * 0.5);
+                        g.endFill();
+                    }
+                    // 4. Central impact flash — visible only at the very start
+                    const earlyA = Math.max(0, 1 - progress * 4);
+                    if (earlyA > 0) {
+                        g.beginFill(white, alpha * earlyA);
+                        g.drawCircle(sx, sy, 12 * earlyA + 6);
+                        g.endFill();
+                        g.beginFill(lightDust, alpha * earlyA * 0.8);
+                        g.drawCircle(sx, sy, 18 * earlyA + 8);
+                        g.endFill();
+                    }
+                    break;
+                }
             }
         }
         // _fxGraphics is permanently parented in init() — no per-frame addChild.
@@ -5192,10 +5479,23 @@ export class GameRenderer {
         [StatusEffect.CURSED,       'Curse', 0xAA2255],   // damage taken up
         [StatusEffect.ARMOR_BROKEN, 'Armr-', 0x7060CC],   // defense down
         // Phase 3 — combat-rework statuses
-        [StatusEffect.BRACED,        'Def+',  0x88AADD],   // Knight Brace / Paladin Shield — 1.5x DEF
-        [StatusEffect.TAUNT_TARGET,  'Taunt', 0xFF5050],   // Knight Taunt — aggro magnet
-        [StatusEffect.PROTECTED,     'Vit+',  0xFFD060],   // Priest Aura — +5 VIT
-        [StatusEffect.PHALANX_DOME,  'Dome',  0x60C0FF],   // Knight Phalanx — bullet shield bubble
+        [StatusEffect.BRACED,        'Def+',  0x88AACC],   // Knight Brace / Paladin Shield — 1.5x DEF
+        [StatusEffect.TAUNT_TARGET,  'Taunt', 0xC8201F],   // Knight Taunt — aggro magnet
+        [StatusEffect.PROTECTED,     'Vit+',  0xFFE070],   // Priest Aura — +5 VIT
+        [StatusEffect.PHALANX_DOME,  'Dome',  0x6CCCFF],   // Knight Phalanx — bullet shield bubble
+        // Phase 3 (post-rework) — expanded debuff palette.
+        [StatusEffect.WEAKEN,         'Atk-',  0x8A5A30],  // outgoing damage down
+        [StatusEffect.BLIND,          'Blind', 0x1A1A1A],  // local viewport clamp
+        [StatusEffect.WARDED,         'Ward',  0xC8C0FF],  // future debuffs no-op
+        [StatusEffect.MANA_FOUNT,     'MP+',   0x4080FF],  // MP regen over time
+        [StatusEffect.VULNERABLE,     'Vuln',  0xCC4080],  // incoming debuff dur x2
+        [StatusEffect.GROUNDED,       'Grnd',  0x806040],  // slow + dash veto
+        [StatusEffect.MARKED_FOR_LOOT,'Mark',  0xFFD840],  // Trickster passive marker
+        // Heavy Buffer Guiding Light — two icons so ATT and DEX show separately
+        // above the player's head, matching how a dedicated DAMAGING buff
+        // would. Same gold palette as PROTECTED to read as "aura buff".
+        [StatusEffect.EMPOWERED_ATT,  'Atk+',  0xFFAA44],
+        [StatusEffect.EMPOWERED_DEX,  'Dex+',  0xFFD060],
     ];
 
     /**

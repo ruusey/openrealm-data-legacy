@@ -24,10 +24,31 @@ export const StatusEffect = {
     // HEALING's MP twin. VULNERABLE doubles incoming debuff duration.
     // GROUNDED is slow + dash veto. MARKED_FOR_LOOT is the trickster passive.
     WEAKEN: 27, BLIND: 28, WARDED: 29, MANA_FOUNT: 30,
-    VULNERABLE: 31, GROUNDED: 32, MARKED_FOR_LOOT: 33
+    VULNERABLE: 31, GROUNDED: 32, MARKED_FOR_LOOT: 33,
+    // Heavy Buffer "Guiding Light" aura — split into two parallel statuses
+    // so the HUD stacks two icons (ATT, DEX) above the player. Always
+    // applied together; magnitude per-instance, server-authoritative.
+    EMPOWERED_ATT: 34, EMPOWERED_DEX: 35
 };
 
-export const CLASS_NAMES = ['Rogue', 'Archer', 'Wizard', 'Priest', 'Warrior', 'Knight', 'Paladin', 'Assassin', 'Necromancer', 'Mystic', 'Trickster', 'Sorcerer', 'Huntress', 'Ninja'];
+// Class-name lookup used by HUD/tooltip/welcome-message code. The const
+// binding is preserved (so existing imports stay valid) but the array
+// contents are mutated in place by setClassNames() once character-classes.json
+// has loaded. This keeps every consumer in sync without per-site rewrites and
+// covers new classes added in JSON without a code change.
+// IDs 0-13 are the base classes; 14-17 are heavy-armor role classes (Phase 3
+// role-test scaffolding). Names must match CharacterClass.java on the native
+// client and abilities/passives.json on the server.
+export const CLASS_NAMES = ['Rogue', 'Archer', 'Wizard', 'Priest', 'Warrior', 'Knight', 'Paladin', 'Assassin', 'Necromancer', 'Mystic', 'Trickster', 'Sorcerer', 'Huntress', 'Ninja', 'Heavy Debuffer', 'Heavy Buffer', 'Heavy DPS', 'Heavy Oddball'];
+
+/** Replace the CLASS_NAMES array contents in place with values from
+ *  character-classes.json. The hardcoded list above is the cold-start
+ *  fallback; this overwrites it once preloadCharSelectData runs. */
+export function setClassNames(arr) {
+    if (!Array.isArray(arr) || arr.length === 0) return;
+    CLASS_NAMES.length = 0;
+    for (const name of arr) CLASS_NAMES.push(name);
+}
 
 // Rarity tiers (mirror Java Rarity enum). gemSlots controls how many gems an
 // item of this rarity can hold. Tooltip + Forge UI key off this list.
@@ -46,7 +67,8 @@ const STATUS_EFFECT_NAMES = {
     18: 'Armored', 19: 'Berserk', 21: 'Slowed', 22: 'Armor Broken',
     23: 'Taunt Target', 24: 'Braced', 25: 'Protected', 26: 'Phalanx Dome',
     27: 'Weakened', 28: 'Blinded', 29: 'Warded', 30: 'Mana Fount',
-    31: 'Vulnerable', 32: 'Grounded', 33: 'Marked'
+    31: 'Vulnerable', 32: 'Grounded', 33: 'Marked',
+    34: 'Empowered ATT', 35: 'Empowered DEX'
 };
 
 const ENCH_COLORS = {

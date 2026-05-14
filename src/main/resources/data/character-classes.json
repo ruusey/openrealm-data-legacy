@@ -645,16 +645,17 @@
 		},
 		"maxStats": {
 			"spd": 50,
-			"att": 62,
+			"att": 50,
 			"dex": 50,
 			"wis": 50,
 			"vit": 75,
-			"def": 32,
+			"def": 25,
 			"hp": 770,
 			"mp": 252
 		},
 		"startingEquipment": {
-			"0": 75
+			"0": 75,
+			"1": 60
 		},
 		"classAbilityId": 0,
 		"abilityTree": {
@@ -688,16 +689,17 @@
 		},
 		"maxStats": {
 			"spd": 50,
-			"att": 62,
+			"att": 50,
 			"dex": 50,
 			"wis": 50,
 			"vit": 75,
-			"def": 32,
+			"def": 25,
 			"hp": 770,
 			"mp": 252
 		},
 		"startingEquipment": {
-			"0": 75
+			"0": 75,
+			"1": 60
 		},
 		"classAbilityId": 0,
 		"abilityTree": {
@@ -731,16 +733,17 @@
 		},
 		"maxStats": {
 			"spd": 50,
-			"att": 62,
+			"att": 50,
 			"dex": 50,
 			"wis": 50,
 			"vit": 75,
-			"def": 32,
+			"def": 25,
 			"hp": 770,
 			"mp": 252
 		},
 		"startingEquipment": {
-			"0": 75
+			"0": 75,
+			"1": 60
 		},
 		"classAbilityId": 0,
 		"abilityTree": {
@@ -774,16 +777,17 @@
 		},
 		"maxStats": {
 			"spd": 50,
-			"att": 62,
+			"att": 50,
 			"dex": 50,
 			"wis": 50,
 			"vit": 75,
-			"def": 32,
+			"def": 25,
 			"hp": 770,
 			"mp": 252
 		},
 		"startingEquipment": {
-			"0": 75
+			"0": 75,
+			"1": 60
 		},
 		"classAbilityId": 0,
 		"abilityTree": {

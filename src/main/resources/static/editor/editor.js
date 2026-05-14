@@ -1114,11 +1114,18 @@ const POS_MODES = { 0: 'TARGET_PLAYER', 1: 'RELATIVE', 2: 'ABSOLUTE' };
 const FLAG_NAMES = {
   10:'PLAYER_PROJ', 12:'PARAMETRIC', 13:'INV_PARAMETRIC', 20:'ORBITAL'
 };
-// On-hit status effects — applied to targets on collision (stored in "effects" array)
+// On-hit status effects — applied to targets on collision (stored in "effects" array).
+// Keep in sync with the server's StatusEffectType enum + webclient game.js
+// STATUS_EFFECT_NAMES. Without entries for ids >19 the projectile editor
+// shows raw "#21"/"#34" placeholders for any Phase 3+ status.
 const EFFECT_NAMES = {
   1:'HEALING', 2:'PARALYZED', 3:'STUNNED', 4:'SPEEDY', 5:'HEAL',
   6:'INVINCIBLE', 11:'DAZED', 14:'DAMAGING', 15:'STASIS',
-  16:'CURSED', 17:'POISONED', 18:'ARMORED', 19:'BERSERK'
+  16:'CURSED', 17:'POISONED', 18:'ARMORED', 19:'BERSERK',
+  21:'SLOWED', 22:'ARMOR_BROKEN', 23:'TAUNT_TARGET', 24:'BRACED',
+  25:'PROTECTED', 26:'PHALANX_DOME', 27:'WEAKEN', 28:'BLIND',
+  29:'WARDED', 30:'MANA_FOUNT', 31:'VULNERABLE', 32:'GROUNDED',
+  33:'MARKED_FOR_LOOT', 34:'EMPOWERED_ATT', 35:'EMPOWERED_DEX'
 };
 
 // Searchable dropdown picker for ID fields.
@@ -3937,7 +3944,12 @@ const _STATUS_NAMES_VIEWER = {
     '5':'HEAL', '6':'INVINCIBLE', '9':'TELEPORT', '11':'DAZED', '14':'DAMAGING',
     '15':'STASIS', '16':'CURSED', '17':'POISONED', '18':'ARMORED', '19':'BERSERK',
     '21':'SLOWED', '22':'ARMOR_BROKEN', '23':'TAUNT_TARGET', '24':'BRACED',
-    '25':'PROTECTED', '26':'PHALANX_DOME'
+    '25':'PROTECTED', '26':'PHALANX_DOME',
+    // Phase 3 (post-rework) palette + Heavy class additions. Keep in sync
+    // with server StatusEffectType.java + webclient game.js STATUS_EFFECT_NAMES.
+    '27':'WEAKEN', '28':'BLIND', '29':'WARDED', '30':'MANA_FOUNT',
+    '31':'VULNERABLE', '32':'GROUNDED', '33':'MARKED_FOR_LOOT',
+    '34':'EMPOWERED_ATT', '35':'EMPOWERED_DEX'
 };
 
 function _statusNameViewer(id) {

@@ -487,11 +487,13 @@ const _STATUS_NAMES = {
     // StatusEffectType enum and the webclient game.js StatusEffect map.
     // Without these, tooltips fell back to "#21" / "#32" placeholders.
     '27': 'WEAKEN', '28': 'BLIND', '29': 'WARDED', '30': 'MANA_FOUNT',
-    '31': 'VULNERABLE', '32': 'GROUNDED', '33': 'MARKED'
+    '31': 'VULNERABLE', '32': 'GROUNDED', '33': 'MARKED',
+    '34': 'EMPOWERED_ATT', '35': 'EMPOWERED_DEX'
 };
 const _EVENT_LABEL = {
     ON_PROJECTILE_HIT_SELF: 'When struck by a projectile',
     ON_BASIC_ATTACK:        'On basic attack',
+    ON_BULLET_HIT_ENEMY:    'When a basic-attack bullet lands',
     ON_ABILITY_CAST:        'When casting an ability',
     ON_KILL:                'On kill',
     ON_TAKE_DAMAGE:         'On taking damage',
@@ -559,6 +561,52 @@ function _statSpan(name) {
     return `<span style="color:${color};font-weight:600">${_esc(upper)}</span>`;
 }
 
+/**
+ * Substitute live-computed stat templates in ability/passive descriptions.
+ * Lets a designer write descriptions like:
+ *   "Adds {WIS/5} to ATT and DEX of allies"
+ * and have the tooltip render the actual current number (e.g. "Adds 10").
+ *
+ * Supported syntax:
+ *   {STAT}         — raw stat value (e.g. {WIS} → "50")
+ *   {STAT/N}       — stat divided by N, floored (e.g. {WIS/5} → "10")
+ *   {STAT*N}       — stat multiplied by N (integer)
+ *   {STAT+N}       — stat plus N
+ *   {STAT-N}       — stat minus N (floored at 0)
+ *
+ * STAT is the 3-letter name (ATT, DEF, SPD, DEX, VIT, WIS, HP, MP), case-
+ * insensitive. {STAT} with no operator returns the raw value. Unknown stats
+ * leave the placeholder untouched so a typo is visible in the UI.
+ *
+ * @param {string} desc — the raw description text from JSON
+ * @param {object} stats — the player's computed stats (Stats DTO shape)
+ * @returns {string} description with all {STAT/N}-style placeholders replaced
+ */
+function _substituteStatTemplates(desc, stats) {
+    if (!desc || typeof desc !== 'string') return desc;
+    if (!stats) return desc;
+    const statLookup = {
+        ATT: stats.att || 0, DEF: stats.def || 0,
+        SPD: stats.spd || 0, DEX: stats.dex || 0,
+        VIT: stats.vit || 0, WIS: stats.wis || 0,
+        HP:  stats.hp  || 0, MP:  stats.mp  || 0
+    };
+    return desc.replace(/\{([A-Za-z]{2,3})\s*(?:([\/\*\+\-])\s*(\d+))?\}/g,
+        (match, statName, op, n) => {
+            const stat = statLookup[statName.toUpperCase()];
+            if (stat == null) return match;  // leave typo visible
+            if (!op) return String(stat);
+            const num = parseInt(n, 10);
+            switch (op) {
+                case '/': return String(num > 0 ? Math.floor(stat / num) : 0);
+                case '*': return String(stat * num);
+                case '+': return String(stat + num);
+                case '-': return String(Math.max(0, stat - num));
+                default:  return match;
+            }
+        });
+}
+
 function _buildAbilityTooltipHTML(data, cellIdx, overrideInvested) {
     const stats = (typeof window !== 'undefined' && window.__game && window.__game.getComputedStats)
         ? window.__game.getComputedStats() : null;
@@ -578,9 +626,9 @@ function _buildAbilityTooltipHTML(data, cellIdx, overrideInvested) {
     }
     if (subtitle) lines.push(`<div class="atip-subtitle">${_esc(subtitle)}</div>`);
 
-    // ---- Description ----
+    // ---- Description (with live stat-template substitution) ----
     if (data.description) {
-        lines.push(`<div class="atip-desc">${_esc(data.description)}</div>`);
+        lines.push(`<div class="atip-desc">${_esc(_substituteStatTemplates(data.description, stats))}</div>`);
     }
 
     if (kind === 'active') {

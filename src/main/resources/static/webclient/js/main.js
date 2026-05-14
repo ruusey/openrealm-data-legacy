@@ -5,19 +5,19 @@ if (window.location.search) {
     window.history.replaceState({}, '', window.location.pathname);
 }
 
-import { ApiClient } from './api.js?v=20260513b';
-import { GameNetwork } from './network.js?v=20260513b';
-import { GameState, CLASS_NAMES, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260513b';
-import { GameRenderer } from './renderer.js?v=20260513b';
-import { InputHandler } from './input.js?v=20260513b';
-import { PacketId, PacketWriters } from './codec.js?v=20260513b';
-import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260513b';
-import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260513b';
-import { Minimap } from './minimap.js?v=20260513b';
-import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260513b';
-import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260513b';
-import { initUiAtlas } from './ui-atlas.js?v=20260513b';
-import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260513b';
+import { ApiClient } from './api.js?v=20260514a';
+import { GameNetwork } from './network.js?v=20260514a';
+import { GameState, CLASS_NAMES, setClassNames, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260514a';
+import { GameRenderer } from './renderer.js?v=20260514a';
+import { InputHandler } from './input.js?v=20260514a';
+import { PacketId, PacketWriters } from './codec.js?v=20260514a';
+import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260514a';
+import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260514a';
+import { Minimap } from './minimap.js?v=20260514a';
+import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260514a';
+import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260514a';
+import { initUiAtlas } from './ui-atlas.js?v=20260514a';
+import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260514a';
 
 // Boot the UI atlas loader as soon as the module evaluates. Mount happens
 // later from startGame() so the sprite HUD doesn't float over the login
@@ -599,6 +599,12 @@ async function preloadCharSelectData() {
             const names = new Array(maxId + 1);
             for (const c of sorted) names[c.classId] = c.className || ('Class ' + c.classId);
             ALL_CLASSES = names;
+            // Mirror into the shared CLASS_NAMES (imported from game.js). That
+            // module's array is what the in-game HUD, welcome message, and
+            // settings panel use — without this call, classId 14+ shows up
+            // as "Unknown" because game.js still has the cold-start fallback
+            // (14-entry hardcoded list pre-Phase-3).
+            try { setClassNames(names); } catch (e) { /* non-critical */ }
         }
     } catch (e) { /* non-critical — falls back to hardcoded ALL_CLASSES */ }
 }
@@ -2501,7 +2507,9 @@ function processInput(dt) {
     const shootDexStat = shootComputed ? shootComputed.dex : 10;
     let shootDex = Math.floor((6.5 * (shootDexStat + 17.3)) / 75);
     const shootEffects = game.effectIds || [];
-    if (shootEffects.some(id => id === 4)) shootDex = Math.floor(shootDex * 1.5);
+    // BERSERK (19) grants +50% fire rate. SPEEDY (4) is movement-only now —
+    // mirrors the split in ServerGameLogic.java / PlayState.java on native.
+    if (shootEffects.some(id => id === 19)) shootDex = Math.floor(shootDex * 1.5);
     if (shootEffects.some(id => id === 11)) shootDex = 1;
     const shootCooldownMs = 1000 / Math.max(shootDex, 1) + 10;
     const canShoot = (performance.now() - game._lastShotTime) > shootCooldownMs;

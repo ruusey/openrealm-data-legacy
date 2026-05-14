@@ -59,14 +59,17 @@ public class ExternalDataConfig implements WebMvcConfigurer {
 			.addResourceLocations(dataLoc, "classpath:/data/")
 			.setCacheControl(noStore);
 
-		// /game-data/*.png — sprite sheets. Same file-first precedence so sprite
-		// re-uploads from the editor land without a rebuild. Both classpath
-		// fallbacks (entity + ui) are in the chain because Open_Realm_User_-
-		// Interface_V1.png and the rest of the HUD chrome currently live under
-		// classpath:/ui/ — keep them resolvable until they're consolidated into
-		// classpath:/entity/.
+		// /game-data/*.png — sprite sheets AND root-level PNGs (icon.png,
+		// icon_min.png, favicon.png). File-first so editor sprite re-uploads
+		// land without a rebuild; classpath fallbacks cover bundled sprites
+		// (entity), HUD chrome (ui), and home-screen branding (static).
+		// All four locations are tried in order — Spring returns the first
+		// match. If you add a new PNG location, append it here.
 		registry.addResourceHandler("/game-data/*.png")
-			.addResourceLocations(spritesLoc, "classpath:/entity/", "classpath:/ui/")
+			.addResourceLocations(spritesLoc,
+				"classpath:/entity/",
+				"classpath:/ui/",
+				"classpath:/static/")
 			.setCacheControl(noStore);
 
 		// /game-data/** — everything else under the static-path-pattern (the

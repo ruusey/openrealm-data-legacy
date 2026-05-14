@@ -245,7 +245,10 @@
             <!-- Phase 4: party panel sits as its own panel ABOVE the nearby
                  panel. Both are siblings (not nested) so each renders its
                  own chrome and they stack visibly one above the other under
-                 the player preview. Hidden until the player joins a party. -->
+                 the player preview. Hidden until the player joins a party.
+                 Structure mirrors #nearby-section: outer wrapper has only
+                 layout/spacing, inner #party-players carries the chrome
+                 (background, border, padding) — same as #nearby-players. -->
             <div id="party-section" style="display:none">
                 <div id="party-label-row">
                     <span class="left-panel-title">
@@ -501,6 +504,6 @@
         </div>
     </div>
 
-    <script type="module" src="js/main.js?v=20260513b"></script>
+    <script type="module" src="js/main.js?v=20260514a"></script>
 </body>
 </html>

@@ -255,34 +255,23 @@
 	},
 	{
 		"id": 11014,
-		"name": "Crippling Strikes",
+		"name": "Precision Striker",
 		"classId": 14,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Your basic attacks have a 10% base chance (+0.3% per DEX, max 35%) to SLOW the target for 2s. The Debuffer's setup tool — soften runners before the heavier crowd control lands.",
-		"triggers": [
-			{
-				"event": "ON_BULLET_HIT_ENEMY",
-				"conditions": [
-					{
-						"stat": "DEX",
-						"coeff": 0.003,
-						"target": "PROC_CHANCE",
-						"cap": 0.35
-					}
-				]
-			}
-		],
+		"description": "Currently piercing {DEX/10} points of enemy DEF on every shot you fire (formula: floor(DEX / 10)). ARMOR_PIERCING and ARMOR_BROKEN still fully ignore DEF on top of this.",
+		"triggers": [],
 		"tags": [
+			"flavor",
 			"on_hit",
-			"cc"
+			"armor_pen"
 		]
 	},
 	{
 		"id": 11015,
-		"name": "Guardian's Pact",
+		"name": "Guiding Light",
 		"classId": 15,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Every ally within a 5-tile radius (the buffer included) gains +5 VIT. The bond refreshes every server tick — they keep it as long as they stay in range.",
+		"description": "Currently adding +{WIS/5} ATT and +{WIS/5} DEX to every ally (and yourself) within a 5-tile radius (formula: floor(WIS / 5)). Two icons stack above each affected player. Refreshes every server tick; decays cleanly when allies leave the radius.",
 		"triggers": [],
 		"tags": [
 			"support",
@@ -291,13 +280,14 @@
 	},
 	{
 		"id": 11016,
-		"name": "Battle Fury",
+		"name": "Muscle for Brains",
 		"classId": 16,
 		"iconKey": "rotmg-abilities.png",
-		"description": "On kill, +5 ATT for 4s. Refreshes on each kill rather than stacking — designed to roll one fight into the next.",
+		"description": "MP regen now scales off ATT instead of WIS. Currently regenerating from ATT {ATT} (formula: 0.12 × (ATT + 4.2) MP/sec). MANA_FOUNT still doubles it.",
 		"triggers": [],
 		"tags": [
-			"flavor"
+			"flavor",
+			"regen"
 		]
 	},
 	{
@@ -305,7 +295,7 @@
 		"name": "Lucky Strikes",
 		"classId": 17,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Your basic attacks have a 10% base chance (+0.3% per DEX, max 35%) to MARK an enemy for the party. If a marked enemy dies while the mark is active, every qualifying player's loot-upgrade chance is boosted by +25% — better drops for the whole group.",
+		"description": "Currently MARKING enemies on hit with chance from your DEX {DEX} (formula: 10% + 0.3% per DEX, capped at 35%). If a marked enemy dies during the window, the whole party's loot-upgrade chance is +25%.",
 		"triggers": [
 			{
 				"event": "ON_BULLET_HIT_ENEMY",
