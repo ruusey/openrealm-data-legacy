@@ -635,7 +635,19 @@ function _buildAbilityTooltipHTML(data, cellIdx, overrideInvested) {
                 : `${(effCd/1000).toFixed(1)}s (base ${(data.baseCooldownMs/1000).toFixed(1)}s)`;
             rows.push(['Cooldown', cdLabel, '#c8a86e']);
         }
-        rows.push(['Cast', data.baseCastMs > 0 ? `${(data.baseCastMs/1000).toFixed(1)}s` : 'Instant', '#b8b0a0']);
+        // Cast time mirrors the server's gate: castMs = max(150,
+        // baseCastMs − invested × cdReductionPerPointMs / 2). Without
+        // this, the tooltip always shows the unreduced base.
+        const effCastMs = (data.baseCastMs > 0)
+            ? Math.max(150, data.baseCastMs
+                - investedHere * Math.floor((data.cdReductionPerPointMs || 0) / 2))
+            : 0;
+        const castLabel = effCastMs > 0
+            ? ((effCastMs === data.baseCastMs)
+                ? `${(effCastMs/1000).toFixed(1)}s`
+                : `${(effCastMs/1000).toFixed(1)}s (base ${(data.baseCastMs/1000).toFixed(1)}s)`)
+            : 'Instant';
+        rows.push(['Cast', castLabel, '#b8b0a0']);
         if (rows.length) {
             lines.push('<div class="atip-stats">' +
                 rows.map(([l, v, c]) =>
@@ -676,6 +688,25 @@ function _buildAbilityTooltipHTML(data, cellIdx, overrideInvested) {
             );
         }
 
+        // Sum scaling contributions targeting a given upper-cased
+        // target (e.g. "HEAL", "STATUS_DURATION_MS", "COUNT"). Mirrors
+        // how server-side resolves the total in RealmManagerServer's
+        // ability dispatch loops. Returns the raw additive number, not
+        // floored — caller decides display precision.
+        const sumScalingFor = (targetName) => {
+            let acc = 0;
+            for (const sc of (data.scalings || [])) {
+                if (String(sc.target || '').toUpperCase() !== targetName) continue;
+                acc += _scalingContribution(sc, stats, investedHere);
+            }
+            return acc;
+        };
+        // Effect targets we've already folded into their effect line, so
+        // the "Other scalings" section can skip them. Adding a fold here
+        // means a player sees the CURRENT-value number inline and we
+        // don't double-list its breakdown below.
+        const foldedTargets = new Set();
+
         // ---- Effects list ----
         if (Array.isArray(data.effects) && data.effects.length) {
             const out = ['<div class="atip-section-header">Effects</div>'];
@@ -686,24 +717,70 @@ function _buildAbilityTooltipHTML(data, cellIdx, overrideInvested) {
                     // and the raw projectileGroupId is meaningless to players.
                 } else if (t === 'STATUS_APPLY') {
                     const status = _STATUS_NAMES[String(e.statusId)] || `#${e.statusId}`;
-                    const dur = e.baseDurationMs > 0 ? ` for <b>${(e.baseDurationMs/1000).toFixed(1)}s</b>` : '';
+                    // Fold STATUS_DURATION_MS scalings into the displayed
+                    // duration so the player sees the actual seconds the
+                    // status will land for, not the unmodified base.
+                    const baseDurMs = e.baseDurationMs || 0;
+                    const durBonusMs = sumScalingFor('STATUS_DURATION_MS');
+                    if (durBonusMs > 0) foldedTargets.add('STATUS_DURATION_MS');
+                    const totalDurMs = Math.max(0, baseDurMs + durBonusMs);
+                    let dur = '';
+                    if (totalDurMs > 0) {
+                        const same = Math.round(totalDurMs) === Math.round(baseDurMs);
+                        dur = same
+                            ? ` for <b>${(totalDurMs/1000).toFixed(1)}s</b>`
+                            : ` for <b style="color:#7fd17a">${(totalDurMs/1000).toFixed(1)}s</b>`
+                                + ` <span style="color:#887868">(base ${(baseDurMs/1000).toFixed(1)}s)</span>`;
+                    }
                     const tgt = (e.target || 'TARGET').replace(/_/g, ' ').toLowerCase();
                     out.push(`<div class="atip-effect-line">• Apply <b style="color:#c8a86e">${_esc(status)}</b>${dur} to ${_esc(tgt)}</div>`);
                 } else if (t === 'TELEPORT') {
                     out.push(`<div class="atip-effect-line">• Teleport to target</div>`);
                 } else if (t === 'HEAL') {
+                    // Fold HEAL scalings into the displayed heal value.
+                    // Server sums: base + every WIS×coeff and
+                    // SP×coeff scaling whose target is "HEAL".
+                    const baseHeal = e.baseMagnitude || 0;
+                    const healBonus = sumScalingFor('HEAL');
+                    if (healBonus > 0) foldedTargets.add('HEAL');
+                    const totalHeal = Math.floor(baseHeal + healBonus);
                     const tgt = (e.target || 'SELF').replace(/_/g, ' ').toLowerCase();
-                    out.push(`<div class="atip-effect-line">• Heal <b style="color:#7fd17a">${e.baseMagnitude || 0}</b> HP to ${_esc(tgt)}</div>`);
+                    const same = totalHeal === baseHeal;
+                    const valStr = same
+                        ? `<b style="color:#7fd17a">${totalHeal}</b>`
+                        : `<b style="color:#7fd17a">${totalHeal}</b>`
+                            + ` <span style="color:#887868">(base ${baseHeal})</span>`;
+                    out.push(`<div class="atip-effect-line">• Heal ${valStr} HP to ${_esc(tgt)}</div>`);
                 } else if (t === 'CLEANSE') {
                     const cap = e.baseMagnitude > 0 ? ` up to <b>${e.baseMagnitude}</b>` : '';
                     const tgt = (e.target || 'ALLIES_HIT').replace(/_/g, ' ').toLowerCase();
                     out.push(`<div class="atip-effect-line">• Cleanse status effects on${cap} ${_esc(tgt)}</div>`);
                 } else if (t === 'SHIELD') {
-                    out.push(`<div class="atip-effect-line">• Shield ${e.baseMagnitude || ''} HP</div>`);
+                    // Fold SHIELD scalings the same way HEAL is folded.
+                    const baseShield = e.baseMagnitude || 0;
+                    const shieldBonus = sumScalingFor('SHIELD');
+                    if (shieldBonus > 0) foldedTargets.add('SHIELD');
+                    const totalShield = Math.floor(baseShield + shieldBonus);
+                    const same = totalShield === baseShield;
+                    const valStr = same
+                        ? `<b style="color:#7fd17a">${totalShield}</b>`
+                        : `<b style="color:#7fd17a">${totalShield}</b>`
+                            + ` <span style="color:#887868">(base ${baseShield})</span>`;
+                    out.push(`<div class="atip-effect-line">• Shield ${valStr} HP</div>`);
                 } else if (t === 'REFLECT_PROJECTILE') {
                     out.push(`<div class="atip-effect-line">• Reflect incoming projectile ×${e.damageMul || 1}</div>`);
                 } else if (t === 'EMPOWER_NEXT_BASIC') {
                     out.push(`<div class="atip-effect-line">• Empower next basic attack (+${e.baseMagnitude || 50}%)</div>`);
+                } else if (t === 'SPAWN_POTIONS') {
+                    // Holy Bounty-style: base potion count + COUNT
+                    // scalings (typically SP × 1). Server caps at 6 of
+                    // each in RealmManagerServer; mirror that here so
+                    // the tooltip doesn't promise 7 at 6 invested.
+                    const baseCount = e.baseMagnitude || 0;
+                    const countBonus = sumScalingFor('COUNT');
+                    if (countBonus > 0) foldedTargets.add('COUNT');
+                    const perType = Math.min(6, Math.floor(baseCount + countBonus));
+                    out.push(`<div class="atip-effect-line">• Drop <b style="color:#7fd17a">${perType}</b> HP + <b style="color:#7fd17a">${perType}</b> MP potions on the ground</div>`);
                 } else {
                     out.push(`<div class="atip-effect-line">• ${_esc(t)}</div>`);
                 }
@@ -711,8 +788,15 @@ function _buildAbilityTooltipHTML(data, cellIdx, overrideInvested) {
             lines.push(out.join(''));
         }
 
-        // ---- Other scalings (non-damage already shown) ----
-        const otherScalings = (data.scalings || []).filter(sc => String(sc.target || '').toUpperCase() !== 'DAMAGE');
+        // ---- Other scalings ----
+        // Skip targets that have already been folded into an effect line
+        // above (HEAL/STATUS_DURATION_MS/SHIELD/COUNT) and DAMAGE which
+        // was folded into the top damage line. What's left here is the
+        // breakdown for live-but-not-yet-shown scalings (RADIUS, RANGE,
+        // STATUS_MAGNITUDE, etc.) — useful for ability designers but
+        // doesn't deceive a player about the action's actual numbers.
+        const foldedAll = new Set([...foldedTargets, 'DAMAGE']);
+        const otherScalings = (data.scalings || []).filter(sc => !foldedAll.has(String(sc.target || '').toUpperCase()));
         if (otherScalings.length) {
             const out = ['<div class="atip-section-header">Scaling</div>'];
             for (const sc of otherScalings) {

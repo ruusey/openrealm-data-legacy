@@ -3886,20 +3886,40 @@ function _itemById(id) {
 }
 
 function _drawIdleClassSprite(canvas, classId, scale) {
-    const mask = classMasks.find(c => c.classId === classId);
-    if (!mask) return;
-    const img = images[mask.spriteKey];
-    if (!img || !mask.frames || !mask.frames.length) return;
-    // Find the first frame whose animKeys include "idle_side[0]" (the
-    // canonical stand-still pose). Fall back to the first frame.
-    const idle = mask.frames.find(f =>
-        Array.isArray(f.animKeys) && f.animKeys.some(k => /idle/i.test(k))
-    ) || mask.frames[0];
-    const size = mask.spriteSize || 8;
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, idle.col * size, idle.row * size, size, size,
+    // Preferred: per-class painted mask in character-class-masks.json (has the
+    // dye region info). Some classes aren't masked yet (Ninja, the placeholder
+    // heavy roles) — for those, fall through to the player animation entry
+    // which always carries the canonical idle frame + spriteKey + spriteSize.
+    const mask = classMasks.find(c => c.classId === classId);
+    if (mask && mask.frames && mask.frames.length) {
+        const img = images[mask.spriteKey];
+        if (img) {
+            const idle = mask.frames.find(f =>
+                Array.isArray(f.animKeys) && f.animKeys.some(k => /idle/i.test(k))
+            ) || mask.frames[0];
+            const size = mask.spriteSize || 8;
+            ctx.drawImage(img, idle.col * size, idle.row * size, size, size,
+                          0, 0, canvas.width, canvas.height);
+            return;
+        }
+    }
+    // Animation fallback — find the matching player entry, prefer idle_side
+    // then idle_front, then any frame.
+    const anim = animations && animations.find(a => a.objectId === classId && a.objectType === 'player');
+    if (!anim || !anim.spriteKey) return;
+    const img = images[anim.spriteKey];
+    if (!img) return;
+    const sw = anim.spriteSize || 8;
+    const sh = anim.spriteHeight && anim.spriteHeight > 0 ? anim.spriteHeight : sw;
+    const a = anim.animations || {};
+    const candidate = (a.idle_side && a.idle_side.frames && a.idle_side.frames[0])
+                   || (a.idle_front && a.idle_front.frames && a.idle_front.frames[0])
+                   || (a.idle_back && a.idle_back.frames && a.idle_back.frames[0]);
+    if (!candidate) return;
+    ctx.drawImage(img, candidate.col * sw, candidate.row * sh, sw, sh,
                   0, 0, canvas.width, canvas.height);
 }
 

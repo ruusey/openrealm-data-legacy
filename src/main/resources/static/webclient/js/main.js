@@ -5,19 +5,19 @@ if (window.location.search) {
     window.history.replaceState({}, '', window.location.pathname);
 }
 
-import { ApiClient } from './api.js?v=20260513a';
-import { GameNetwork } from './network.js?v=20260513a';
-import { GameState, CLASS_NAMES, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260513a';
-import { GameRenderer } from './renderer.js?v=20260513a';
-import { InputHandler } from './input.js?v=20260513a';
-import { PacketId, PacketWriters } from './codec.js?v=20260513a';
-import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260513a';
-import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260513a';
-import { Minimap } from './minimap.js?v=20260513a';
-import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260513a';
-import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260513a';
-import { initUiAtlas } from './ui-atlas.js?v=20260513a';
-import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260513a';
+import { ApiClient } from './api.js?v=20260513b';
+import { GameNetwork } from './network.js?v=20260513b';
+import { GameState, CLASS_NAMES, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260513b';
+import { GameRenderer } from './renderer.js?v=20260513b';
+import { InputHandler } from './input.js?v=20260513b';
+import { PacketId, PacketWriters } from './codec.js?v=20260513b';
+import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260513b';
+import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260513b';
+import { Minimap } from './minimap.js?v=20260513b';
+import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260513b';
+import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260513b';
+import { initUiAtlas } from './ui-atlas.js?v=20260513b';
+import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260513b';
 
 // Boot the UI atlas loader as soon as the module evaluates. Mount happens
 // later from startGame() so the sprite HUD doesn't float over the login
@@ -372,11 +372,19 @@ function _ensureCharSpriteSheet(sheetKey, redraw) {
 })();
 
 // --- Character Select & Management ---
-const ALL_CLASSES = [
+// Populated dynamically from character-classes.json by preloadCharSelectData.
+// The hardcoded list is just a fallback in case the data fetch fails — every
+// classId/className that actually ships is sourced from JSON so adding a new
+// class only requires a data-file edit.
+let ALL_CLASSES = [
     'Rogue', 'Archer', 'Wizard', 'Priest', 'Warrior', 'Knight',
     'Paladin', 'Assassin', 'Necromancer', 'Mystic', 'Trickster', 'Sorcerer', 'Huntress',
     'Ninja'
 ];
+// Full class entries (classId, className, …) for the create-character picker.
+// Populated alongside ALL_CLASSES from character-classes.json. The picker
+// iterates this directly so non-contiguous classIds work fine.
+let _characterClassEntries = null;
 let selectedClassId = null;
 let _animDataByClass = {}; // classId -> animation model, loaded once for char select icons
 
@@ -578,6 +586,21 @@ async function preloadCharSelectData() {
     } catch (e) { /* non-critical */ }
     // Item defs needed for the equipment hover tooltip + weapon sprite.
     try { await ensureItemDefs(); } catch (e) { /* non-critical */ }
+    // Character class roster — drives both the class-picker iteration and the
+    // ALL_CLASSES name lookup. Without this fetch the hardcoded ALL_CLASSES
+    // is the only source of truth and any class added in JSON is invisible
+    // here until someone edits this file.
+    try {
+        const ccData = await api.getGameData('character-classes.json');
+        if (Array.isArray(ccData) && ccData.length) {
+            const sorted = ccData.slice().sort((a, b) => (a.classId ?? 0) - (b.classId ?? 0));
+            _characterClassEntries = sorted;
+            const maxId = sorted.reduce((m, c) => Math.max(m, c.classId ?? 0), 0);
+            const names = new Array(maxId + 1);
+            for (const c of sorted) names[c.classId] = c.className || ('Class ' + c.classId);
+            ALL_CLASSES = names;
+        }
+    } catch (e) { /* non-critical — falls back to hardcoded ALL_CLASSES */ }
 }
 function getExpMap() {
     if (_expMapCache) return _expMapCache;
@@ -713,22 +736,27 @@ function showCharacterSelect() {
     // Graveyard list (dead characters)
     renderGraveyard(deadChars);
 
-    // Class picker for creating new characters
+    // Class picker for creating new characters. Driven by the JSON roster
+    // when available (so new classes show up automatically), with a fallback
+    // to ALL_CLASSES indices for the older hardcoded layout.
     const pickerEl = document.getElementById('class-picker');
     pickerEl.innerHTML = '';
-    for (let i = 0; i < ALL_CLASSES.length; i++) {
+    const pickerEntries = Array.isArray(_characterClassEntries) && _characterClassEntries.length
+        ? _characterClassEntries.map(c => ({ classId: c.classId, name: c.className || ('Class ' + c.classId) }))
+        : ALL_CLASSES.map((name, i) => ({ classId: i, name }));
+    for (const entry of pickerEntries) {
         const opt = document.createElement('div');
         opt.className = 'class-option';
         const cCvs = document.createElement('canvas');
         cCvs.width = 28; cCvs.height = 28;
         cCvs.style.cssText = 'vertical-align:middle;margin-right:6px;';
-        drawClassIcon(cCvs, i);
+        drawClassIcon(cCvs, entry.classId);
         opt.appendChild(cCvs);
-        opt.appendChild(document.createTextNode(ALL_CLASSES[i]));
+        opt.appendChild(document.createTextNode(entry.name));
         opt.addEventListener('click', () => {
             document.querySelectorAll('.class-option').forEach(o => o.classList.remove('selected'));
             opt.classList.add('selected');
-            selectedClassId = i;
+            selectedClassId = entry.classId;
             document.getElementById('create-char-btn').disabled = false;
         });
         pickerEl.appendChild(opt);

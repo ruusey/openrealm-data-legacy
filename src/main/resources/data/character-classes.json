@@ -628,5 +628,177 @@
 			],
 			"passive": 11013
 		}
+	},
+	{
+		"spriteOffset": 20,
+		"classId": 14,
+		"className": "Heavy Debuffer",
+		"baseStats": {
+			"spd": 7,
+			"att": 15,
+			"dex": 10,
+			"wis": 10,
+			"vit": 10,
+			"def": 0,
+			"hp": 200,
+			"mp": 100
+		},
+		"maxStats": {
+			"spd": 50,
+			"att": 62,
+			"dex": 50,
+			"wis": 50,
+			"vit": 75,
+			"def": 32,
+			"hp": 770,
+			"mp": 252
+		},
+		"startingEquipment": {
+			"0": 75
+		},
+		"classAbilityId": 0,
+		"abilityTree": {
+			"pool": [
+				12500,
+				12501,
+				12502
+			],
+			"defaultHotbar": [
+				12500,
+				12501,
+				12502,
+				0
+			],
+			"passive": 11014
+		}
+	},
+	{
+		"spriteOffset": 24,
+		"classId": 15,
+		"className": "Heavy Buffer",
+		"baseStats": {
+			"spd": 7,
+			"att": 15,
+			"dex": 10,
+			"wis": 10,
+			"vit": 10,
+			"def": 0,
+			"hp": 200,
+			"mp": 100
+		},
+		"maxStats": {
+			"spd": 50,
+			"att": 62,
+			"dex": 50,
+			"wis": 50,
+			"vit": 75,
+			"def": 32,
+			"hp": 770,
+			"mp": 252
+		},
+		"startingEquipment": {
+			"0": 75
+		},
+		"classAbilityId": 0,
+		"abilityTree": {
+			"pool": [
+				12600,
+				12601,
+				12602
+			],
+			"defaultHotbar": [
+				12600,
+				12601,
+				12602,
+				0
+			],
+			"passive": 11015
+		}
+	},
+	{
+		"spriteOffset": 16,
+		"classId": 16,
+		"className": "Heavy DPS",
+		"baseStats": {
+			"spd": 7,
+			"att": 15,
+			"dex": 10,
+			"wis": 10,
+			"vit": 10,
+			"def": 0,
+			"hp": 200,
+			"mp": 100
+		},
+		"maxStats": {
+			"spd": 50,
+			"att": 62,
+			"dex": 50,
+			"wis": 50,
+			"vit": 75,
+			"def": 32,
+			"hp": 770,
+			"mp": 252
+		},
+		"startingEquipment": {
+			"0": 75
+		},
+		"classAbilityId": 0,
+		"abilityTree": {
+			"pool": [
+				12700,
+				12701,
+				12702
+			],
+			"defaultHotbar": [
+				12700,
+				12701,
+				12702,
+				0
+			],
+			"passive": 11016
+		}
+	},
+	{
+		"spriteOffset": 20,
+		"classId": 17,
+		"className": "Heavy Oddball",
+		"baseStats": {
+			"spd": 7,
+			"att": 15,
+			"dex": 10,
+			"wis": 10,
+			"vit": 10,
+			"def": 0,
+			"hp": 200,
+			"mp": 100
+		},
+		"maxStats": {
+			"spd": 50,
+			"att": 62,
+			"dex": 50,
+			"wis": 50,
+			"vit": 75,
+			"def": 32,
+			"hp": 770,
+			"mp": 252
+		},
+		"startingEquipment": {
+			"0": 75
+		},
+		"classAbilityId": 0,
+		"abilityTree": {
+			"pool": [
+				12800,
+				12801,
+				12802
+			],
+			"defaultHotbar": [
+				12800,
+				12801,
+				12802,
+				0
+			],
+			"passive": 11017
+		}
 	}
 ]
