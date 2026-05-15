@@ -51,11 +51,12 @@ export async function mountSpriteHud() {
     //   RIGHT : minimap → equipStats → invOnly → invExt (top-down)
     //   BOTTOM-CENTER: hotbar (panel.hud.equipment) with HP/MP potion ovals
     _mountPanel('playerInfo', 'panel.hud.player_info',          { left: 16, top: 16 });
-    // Party panel — same small-container chrome as nearby, mounted JUST ABOVE
-    // it. Hidden by default; trade.js _renderPartySection toggles visibility
-    // based on game.partyId. Stacking: playerInfo → party → nearby (top-down).
-    _mountPanel('party',      'panel.container.small',          { left: 16, top: 0, hidden: true });   // top resolved: playerInfo.bottom + 8
-    _mountPanel('nearby',     'panel.container.small',          { left: 16, top: 0 });    // top resolved: party.bottom + 8 (or playerInfo.bottom + 8 when party hidden)
+    // Party panel — same small-container chrome as nearby. Mounts hidden;
+    // trade.js _renderPartySection toggles visibility via direct ID lookup
+    // (#ui-atlas-hud-party) so we never depend on an import resolving.
+    // Stacking: playerInfo → party → nearby (top-down).
+    _mountPanel('party',      'panel.container.small',          { left: 16, top: 0, hidden: true });
+    _mountPanel('nearby',     'panel.container.small',          { left: 16, top: 0 });    // top resolved: party.bottom + 8 (party hidden → falls back below playerInfo)
     _mountPanel('chat',       'panel.hud.chat',                 { left: 16, bottom: 16 });
     _mountPanel('minimap',    'panel.container.small',          { right: 16, top: 16 });
     _mountPanel('equipStats', 'panel.hud.equipment_with_stats', { right: 16, top: 0 });   // resolved: minimap.bottom + 8

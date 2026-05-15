@@ -255,26 +255,32 @@ function _renderPartySection(game, network, addChatMessage) {
     }
 
     const members = Array.isArray(game.partyMembers) ? game.partyMembers : [];
+    // Atlas chrome wrapping #party-section — toggle by direct ID lookup so
+    // we never depend on a module-import resolving. Falls back gracefully
+    // before the sprite-HUD has mounted (atlasPanel == null → no-op).
+    const atlasPanel = document.getElementById('ui-atlas-hud-party');
     if (!game.partyId || members.length === 0) {
-        if (_lastPartyVisible) {
-            console.log('[PARTY] hiding — partyId=', game.partyId, ' members=', members.length);
-        }
+        if (_lastPartyVisible) console.log('[PARTY] hide — partyId=', game.partyId, ' members=', members.length);
         _lastPartyVisible = false;
         section.style.display = 'none';
-        section.style.visibility = 'hidden';
         list.innerHTML = '';
         _lastPartyShapeKey = '';
-        // Also hide the atlas-mounted chrome around it so nearby slides up.
-        try { setPartyPanelVisible(false); } catch (e) { /* ui-widgets may not be mounted yet */ }
+        if (atlasPanel && atlasPanel.style.display !== 'none') {
+            atlasPanel.style.setProperty('display', 'none', 'important');
+            // Trigger re-flow so #nearby slides up under playerInfo.
+            window.dispatchEvent(new Event('resize'));
+        }
         return;
     }
+    if (!_lastPartyVisible) console.log('[PARTY] show — partyId=', game.partyId, ' members=', members.length);
     _lastPartyVisible = true;
     section.style.setProperty('display', 'block', 'important');
     section.style.setProperty('visibility', 'visible', 'important');
     countEl.textContent = members.length + '/4';
-    // Reveal the atlas chrome (panel.container.small) wrapping #party-section
-    // and re-flow #nearby below it.
-    try { setPartyPanelVisible(true); } catch (e) { /* ui-widgets may not be mounted yet */ }
+    if (atlasPanel && atlasPanel.style.display === 'none') {
+        atlasPanel.style.setProperty('display', 'block', 'important');
+        window.dispatchEvent(new Event('resize'));
+    }
     // Diagnostic — log the *post-apply* computed style every ~2s while the
     // party is active so we can see if anything else hides the element.
     const _now = Date.now();
