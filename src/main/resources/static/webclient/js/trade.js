@@ -2,6 +2,7 @@
 import { PacketWriters, PacketId } from './codec.js';
 import { GameRenderer } from './renderer.js';
 import { CLASS_NAMES as GAME_CLASS_NAMES } from './game.js';
+import { setPartyPanelVisible } from './ui-widgets.js';
 
 // Track trade-related UI state
 let tradeRequestFrom = null; // Name of player who sent us a trade request
@@ -231,6 +232,9 @@ export function updateNearbyPlayers(game, network, renderer, addChatMessage) {
 // without extra plumbing.
 
 let _partyLeaveWired = false;
+let _partySectionMissingLogged = false;
+let _lastPartyVisible = false;
+let _lastPartyDiagAt = 0;
 // Tracks the DOM-affecting "shape" of the last party render. Used to skip
 // full rebuilds when only HP/MP/cooldown VALUES changed — those are
 // patched in place to avoid the rebuild-induced overlay flicker.
@@ -241,23 +245,52 @@ function _renderPartySection(game, network, addChatMessage) {
     const list = document.getElementById('party-players');
     const countEl = document.getElementById('party-count');
     const leaveBtn = document.getElementById('party-leave-btn');
-    if (!section || !list || !countEl) return;
+    if (!section || !list || !countEl) {
+        if (!_partySectionMissingLogged) {
+            _partySectionMissingLogged = true;
+            console.warn('[PARTY] DOM nodes missing — section=', !!section,
+                         ' list=', !!list, ' count=', !!countEl);
+        }
+        return;
+    }
 
     const members = Array.isArray(game.partyMembers) ? game.partyMembers : [];
     if (!game.partyId || members.length === 0) {
-        // Hide via both inline display + visibility so any stale CSS that
-        // forces display can't keep the empty chrome visible.
+        if (_lastPartyVisible) {
+            console.log('[PARTY] hiding — partyId=', game.partyId, ' members=', members.length);
+        }
+        _lastPartyVisible = false;
         section.style.display = 'none';
         section.style.visibility = 'hidden';
         list.innerHTML = '';
         _lastPartyShapeKey = '';
+        // Also hide the atlas-mounted chrome around it so nearby slides up.
+        try { setPartyPanelVisible(false); } catch (e) { /* ui-widgets may not be mounted yet */ }
         return;
     }
-    // Force-visible: block layout + visible. Use 'block' rather than '' so
-    // the inline style wins over any old cached rule that had display:none.
-    section.style.display = 'block';
-    section.style.visibility = 'visible';
+    _lastPartyVisible = true;
+    section.style.setProperty('display', 'block', 'important');
+    section.style.setProperty('visibility', 'visible', 'important');
     countEl.textContent = members.length + '/4';
+    // Reveal the atlas chrome (panel.container.small) wrapping #party-section
+    // and re-flow #nearby below it.
+    try { setPartyPanelVisible(true); } catch (e) { /* ui-widgets may not be mounted yet */ }
+    // Diagnostic — log the *post-apply* computed style every ~2s while the
+    // party is active so we can see if anything else hides the element.
+    const _now = Date.now();
+    if (!_lastPartyDiagAt || _now - _lastPartyDiagAt > 2000) {
+        _lastPartyDiagAt = _now;
+        const cs = window.getComputedStyle(section);
+        const rect = section.getBoundingClientRect();
+        console.log('[PARTY] post-show — partyId=', game.partyId,
+                    ' members=', members.length,
+                    ' inlineDisplay=', section.style.display,
+                    ' computedDisplay=', cs.display,
+                    ' computedVisibility=', cs.visibility,
+                    ' rect=', Math.round(rect.x) + ',' + Math.round(rect.y) +
+                              ' ' + Math.round(rect.width) + 'x' + Math.round(rect.height),
+                    ' parentId=', section.parentElement && section.parentElement.id);
+    }
 
     if (!_partyLeaveWired && leaveBtn) {
         _partyLeaveWired = true;

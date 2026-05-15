@@ -5,19 +5,19 @@ if (window.location.search) {
     window.history.replaceState({}, '', window.location.pathname);
 }
 
-import { ApiClient } from './api.js?v=20260514b';
-import { GameNetwork } from './network.js?v=20260514b';
-import { GameState, CLASS_NAMES, setClassNames, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260514b';
-import { GameRenderer } from './renderer.js?v=20260514b';
-import { InputHandler } from './input.js?v=20260514b';
-import { PacketId, PacketWriters } from './codec.js?v=20260514b';
-import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260514b';
-import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260514b';
-import { Minimap } from './minimap.js?v=20260514b';
-import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260514b';
-import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260514b';
-import { initUiAtlas } from './ui-atlas.js?v=20260514b';
-import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260514b';
+import { ApiClient } from './api.js?v=20260514g';
+import { GameNetwork } from './network.js?v=20260514g';
+import { GameState, CLASS_NAMES, setClassNames, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260514g';
+import { GameRenderer } from './renderer.js?v=20260514g';
+import { InputHandler } from './input.js?v=20260514g';
+import { PacketId, PacketWriters } from './codec.js?v=20260514g';
+import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260514g';
+import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260514g';
+import { Minimap } from './minimap.js?v=20260514g';
+import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260514g';
+import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260514g';
+import { initUiAtlas } from './ui-atlas.js?v=20260514g';
+import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260514g';
 
 // Boot the UI atlas loader as soon as the module evaluates. Mount happens
 // later from startGame() so the sprite HUD doesn't float over the login
@@ -1941,6 +1941,7 @@ function setupNetworkHandlers() {
     });
 
     network.on(PacketId.TEXT, (data) => {
+        console.log('[CHAT] TEXT packet received: from=', data.from, ' to=', data.to, ' msg=', data.message);
         // EVENT_MARKER packets are out-of-band minimap updates, not chat.
         // Body is one of:
         //   "ADD|eventId|bossId|x|y|name"
@@ -4491,11 +4492,17 @@ document.getElementById('hud').addEventListener('mousedown', (e) => {
 chatInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
         const msg = chatInput.value.trim();
+        console.log('[CHAT] enter pressed, msg=', JSON.stringify(msg),
+                    ' wsConnected=', network && network.connected,
+                    ' playerId=', game.playerId);
         if (msg) {
             if (msg.startsWith('/')) {
+                console.log('[CHAT] dispatching /command:', msg);
                 handleChatCommand(msg);
             } else {
-                network.sendText(game.playerName || 'Player', 'Player', msg);
+                const from = game.playerName || 'Player';
+                console.log('[CHAT] sending TEXT packet from=', from, ' msg=', msg);
+                network.sendText(from, 'Player', msg);
             }
             chatInput.value = '';
         }

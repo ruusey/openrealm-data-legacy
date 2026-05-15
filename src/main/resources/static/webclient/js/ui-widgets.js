@@ -51,7 +51,11 @@ export async function mountSpriteHud() {
     //   RIGHT : minimap → equipStats → invOnly → invExt (top-down)
     //   BOTTOM-CENTER: hotbar (panel.hud.equipment) with HP/MP potion ovals
     _mountPanel('playerInfo', 'panel.hud.player_info',          { left: 16, top: 16 });
-    _mountPanel('nearby',     'panel.container.small',          { left: 16, top: 0 });    // top resolved: playerInfo.bottom + 8
+    // Party panel — same small-container chrome as nearby, mounted JUST ABOVE
+    // it. Hidden by default; trade.js _renderPartySection toggles visibility
+    // based on game.partyId. Stacking: playerInfo → party → nearby (top-down).
+    _mountPanel('party',      'panel.container.small',          { left: 16, top: 0, hidden: true });   // top resolved: playerInfo.bottom + 8
+    _mountPanel('nearby',     'panel.container.small',          { left: 16, top: 0 });    // top resolved: party.bottom + 8 (or playerInfo.bottom + 8 when party hidden)
     _mountPanel('chat',       'panel.hud.chat',                 { left: 16, bottom: 16 });
     _mountPanel('minimap',    'panel.container.small',          { right: 16, top: 16 });
     _mountPanel('equipStats', 'panel.hud.equipment_with_stats', { right: 16, top: 0 });   // resolved: minimap.bottom + 8
@@ -302,7 +306,8 @@ function _resolveDependentPositions() {
     // anchored to the top-right.
     const stack = [
         { ref: 'playerInfo', startTop: 16 },         // LEFT column (chat is bottom-anchored, no resolve)
-        { ref: 'nearby',     below: 'playerInfo' },
+        { ref: 'party',      below: 'playerInfo' },  // hidden by default; trade.js toggles
+        { ref: 'nearby',     below: 'party', fallbackBelow: 'playerInfo' },
         { ref: 'minimap',    startTop: 16 },         // RIGHT column resets here
         { ref: 'equipStats', below: 'minimap' },
         { ref: 'invOnly',    below: 'equipStats' },
@@ -319,6 +324,14 @@ function _resolveDependentPositions() {
             if (ref && ref.style.display !== 'none') {
                 const r = ref.getBoundingClientRect();
                 cursorTop = r.bottom + 8;
+            } else if (item.fallbackBelow) {
+                // The dependency above us is hidden — fall back to the next
+                // visible anchor (e.g. party hidden → nearby pins under
+                // playerInfo, not party's collapsed slot).
+                const fb = _panelEls[item.fallbackBelow];
+                if (fb && fb.style.display !== 'none') {
+                    cursorTop = fb.getBoundingClientRect().bottom + 8;
+                }
             }
         }
         el.style.top = cursorTop + 'px';
@@ -362,6 +375,35 @@ function _resolveDependentPositions() {
         mp.style.bottom = '';
         mp.style.transform = '';
     }
+}
+
+/** Show or hide the atlas-mounted PARTY panel chrome and re-flow the
+ *  nearby panel below it. trade.js _renderPartySection calls this on
+ *  every party state change so the chrome lines up with the legacy
+ *  #party-section content (which we reparented inside it). */
+export function setPartyPanelVisible(visible) {
+    const party = _panelEls && _panelEls.party;
+    if (!party) {
+        console.warn('[ui-widgets] setPartyPanelVisible — no party panel mounted');
+        return;
+    }
+    // Force-clear inline display (and any !important) so the panel becomes
+    // visible regardless of how it got hidden. The mount sets display:none
+    // via the `hidden:true` flag, and we set it back to 'block' here.
+    if (visible) {
+        party.style.setProperty('display', 'block', 'important');
+    } else {
+        party.style.setProperty('display', 'none', 'important');
+    }
+    requestAnimationFrame(() => {
+        _resolveDependentPositions();
+        const r = party.getBoundingClientRect();
+        console.log('[ui-widgets] party panel —',
+            'visible=', visible,
+            ' inlineDisplay=', party.style.display,
+            ' rect=', Math.round(r.x) + ',' + Math.round(r.y) +
+                       ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+    });
 }
 
 function _logPanelPositions() {
@@ -1517,12 +1559,21 @@ function _reparentLegacyChildren() {
                     fontSize: '11px', background: 'transparent', border: 'none',
                     overflow: 'hidden',
                   }, rStats) : null },
+        // Party members — own atlas chrome stacked ABOVE nearby. Same
+        // overflow/position tweaks so the chrome holds the content snugly.
+        { srcId: 'party-section',     panelRef: 'party',
+          tweaks: { position: 'absolute', top: '8px', bottom: '8px',
+                    left: '8px', right: '8px',
+                    margin: '0', pointerEvents: 'auto', fontSize: '11px',
+                    overflowY: 'auto', overflowX: 'hidden',
+                    background: 'transparent', border: 'none', padding: '0' } },
         // Nearby-players list — fills the small panel between playerInfo and chat.
         { srcId: 'nearby-section',    panelRef: 'nearby',
           tweaks: { position: 'absolute', top: '8px', bottom: '8px',
                     left: '8px', right: '8px',
                     margin: '0', pointerEvents: 'auto', fontSize: '11px',
-                    overflowY: 'auto', overflowX: 'hidden' } },
+                    overflowY: 'auto', overflowX: 'hidden',
+                    background: 'transparent', border: 'none', padding: '0' } },
         // Potions — center inside the small oval panels, transparent to
         // let the sprite chrome show through.
         { srcId: 'hp-potion-slot',    panelRef: 'hpPot',

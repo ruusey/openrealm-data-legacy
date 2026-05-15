@@ -799,6 +799,12 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
     position: relative;
     flex-shrink: 0;
     box-sizing: border-box;
+    /* Explicit width + min-height — the user reported the party panel
+       rendering at 0x0 inside the flex-column #hud (display:block but
+       getBoundingClientRect returned 0,0 0x0). Force the dimensions so
+       no flex sizing quirk can collapse it. */
+    width: 100%;
+    min-height: 32px;
 }
 /* Nearby absorbs remaining HUD column height when present. */
 #nearby-section {
