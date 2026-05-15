@@ -553,6 +553,21 @@ button.small { padding: 8px 14px; font-size: 13px; width: auto; margin: 0; }
     border-left: 2px solid #3a2a38;
     padding-left: 6px;
 }
+/* Class compatibility row. Green ✓ when the local player can equip,
+   red ✗ when they can't. -4 ALL items get a neutral "any class" badge. */
+#item-tooltip .it-compat {
+    font-size: 11px;
+    font-weight: 600;
+    margin: 4px 0;
+    padding: 2px 6px;
+    border-radius: 3px;
+    display: inline-block;
+}
+#item-tooltip .it-compat-ok  { color: #40c040; background: rgba(64,192,64,0.10); }
+#item-tooltip .it-compat-ok::before  { content: "\2713 "; }   /* check */
+#item-tooltip .it-compat-no  { color: #e06060; background: rgba(224,96,96,0.10); }
+#item-tooltip .it-compat-no::before  { content: "\2717 "; }   /* cross */
+#item-tooltip .it-compat-any { color: #c8a86e; background: rgba(200,168,110,0.08); }
 #item-tooltip .it-damage {
     color: #d8c8b0;
     margin: 4px 0;

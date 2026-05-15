@@ -80,6 +80,58 @@ const GEM_EFFECT_COLORS = {
     2: '#FFD700', 3: '#FF4040', 4: '#A040FF', 5: '#40FF80', 6: '#FFA000'
 };
 
+// ─── Class-compatibility — mirror of CharacterClass.isValidUser on the
+//     server. Items declare a targetClass byte:
+//        ≥ 0   specific class id (0=Rogue, 1=Archer, ... 13=Ninja, 14–17 Heavy)
+//       -1     ROBE (caster classes that wear cloth)
+//       -2     LEATHER (dagger/bow classes)
+//       -3     HEAVY (knight/warrior/paladin and the Phase-3 roles)
+//       -4     ALL (any class)
+//       -5     STAFF_USER, -6 WAND_USER, -7 DAGGER_USER, -8 BOW_USER
+//     Sets below MUST match the server's CharacterClass groups exactly.
+const ROBE_CLASSES    = new Set([2, 3, 8, 9, 11]);          // Wizard, Priest, Necro, Mystic, Sorc
+const LEATHER_CLASSES = new Set([0, 1, 7, 10, 12, 13]);     // Rogue, Archer, Assassin, Trickster, Huntress, Ninja
+const HEAVY_CLASSES   = new Set([4, 5, 6, 14, 15, 16, 17]); // Warrior, Knight, Paladin, Heavy_*
+const STAFF_USERS     = new Set([2, 8, 9]);                 // Wizard, Necro, Mystic
+const WAND_USERS      = new Set([3, 11]);                   // Priest, Sorc
+const DAGGER_USERS    = new Set([0, 7, 10, 13]);            // Rogue, Assassin, Trickster, Ninja
+const BOW_USERS       = new Set([1, 12]);                   // Archer, Huntress
+
+/** Human-readable label for an item's class requirement. */
+export function classRequirementLabel(targetClass) {
+    switch (targetClass) {
+        case -1: return 'Robe classes';
+        case -2: return 'Leather classes';
+        case -3: return 'Heavy classes';
+        case -4: return 'All classes';
+        case -5: return 'Staff users';
+        case -6: return 'Wand users';
+        case -7: return 'Dagger users';
+        case -8: return 'Bow users';
+        default:
+            if (targetClass >= 0 && targetClass < CLASS_NAMES.length) return CLASS_NAMES[targetClass];
+            return 'Unknown class';
+    }
+}
+
+/** True iff a player of {@code viewerClassId} can equip an item whose
+ *  declared {@code targetClass} is one of the group sentinels above
+ *  (or a specific class id). Pure mirror of server CharacterClass.isValidUser. */
+export function isItemCompatible(viewerClassId, targetClass) {
+    if (viewerClassId == null || viewerClassId < 0) return false;
+    switch (targetClass) {
+        case -1: return ROBE_CLASSES.has(viewerClassId);
+        case -2: return LEATHER_CLASSES.has(viewerClassId);
+        case -3: return HEAVY_CLASSES.has(viewerClassId);
+        case -4: return true;
+        case -5: return STAFF_USERS.has(viewerClassId);
+        case -6: return WAND_USERS.has(viewerClassId);
+        case -7: return DAGGER_USERS.has(viewerClassId);
+        case -8: return BOW_USERS.has(viewerClassId);
+        default: return targetClass === viewerClassId;
+    }
+}
+
 /** Plain-text description of an enchantment, e.g. "+1 ATT", "+10% Wisdom",
  *  "+1 Projectile", "Slowed on hit (1.5s)", "5% Lifesteal", "10% Crit". */
 export function describeEnchantment(e) {
@@ -562,6 +614,22 @@ export class GameState {
         if (item.consumable) subtitleBits.push('Consumable');
         if (subtitleBits.length) {
             parts.push(`<div class="it-subtitle">${subtitleBits.join(' · ')}</div>`);
+        }
+        // Class-compatibility row — green when the local player can equip
+        // the item, red otherwise. -4 ALL is a special "any class" badge
+        // (always green). Suppressed if we don't yet know the viewer's
+        // classId (login race) so we don't flash a false negative.
+        if (this.classId != null && this.classId >= 0 && item.targetClass != null) {
+            const tc = item.targetClass;
+            const label = classRequirementLabel(tc);
+            if (tc === -4) {
+                parts.push(`<div class="it-compat it-compat-any">Usable by: Any class</div>`);
+            } else {
+                const ok = isItemCompatible(this.classId, tc);
+                const css = ok ? 'it-compat it-compat-ok' : 'it-compat it-compat-no';
+                const prefix = ok ? 'Compatible — ' : 'Cannot equip — requires ';
+                parts.push(`<div class="${css}">${prefix}${esc(label)}</div>`);
+            }
         }
         const desc = item.description || def.description;
         if (desc) parts.push(`<div class="it-desc">${esc(desc)}</div>`);
