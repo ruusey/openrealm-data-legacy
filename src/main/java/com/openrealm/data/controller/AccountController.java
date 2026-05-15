@@ -1,11 +1,22 @@
 package com.openrealm.data.controller;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
+
+import org.springframework.beans.factory.annotation.Value;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.openrealm.game.contants.CharacterClass;
 
@@ -43,6 +54,17 @@ public class AccountController {
     private transient final PlayerDataService openRealmData;
     private transient final PlayerIdentityFilter authFilter;
 
+    /** {@code "name=url,name2=url2,..."} list of game-server reload endpoints —
+     *  same format PublishController reads. We strip the path and substitute
+     *  /admin/playerCount when querying for per-server counts. */
+    @Value("${openrealm.game-servers:}")
+    private String gameServersCsv;
+
+    private static final HttpClient PLAYER_COUNT_HTTP = HttpClient.newBuilder()
+        .connectTimeout(Duration.ofSeconds(3))
+        .build();
+    private static final ObjectMapper PLAYER_COUNT_JSON = new ObjectMapper();
+
     public AccountController(@Autowired final AccountService openRealmAccountService, @Autowired final PlayerDataService openRealmData,
             @Autowired final PlayerIdentityFilter authFilter) {
         this.openRealmAccounts = openRealmAccountService;
@@ -61,6 +83,67 @@ public class AccountController {
             res = ApiUtils.buildAndLogError(errMsg, e.getMessage());
         }
         return res;
+    }
+
+    /**
+     * Total online player count across every configured game server, as a
+     * raw plaintext integer (e.g. {@code 12}). Fans out to each
+     * {@code openrealm.game-servers} entry's {@code /admin/playerCount}
+     * (host:port stripped from the reload URL) and sums the results.
+     *
+     * Unreachable / slow servers contribute 0 — a single bad shard does
+     * not poison the aggregate. Per-request timeout is short (2s) — this
+     * endpoint is intended for the landing page / status widget.
+     */
+    @RequestMapping(value = "/realmdex/stats", method = RequestMethod.GET, produces = { "text/plain" })
+    public ResponseEntity<String> playerCount(final HttpServletRequest req) {
+        int total = 0;
+        for (Map.Entry<String, String> server : parseGameServers().entrySet()) {
+            final int n = queryPlayerCount(server.getValue());
+            if (n > 0) total += n;   // -1 (unreachable) excluded from sum
+        }
+        return ResponseEntity.ok()
+            .header("Content-Type", "text/plain; charset=utf-8")
+            .body(String.valueOf(total));
+    }
+
+    /** Parse the same {@code "name=url"} CSV format PublishController reads. */
+    private Map<String, String> parseGameServers() {
+        Map<String, String> out = new LinkedHashMap<>();
+        if (gameServersCsv == null || gameServersCsv.isBlank()) return Collections.emptyMap();
+        for (String entry : Arrays.asList(gameServersCsv.split(","))) {
+            String s = entry.trim();
+            if (s.isEmpty()) continue;
+            int eq = s.indexOf('=');
+            if (eq <= 0) continue;
+            out.put(s.substring(0, eq).trim(), s.substring(eq + 1).trim());
+        }
+        return out;
+    }
+
+    /** Query one game server's /admin/playerCount and parse its {@code {"count":N}}.
+     *  Returns -1 on any failure (timeout, non-2xx, malformed body). */
+    private int queryPlayerCount(String reloadUrl) {
+        try {
+            // Reload URL is the FULL endpoint e.g. http://host:8088/admin/reloadGameData.
+            // Strip the path and substitute /admin/playerCount so we hit the
+            // same AdminHttpServer on the same port.
+            final URI base = URI.create(reloadUrl);
+            final URI target = new URI(base.getScheme(), base.getAuthority(), "/admin/playerCount", null, null);
+            final HttpRequest hr = HttpRequest.newBuilder()
+                .uri(target)
+                .timeout(Duration.ofSeconds(2))
+                .GET()
+                .build();
+            final HttpResponse<String> resp = PLAYER_COUNT_HTTP.send(hr, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() < 200 || resp.statusCode() >= 300) return -1;
+            final JsonNode node = PLAYER_COUNT_JSON.readTree(resp.body());
+            final JsonNode count = node.get("count");
+            return (count != null && count.isInt()) ? count.asInt() : -1;
+        } catch (Exception e) {
+            log.warn("/player-count query failed for {}: {}", reloadUrl, e.getMessage());
+            return -1;
+        }
     }
 
     @RequestMapping(value = "/admin/account", method = RequestMethod.PUT, produces = { "application/json" })
