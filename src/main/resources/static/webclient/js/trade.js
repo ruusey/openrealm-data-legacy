@@ -385,6 +385,11 @@ function _renderPartySection(game, network, addChatMessage) {
         const bindings = Array.isArray(m.hotbarBindings) ? m.hotbarBindings : [];
         const cdEnds   = Array.isArray(m.abilityCooldownEnds) ? m.abilityCooldownEnds : [];
         const teammateInvested = Array.isArray(m.hotbarInvested) ? m.hotbarInvested : [0,0,0,0];
+        // Server-broadcast computed stats for this party member. Used by
+        // the ability hover tooltip so stat-scaled damage (ATT/DEX/VIT/etc)
+        // reflects the OWNER's real numbers — matching what they see on
+        // their own hotbar — instead of the local viewer's stats.
+        const teammateStats = m.stats || null;
         for (let i = 0; i < 4; i++) {
             const cell = document.createElement('div');
             cell.className = 'party-cd-cell';
@@ -427,7 +432,7 @@ function _renderPartySection(game, network, addChatMessage) {
             if (ab && typeof window.__showPartyAbilityTooltip === 'function') {
                 const teammateInv = teammateInvested[i] || 0;
                 cell.addEventListener('mouseenter', (ev) => {
-                    window.__showPartyAbilityTooltip(ab, teammateInv, ev);
+                    window.__showPartyAbilityTooltip(ab, teammateInv, ev, teammateStats);
                 });
                 cell.addEventListener('mousemove', (ev) => {
                     if (typeof window.__moveAbilityTooltip === 'function') window.__moveAbilityTooltip(ev);

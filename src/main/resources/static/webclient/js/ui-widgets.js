@@ -1013,15 +1013,28 @@ function _onAbilitySlotLeave() {
 
 // Globals exposed for the party-panel cells in trade.js — same tooltip,
 // rendered with the TEAMMATE's invested level instead of the local one.
-window.__showPartyAbilityTooltip = function(abilityData, teammateInvested, ev) {
+window.__showPartyAbilityTooltip = function(abilityData, teammateInvested, ev, teammateStats) {
     if (!abilityData) return;
     const tip = _ensureAbilityTooltip();
     const data = Object.assign({ __kind: 'active' }, abilityData);
-    // cellIdx is irrelevant when overrideInvested is supplied (the function
-    // skips the local hotbarInvested lookup). Pass 1 just so the "Key 1"
-    // subtitle doesn't blow up; truthiness of "Active Ability" is what we
-    // actually want.
-    tip.innerHTML = _buildAbilityTooltipHTML(data, 1, teammateInvested | 0);
+    // Stash the teammate's server-broadcast computed stats so
+    // _buildAbilityTooltipHTML uses THEM (not the local viewer's stats)
+    // when computing scaling contributions. Restored after the build so
+    // the local hotbar path's stat lookup isn't perturbed.
+    let _restoreGetStats = null;
+    if (teammateStats && typeof window !== 'undefined' && window.__game
+            && typeof window.__game.getComputedStats === 'function') {
+        _restoreGetStats = window.__game.getComputedStats;
+        window.__game.getComputedStats = () => teammateStats;
+    }
+    try {
+        // cellIdx is irrelevant when overrideInvested is supplied — the
+        // function skips the local hotbarInvested lookup. Pass 1 just so
+        // the "Key 1" subtitle doesn't blow up.
+        tip.innerHTML = _buildAbilityTooltipHTML(data, 1, teammateInvested | 0);
+    } finally {
+        if (_restoreGetStats) window.__game.getComputedStats = _restoreGetStats;
+    }
     tip.style.display = 'block';
     // Party-panel cells live on the LEFT edge of the HUD. Anchoring the
     // tooltip centered-above-the-cursor (the old behavior) caused the

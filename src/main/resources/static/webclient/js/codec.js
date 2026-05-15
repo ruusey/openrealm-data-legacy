@@ -466,7 +466,12 @@ export const PacketReaders = {
             effectIds: rr.readShortArray(),
             hotbarBindings: rr.readIntArray(),
             abilityCooldownEnds: rr.readLongArray(),
-            hotbarInvested: rr.readIntArray()
+            hotbarInvested: rr.readIntArray(),
+            // Server-computed stats — used by ability tooltips on the
+            // party panel to render stat-scaled damage breakdown with
+            // the OWNER's real numbers (matches their own hotbar tooltip
+            // instead of falling back to base damage only).
+            stats: NetStats.read(rr)
         }));
         return { partyId, members };
     },
