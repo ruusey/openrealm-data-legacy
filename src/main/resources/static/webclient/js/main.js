@@ -5,19 +5,19 @@ if (window.location.search) {
     window.history.replaceState({}, '', window.location.pathname);
 }
 
-import { ApiClient } from './api.js?v=20260514a';
-import { GameNetwork } from './network.js?v=20260514a';
-import { GameState, CLASS_NAMES, setClassNames, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260514a';
-import { GameRenderer } from './renderer.js?v=20260514a';
-import { InputHandler } from './input.js?v=20260514a';
-import { PacketId, PacketWriters } from './codec.js?v=20260514a';
-import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260514a';
-import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260514a';
-import { Minimap } from './minimap.js?v=20260514a';
-import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260514a';
-import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260514a';
-import { initUiAtlas } from './ui-atlas.js?v=20260514a';
-import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260514a';
+import { ApiClient } from './api.js?v=20260514b';
+import { GameNetwork } from './network.js?v=20260514b';
+import { GameState, CLASS_NAMES, setClassNames, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260514b';
+import { GameRenderer } from './renderer.js?v=20260514b';
+import { InputHandler } from './input.js?v=20260514b';
+import { PacketId, PacketWriters } from './codec.js?v=20260514b';
+import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260514b';
+import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260514b';
+import { Minimap } from './minimap.js?v=20260514b';
+import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260514b';
+import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260514b';
+import { initUiAtlas } from './ui-atlas.js?v=20260514b';
+import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260514b';
 
 // Boot the UI atlas loader as soon as the module evaluates. Mount happens
 // later from startGame() so the sprite HUD doesn't float over the login
@@ -1596,6 +1596,13 @@ async function startGame() {
     // Idempotent — re-entering startGame (reconnect) won't double-mount.
     mountSpriteHud().catch(e => console.warn('[ui-widgets] mount failed', e));
 
+    // Make sure the chat panel is visible — a stale `.collapsed` class from
+    // a previous session (or persisted DOM state across hot reload) would
+    // hide #chat-messages and make every incoming SYSTEM / player message
+    // appear silently dropped.
+    const chatPanelEl = document.getElementById('chat-panel');
+    if (chatPanelEl) chatPanelEl.classList.remove('collapsed');
+
     // Clean reset for reconnection — clear old handlers, state, renderer
     network.reset();
     game.fullReset();
@@ -1961,35 +1968,34 @@ function setupNetworkHandlers() {
             return; // never display in chat
         }
 
-        game.handleText(data);
-        // Capture zone name during realm transitions (server no longer
-        // sends Difficulty/Enemies lines — those skulls are gone now).
-        if (game.transitionActive && data.from === 'SYSTEM' && !game.transitionZoneName) {
-            game.transitionZoneName = data.message;
-        }
-        // Party-invite hook: server sends "X invited you to a party. Type
-        // /party accept or /party decline." We sniff that pattern and
-        // surface a left-side prompt with Accept / Decline buttons so the
-        // invitee doesn't have to type the chat command. Match is loose
-        // (anchored on "invited you to a party") so wording tweaks don't
-        // break it. The inviter's name is whatever precedes that phrase.
-        if (data.from === 'SYSTEM') {
-            const m = String(data.message || '').match(/^(.+?) invited you to a party/);
-            if (m) {
-                _showPartyInvitePrompt(m[1]);
+        // Any failure in the SYSTEM-sniff blocks below must NOT prevent the
+        // chat line from rendering — that's the path that broke "chat looks
+        // dead even though the server is broadcasting fine". Wrap the
+        // optional side-effects in try/catch so addChatMessage always runs.
+        try { game.handleText(data); } catch (e) { console.warn('[CHAT] handleText error:', e); }
+        try {
+            // Capture zone name during realm transitions (server no longer
+            // sends Difficulty/Enemies lines — those skulls are gone now).
+            if (game.transitionActive && data.from === 'SYSTEM' && !game.transitionZoneName) {
+                game.transitionZoneName = data.message;
             }
-            // /cdreset feedback — the server clears its per-slot cooldown
-            // array but the webclient drives its own local CD overlay +
-            // isHotbarOnCooldown gate. Without this sniff the local gate
-            // keeps blocking sends until the original CD elapses, so the
-            // admin command appears to do nothing on the casting client.
-            if (String(data.message || '').toLowerCase() === 'cooldowns reset') {
-                clearAllHotbarCooldowns();
-                _lastAbilityCastMs = 0;
+            // Party-invite hook: server sends "X invited you to a party. Type
+            // /party accept or /party decline." We sniff that pattern and
+            // surface a left-side prompt with Accept / Decline buttons so the
+            // invitee doesn't have to type the chat command.
+            if (data.from === 'SYSTEM') {
+                const m = String(data.message || '').match(/^(.+?) invited you to a party/);
+                if (m) _showPartyInvitePrompt(m[1]);
+                if (String(data.message || '').toLowerCase() === 'cooldowns reset') {
+                    clearAllHotbarCooldowns();
+                    _lastAbilityCastMs = 0;
+                }
             }
-        }
-        // Look up sender's chatRole from player map for name coloring
-        const senderRole = game.getPlayerRoleByName(data.from);
+        } catch (e) { console.warn('[CHAT] system-sniff error:', e); }
+        // Look up sender's chatRole from player map for name coloring.
+        // Never let a lookup miss stop the chat line from rendering.
+        let senderRole = null;
+        try { senderRole = game.getPlayerRoleByName(data.from); } catch (e) { /* ignore */ }
         addChatMessage(data.from, data.message, senderRole);
     });
 

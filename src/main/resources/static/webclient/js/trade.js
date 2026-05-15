@@ -245,12 +245,18 @@ function _renderPartySection(game, network, addChatMessage) {
 
     const members = Array.isArray(game.partyMembers) ? game.partyMembers : [];
     if (!game.partyId || members.length === 0) {
+        // Hide via both inline display + visibility so any stale CSS that
+        // forces display can't keep the empty chrome visible.
         section.style.display = 'none';
+        section.style.visibility = 'hidden';
         list.innerHTML = '';
         _lastPartyShapeKey = '';
         return;
     }
-    section.style.display = '';
+    // Force-visible: block layout + visible. Use 'block' rather than '' so
+    // the inline style wins over any old cached rule that had display:none.
+    section.style.display = 'block';
+    section.style.visibility = 'visible';
     countEl.textContent = members.length + '/4';
 
     if (!_partyLeaveWired && leaveBtn) {

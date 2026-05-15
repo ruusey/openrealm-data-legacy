@@ -481,40 +481,15 @@ export class GameState {
 
     // Computed stats = base stats + equipment bonuses + enchantment bonuses.
     // Phase 1B: 5 equipment slots (weapon, armor, gauntlets, boots, ring).
-    // Matches Java Player.getComputedStats().
+    // Server is authoritative — UpdatePacket already contains the fully-
+    // computed stats (base + equipment + enchantments + active buffs/auras)
+    // via Player.getComputedStats() on the Java side. Re-summing equipment
+    // here would double-count every equipped item: e.g. a +100 HP amulet
+    // would push the local maxHealth from 820 to 920. Just return what the
+    // server gave us.
     getComputedStats() {
         if (!this.stats) return null;
-        const s = { ...this.stats };
-        for (let i = 0; i < 5; i++) {
-            const item = this.inventory[i];
-            if (item && item.itemId >= 0 && item.stats) {
-                s.hp += item.stats.hp || 0;
-                s.mp += item.stats.mp || 0;
-                s.def += item.stats.def || 0;
-                s.att += item.stats.att || 0;
-                s.spd += item.stats.spd || 0;
-                s.dex += item.stats.dex || 0;
-                s.vit += item.stats.vit || 0;
-                s.wis += item.stats.wis || 0;
-            }
-            // Pixel-forge enchantments: +deltaValue per enchantment, keyed by statId
-            if (item && item.enchantments && item.enchantments.length > 0) {
-                for (const e of item.enchantments) {
-                    const d = e.deltaValue || 0;
-                    switch (e.statId) {
-                        case 0: s.vit += d; break;
-                        case 1: s.wis += d; break;
-                        case 2: s.hp += d; break;
-                        case 3: s.mp += d; break;
-                        case 4: s.att += d; break;
-                        case 5: s.def += d; break;
-                        case 6: s.spd += d; break;
-                        case 7: s.dex += d; break;
-                    }
-                }
-            }
-        }
-        return s;
+        return { ...this.stats };
     }
 
     // Get item definition with all sprite/stat info
