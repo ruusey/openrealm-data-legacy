@@ -384,11 +384,7 @@ export class GameRenderer {
         this.app = new PIXI.Application({
             resizeTo: this.container,
             backgroundColor: 0x211e27,
-            // WebGL MSAA on the back buffer. Cheap and catches geometric
-            // edges (PIXI.Graphics drawn for wall bands, healthbars, etc.).
-            // Does NOT smooth sprite-texture interiors under rotation —
-            // that's what the FXAAFilter on worldLayer handles.
-            antialias: true,
+            antialias: false,
             resolution: 1,
         });
         // PixiJS v7 uses view property
@@ -405,16 +401,6 @@ export class GameRenderer {
 
         this.worldLayer.addChild(this.tileLayer);
         this.worldLayer.addChild(this.entityLayer);
-        // FXAA post-process on the rotated world only. The filter renders
-        // worldLayer to an offscreen texture, runs an edge-detect+smooth
-        // pass, then composites back — catches the per-pixel sprite jaggies
-        // that nearest-neighbor texture sampling produces when the camera
-        // rotates. We deliberately apply this ONLY to the world; UI / HUD
-        // stays unfiltered so text and panels remain crisp.
-        // PIXI.FXAAFilter is shipped in the full pixi.min.js bundle (v7).
-        if (typeof PIXI.FXAAFilter === 'function') {
-            this.worldLayer.filters = [new PIXI.FXAAFilter()];
-        }
         this.app.stage.addChild(this.worldLayer);
         this.app.stage.addChild(this.uiLayer); // UI stays unrotated
 
@@ -784,14 +770,6 @@ export class GameRenderer {
         for (const item of this._billboardSprites) {
             item.rotation = -angle;
         }
-        // Wall ground-shadows are counter-rotated so the shadow trail always
-        // points "screen-south" — i.e. the virtual sun stays at screen-top
-        // regardless of how the world rotates. Combined with the existing
-        // chunky edge bands, this makes walls read as 3D extrusions that
-        // sweep their shadow across the floor as the camera turns.
-        if (this._wallShadows) {
-            for (const sh of this._wallShadows) sh.rotation = -angle;
-        }
     }
 
     /** Rebuild the tile layer from scratch (only when visible range changes). */
@@ -801,11 +779,6 @@ export class GameRenderer {
         }
         this.tileLayer.removeChildren();
         this._billboardSprites = [];
-        // Wall ground-shadows are kept screen-stable (sun at screen-top) by
-        // counter-rotating each shadow Container with the world rotation —
-        // same billboard trick as decoration sprites. Cleared here on every
-        // rebuild and repopulated in PASS 2 below.
-        this._wallShadows = [];
 
         const drawSize = ts * SCALE;
 
@@ -832,71 +805,6 @@ export class GameRenderer {
             }
         }
 
-        // === PASS 1.5: Base-tile edge blending ===
-        // True texture blending at base-type boundaries. For each base
-        // tile, scan the 4 cardinal neighbors; if a neighbor's base type
-        // differs, draw 3 thin strips of the NEIGHBOR'S texture extending
-        // into this tile from the shared edge, with decreasing alpha. The
-        // alpha falloff simulates an alpha-mask gradient without needing
-        // a real mask texture, and using the neighbor's actual sprite as
-        // the strip source means the seam shows the neighbor's terrain
-        // "bleeding" into this tile — real visual blending, not just a
-        // darkening vignette.
-        const bandFrac = 0.22;
-        const stripeAlphas = [0.55, 0.32, 0.13];
-        for (let r = minR; r <= maxR; r++) {
-            for (let c = minC; c <= maxC; c++) {
-                const t = gameState.mapTiles[r]?.[c];
-                if (!t || t.base <= 0) continue;
-                const myType = t.base;
-                const baseAt = (rr, cc) => gameState.mapTiles[rr]?.[cc]?.base ?? 0;
-                const nN = baseAt(r - 1, c);
-                const nS = baseAt(r + 1, c);
-                const nW = baseAt(r, c - 1);
-                const nE = baseAt(r, c + 1);
-                const diffN = nN > 0 && nN !== myType;
-                const diffS = nS > 0 && nS !== myType;
-                const diffW = nW > 0 && nW !== myType;
-                const diffE = nE > 0 && nE !== myType;
-                if (!(diffN || diffS || diffW || diffE)) continue;
-                const sx = c * ts * SCALE;
-                const sy = r * ts * SCALE;
-                const fringe = Math.max(3, Math.round(drawSize * bandFrac));
-                const bh = Math.max(1, Math.ceil(fringe / 3));
-                const addStrip = (tex, x, y, w, h, alpha) => {
-                    const spr = new PIXI.Sprite(tex);
-                    spr.x = x; spr.y = y;
-                    spr.width = w; spr.height = h;
-                    spr.alpha = alpha;
-                    this.tileLayer.addChild(spr);
-                };
-                if (diffN) {
-                    const tex = this.tileTextures[nN];
-                    if (tex) for (let k = 0; k < 3; k++) {
-                        addStrip(tex, sx, sy + k * bh, drawSize, bh, stripeAlphas[k]);
-                    }
-                }
-                if (diffS) {
-                    const tex = this.tileTextures[nS];
-                    if (tex) for (let k = 0; k < 3; k++) {
-                        addStrip(tex, sx, sy + drawSize - (k + 1) * bh, drawSize, bh, stripeAlphas[k]);
-                    }
-                }
-                if (diffW) {
-                    const tex = this.tileTextures[nW];
-                    if (tex) for (let k = 0; k < 3; k++) {
-                        addStrip(tex, sx + k * bh, sy, bh, drawSize, stripeAlphas[k]);
-                    }
-                }
-                if (diffE) {
-                    const tex = this.tileTextures[nE];
-                    if (tex) for (let k = 0; k < 3; k++) {
-                        addStrip(tex, sx + drawSize - (k + 1) * bh, sy, bh, drawSize, stripeAlphas[k]);
-                    }
-                }
-            }
-        }
-
         // === PASS 2: All collision/wall/decoration tiles ===
         for (let r = minR; r <= maxR; r++) {
             for (let c = minC; c <= maxC; c++) {
@@ -913,11 +821,7 @@ export class GameRenderer {
                 const isObject = hasCollision && !isWall;
 
                 if (isWall) {
-                    // Walls rotate with the world. The chunky edge bands below
-                    // give a near-isometric extrusion at neutral rotation; the
-                    // separate ground-cast shadow (added at the end of this
-                    // block) is billboarded so the wall reads as "standing up"
-                    // even when the camera rotates.
+                    // Walls rotate with the world — no billboarding
                     const isWallAt = (rr, cc) => {
                         const t = gameState.mapTiles[rr]?.[cc];
                         if (!t || t.collision <= 0) return false;
@@ -997,53 +901,6 @@ export class GameRenderer {
                         hl.beginFill(0xFFFFFF, 0.14).drawRect(sx,     sy, 1, drawSize).endFill();
                         hl.beginFill(0xFFFFFF, 0.06).drawRect(sx + 1, sy, 1, drawSize).endFill();
                         this.tileLayer.addChild(hl);
-                    }
-
-                    // Billboarded ground cast-shadow. Container is positioned at
-                    // the wall's center; its shadow Graphics is drawn in LOCAL
-                    // coords pointing +Y (so it trails "below" the wall in the
-                    // container's local frame). renderTiles() sets the container
-                    // rotation = -worldRotation each frame, which keeps the
-                    // shadow direction screen-fixed (virtual sun at screen-top).
-                    // Effect: walls visibly cast a shadow on the floor that
-                    // sweeps as you rotate the camera — reads as 3D extrusion
-                    // without any new sprites. Skipped when any neighbor wall
-                    // would already overlap the shadow (we'd just draw it on
-                    // another wall, not on the floor).
-                    if (!(wN && wS && wW && wE)) {
-                        const shadowCt = new PIXI.Container();
-                        shadowCt.position.set(sx + drawSize / 2, sy + drawSize / 2);
-                        const sh = new PIXI.Graphics();
-                        const halfW = drawSize / 2;
-                        const trail = Math.round(drawSize * 0.85);
-                        // Parallelogram-ish trail in local +Y, fading away.
-                        // Three bands of decreasing alpha give a soft falloff
-                        // without the cost of a real gradient texture.
-                        sh.beginFill(0x000000, 0.42)
-                          .drawPolygon([-halfW, halfW * 0.6,  halfW, halfW * 0.6,
-                                        halfW * 0.85, halfW * 0.6 + trail * 0.35,
-                                        -halfW * 0.85, halfW * 0.6 + trail * 0.35])
-                          .endFill();
-                        sh.beginFill(0x000000, 0.22)
-                          .drawPolygon([-halfW * 0.85, halfW * 0.6 + trail * 0.35,
-                                        halfW * 0.85, halfW * 0.6 + trail * 0.35,
-                                        halfW * 0.65, halfW * 0.6 + trail * 0.7,
-                                        -halfW * 0.65, halfW * 0.6 + trail * 0.7])
-                          .endFill();
-                        sh.beginFill(0x000000, 0.09)
-                          .drawPolygon([-halfW * 0.65, halfW * 0.6 + trail * 0.7,
-                                        halfW * 0.65, halfW * 0.6 + trail * 0.7,
-                                        halfW * 0.4, halfW * 0.6 + trail,
-                                        -halfW * 0.4, halfW * 0.6 + trail])
-                          .endFill();
-                        shadowCt.addChild(sh);
-                        // Insert BEHIND every wall band/sprite that's already
-                        // been added for this tile — addChildAt(0) keeps the
-                        // shadow on the floor visually below adjacent walls'
-                        // bands and outlines. The neighbor walls (drawn later
-                        // in the loop) will still render on top.
-                        this.tileLayer.addChildAt(shadowCt, 0);
-                        this._wallShadows.push(shadowCt);
                     }
                 } else if (isObject) {
                     // Collision objects (trees, rocks) — billboard to face camera
