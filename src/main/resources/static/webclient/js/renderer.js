@@ -715,7 +715,28 @@ export class GameRenderer {
                 const ctx = cv.getContext('2d');
                 ctx.imageSmoothingEnabled = false;
                 try {
+                    // Flip the sample in the direction perpendicular to the
+                    // seam so the SEAM-ADJACENT pixel of the neighbor ends up
+                    // at the visible edge of the fringe (continuous with the
+                    // neighbor tile drawn right next to it).
+                    //   N: canvas top row should be neighbor's BOTTOM-most
+                    //   S: canvas bottom row should be neighbor's TOP-most
+                    //   W: canvas left col should be neighbor's RIGHT-most
+                    //   E: canvas right col should be neighbor's LEFT-most
+                    // Without these flips, canvas row 0 = source row 0 of the
+                    // sub-strip, which is depthH-1 rows AWAY from the seam —
+                    // the fringe shows the wrong part of the neighbor at the
+                    // seam, breaking visual continuity (looks inverted).
+                    ctx.save();
+                    if (isVert) {
+                        ctx.translate(0, cvH);
+                        ctx.scale(1, -1);
+                    } else {
+                        ctx.translate(cvW, 0);
+                        ctx.scale(-1, 1);
+                    }
                     ctx.drawImage(src, sx, sy, sw, sh, 0, 0, cvW, cvH);
+                    ctx.restore();
                 } catch (e) {
                     variants[dir] = null;
                     continue;
@@ -957,24 +978,41 @@ export class GameRenderer {
         // mask — true smooth gradient, zero banding. Runtime cost is
         // one PIXI.Sprite per seam direction (max 4 per tile) vs the
         // 12-96 thin-stripe Sprites the first attempt produced.
+        //
+        // SKIP rule: no blending if THIS tile is a wall, and no blending
+        // INTO this tile from a wall neighbor. Walls are architectural
+        // boundaries — softening them with feathers reads as visual mush
+        // and clashes with the wall extrusion bands drawn in PASS 2.
         const FEATHER_FRAC = 0.30;
         const featherPx = Math.max(2, Math.round(drawSize * FEATHER_FRAC));
         const feathers = this._tileFeathers;
         if (feathers) {
+            const isWallAt = (rr, cc) => {
+                const t = gameState.mapTiles[rr]?.[cc];
+                if (!t || t.collision <= 0) return false;
+                return !!gameState.tileData[t.collision]?.data?.isWall;
+            };
             for (let r = minR; r <= maxR; r++) {
                 for (let c = minC; c <= maxC; c++) {
                     const t = gameState.mapTiles[r]?.[c];
                     if (!t || t.base <= 0) continue;
+                    if (isWallAt(r, c)) continue; // skip blending on wall tiles
                     const myType = t.base;
                     const baseAt = (rr, cc) => gameState.mapTiles[rr]?.[cc]?.base ?? 0;
                     const nN = baseAt(r - 1, c);
                     const nS = baseAt(r + 1, c);
                     const nW = baseAt(r, c - 1);
                     const nE = baseAt(r, c + 1);
-                    const diffN = nN > 0 && nN !== myType;
-                    const diffS = nS > 0 && nS !== myType;
-                    const diffW = nW > 0 && nW !== myType;
-                    const diffE = nE > 0 && nE !== myType;
+                    const wN = isWallAt(r - 1, c);
+                    const wS = isWallAt(r + 1, c);
+                    const wW = isWallAt(r, c - 1);
+                    const wE = isWallAt(r, c + 1);
+                    // Only blend with a neighbor that (a) exists, (b) has a
+                    // different base type, AND (c) is NOT a wall.
+                    const diffN = nN > 0 && nN !== myType && !wN;
+                    const diffS = nS > 0 && nS !== myType && !wS;
+                    const diffW = nW > 0 && nW !== myType && !wW;
+                    const diffE = nE > 0 && nE !== myType && !wE;
                     if (!(diffN || diffS || diffW || diffE)) continue;
                     const sx = c * ts * SCALE;
                     const sy = r * ts * SCALE;
