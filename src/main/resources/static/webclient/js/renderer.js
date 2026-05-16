@@ -408,16 +408,12 @@ export class GameRenderer {
         this.app.stage.addChild(this.worldLayer);
         this.app.stage.addChild(this.uiLayer); // UI stays unrotated
 
-        // FXAA filter — created once, attached/detached conditionally.
-        // PixiJS filters force the layer to render to an offscreen
-        // framebuffer + full-screen edge-detect pass, which is ~3-5 ms/
-        // frame on integrated GPUs. We only need it under camera rotation
-        // (axis-aligned play has pixel-perfect sprite edges, no jaggies).
-        // updateRotationFilter() is called from render() based on the
-        // current camera angle so the filter is null when angle=0.
-        this._fxaaFilter = (typeof PIXI.FXAAFilter === 'function')
-            ? new PIXI.FXAAFilter()
-            : null;
+        // FXAA disabled. Applied to worldLayer it covered projectile
+        // sprites too and made them look smudged/wrong — user explicitly
+        // doesn't want any AA on projectiles. The WebGL antialias=true
+        // back-buffer setting above still smooths geometric PIXI.Graphics
+        // (wall bands, healthbars). Sprite textures stay nearest-neighbor.
+        this._fxaaFilter = null;
 
         this.healthBarGraphics = new PIXI.Graphics();
         this.uiLayer.addChild(this.healthBarGraphics);
@@ -745,6 +741,16 @@ export class GameRenderer {
                 // small canvas dimensions gets quantized to source-pixel
                 // alpha levels by the canvas compositor — manually computing
                 // per output pixel guarantees the full alpha range is used.
+                //
+                // Peak alpha is PEAK_ALPHA (not 1.0) at the seam. With 1.0,
+                // the seam pixel was fully replaced by the neighbor's color
+                // and the base tile vanished AT the seam — produced the
+                // "inverted gradient" look (blue strip on grey side at the
+                // seam, grey strip on water side at the seam). Capping at
+                // 0.5 keeps the base color visible everywhere and the
+                // neighbor just tints it; both sides at the seam show a
+                // 50/50 mix instead of a hard color replace.
+                const PEAK_ALPHA = 0.5;
                 const img = ctx.getImageData(0, 0, cvW, cvH);
                 const data = img.data;
                 for (let py = 0; py < cvH; py++) {
@@ -755,7 +761,7 @@ export class GameRenderer {
                         else if (dir === 2) t = px / cvW;            // left opaque -> right transparent
                         else                t = (cvW - 1 - px) / cvW; // right opaque -> left transparent
                         const i = (py * cvW + px) * 4 + 3;
-                        data[i] = Math.round(data[i] * (1 - t));
+                        data[i] = Math.round(data[i] * PEAK_ALPHA * (1 - t));
                     }
                 }
                 ctx.putImageData(img, 0, 0);
@@ -833,24 +839,9 @@ export class GameRenderer {
         this.worldLayer.position.set(Math.round(playable.cx), Math.round(playable.cy));
         this.worldLayer.rotation = angle;
 
-        // Conditional FXAA. PixiJS attaches a filter by setting an array
-        // of filters on the Container; rendering a layer with filters
-        // forces an offscreen pass + full-screen edge-detect (~3-5 ms/
-        // frame on integrated GPUs). When the camera is axis-aligned
-        // sprite edges are pixel-perfect and the filter is pure overhead
-        // — detach it. When rotated, jagged sprite edges appear and the
-        // filter is worth the cost. Toggle is gated by identity comparison
-        // so we don't reassign the array every frame (each reassignment
-        // dirties PIXI's filter manager).
-        if (this._fxaaFilter) {
-            const wantFilter = (angle !== 0);
-            const has = !!(this.worldLayer.filters && this.worldLayer.filters.length);
-            if (wantFilter && !has) {
-                this.worldLayer.filters = [this._fxaaFilter];
-            } else if (!wantFilter && has) {
-                this.worldLayer.filters = null;
-            }
-        }
+        // FXAA disabled — see init(). Make sure no stale filter is on the
+        // worldLayer from a prior session.
+        if (this.worldLayer.filters) this.worldLayer.filters = null;
 
         // Clear UI layer (damage text, etc.) - keep healthbar graphics, the
         // persistent VFX graphics, the pooled-text container, AND the FX
