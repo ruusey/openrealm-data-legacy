@@ -310,7 +310,12 @@ function _resolveDependentPositions() {
         { ref: 'party',      below: 'playerInfo' },  // hidden by default; trade.js toggles
         { ref: 'nearby',     below: 'party', fallbackBelow: 'playerInfo' },
         { ref: 'minimap',    startTop: 16 },         // RIGHT column resets here
-        { ref: 'equipStats', below: 'minimap' },
+        // The minimap canvas renders larger than its chrome's DOM bounds
+        // (content overflows the chrome box on the bottom). Push equipStats
+        // further down so the full minimap is visible. 48 px clearance is
+        // enough for the canvas overflow at default zoom without leaving
+        // an obvious gap.
+        { ref: 'equipStats', below: 'minimap', extraGap: 48 },
         { ref: 'invOnly',    below: 'equipStats' },
         { ref: 'invExt',     below: 'invOnly' },
     ];
@@ -318,20 +323,21 @@ function _resolveDependentPositions() {
     for (const item of stack) {
         const el = _panelEls[item.ref];
         if (!el) continue;
+        const gap = 8 + (item.extraGap || 0);
         if (item.startTop != null) {
             cursorTop = item.startTop;             // reset for a new column
         } else if (item.below) {
             const ref = _panelEls[item.below];
             if (ref && ref.style.display !== 'none') {
                 const r = ref.getBoundingClientRect();
-                cursorTop = r.bottom + 8;
+                cursorTop = r.bottom + gap;
             } else if (item.fallbackBelow) {
                 // The dependency above us is hidden — fall back to the next
                 // visible anchor (e.g. party hidden → nearby pins under
                 // playerInfo, not party's collapsed slot).
                 const fb = _panelEls[item.fallbackBelow];
                 if (fb && fb.style.display !== 'none') {
-                    cursorTop = fb.getBoundingClientRect().bottom + 8;
+                    cursorTop = fb.getBoundingClientRect().bottom + gap;
                 }
             }
         }

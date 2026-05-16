@@ -673,11 +673,23 @@ export class GameRenderer {
     _bakeTileFeathers() {
         this._tileFeathers = {};
         const FEATHER_FRAC = 0.30; // depth = 30% of tile dimension
-        let baked = 0, skipped = 0;
+        // Upsample factor for the bake canvas. Source tiles are tiny
+        // (e.g. 8 px) so a 30% fringe is only 3 px tall — at that resolution
+        // a CSS gradient produces just ~3 distinct alpha values across the
+        // depth, which reads identically to the old multi-stripe approach.
+        // Upsampling 4× gives 12+ alpha levels for a visibly smooth gradient
+        // without meaningfully growing the GPU memory budget (each feather
+        // is still <1 KB).
+        const UPSAMPLE = 4;
+        let baked = 0, skipped = 0, sourceMissing = 0;
         for (const [tileId, tex] of Object.entries(this.tileTextures)) {
             if (!tex || !tex.baseTexture || !tex.frame) { skipped++; continue; }
-            const src = tex.baseTexture.resource && tex.baseTexture.resource.source;
-            if (!src || !src.naturalWidth) { skipped++; continue; }
+            const res = tex.baseTexture.resource;
+            const src = res && (res.source || res.bitmap || res.image);
+            // HTMLImageElement has naturalWidth, HTMLCanvasElement has width
+            const srcW = src ? (src.naturalWidth || src.width) : 0;
+            const srcH = src ? (src.naturalHeight || src.height) : 0;
+            if (!src || !srcW || !srcH) { sourceMissing++; continue; }
             const frame = tex.frame;
             const fw = Math.max(1, Math.round(frame.width));
             const fh = Math.max(1, Math.round(frame.height));
@@ -686,54 +698,62 @@ export class GameRenderer {
             const variants = new Array(4); // [N, S, W, E]
             for (let dir = 0; dir < 4; dir++) {
                 const isVert = (dir < 2);
-                const cvW = isVert ? fw : depthW;
-                const cvH = isVert ? depthH : fh;
+                // Source-resolution rect within the spritesheet.
+                let sx, sy, sw, sh;
+                if (dir === 0)      { sx = frame.x;                          sy = frame.y + frame.height - depthH; sw = fw;     sh = depthH; }
+                else if (dir === 1) { sx = frame.x;                          sy = frame.y;                          sw = fw;     sh = depthH; }
+                else if (dir === 2) { sx = frame.x + frame.width - depthW;   sy = frame.y;                          sw = depthW; sh = fh;     }
+                else                { sx = frame.x;                          sy = frame.y;                          sw = depthW; sh = fh;     }
+                // Canvas dimensions = source × UPSAMPLE so the alpha gradient
+                // has enough rows/cols to read smoothly. Tile color stays
+                // pixel-perfect because drawImage uses NEAREST (imageSmoothing
+                // disabled).
+                const cvW = sw * UPSAMPLE;
+                const cvH = sh * UPSAMPLE;
                 const cv = document.createElement('canvas');
                 cv.width = cvW; cv.height = cvH;
                 const ctx = cv.getContext('2d');
                 ctx.imageSmoothingEnabled = false;
-                // Which sub-rect of the source tile to copy. The fringe
-                // shows the EDGE of the neighbor that's adjacent to this
-                // tile, so for a north-side fringe we sample the neighbor's
-                // BOTTOM, etc.
-                let sx, sy, sw, sh;
-                if (dir === 0)      { sx = frame.x;                                sy = frame.y + frame.height - depthH; sw = fw;     sh = depthH; }
-                else if (dir === 1) { sx = frame.x;                                sy = frame.y;                          sw = fw;     sh = depthH; }
-                else if (dir === 2) { sx = frame.x + frame.width - depthW;         sy = frame.y;                          sw = depthW; sh = fh;     }
-                else                { sx = frame.x;                                sy = frame.y;                          sw = depthW; sh = fh;     }
                 try {
                     ctx.drawImage(src, sx, sy, sw, sh, 0, 0, cvW, cvH);
                 } catch (e) {
                     variants[dir] = null;
                     continue;
                 }
-                // CSS linear-gradient alpha mask. destination-in composites
-                // the gradient's alpha onto the existing canvas pixels —
-                // so the tile pixels stay color-accurate and only their
-                // alpha is feathered. Result is per-pixel-linear alpha,
-                // not multi-stripe stepped.
-                ctx.globalCompositeOperation = 'destination-in';
-                let grad;
-                if (dir === 0)      grad = ctx.createLinearGradient(0, 0, 0, cvH);
-                else if (dir === 1) grad = ctx.createLinearGradient(0, cvH, 0, 0);
-                else if (dir === 2) grad = ctx.createLinearGradient(0, 0, cvW, 0);
-                else                grad = ctx.createLinearGradient(cvW, 0, 0, 0);
-                grad.addColorStop(0, 'rgba(0,0,0,1)');
-                grad.addColorStop(1, 'rgba(0,0,0,0)');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, cvW, cvH);
+                // Per-pixel manual alpha modulation. CSS linear-gradient at
+                // small canvas dimensions gets quantized to source-pixel
+                // alpha levels by the canvas compositor — manually computing
+                // per output pixel guarantees the full alpha range is used.
+                const img = ctx.getImageData(0, 0, cvW, cvH);
+                const data = img.data;
+                for (let py = 0; py < cvH; py++) {
+                    for (let px = 0; px < cvW; px++) {
+                        let t;
+                        if (dir === 0)      t = py / cvH;            // top opaque -> bottom transparent
+                        else if (dir === 1) t = (cvH - 1 - py) / cvH; // bottom opaque -> top transparent
+                        else if (dir === 2) t = px / cvW;            // left opaque -> right transparent
+                        else                t = (cvW - 1 - px) / cvW; // right opaque -> left transparent
+                        const i = (py * cvW + px) * 4 + 3;
+                        data[i] = Math.round(data[i] * (1 - t));
+                    }
+                }
+                ctx.putImageData(img, 0, 0);
                 const featherTex = PIXI.Texture.from(cv);
                 if (featherTex.baseTexture) {
-                    featherTex.baseTexture.scaleMode = PIXI.SCALE_MODES.NEAREST;
+                    // LINEAR sampling on feathers blends the alpha smoothly
+                    // when stretched by the renderer (32 px fringe drawn
+                    // from a 12-row canvas). The COLOR component is mostly
+                    // a single neighbor tile pre-scaled to UPSAMPLE so
+                    // linear blur is unnoticeable, and the smooth alpha is
+                    // exactly the visual we want.
+                    featherTex.baseTexture.scaleMode = PIXI.SCALE_MODES.LINEAR;
                 }
                 variants[dir] = featherTex;
             }
             this._tileFeathers[tileId] = variants;
             baked++;
         }
-        if (baked > 0) {
-            console.log(`[RENDER] Baked ${baked} tile feather sets (${baked * 4} textures, ${skipped} skipped)`);
-        }
+        console.log(`[RENDER] Baked ${baked} tile feather sets (${baked * 4} textures, ${skipped} skipped, ${sourceMissing} missing source)`);
     }
 
     // Set tile size from map data
