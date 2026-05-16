@@ -148,7 +148,10 @@ set "UP_TAR=%TEMP%\%UP_TAR_NAME%"
 
 echo     Packaging %UP_NAME%...
 pushd "%TEMP%"
-tar -cf "%UP_TAR_NAME%" --exclude="./target" --exclude="./.*" -C "%UP_LOCAL%" .
+:: bsdtar 3.5.2 (Windows-native tar.exe) silently produces an empty archive
+:: when given the "./.*" glob exclude — appears to over-match and skip every
+:: entry. Enumerate the dotfile entries we actually want to exclude instead.
+tar -cf "%UP_TAR_NAME%" --exclude="./target" --exclude="./.git" --exclude="./.github" --exclude="./.settings" --exclude="./.vscode" --exclude="./.idea" --exclude="./.classpath" --exclude="./.factorypath" --exclude="./.project" --exclude="./.editorconfig" --exclude="./.gitattributes" --exclude="./.gitignore" -C "%UP_LOCAL%" .
 if !errorlevel! neq 0 ( popd & echo     ERROR: tar failed & exit /b 1 )
 popd
 
