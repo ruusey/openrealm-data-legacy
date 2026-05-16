@@ -137301,6 +137301,8 @@
 	{
 		"mapId": 26,
 		"mapName": "New_Map_26",
+		"terrainId": -1,
+		"dungeonId": -1,
 		"width": 128,
 		"height": 128,
 		"tileSize": 32,
@@ -170595,6 +170597,8 @@
 	{
 		"mapId": 27,
 		"mapName": "New_Map_27",
+		"terrainId": -1,
+		"dungeonId": -1,
 		"width": 64,
 		"height": 64,
 		"tileSize": 32,
@@ -179057,6 +179061,8 @@
 	{
 		"mapId": 28,
 		"mapName": "New_Map_28",
+		"terrainId": -1,
+		"dungeonId": -1,
 		"width": 32,
 		"height": 32,
 		"tileSize": 32,
