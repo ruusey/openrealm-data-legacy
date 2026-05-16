@@ -2134,6 +2134,86 @@ function getMapType(m) {
   return 'unknown';
 }
 
+// Resize a static map in-place. Existing tiles are anchored to the
+// upper-left (row 0, col 0). When the new dimensions are larger, rows/cols
+// are padded with 0s on the right and south. When smaller, rows/cols are
+// truncated from the right and south. Static spawns / portals / spawn
+// points are NOT auto-removed when shrinking; if any fall outside the new
+// bounds a warning is shown so the user can clean them up manually.
+function resizeMap(m, newW, newH) {
+  newW = Math.max(1, Math.floor(newW));
+  newH = Math.max(1, Math.floor(newH));
+  if (!m.data) return;  // not a static map
+  for (const layerKey of Object.keys(m.data)) {
+    const grid = m.data[layerKey];
+    if (!Array.isArray(grid)) continue;
+    // Resize each surviving row's column count.
+    for (let r = 0; r < Math.min(grid.length, newH); r++) {
+      const row = grid[r] || [];
+      if (row.length > newW) {
+        grid[r] = row.slice(0, newW);
+      } else if (row.length < newW) {
+        const padded = row.slice();
+        while (padded.length < newW) padded.push(0);
+        grid[r] = padded;
+      }
+    }
+    // Truncate or pad rows.
+    if (grid.length > newH) {
+      grid.length = newH;
+    } else {
+      while (grid.length < newH) {
+        grid.push(new Array(newW).fill(0));
+      }
+    }
+  }
+  m.width = newW;
+  m.height = newH;
+}
+
+function promptResizeMap() {
+  const m = selectedMap;
+  if (!m || !m.data) return;
+  const widthStr = window.prompt(`Map width (tiles): current ${m.width}`, String(m.width));
+  if (widthStr === null) return;
+  const heightStr = window.prompt(`Map height (tiles): current ${m.height}`, String(m.height));
+  if (heightStr === null) return;
+  const newW = Math.max(1, parseInt(widthStr) || m.width);
+  const newH = Math.max(1, parseInt(heightStr) || m.height);
+  if (newW === m.width && newH === m.height) return;
+  const shrinking = newW < m.width || newH < m.height;
+  if (shrinking) {
+    if (!window.confirm(`Shrink ${m.width}x${m.height} → ${newW}x${newH}? Tiles to the right of x=${newW} and south of y=${newH} will be discarded.`)) return;
+  }
+  const tileSize = m.tileSize || 32;
+  const newPixW = newW * tileSize;
+  const newPixH = newH * tileSize;
+  resizeMap(m, newW, newH);
+  // Surface out-of-bounds static items so the user knows to clean them up.
+  if (shrinking) {
+    const oob = [];
+    const countOut = (arr, xKey, yKey, label) => {
+      if (!Array.isArray(arr)) return;
+      const n = arr.filter(e => e && (e[xKey] >= newPixW || e[yKey] >= newPixH)).length;
+      if (n > 0) oob.push(`${n} ${label}`);
+    };
+    countOut(m.staticSpawns, 'x', 'y', 'enemy spawn(s)');
+    countOut(m.staticPortals, 'x', 'y', 'portal(s)');
+    countOut(m.staticSetPieces, 'x', 'y', 'setpiece(s)');
+    if (Array.isArray(m.spawnPoints)) {
+      const n = m.spawnPoints.filter(p => Array.isArray(p) && (p[0] >= newPixW || p[1] >= newPixH)).length;
+      if (n > 0) oob.push(`${n} player spawn point(s)`);
+    }
+    if (oob.length > 0) {
+      window.alert('Resize complete. Out-of-bounds items kept in data (clean up manually if no longer needed):\n  ' + oob.join('\n  '));
+    }
+  }
+  markDirty('maps');
+  document.getElementById('mapInfo').textContent = `${m.width}x${m.height}, tileSize: ${m.tileSize}`;
+  renderMapCanvas();
+  renderMapList(document.getElementById('mapSearch').value);
+}
+
 function addMap() {
   // Prompt for dimensions
   const widthStr = window.prompt('Map width (tiles):', '32');
@@ -2209,9 +2289,11 @@ function showMapDetail(m) {
   const type = getMapType(m);
   const dungeonEditor = document.getElementById('dungeonParamsEditor');
   const staticEditor = document.getElementById('staticMapEditor');
+  const resizeBtn = document.getElementById('mapResizeBtn');
 
   dungeonEditor.style.display = 'none';
   staticEditor.style.display = 'none';
+  if (resizeBtn) resizeBtn.style.display = (type === 'static') ? '' : 'none';
 
   if (type === 'static') {
     staticEditor.style.display = 'flex';
@@ -6312,6 +6394,8 @@ function bindEvents() {
   document.getElementById('mapSearch').addEventListener('input', (e) => renderMapList(e.target.value));
   document.getElementById('addMapBtn').addEventListener('click', addMap);
   document.getElementById('mapBackBtn').addEventListener('click', deselectMap);
+  const _resizeBtn = document.getElementById('mapResizeBtn');
+  if (_resizeBtn) _resizeBtn.addEventListener('click', promptResizeMap);
   document.getElementById('mapLayerSelect').addEventListener('change', renderMapCanvas);
   document.getElementById('mapShowGrid').addEventListener('change', drawMapOverlay);
   document.getElementById('mapPickTileBtn').addEventListener('click', () => {
