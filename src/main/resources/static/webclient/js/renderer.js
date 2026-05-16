@@ -384,7 +384,11 @@ export class GameRenderer {
         this.app = new PIXI.Application({
             resizeTo: this.container,
             backgroundColor: 0x211e27,
-            antialias: false,
+            // WebGL MSAA on the back buffer — only helps geometric edges
+            // (PIXI.Graphics for wall bands / healthbars). Per-pixel
+            // sprite-edge AA when rotated is handled by the FXAA filter
+            // attached conditionally to worldLayer below.
+            antialias: true,
             resolution: 1,
         });
         // PixiJS v7 uses view property
@@ -403,6 +407,17 @@ export class GameRenderer {
         this.worldLayer.addChild(this.entityLayer);
         this.app.stage.addChild(this.worldLayer);
         this.app.stage.addChild(this.uiLayer); // UI stays unrotated
+
+        // FXAA filter — created once, attached/detached conditionally.
+        // PixiJS filters force the layer to render to an offscreen
+        // framebuffer + full-screen edge-detect pass, which is ~3-5 ms/
+        // frame on integrated GPUs. We only need it under camera rotation
+        // (axis-aligned play has pixel-perfect sprite edges, no jaggies).
+        // updateRotationFilter() is called from render() based on the
+        // current camera angle so the filter is null when angle=0.
+        this._fxaaFilter = (typeof PIXI.FXAAFilter === 'function')
+            ? new PIXI.FXAAFilter()
+            : null;
 
         this.healthBarGraphics = new PIXI.Graphics();
         this.uiLayer.addChild(this.healthBarGraphics);
@@ -635,6 +650,90 @@ export class GameRenderer {
             }
         }
         if (loaded > 0) console.log(`[RENDER] Built ${loaded} tile textures`);
+        // One-time pre-bake of seam-blend feather textures (per base tile,
+        // per cardinal direction). Eliminates the per-frame Sprite spam the
+        // first blending attempt produced (96 sprites per seam tile) — at
+        // runtime each seam now draws ONE Sprite using the pre-baked
+        // gradient texture instead of 12-96 thin-stripe Sprites.
+        this._bakeTileFeathers();
+    }
+
+    /**
+     * Pre-bake 4 fringe textures per base tile — one for each cardinal
+     * direction the neighbor could be on. Each fringe is a section of the
+     * source tile sprite masked by a CSS linear-gradient alpha falloff
+     * (opaque at the seam edge, transparent at the inner edge), so when
+     * blitted as the neighbor's "bleed-in" at a type boundary it produces
+     * a smooth alpha gradient with zero banding — true linear interpolation
+     * across pixels via the canvas compositor rather than a multi-stripe
+     * approximation. Cost is paid ONCE at startup; runtime cost per seam
+     * is a single batched PIXI.Sprite. Tainted canvases (cross-origin
+     * source) silently fall back to no feather for that variant.
+     */
+    _bakeTileFeathers() {
+        this._tileFeathers = {};
+        const FEATHER_FRAC = 0.30; // depth = 30% of tile dimension
+        let baked = 0, skipped = 0;
+        for (const [tileId, tex] of Object.entries(this.tileTextures)) {
+            if (!tex || !tex.baseTexture || !tex.frame) { skipped++; continue; }
+            const src = tex.baseTexture.resource && tex.baseTexture.resource.source;
+            if (!src || !src.naturalWidth) { skipped++; continue; }
+            const frame = tex.frame;
+            const fw = Math.max(1, Math.round(frame.width));
+            const fh = Math.max(1, Math.round(frame.height));
+            const depthH = Math.max(2, Math.round(fh * FEATHER_FRAC));
+            const depthW = Math.max(2, Math.round(fw * FEATHER_FRAC));
+            const variants = new Array(4); // [N, S, W, E]
+            for (let dir = 0; dir < 4; dir++) {
+                const isVert = (dir < 2);
+                const cvW = isVert ? fw : depthW;
+                const cvH = isVert ? depthH : fh;
+                const cv = document.createElement('canvas');
+                cv.width = cvW; cv.height = cvH;
+                const ctx = cv.getContext('2d');
+                ctx.imageSmoothingEnabled = false;
+                // Which sub-rect of the source tile to copy. The fringe
+                // shows the EDGE of the neighbor that's adjacent to this
+                // tile, so for a north-side fringe we sample the neighbor's
+                // BOTTOM, etc.
+                let sx, sy, sw, sh;
+                if (dir === 0)      { sx = frame.x;                                sy = frame.y + frame.height - depthH; sw = fw;     sh = depthH; }
+                else if (dir === 1) { sx = frame.x;                                sy = frame.y;                          sw = fw;     sh = depthH; }
+                else if (dir === 2) { sx = frame.x + frame.width - depthW;         sy = frame.y;                          sw = depthW; sh = fh;     }
+                else                { sx = frame.x;                                sy = frame.y;                          sw = depthW; sh = fh;     }
+                try {
+                    ctx.drawImage(src, sx, sy, sw, sh, 0, 0, cvW, cvH);
+                } catch (e) {
+                    variants[dir] = null;
+                    continue;
+                }
+                // CSS linear-gradient alpha mask. destination-in composites
+                // the gradient's alpha onto the existing canvas pixels —
+                // so the tile pixels stay color-accurate and only their
+                // alpha is feathered. Result is per-pixel-linear alpha,
+                // not multi-stripe stepped.
+                ctx.globalCompositeOperation = 'destination-in';
+                let grad;
+                if (dir === 0)      grad = ctx.createLinearGradient(0, 0, 0, cvH);
+                else if (dir === 1) grad = ctx.createLinearGradient(0, cvH, 0, 0);
+                else if (dir === 2) grad = ctx.createLinearGradient(0, 0, cvW, 0);
+                else                grad = ctx.createLinearGradient(cvW, 0, 0, 0);
+                grad.addColorStop(0, 'rgba(0,0,0,1)');
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, cvW, cvH);
+                const featherTex = PIXI.Texture.from(cv);
+                if (featherTex.baseTexture) {
+                    featherTex.baseTexture.scaleMode = PIXI.SCALE_MODES.NEAREST;
+                }
+                variants[dir] = featherTex;
+            }
+            this._tileFeathers[tileId] = variants;
+            baked++;
+        }
+        if (baked > 0) {
+            console.log(`[RENDER] Baked ${baked} tile feather sets (${baked * 4} textures, ${skipped} skipped)`);
+        }
     }
 
     // Set tile size from map data
@@ -692,6 +791,25 @@ export class GameRenderer {
         this.worldLayer.pivot.set(Math.round(camX * SCALE + playerHalf), Math.round(camY * SCALE + playerHalf));
         this.worldLayer.position.set(Math.round(playable.cx), Math.round(playable.cy));
         this.worldLayer.rotation = angle;
+
+        // Conditional FXAA. PixiJS attaches a filter by setting an array
+        // of filters on the Container; rendering a layer with filters
+        // forces an offscreen pass + full-screen edge-detect (~3-5 ms/
+        // frame on integrated GPUs). When the camera is axis-aligned
+        // sprite edges are pixel-perfect and the filter is pure overhead
+        // — detach it. When rotated, jagged sprite edges appear and the
+        // filter is worth the cost. Toggle is gated by identity comparison
+        // so we don't reassign the array every frame (each reassignment
+        // dirties PIXI's filter manager).
+        if (this._fxaaFilter) {
+            const wantFilter = (angle !== 0);
+            const has = !!(this.worldLayer.filters && this.worldLayer.filters.length);
+            if (wantFilter && !has) {
+                this.worldLayer.filters = [this._fxaaFilter];
+            } else if (!wantFilter && has) {
+                this.worldLayer.filters = null;
+            }
+        }
 
         // Clear UI layer (damage text, etc.) - keep healthbar graphics, the
         // persistent VFX graphics, the pooled-text container, AND the FX
@@ -774,8 +892,14 @@ export class GameRenderer {
 
     /** Rebuild the tile layer from scratch (only when visible range changes). */
     _rebuildTileLayer(gameState, minR, maxR, minC, maxC, ts) {
+        // CRITICAL: pass {children: true} so nested Graphics inside
+        // billboard Containers are also destroyed. Without it those inner
+        // objects leak GPU geometry buffers on every rebuild (~every 8
+        // tiles of movement), causing progressive frame drops after a
+        // minute or two of active play. Container.destroy() only frees
+        // the container itself, not its children.
         for (let i = this.tileLayer.children.length - 1; i >= 0; i--) {
-            this.tileLayer.children[i].destroy();
+            this.tileLayer.children[i].destroy({ children: true });
         }
         this.tileLayer.removeChildren();
         this._billboardSprites = [];
@@ -801,6 +925,52 @@ export class GameRenderer {
                     g.drawRect(sx, sy, drawSize, drawSize);
                     g.endFill();
                     this.tileLayer.addChild(g);
+                }
+            }
+        }
+
+        // === PASS 1.5: Tile-edge texture blending ===
+        // For each base tile, scan 4 cardinal neighbors; if a neighbor's
+        // base type differs, draw ONE Sprite using the pre-baked feather
+        // texture for that (neighborType, direction). The feather is the
+        // neighbor's actual sprite pixels with a CSS linear-gradient alpha
+        // mask — true smooth gradient, zero banding. Runtime cost is
+        // one PIXI.Sprite per seam direction (max 4 per tile) vs the
+        // 12-96 thin-stripe Sprites the first attempt produced.
+        const FEATHER_FRAC = 0.30;
+        const featherPx = Math.max(2, Math.round(drawSize * FEATHER_FRAC));
+        const feathers = this._tileFeathers;
+        if (feathers) {
+            for (let r = minR; r <= maxR; r++) {
+                for (let c = minC; c <= maxC; c++) {
+                    const t = gameState.mapTiles[r]?.[c];
+                    if (!t || t.base <= 0) continue;
+                    const myType = t.base;
+                    const baseAt = (rr, cc) => gameState.mapTiles[rr]?.[cc]?.base ?? 0;
+                    const nN = baseAt(r - 1, c);
+                    const nS = baseAt(r + 1, c);
+                    const nW = baseAt(r, c - 1);
+                    const nE = baseAt(r, c + 1);
+                    const diffN = nN > 0 && nN !== myType;
+                    const diffS = nS > 0 && nS !== myType;
+                    const diffW = nW > 0 && nW !== myType;
+                    const diffE = nE > 0 && nE !== myType;
+                    if (!(diffN || diffS || diffW || diffE)) continue;
+                    const sx = c * ts * SCALE;
+                    const sy = r * ts * SCALE;
+                    const addFeather = (variants, idx, x, y, w, h) => {
+                        if (!variants) return;
+                        const ftex = variants[idx];
+                        if (!ftex) return;
+                        const spr = new PIXI.Sprite(ftex);
+                        spr.x = x; spr.y = y;
+                        spr.width = w; spr.height = h;
+                        this.tileLayer.addChild(spr);
+                    };
+                    if (diffN) addFeather(feathers[nN], 0, sx, sy,                       drawSize, featherPx);
+                    if (diffS) addFeather(feathers[nS], 1, sx, sy + drawSize - featherPx, drawSize, featherPx);
+                    if (diffW) addFeather(feathers[nW], 2, sx, sy,                       featherPx, drawSize);
+                    if (diffE) addFeather(feathers[nE], 3, sx + drawSize - featherPx, sy, featherPx, drawSize);
                 }
             }
         }
