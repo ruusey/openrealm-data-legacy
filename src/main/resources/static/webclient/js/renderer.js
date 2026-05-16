@@ -405,15 +405,30 @@ export class GameRenderer {
 
         this.worldLayer.addChild(this.tileLayer);
         this.worldLayer.addChild(this.entityLayer);
+        // bulletLayer is a SIBLING of worldLayer (not a child). PixiJS
+        // applies a filter to a whole Container — so anything inside
+        // worldLayer gets FXAA whether we want it or not. Bullets have
+        // alpha-faded edges that FXAA halos and looks wrong, so they
+        // live here unfiltered. We mirror worldLayer's pivot/position/
+        // rotation onto bulletLayer each frame in renderTiles() so the
+        // two stay locked together.
+        this.bulletLayer = new PIXI.Container();
         this.app.stage.addChild(this.worldLayer);
+        // bulletLayer drawn AFTER worldLayer so projectiles appear on top
+        // of tiles + entities (matches the old in-entityLayer z-order
+        // where bullets were drawn after entity bodies via PASS 3).
+        this.app.stage.addChild(this.bulletLayer);
         this.app.stage.addChild(this.uiLayer); // UI stays unrotated
 
-        // FXAA disabled. Applied to worldLayer it covered projectile
-        // sprites too and made them look smudged/wrong — user explicitly
-        // doesn't want any AA on projectiles. The WebGL antialias=true
-        // back-buffer setting above still smooths geometric PIXI.Graphics
-        // (wall bands, healthbars). Sprite textures stay nearest-neighbor.
-        this._fxaaFilter = null;
+        // FXAA on worldLayer (tiles + non-bullet entities). Bullets live
+        // on a separate bulletLayer (sibling, mirrored transform) so the
+        // filter does NOT touch them — sprites with alpha-faded edges
+        // get halo'd by FXAA, which looked wrong on projectiles. Filter
+        // is attached/detached conditionally each frame based on the
+        // camera angle (no overhead when axis-aligned).
+        this._fxaaFilter = (typeof PIXI.FXAAFilter === 'function')
+            ? new PIXI.FXAAFilter()
+            : null;
 
         this.healthBarGraphics = new PIXI.Graphics();
         this.uiLayer.addChild(this.healthBarGraphics);
@@ -839,9 +854,28 @@ export class GameRenderer {
         this.worldLayer.position.set(Math.round(playable.cx), Math.round(playable.cy));
         this.worldLayer.rotation = angle;
 
-        // FXAA disabled — see init(). Make sure no stale filter is on the
-        // worldLayer from a prior session.
-        if (this.worldLayer.filters) this.worldLayer.filters = null;
+        // Mirror worldLayer's transform onto bulletLayer so projectiles
+        // stay locked in world space even though they're a sibling
+        // Container (sibling so FXAA doesn't touch them — see init()).
+        if (this.bulletLayer) {
+            this.bulletLayer.pivot.copyFrom(this.worldLayer.pivot);
+            this.bulletLayer.position.copyFrom(this.worldLayer.position);
+            this.bulletLayer.rotation = angle;
+        }
+
+        // Conditional FXAA. Filter forces an offscreen pass; cheap to
+        // skip when the camera is axis-aligned (no rotation jaggies).
+        // Bullets are on bulletLayer (sibling) so they're never touched
+        // by the filter — keeps projectile alpha edges crisp.
+        if (this._fxaaFilter) {
+            const wantFilter = (angle !== 0);
+            const has = !!(this.worldLayer.filters && this.worldLayer.filters.length);
+            if (wantFilter && !has) {
+                this.worldLayer.filters = [this._fxaaFilter];
+            } else if (!wantFilter && has) {
+                this.worldLayer.filters = null;
+            }
+        }
 
         // Clear UI layer (damage text, etc.) - keep healthbar graphics, the
         // persistent VFX graphics, the pooled-text container, AND the FX
@@ -1341,7 +1375,7 @@ export class GameRenderer {
                     spr.rotation = -bullet.angle + tfAngle + (angleOffset > 0 ? angleOffset : 0);
                 }
                 spr.visible = true;
-                this.entityLayer.addChild(spr);
+                this.bulletLayer.addChild(spr);
             } else {
                 bulletGfx.beginFill(0xffff80);
                 bulletGfx.drawCircle(sx + size / 2, sy + size / 2, size / 3);
@@ -1376,8 +1410,10 @@ export class GameRenderer {
             if (s.visible) s.visible = false;
         }
         // Add the fallback graphics if it has anything to draw this frame.
+        // Same unfiltered bulletLayer as the sprite bullets — FXAA would
+        // halo the simple yellow circles drawn here too.
         if (bulletGfx.geometry.graphicsData.length > 0) {
-            this.entityLayer.addChild(bulletGfx);
+            this.bulletLayer.addChild(bulletGfx);
         }
 
         // Reap entity pool: hide entries not seen this frame, periodic prune.
