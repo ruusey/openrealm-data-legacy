@@ -427,7 +427,8 @@ export const PacketReaders = {
     },
     [PacketId.TEXT_EFFECT](r) {
         return { textEffectId: r.readByte(), entityType: r.readByte(),
-                 targetEntityId: r.readLong(), text: r.readString() };
+                 targetEntityId: r.readLong(), text: r.readString(),
+                 posX: r.readFloat(), posY: r.readFloat() };
     },
     [PacketId.PLAYER_DEATH](r) { return { playerId: r.readLong() }; },
     [PacketId.HEARTBEAT](r) { return { playerId: r.readLong(), timestamp: r.readLong() }; },

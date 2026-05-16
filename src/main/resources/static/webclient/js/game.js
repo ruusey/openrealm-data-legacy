@@ -1178,25 +1178,34 @@ export class GameState {
     }
 
     handleTextEffect(packet) {
-        // Find target entity position for floating text
-        let x = 0, y = 0;
+        // Prefer the server-supplied impact point. For bullet-vs-enemy damage,
+        // this is the bullet's center at the moment of collision — so the
+        // number renders where the shot actually struck, even if the enemy
+        // has moved by the time the packet arrives. Falls back to the
+        // target entity's current position for legacy callers that send 0,0
+        // (status feedback, heals, AoE pulses where target-tracking is fine).
+        let x = packet.posX || 0;
+        let y = packet.posY || 0;
+        const hasImpactPos = (x !== 0 || y !== 0);
         const entityType = packet.entityType;
         const targetId = packet.targetEntityId;
-        if (entityType === 0) {
-            const p = this.players.get(targetId);
-            if (p) { x = p.pos.x; y = p.pos.y; }
-        } else if (entityType === 1) {
-            const e = this.enemies.get(targetId);
-            if (e) { x = e.pos.x; y = e.pos.y; }
-        } else if (entityType === 2) {
-            const b = this.bullets.get(targetId);
-            if (b) { x = b.pos.x; y = b.pos.y; }
+        if (!hasImpactPos) {
+            if (entityType === 0) {
+                const p = this.players.get(targetId);
+                if (p) { x = p.pos.x; y = p.pos.y; }
+            } else if (entityType === 1) {
+                const e = this.enemies.get(targetId);
+                if (e) { x = e.pos.x; y = e.pos.y; }
+            } else if (entityType === 2) {
+                const b = this.bullets.get(targetId);
+                if (b) { x = b.pos.x; y = b.pos.y; }
+            }
         }
         // Color by text effect type: 0=damage(red), 1=heal(green), 2=armor_pierce(blue), 3=env(blue), 4=info(orange)
         const colors = [0xff4040, 0x40ff40, 0x4d8cff, 0x4080ff, 0xff8040];
         const color = colors[packet.textEffectId] || 0xffffff;
 
-        const TEXT_LIFE = 50; // ~0.8s at 60fps — clears fast to prevent clutter
+        const TEXT_LIFE = 58; // ~0.95s at 60fps — slowed ~15% from 50 for readability
         const STACK_OFFSET = 8.0; // world units per stacked text — tight but readable
 
         // Merge: if same damage text exists near this position and is very fresh,
@@ -1206,11 +1215,6 @@ export class GameState {
             const dx = dt.x - x;
             const dy = dt.y - y;
             const near = Math.abs(dx) < 24 && Math.abs(dy) < 24;
-            // Replace predicted texts with server text
-            if (near && dt._predicted && dt.life > TEXT_LIFE * 0.3) {
-                this.damageTexts.splice(i, 1);
-                break;
-            }
             // Merge same-value damage texts that arrived within ~100ms (6 frames)
             if (near && dt.text === packet.text && dt.color === color && dt.life > TEXT_LIFE - 6) {
                 // Bump the count and refresh lifetime
@@ -1661,9 +1665,13 @@ export class GameState {
             }
 
             // Client-side predicted bullet-enemy hit detection (player bullets only).
-            // Player bullets have flag 10 (PLAYER_PROJECTILE). Skip everything else.
-            // Predicts: damage text, HP bar reduction, and enemy death.
-            // Server remains authoritative — corrections arrive via LoadPacket/TextEffect.
+            // Predicts ONLY: bullet despawn at impact and a local HP-bar tick so
+            // the bar reacts on the same frame the visual hits. Damage NUMBERS
+            // come from the server's TextEffectPacket exclusively — predicting
+            // them client-side produced wrong values (CURSED/VULNERABLE/
+            // DAMAGING/WEAKEN/ARMOR_BREAK/DEF mitigation are all server-only)
+            // and a stale-then-replace double-text on every shot. The native
+            // client doesn't predict damage and feels fine; we follow suit.
             //
             // Circle-vs-circle hit test. radius = size * BULLET_HIT_RADIUS_FACTOR.
             // Centers come from (pos + size/2). MUST match the server's circleHit()
@@ -1701,22 +1709,14 @@ export class GameState {
                 // Quick AABB cull on bounding square (cheaper than the squared compare)
                 if (edx > rsum || edx < -rsum || edy > rsum || edy < -rsum) continue;
                 if ((edx * edx + edy * edy) < (rsum * rsum)) {
-                    // Predict damage and apply to local enemy state
+                    // Predict HP-bar tick only — the bar visibly reacts on the
+                    // same frame the bullet impacts. The number itself is
+                    // server-authoritative (TextEffectPacket). Using b.damage
+                    // directly as the bar nudge is approximate but invisible
+                    // beyond the bar; the server's enemy.health in the next
+                    // LoadPacket overwrites this within ~125ms.
                     if (b.damage > 0 && enemy.maxHealth > 0) {
-                        const dmg = Math.max(Math.floor(b.damage * 0.85), 1);
-                        enemy.health = Math.max(0, enemy.health - dmg);
-
-                        // Show predicted damage text
-                        const hitX = enemy.pos.x + eSize / 2;
-                        const hitY = enemy.pos.y;
-                        const isArmorPiercing = b.flags && b.flags.includes(ProjectileFlag.ARMOR_PIERCING);
-                        const isArmorBroken = enemy.effectIds && enemy.effectIds.includes(StatusEffect.ARMOR_BROKEN);
-                        const dmgColor = (isArmorPiercing || isArmorBroken) ? 0x4d8cff : 0xff4444;
-                        this.damageTexts.push({
-                            text: '-' + dmg, x: hitX, y: hitY - 8,
-                            color: dmgColor, life: 40, _count: 1, _predicted: true
-                        });
-
+                        enemy.health = Math.max(0, enemy.health - b.damage);
                     }
                     if (piercesEnemies) {
                         if (!b._hitEnemyIds) b._hitEnemyIds = new Set();
@@ -1724,16 +1724,11 @@ export class GameState {
                         // keep flying — don't break, the bullet may overlap
                         // multiple enemies in this same tick
                     } else {
-                        // Snap bullet position to the enemy center so the
-                        // SAME frame doesn't render the bullet at its already-
-                        // motion-updated position past the enemy (a one-frame
-                        // pierce visual). Combined with the _consumed early-
-                        // return at the top of this loop, the bullet now
-                        // freezes at the impact point and is removed within
-                        // 50ms — visually it stops dead in the enemy, no
-                        // pierce regardless of frame timing.
-                        b.pos.x = ecx - bSize * 0.5;
-                        b.pos.y = ecy - bSize * 0.5;
+                        // Mark consumed at the bullet's CURRENT position — don't
+                        // snap to enemy center (the snap produced a 1-frame
+                        // "projectile teleports onto enemy" visual). The render
+                        // loop skips _consumed bullets, so the sprite vanishes
+                        // at the impact point on the next frame.
                         b._consumed = true;
                         break;
                     }
@@ -1744,7 +1739,7 @@ export class GameState {
         // Update damage texts — float upward in screen space and fade out
         for (let i = this.damageTexts.length - 1; i >= 0; i--) {
             if (this.damageTexts[i].screenOffY === undefined) this.damageTexts[i].screenOffY = 0;
-            this.damageTexts[i].screenOffY -= 1.0; // float up in screen space
+            this.damageTexts[i].screenOffY -= 0.87; // float up in screen space — slowed ~15% from 1.0 for readability
             this.damageTexts[i].life--;
             if (this.damageTexts[i].life <= 0) this.damageTexts.splice(i, 1);
         }
