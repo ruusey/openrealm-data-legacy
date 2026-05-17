@@ -5,19 +5,19 @@ if (window.location.search) {
     window.history.replaceState({}, '', window.location.pathname);
 }
 
-import { ApiClient } from './api.js?v=20260516f';
-import { GameNetwork } from './network.js?v=20260516f';
-import { GameState, CLASS_NAMES, setClassNames, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260516f';
-import { GameRenderer } from './renderer.js?v=20260516f';
-import { InputHandler } from './input.js?v=20260516f';
-import { PacketId, PacketWriters } from './codec.js?v=20260516f';
-import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260516f';
-import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260516f';
-import { Minimap } from './minimap.js?v=20260516f';
-import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260516f';
-import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260516f';
-import { initUiAtlas } from './ui-atlas.js?v=20260516f';
-import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260516f';
+import { ApiClient } from './api.js?v=20260516g';
+import { GameNetwork } from './network.js?v=20260516g';
+import { GameState, CLASS_NAMES, setClassNames, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260516g';
+import { GameRenderer } from './renderer.js?v=20260516g';
+import { InputHandler } from './input.js?v=20260516g';
+import { PacketId, PacketWriters } from './codec.js?v=20260516g';
+import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260516g';
+import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260516g';
+import { Minimap } from './minimap.js?v=20260516g';
+import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260516g';
+import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260516g';
+import { initUiAtlas } from './ui-atlas.js?v=20260516g';
+import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260516g';
 
 // Boot the UI atlas loader as soon as the module evaluates. Mount happens
 // later from startGame() so the sprite HUD doesn't float over the login

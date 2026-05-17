@@ -1165,12 +1165,21 @@ export class GameRenderer {
                     const bbContainer = new PIXI.Container();
                     bbContainer.position.set(sx + drawSize / 2, sy + drawSize / 2);
 
-                    // Shadow (drawn at bottom of sprite)
-                    const shadowG = new PIXI.Graphics();
-                    shadowG.beginFill(0x000000, 0.35);
-                    shadowG.drawEllipse(0, drawSize * 0.4, drawSize * 0.4, drawSize * 0.12);
-                    shadowG.endFill();
-                    bbContainer.addChild(shadowG);
+                    // Shadow (drawn at bottom of sprite). Skip when the base
+                    // tile underneath is a slowing liquid (water, lava) —
+                    // visually no shadow should sit on the surface of a
+                    // fluid. Matches native client overWaterTiles handling.
+                    const baseId = tile.base;
+                    const baseSlows = baseId > 0
+                        && !!gameState.tileData[baseId]?.data?.slows
+                        && !gameState.tileData[baseId]?.data?.hasCollision;
+                    if (!baseSlows) {
+                        const shadowG = new PIXI.Graphics();
+                        shadowG.beginFill(0x000000, 0.35);
+                        shadowG.drawEllipse(0, drawSize * 0.4, drawSize * 0.4, drawSize * 0.12);
+                        shadowG.endFill();
+                        bbContainer.addChild(shadowG);
+                    }
 
                     addSpriteWithOutline(bbContainer, tex,
                         -drawSize / 2, -drawSize / 2, drawSize, drawSize);
@@ -1186,11 +1195,19 @@ export class GameRenderer {
                     const bbContainer = new PIXI.Container();
                     bbContainer.position.set(sx + drawSize / 2, sy + drawSize / 2);
 
-                    const decShadow = new PIXI.Graphics();
-                    decShadow.beginFill(0x000000, 0.25);
-                    decShadow.drawEllipse(0, drawSize * 0.58, drawSize * 0.3, drawSize * 0.07);
-                    decShadow.endFill();
-                    bbContainer.addChild(decShadow);
+                    // Skip shadow on slowing liquid bases — same rule as
+                    // the isObject branch above.
+                    const baseId = tile.base;
+                    const baseSlows = baseId > 0
+                        && !!gameState.tileData[baseId]?.data?.slows
+                        && !gameState.tileData[baseId]?.data?.hasCollision;
+                    if (!baseSlows) {
+                        const decShadow = new PIXI.Graphics();
+                        decShadow.beginFill(0x000000, 0.25);
+                        decShadow.drawEllipse(0, drawSize * 0.58, drawSize * 0.3, drawSize * 0.07);
+                        decShadow.endFill();
+                        bbContainer.addChild(decShadow);
+                    }
 
                     const spr = new PIXI.Sprite(tex);
                     spr.x = -drawSize / 2; spr.y = -drawSize / 2;
