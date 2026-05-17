@@ -16,9 +16,9 @@
     {
         "tileId": 1,
         "name": "Nexus_Floor",
-        "spriteKey": "rotmg-tiles-1.png",
-        "row": 0,
-        "col": 5,
+        "spriteKey": "d3LofiObj.png",
+        "row": 5,
+        "col": 8,
         "size": 32,
         "data": {
             "hasCollision": 0,
@@ -3537,6 +3537,23 @@
         },
         "spriteSize": 8,
         "spriteHeight": 8,
+        "interactionType": null
+    },
+    {
+        "tileId": 331,
+        "name": "Deep_Water_NoWalk",
+        "spriteKey": "rotmg-tiles-1.png",
+        "row": 12,
+        "col": 12,
+        "size": 32,
+        "data": {
+            "hasCollision": 1,
+            "slows": 0,
+            "damaging": 0,
+            "isWall": 0
+        },
+        "spriteSize": 8,
+        "spriteHeight": 0,
         "interactionType": null
     }
 ]

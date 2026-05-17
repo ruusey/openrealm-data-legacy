@@ -2,9 +2,9 @@
 	{
 		"enemyId": 1,
 		"name": "Cube God",
-		"spriteKey": "rotmg-bosses.png",
-		"row": 4,
-		"col": 7,
+		"spriteKey": "secludedThicketChars16x16.png",
+		"row": 0,
+		"col": 0,
 		"spriteSize": 16,
 		"size": 64,
 		"attackId": 124,
@@ -124,7 +124,7 @@
 				]
 			}
 		],
-		"spriteHeight": 0
+		"spriteHeight": 16
 	},
 	{
 		"enemyId": 2,
@@ -341,9 +341,9 @@
 	{
 		"enemyId": 4,
 		"name": "Medusa",
-		"spriteKey": "rotmg-bosses.png",
-		"row": 1,
-		"col": 2,
+		"spriteKey": "secludedThicketChars16x16.png",
+		"row": 9,
+		"col": 0,
 		"spriteSize": 16,
 		"size": 64,
 		"attackId": 7,
@@ -355,7 +355,12 @@
 		"stats": {
 			"hp": 3200,
 			"def": 5,
-			"dex": 10
+			"dex": 10,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 0,
+			"wis": 0
 		},
 		"phases": [
 			{
@@ -393,14 +398,15 @@
 					}
 				]
 			}
-		]
+		],
+		"spriteHeight": 16
 	},
 	{
 		"enemyId": 5,
 		"name": "Red Demon",
-		"spriteKey": "autumnNexusObjects16x16.png",
-		"row": 12,
-		"col": 2,
+		"spriteKey": "secludedThicketChars16x16.png",
+		"row": 4,
+		"col": 0,
 		"spriteSize": 16,
 		"size": 64,
 		"attackId": 8,
@@ -419,7 +425,8 @@
 			"vit": 0,
 			"wis": 0
 		},
-		"phases": []
+		"phases": [],
+		"spriteHeight": 16
 	},
 	{
 		"enemyId": 6,
@@ -738,7 +745,7 @@
 		"attackId": 228,
 		"xp": 180,
 		"health": 90,
-		"maxSpeed": 1.0,
+		"maxSpeed": 1,
 		"chaseRange": 390,
 		"attackRange": 50,
 		"stats": {
@@ -845,7 +852,7 @@
 		"attackId": 35,
 		"xp": 225,
 		"health": 150,
-		"maxSpeed": 1.0,
+		"maxSpeed": 1,
 		"chaseRange": 300,
 		"attackRange": 200,
 		"stats": {
@@ -871,7 +878,7 @@
 		"attackId": 36,
 		"xp": 300,
 		"health": 130,
-		"maxSpeed": 1.0,
+		"maxSpeed": 1,
 		"chaseRange": 360,
 		"attackRange": 250,
 		"stats": {
@@ -929,9 +936,9 @@
 	{
 		"enemyId": 21,
 		"name": "Wraith",
-		"spriteKey": "rotmg-bosses-1.png",
-		"row": 9,
-		"col": 3,
+		"spriteKey": "oryxHordeChars16x16.png",
+		"row": 19,
+		"col": 0,
 		"spriteSize": 16,
 		"size": 64,
 		"attackId": 39,
@@ -943,8 +950,15 @@
 		"stats": {
 			"hp": 1200,
 			"def": 8,
-			"dex": 18
-		}
+			"dex": 18,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 0,
+			"wis": 0
+		},
+		"phases": [],
+		"spriteHeight": 16
 	},
 	{
 		"enemyId": 22,
@@ -1118,8 +1132,8 @@
 		"enemyId": 26,
 		"name": "Inferno Demon",
 		"spriteKey": "chars16x16dEncounters2.png",
-		"row": 9,
-		"col": 5,
+		"row": 77,
+		"col": 0,
 		"spriteSize": 16,
 		"size": 64,
 		"attackId": 44,
@@ -1216,7 +1230,8 @@
 					}
 				]
 			}
-		]
+		],
+		"spriteHeight": 16
 	},
 	{
 		"enemyId": 27,
@@ -1408,9 +1423,9 @@
 	{
 		"enemyId": 29,
 		"name": "Coral Sentry",
-		"spriteKey": "rotmg-bosses-1.png",
-		"row": 11,
-		"col": 2,
+		"spriteKey": "cursedLibraryChars8x8.png",
+		"row": 6,
+		"col": 0,
 		"spriteSize": 8,
 		"size": 32,
 		"attackId": 51,
@@ -1429,14 +1444,15 @@
 			"vit": 0,
 			"wis": 0
 		},
-		"phases": []
+		"phases": [],
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 30,
 		"name": "Fungal Spitter",
-		"spriteKey": "rotmg-bosses-1.png",
-		"row": 5,
-		"col": 6,
+		"spriteKey": "cursedLibraryChars8x8.png",
+		"row": 3,
+		"col": 0,
 		"spriteSize": 8,
 		"size": 32,
 		"attackId": 52,
@@ -1448,9 +1464,15 @@
 		"stats": {
 			"hp": 300,
 			"def": 5,
-			"dex": 15
+			"dex": 15,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 0,
+			"wis": 0
 		},
-		"phases": []
+		"phases": [],
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 31,
@@ -1527,9 +1549,9 @@
 	{
 		"enemyId": 34,
 		"name": "Ember Hound",
-		"spriteKey": "rotmg-bosses-1.png",
-		"row": 13,
-		"col": 6,
+		"spriteKey": "cursedLibraryChars8x8.png",
+		"row": 5,
+		"col": 0,
 		"spriteSize": 8,
 		"size": 32,
 		"attackId": 56,
@@ -1541,9 +1563,15 @@
 		"stats": {
 			"hp": 450,
 			"def": 6,
-			"dex": 14
+			"dex": 14,
+			"mp": 0,
+			"att": 0,
+			"spd": 0,
+			"vit": 0,
+			"wis": 0
 		},
-		"phases": []
+		"phases": [],
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 35,
@@ -1910,8 +1938,8 @@
 		"enemyId": 39,
 		"name": "Basilisk King",
 		"spriteKey": "cursedLibraryChars16x16.png",
-		"row": 15,
-		"col": 1,
+		"row": 1,
+		"col": 0,
 		"spriteSize": 16,
 		"size": 64,
 		"attackId": 61,
@@ -2006,7 +2034,8 @@
 					}
 				]
 			}
-		]
+		],
+		"spriteHeight": 16
 	},
 	{
 		"enemyId": 40,
@@ -2161,9 +2190,9 @@
 	{
 		"enemyId": 41,
 		"name": "Goblin Scout",
-		"spriteKey": "d2LofiObj.png",
-		"row": 0,
-		"col": 11,
+		"spriteKey": "cursedLibraryChars8x8.png",
+		"row": 11,
+		"col": 0,
 		"spriteSize": 8,
 		"size": 32,
 		"attackId": 51,
@@ -2182,7 +2211,8 @@
 			"vit": 0,
 			"wis": 0
 		},
-		"phases": []
+		"phases": [],
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 42,
@@ -2760,9 +2790,9 @@
 	{
 		"enemyId": 56,
 		"name": "Golem Guardian",
-		"spriteKey": "rotmg-bosses.png",
-		"row": 3,
-		"col": 0,
+		"spriteKey": "lofiObjBig.png",
+		"row": 24,
+		"col": 4,
 		"spriteSize": 16,
 		"size": 64,
 		"health": 3000,
@@ -2834,7 +2864,8 @@
 					}
 				]
 			}
-		]
+		],
+		"spriteHeight": 16
 	},
 	{
 		"enemyId": 57,
@@ -3060,9 +3091,9 @@
 	{
 		"enemyId": 60,
 		"name": "Arcane Overlord",
-		"spriteKey": "rotmg-bosses.png",
-		"row": 0,
-		"col": 6,
+		"spriteKey": "lofiObjBig.png",
+		"row": 24,
+		"col": 5,
 		"spriteSize": 16,
 		"size": 64,
 		"health": 8000,
@@ -3176,7 +3207,8 @@
 					}
 				]
 			}
-		]
+		],
+		"spriteHeight": 16
 	},
 	{
 		"enemyId": 61,
@@ -3717,7 +3749,7 @@
 				"hpThreshold": 1,
 				"movement": {
 					"type": "ANCHOR",
-					"speed": 1.0,
+					"speed": 1,
 					"anchorRadius": 80
 				},
 				"attacks": [
@@ -3823,8 +3855,8 @@
 		"xp": 100,
 		"health": 1000000,
 		"maxSpeed": 0,
-		"chaseRange": 390,
-		"attackRange": 210,
+		"chaseRange": 20,
+		"attackRange": 64,
 		"stats": {
 			"hp": 1000000,
 			"def": 999,
@@ -3838,7 +3870,8 @@
 		"phases": [],
 		"permanentEffects": [
 			6
-		]
+		],
+		"spriteHeight": 0
 	},
 	{
 		"enemyId": 68,
@@ -3895,10 +3928,10 @@
 	{
 		"enemyId": 71,
 		"name": "Bandit Leader",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 20,
-		"col": 0,
-		"spriteSize": 10,
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 10,
+		"col": 6,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 113,
 		"xp": 132,
@@ -3936,15 +3969,16 @@
 					}
 				]
 			}
-		]
+		],
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 72,
 		"name": "Cyclops King",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 22,
-		"col": 0,
-		"spriteSize": 10,
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 10,
+		"col": 8,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 115,
 		"xp": 3,
@@ -3981,7 +4015,7 @@
 				]
 			}
 		],
-		"spriteHeight": 10
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 73,
@@ -4028,10 +4062,10 @@
 	{
 		"enemyId": 74,
 		"name": "Elf Archer",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 24,
-		"col": 0,
-		"spriteSize": 10,
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 3,
+		"col": 13,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 117,
 		"xp": 9,
@@ -4066,15 +4100,15 @@
 				]
 			}
 		],
-		"spriteHeight": 10
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 75,
 		"name": "Fire Sprite",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 25,
-		"col": 0,
-		"spriteSize": 10,
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 5,
+		"col": 13,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 118,
 		"xp": 30,
@@ -4112,15 +4146,15 @@
 				]
 			}
 		],
-		"spriteHeight": 10
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 76,
 		"name": "Goblin Mage",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 26,
-		"col": 0,
-		"spriteSize": 10,
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 3,
+		"col": 7,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 119,
 		"xp": 117,
@@ -4158,15 +4192,15 @@
 				]
 			}
 		],
-		"spriteHeight": 10
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 77,
 		"name": "Hobbit Mage",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 27,
-		"col": 0,
-		"spriteSize": 10,
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 2,
+		"col": 8,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 121,
 		"xp": 96,
@@ -4204,7 +4238,7 @@
 				]
 			}
 		],
-		"spriteHeight": 10
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 78,
@@ -4254,10 +4288,10 @@
 	{
 		"enemyId": 79,
 		"name": "Night Elf King",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 29,
-		"col": 0,
-		"spriteSize": 10,
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 7,
+		"col": 9,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 123,
 		"xp": 36,
@@ -4291,15 +4325,15 @@
 				]
 			}
 		],
-		"spriteHeight": 10
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 80,
 		"name": "Orc King",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 31,
-		"col": 0,
-		"spriteSize": 10,
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 8,
+		"col": 9,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 124,
 		"xp": 48,
@@ -4333,15 +4367,15 @@
 				]
 			}
 		],
-		"spriteHeight": 10
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 81,
 		"name": "Pirate",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 32,
-		"col": 0,
-		"spriteSize": 10,
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 5,
+		"col": 5,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 125,
 		"xp": 100,
@@ -4375,15 +4409,15 @@
 				]
 			}
 		],
-		"spriteHeight": 10
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 82,
 		"name": "Sandsman King",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 34,
-		"col": 0,
-		"spriteSize": 10,
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 8,
+		"col": 4,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 126,
 		"xp": 86,
@@ -4417,15 +4451,15 @@
 				]
 			}
 		],
-		"spriteHeight": 10
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 83,
 		"name": "Snake",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 35,
+		"spriteKey": "lairOfDraconisChars8x8.png",
+		"row": 0,
 		"col": 0,
-		"spriteSize": 10,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 127,
 		"xp": 90,
@@ -4459,7 +4493,7 @@
 				]
 			}
 		],
-		"spriteHeight": 10
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 84,
@@ -4540,10 +4574,10 @@
 	{
 		"enemyId": 85,
 		"name": "Beholder",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 38,
+		"spriteKey": "lairOfDraconisChars8x8.png",
+		"row": 2,
 		"col": 0,
-		"spriteSize": 10,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 131,
 		"xp": 200,
@@ -4596,12 +4630,12 @@
 						"angleIncrementPerFiring": 0.25,
 						"speedCount": 1,
 						"minSpeedMult": 0.6,
-						"maxSpeedMult": 1.0
+						"maxSpeedMult": 1
 					}
 				]
 			}
 		],
-		"spriteHeight": 10
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 86,
@@ -4680,10 +4714,10 @@
 	{
 		"enemyId": 87,
 		"name": "Deathmage",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 30,
-		"col": 3,
-		"spriteSize": 10,
+		"spriteKey": "rotmg-bosses-1.png",
+		"row": 9,
+		"col": 4,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 135,
 		"xp": 270,
@@ -4737,15 +4771,16 @@
 					}
 				]
 			}
-		]
+		],
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 88,
 		"name": "Djinn",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 41,
+		"spriteKey": "d3Chars8x8r.png",
+		"row": 13,
 		"col": 0,
-		"spriteSize": 10,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 136,
 		"xp": 200,
@@ -4795,15 +4830,15 @@
 				]
 			}
 		],
-		"spriteHeight": 10
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 89,
 		"name": "Dreadstump the Pirate King",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 42,
+		"spriteKey": "d3Chars8x8r.png",
+		"row": 11,
 		"col": 0,
-		"spriteSize": 10,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 137,
 		"xp": 200,
@@ -4871,15 +4906,15 @@
 				]
 			}
 		],
-		"spriteHeight": 10
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 90,
 		"name": "Ent Ancient",
-		"spriteKey": "lofiCharacter10x10.png",
-		"row": 43,
+		"spriteKey": "lairOfDraconisChars8x8.png",
+		"row": 1,
 		"col": 0,
-		"spriteSize": 10,
+		"spriteSize": 8,
 		"size": 32,
 		"attackId": 140,
 		"xp": 1200,
@@ -4952,7 +4987,7 @@
 				]
 			}
 		],
-		"spriteHeight": 10
+		"spriteHeight": 8
 	},
 	{
 		"enemyId": 91,
@@ -5135,13 +5170,13 @@
 		"spriteSize": 8,
 		"size": 32,
 		"attackId": 147,
-		"xp": 200,
-		"health": 1000,
+		"xp": 600,
+		"health": 1200,
 		"maxSpeed": 1.3,
 		"chaseRange": 317,
 		"attackRange": 432,
 		"stats": {
-			"hp": 1000,
+			"hp": 1200,
 			"def": 12,
 			"dex": 11,
 			"mp": 0,
@@ -5164,7 +5199,7 @@
 						"projectileGroupId": 147,
 						"cooldownMs": 525,
 						"aimMode": "PLAYER",
-						"shotCount": 3,
+						"shotCount": 1,
 						"spreadAngle": 0.63
 					}
 				]
@@ -5446,8 +5481,8 @@
 		"enemyId": 99,
 		"name": "Lizard God",
 		"spriteKey": "rotmg-bosses-1.png",
-		"row": 14,
-		"col": 13,
+		"row": 9,
+		"col": 3,
 		"spriteSize": 8,
 		"size": 32,
 		"attackId": 155,
@@ -6139,7 +6174,7 @@
 						"burstDelayMs": 97,
 						"speedCount": 2,
 						"minSpeedMult": 0.6,
-						"maxSpeedMult": 1.0
+						"maxSpeedMult": 1
 					}
 				]
 			}
@@ -6149,9 +6184,9 @@
 	{
 		"enemyId": 109,
 		"name": "Davy Jones",
-		"spriteKey": "lofiBosses16x16.png",
-		"row": 1,
-		"col": 1,
+		"spriteKey": "d1Chars16x16r.png",
+		"row": 2,
+		"col": 0,
 		"spriteSize": 16,
 		"size": 64,
 		"attackId": 173,
@@ -6292,7 +6327,7 @@
 						"angleIncrementPerFiring": 0.3,
 						"speedCount": 2,
 						"minSpeedMult": 0.6,
-						"maxSpeedMult": 1.0
+						"maxSpeedMult": 1
 					}
 				]
 			}
@@ -6587,7 +6622,7 @@
 						"burstDelayMs": 80,
 						"speedCount": 2,
 						"minSpeedMult": 0.5,
-						"maxSpeedMult": 1.0
+						"maxSpeedMult": 1
 					}
 				]
 			}
@@ -6597,8 +6632,8 @@
 	{
 		"enemyId": 114,
 		"name": "Red Beehemoth",
-		"spriteKey": "chars16x16dEncounters.png",
-		"row": 9,
+		"spriteKey": "cursedLibraryChars16x16.png",
+		"row": 12,
 		"col": 0,
 		"spriteSize": 16,
 		"size": 64,
@@ -6700,9 +6735,9 @@
 	{
 		"enemyId": 115,
 		"name": "Red Demon",
-		"spriteKey": "lofiBosses16x16.png",
-		"row": 0,
-		"col": 8,
+		"spriteKey": "archbishopObjects16x16.png",
+		"row": 3,
+		"col": 1,
 		"spriteSize": 16,
 		"size": 64,
 		"attackId": 187,
@@ -6786,7 +6821,8 @@
 					}
 				]
 			}
-		]
+		],
+		"spriteHeight": 16
 	},
 	{
 		"enemyId": 116,
@@ -7009,8 +7045,8 @@
 	{
 		"enemyId": 118,
 		"name": "Avatar of the Forgotten King",
-		"spriteKey": "lofiBosses16x16.png",
-		"row": 2,
+		"spriteKey": "cursedLibraryChars16x16.png",
+		"row": 15,
 		"col": 0,
 		"spriteSize": 16,
 		"size": 64,
@@ -7112,9 +7148,9 @@
 	{
 		"enemyId": 119,
 		"name": "Cube God",
-		"spriteKey": "chars16x16dEncounters.png",
-		"row": 2,
-		"col": 0,
+		"spriteKey": "lofiObjBig.png",
+		"row": 25,
+		"col": 7,
 		"spriteSize": 16,
 		"size": 64,
 		"attackId": 198,
@@ -7206,9 +7242,9 @@
 	{
 		"enemyId": 120,
 		"name": "Esben the Unwilling",
-		"spriteKey": "lofiBosses16x20.png",
-		"row": 0,
-		"col": 0,
+		"spriteKey": "archbishopObjects16x16.png",
+		"row": 2,
+		"col": 6,
 		"spriteSize": 16,
 		"size": 64,
 		"attackId": 200,
@@ -7312,7 +7348,7 @@
 				]
 			}
 		],
-		"spriteHeight": 20
+		"spriteHeight": 16
 	},
 	{
 		"enemyId": 121,
@@ -7765,9 +7801,9 @@
 	{
 		"enemyId": 125,
 		"name": "Oryx the Mad God 1",
-		"spriteKey": "lofiBosses16x20.png",
-		"row": 1,
-		"col": 1,
+		"spriteKey": "archbishopObjects16x16.png",
+		"row": 2,
+		"col": 11,
 		"spriteSize": 16,
 		"size": 64,
 		"attackId": 214,
@@ -7866,7 +7902,7 @@
 				]
 			}
 		],
-		"spriteHeight": 20
+		"spriteHeight": 16
 	},
 	{
 		"enemyId": 126,
@@ -7898,35 +7934,19 @@
 				"hpThreshold": 1,
 				"movement": {
 					"type": "FIGURE_EIGHT",
-					"speed": 1.1,
-					"radius": 80
+					"speed": 1.2,
+					"radius": 70
 				},
 				"attacks": [
 					{
 						"projectileGroupId": 217,
-						"aimMode": "FIXED_RING",
-						"shotCount": 5,
-						"fixedAngle": 0,
-						"angleIncrementPerFiring": 0.18,
-						"cooldownMs": 1100
+						"cooldownMs": 500,
+						"burstCount": 3,
+						"burstDelayMs": 60
 					},
 					{
 						"projectileGroupId": 218,
-						"aimMode": "PLAYER",
-						"shotCount": 2,
-						"spreadAngle": 0.22,
-						"predictive": true,
-						"cooldownMs": 850
-					},
-					{
-						"projectileGroupId": 219,
-						"aimMode": "PLAYER",
-						"shotCount": 3,
-						"spreadAngle": 0.7,
-						"mirror": true,
-						"sourceNoise": 16,
-						"cooldownMs": 1700,
-						"minRange": 120
+						"cooldownMs": 374
 					}
 				]
 			},
@@ -7942,39 +7962,21 @@
 				"attacks": [
 					{
 						"projectileGroupId": 217,
-						"aimMode": "FIXED_RING",
-						"shotCount": 8,
-						"fixedAngle": 0,
-						"angleIncrementPerFiring": 0.13,
-						"cooldownMs": 800
-					},
-					{
-						"projectileGroupId": 217,
-						"aimMode": "FIXED_RING",
-						"shotCount": 8,
-						"fixedAngle": 0.3927,
-						"angleIncrementPerFiring": -0.13,
-						"cooldownMs": 800
+						"cooldownMs": 200,
+						"burstCount": 3,
+						"burstDelayMs": 79
 					},
 					{
 						"projectileGroupId": 218,
-						"aimMode": "PLAYER",
-						"predictive": true,
-						"speedCount": 3,
-						"minSpeedMult": 0.7,
-						"maxSpeedMult": 1.55,
+						"cooldownMs": 200,
 						"burstCount": 3,
-						"burstDelayMs": 140,
-						"cooldownMs": 1200
+						"burstDelayMs": 77
 					},
 					{
 						"projectileGroupId": 219,
-						"aimMode": "PLAYER",
-						"shotCount": 5,
-						"spreadAngle": 0.9,
-						"mirror": true,
-						"predictive": true,
-						"cooldownMs": 1100
+						"cooldownMs": 223,
+						"burstCount": 2,
+						"burstDelayMs": 100
 					}
 				]
 			},
@@ -7983,51 +7985,29 @@
 				"hpThreshold": 0.25,
 				"movement": {
 					"type": "FLEE",
-					"speed": 2.0,
-					"fleeRange": 140
+					"speed": 2.2,
+					"fleeRange": 120
 				},
 				"attacks": [
 					{
 						"projectileGroupId": 217,
-						"aimMode": "FIXED_RING",
-						"shotCount": 6,
-						"fixedAngle": 0,
-						"angleIncrementPerFiring": 0.31,
-						"burstCount": 2,
-						"burstDelayMs": 90,
-						"angleOffsetPerBurst": 0.26,
-						"cooldownMs": 600
+						"cooldownMs": 150,
+						"burstCount": 4,
+						"burstDelayMs": 71
 					},
 					{
 						"projectileGroupId": 218,
-						"aimMode": "PLAYER",
-						"predictive": true,
-						"burstCount": 6,
-						"burstDelayMs": 70,
-						"cooldownMs": 1000
-					},
-					{
-						"projectileGroupId": 218,
-						"aimMode": "PLAYER",
-						"shotCount": 4,
-						"spreadAngle": 1.2,
-						"mirror": true,
-						"angleOffsetPerBurst": 0.15,
-						"burstCount": 2,
-						"burstDelayMs": 160,
-						"sourceNoise": 20,
-						"cooldownMs": 850
+						"cooldownMs": 150,
+						"burstCount": 5,
+						"burstDelayMs": 88,
+						"angleOffsetPerBurst": 0.16
 					},
 					{
 						"projectileGroupId": 219,
-						"aimMode": "FIXED_RING",
-						"shotCount": 8,
-						"fixedAngle": 0,
-						"speedCount": 2,
-						"minSpeedMult": 0.65,
-						"maxSpeedMult": 1.45,
-						"angleIncrementPerFiring": 0.21,
-						"cooldownMs": 1400
+						"cooldownMs": 192,
+						"burstCount": 4,
+						"burstDelayMs": 70,
+						"angleOffsetPerBurst": 0.18
 					}
 				]
 			}
@@ -8228,9 +8208,9 @@
 	{
 		"enemyId": 129,
 		"name": "Void Entity",
-		"spriteKey": "lofiBosses16x20.png",
+		"spriteKey": "archbishopObjects16x16.png",
 		"row": 2,
-		"col": 1,
+		"col": 10,
 		"spriteSize": 16,
 		"size": 64,
 		"attackId": 224,
@@ -8334,6 +8314,6 @@
 				]
 			}
 		],
-		"spriteHeight": 20
+		"spriteHeight": 16
 	}
 ]

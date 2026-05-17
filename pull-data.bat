@@ -22,10 +22,16 @@ set "LOCAL_SPRITES=%REPO_DIR%\src\main\resources\entity"
 
 echo Pulling live game data from %PROD_IP%...
 
-scp %SSH_OPTS% -i "%SSH_KEY%" "%SSH_USER%@%PROD_IP%:/opt/openrealm-data/data/*.json" "%LOCAL_DATA%\"
+:: NOTE: dest path is NOT trailing-slashed and is quoted as a whole word.
+:: A trailing "\" inside quotes is parsed by OpenSSH scp as an escaped
+:: literal quote (C-string convention), which produced
+:: 'local mkdir "...data"": Invalid argument' and aborted the pull.
+:: scp treats an unquoted-or-clean-quoted directory dest as "extract into"
+:: by default when the source is a glob, so this works fine.
+scp %SSH_OPTS% -i "%SSH_KEY%" "%SSH_USER%@%PROD_IP%:/opt/openrealm-data/data/*.json" "%LOCAL_DATA%"
 if !errorlevel! neq 0 ( echo ERROR: data scp failed & exit /b 1 )
 
-scp %SSH_OPTS% -i "%SSH_KEY%" "%SSH_USER%@%PROD_IP%:/opt/openrealm-data/sprites/*.png" "%LOCAL_SPRITES%\"
+scp %SSH_OPTS% -i "%SSH_KEY%" "%SSH_USER%@%PROD_IP%:/opt/openrealm-data/sprites/*.png" "%LOCAL_SPRITES%"
 if !errorlevel! neq 0 ( echo ERROR: sprite scp failed & exit /b 1 )
 
 echo.

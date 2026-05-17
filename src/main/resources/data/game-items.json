@@ -6466,10 +6466,10 @@
 		"itemId": 837,
 		"name": "Titan’s Greatbow",
 		"description": "Why aim for a gap in the armor when you can simply erase the man wearing it?",
-		"spriteKey": "Open_Realm_Untiered_Items.png",
+		"spriteKey": "Open_Realm_TEST_16x16_Items.png",
 		"row": 0,
 		"col": 0,
-		"spriteSize": 8,
+		"spriteSize": 16,
 		"tier": -1,
 		"slotType": 0,
 		"rateOfFire": 1,
@@ -6486,7 +6486,7 @@
 		"damage": {
 			"min": 125,
 			"max": 137,
-			"projectileGroupId": 232
+			"projectileGroupId": 1006
 		},
 		"effect": {
 			"effectId": 0,
@@ -6503,7 +6503,8 @@
 		"maxStack": 1,
 		"category": "generic",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"spriteHeight": 0
 	},
 	{
 		"itemId": 838,

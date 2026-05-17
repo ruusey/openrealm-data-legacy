@@ -1198,12 +1198,20 @@
 				"projectileId": 23,
 				"positionMode": 0,
 				"damage": 125,
-				"angle": -0.30,
+				"angle": -0.3,
 				"range": 450,
 				"size": 24,
 				"magnitude": 8,
-				"flags": [10, 25],
-				"effects": [{ "effectId": 2, "duration": 1500 }]
+				"flags": [
+					10,
+					25
+				],
+				"effects": [
+					{
+						"effectId": 2,
+						"duration": 1500
+					}
+				]
 			},
 			{
 				"projectileId": 23,
@@ -1213,8 +1221,16 @@
 				"range": 450,
 				"size": 24,
 				"magnitude": 8,
-				"flags": [10, 25],
-				"effects": [{ "effectId": 2, "duration": 1500 }]
+				"flags": [
+					10,
+					25
+				],
+				"effects": [
+					{
+						"effectId": 2,
+						"duration": 1500
+					}
+				]
 			},
 			{
 				"projectileId": 23,
@@ -1224,8 +1240,16 @@
 				"range": 450,
 				"size": 24,
 				"magnitude": 8,
-				"flags": [10, 25],
-				"effects": [{ "effectId": 2, "duration": 1500 }]
+				"flags": [
+					10,
+					25
+				],
+				"effects": [
+					{
+						"effectId": 2,
+						"duration": 1500
+					}
+				]
 			},
 			{
 				"projectileId": 23,
@@ -1235,19 +1259,35 @@
 				"range": 450,
 				"size": 24,
 				"magnitude": 8,
-				"flags": [10, 25],
-				"effects": [{ "effectId": 2, "duration": 1500 }]
+				"flags": [
+					10,
+					25
+				],
+				"effects": [
+					{
+						"effectId": 2,
+						"duration": 1500
+					}
+				]
 			},
 			{
 				"projectileId": 23,
 				"positionMode": 0,
 				"damage": 125,
-				"angle": 0.30,
+				"angle": 0.3,
 				"range": 450,
 				"size": 24,
 				"magnitude": 8,
-				"flags": [10, 25],
-				"effects": [{ "effectId": 2, "duration": 1500 }]
+				"flags": [
+					10,
+					25
+				],
+				"effects": [
+					{
+						"effectId": 2,
+						"duration": 1500
+					}
+				]
 			}
 		]
 	},
@@ -9250,20 +9290,15 @@
 			{
 				"projectileId": 217,
 				"positionMode": 0,
-				"damage": 110,
+				"damage": 135,
 				"angle": 0,
-				"range": 600,
-				"size": 22,
-				"magnitude": 4.2,
-				"flags": [],
-				"effects": [
-					{
-						"effectId": 21,
-						"duration": 300
-					}
-				]
+				"range": 560,
+				"size": 24,
+				"magnitude": 3.9,
+				"flags": []
 			}
-		]
+		],
+		"angleOffset": "{{PI/4}}"
 	},
 	{
 		"projectileGroupId": 218,
@@ -9274,16 +9309,12 @@
 			{
 				"projectileId": 218,
 				"positionMode": 0,
-				"damage": 130,
+				"damage": 160,
 				"angle": 0,
 				"range": 560,
-				"size": 22,
-				"amplitude": 8,
-				"frequency": 6,
-				"magnitude": 3.8,
-				"flags": [
-					12
-				]
+				"size": 24,
+				"magnitude": 4.3,
+				"flags": []
 			}
 		]
 	},
@@ -9296,25 +9327,15 @@
 			{
 				"projectileId": 219,
 				"positionMode": 0,
-				"damage": 180,
+				"damage": 160,
 				"angle": 0,
-				"range": 480,
-				"size": 30,
-				"amplitude": -10,
-				"frequency": 5,
-				"magnitude": 3.4,
-				"flags": [
-					13,
-					23
-				],
-				"effects": [
-					{
-						"effectId": 21,
-						"duration": 600
-					}
-				]
+				"range": 403,
+				"size": 24,
+				"magnitude": 4.2,
+				"flags": []
 			}
-		]
+		],
+		"angleOffset": "{{PI/4}}"
 	},
 	{
 		"projectileGroupId": 220,
@@ -9911,7 +9932,7 @@
 				"damage": 280,
 				"range": 100,
 				"size": 40,
-				"magnitude": 2.0,
+				"magnitude": 2,
 				"flags": [],
 				"amplitude": 0,
 				"frequency": 0,
@@ -10057,5 +10078,29 @@
 				"effects": []
 			}
 		]
+	},
+	{
+		"projectileGroupId": 1006,
+		"row": 0,
+		"col": 1,
+		"spriteKey": "Open_Realm_Untiered_Items.png",
+		"angleOffset": "{{PI/4}}",
+		"projectiles": [
+			{
+				"projectileId": 1006,
+				"positionMode": 0,
+				"angle": "-0.1",
+				"range": 250,
+				"size": 16,
+				"magnitude": 7,
+				"damage": 185,
+				"amplitude": 0,
+				"frequency": 0,
+				"flags": [],
+				"effects": []
+			}
+		],
+		"spriteSize": 8,
+		"spriteHeight": 0
 	}
 ]
