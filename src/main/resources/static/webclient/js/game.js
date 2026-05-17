@@ -1454,13 +1454,12 @@ export class GameState {
             if (Math.abs(p.dx) > 0.1) p.facing = p.dx > 0 ? 'right' : 'left';
             // Walk cycle is driven by pixels traveled, NOT elapsed time.
             // Each tile is 32px (server BASE_TILE_SIZE), so we swap legs
-            // every PX_PER_FRAME pixels of motion. At 24px (3/4 of a tile)
-            // a full 2-frame cycle covers 1.5 tiles per stride — looks
-            // like a natural gait at every speed (slow Knight ~4 tiles/s,
-            // max-spd Ninja ~9.6 tiles/s) instead of being faster than the
-            // character's actual locomotion.
+            // every PX_PER_FRAME pixels of motion. At 48 px (1.5 tiles) a
+            // full 2-frame cycle covers 3 tiles per stride — the previous
+            // 24 px setting played the gait roughly 2x faster than the
+            // character's actual locomotion at all speeds.
             // p.dx / p.dy are px-per-tick (64Hz), so per-second px = dx*64.
-            const PX_PER_FRAME = 24;
+            const PX_PER_FRAME = 48;
             const pace = Math.sqrt(p.dx * p.dx + p.dy * p.dy);
             if (pace > 0.1) {
                 p.animDistance = (p.animDistance || 0) + pace * 64 * dt;
