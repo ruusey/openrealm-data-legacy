@@ -415,7 +415,13 @@ function _renderPartySection(game, network, addChatMessage) {
             // height: 0%, the rAF ticker corrected to e.g. 60% on the next
             // frame, and the overlay visibly flashed every refresh tick.
             const baseCd = (ab && ab.baseCooldownMs) ? ab.baseCooldownMs : 0;
-            const cdEnd  = cdEnds[i] != null ? cdEnds[i] : 0;
+            // cdEnds is r.readLongArray() → BigInt[]. Coerce to Number BEFORE
+            // any arithmetic — `BigInt > Date.now()` throws "Cannot mix BigInt
+            // and other types", which hard-crashed the joining player as soon
+            // as the first PartyUpdatePacket carrying another member's cooldown
+            // data landed. epoch-ms fits safely in a Number for ~285k years,
+            // so Number() loses no precision here.
+            const cdEnd  = cdEnds[i] != null ? Number(cdEnds[i]) : 0;
             let initialPct = 0;
             if (baseCd > 0 && cdEnd > Date.now()) {
                 const remaining = Math.min(cdEnd - Date.now(), baseCd);
@@ -490,7 +496,9 @@ function _patchPartyMemberRows(game, members) {
         const cdEnds = Array.isArray(m.abilityCooldownEnds) ? m.abilityCooldownEnds : [];
         for (let i = 0; i < cells.length; i++) {
             const c = cells[i];
-            c.dataset.cdEnd = String(cdEnds[i] != null ? cdEnds[i] : 0);
+            // Coerce BigInt → Number before stringifying; parseFloat reads it
+            // back in _ensurePartyCooldownTicker.
+            c.dataset.cdEnd = String(cdEnds[i] != null ? Number(cdEnds[i]) : 0);
         }
         // Realm-dim opacity.
         const sameRealm = !game.realmId || !m.realmId || m.realmId === game.realmId;

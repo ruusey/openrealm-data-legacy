@@ -5,19 +5,19 @@ if (window.location.search) {
     window.history.replaceState({}, '', window.location.pathname);
 }
 
-import { ApiClient } from './api.js?v=20260516i';
-import { GameNetwork } from './network.js?v=20260516i';
-import { GameState, CLASS_NAMES, setClassNames, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260516i';
-import { GameRenderer } from './renderer.js?v=20260516i';
-import { InputHandler } from './input.js?v=20260516i';
-import { PacketId, PacketWriters } from './codec.js?v=20260516i';
-import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260516i';
-import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260516i';
-import { Minimap } from './minimap.js?v=20260516i';
-import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260516i';
-import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260516i';
-import { initUiAtlas } from './ui-atlas.js?v=20260516i';
-import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260516i';
+import { ApiClient } from './api.js?v=20260517a';
+import { GameNetwork } from './network.js?v=20260517a';
+import { GameState, CLASS_NAMES, setClassNames, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260517a';
+import { GameRenderer } from './renderer.js?v=20260517a';
+import { InputHandler } from './input.js?v=20260517a';
+import { PacketId, PacketWriters } from './codec.js?v=20260517a';
+import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260517a';
+import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260517a';
+import { Minimap } from './minimap.js?v=20260517a';
+import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260517a';
+import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260517a';
+import { initUiAtlas } from './ui-atlas.js?v=20260517a';
+import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260517a';
 
 // Boot the UI atlas loader as soon as the module evaluates. Mount happens
 // later from startGame() so the sprite HUD doesn't float over the login
@@ -4490,8 +4490,20 @@ function getNameColor(from, role) {
     return DEFAULT_NAME_COLOR;
 }
 
+// Cap retained chat lines. Without this, addChatMessage appends a new DOM
+// node forever; 5-10 players chatting = ~30-60 msgs/min, so after 30 min
+// the panel holds 1500-3000 nodes and the `scrollTop = scrollHeight` assign
+// below starts costing 2-5 ms/frame for layout recalc. That stall is one of
+// the long-session frame-drop sources that compounds into the server
+// reconciliation desync (frame drop -> sim ticks bunch up -> ack jitter).
+const MAX_CHAT_MESSAGES = 200;
+
 function addChatMessage(from, message, role) {
     const el = document.getElementById('chat-messages');
+    // Trim oldest lines first so the panel never exceeds the cap.
+    while (el.children.length >= MAX_CHAT_MESSAGES) {
+        el.removeChild(el.firstChild);
+    }
     const div = document.createElement('div');
     if (from === 'SYSTEM') {
         div.className = 'msg-system';

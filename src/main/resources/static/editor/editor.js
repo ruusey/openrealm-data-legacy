@@ -2214,6 +2214,39 @@ function promptResizeMap() {
   renderMapList(document.getElementById('mapSearch').value);
 }
 
+// Rename the selected map. addMap() seeds new maps with "New_Map_<id>" and
+// there was no editor path to change that — every map ended up shipping with
+// the auto-name unless someone edited maps.json by hand. The name is the only
+// human-readable identifier in the list view + party "different realm"
+// indicators, so keeping it editable from here is small but high-impact.
+function promptRenameMap() {
+  const m = selectedMap;
+  if (!m) return;
+  const current = m.mapName || '';
+  const nextRaw = window.prompt(`Rename map (ID ${m.mapId})`, current);
+  if (nextRaw === null) return;            // user cancelled
+  const next = nextRaw.trim();
+  if (!next) { window.alert('Map name cannot be empty.'); return; }
+  if (next === current) return;            // no-op
+  // Block duplicate names — collisions silently break any lookup that
+  // resolves by mapName (e.g. portal targetNodeId mapping in setpieces).
+  const clash = maps.find(x => x.mapId !== m.mapId
+                              && (x.mapName || '').toLowerCase() === next.toLowerCase());
+  if (clash) {
+    window.alert(`Another map already uses that name (ID ${clash.mapId}). Pick a unique name.`);
+    return;
+  }
+  m.mapName = next;
+  // Sync the live `maps` array entry too — selectedMap is the same reference
+  // in current code, but a future refactor that clones into selectedMap
+  // would silently desync without this find().
+  const live = maps.find(x => x.mapId === m.mapId);
+  if (live && live !== m) live.mapName = next;
+  markDirty('maps');
+  document.getElementById('mapTitle').textContent = `${m.mapName} (ID ${m.mapId})`;
+  renderMapList(document.getElementById('mapSearch').value);
+}
+
 function addMap() {
   // Prompt for dimensions
   const widthStr = window.prompt('Map width (tiles):', '32');
@@ -6396,6 +6429,8 @@ function bindEvents() {
   document.getElementById('mapBackBtn').addEventListener('click', deselectMap);
   const _resizeBtn = document.getElementById('mapResizeBtn');
   if (_resizeBtn) _resizeBtn.addEventListener('click', promptResizeMap);
+  const _renameBtn = document.getElementById('mapRenameBtn');
+  if (_renameBtn) _renameBtn.addEventListener('click', promptRenameMap);
   document.getElementById('mapLayerSelect').addEventListener('change', renderMapCanvas);
   document.getElementById('mapShowGrid').addEventListener('change', drawMapOverlay);
   document.getElementById('mapPickTileBtn').addEventListener('click', () => {
