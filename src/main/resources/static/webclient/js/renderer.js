@@ -683,7 +683,10 @@ export class GameRenderer {
      */
     _bakeTileFeathers() {
         this._tileFeathers = {};
-        const FEATHER_FRAC = 0.30; // depth = 30% of tile dimension
+        // Depth = 20% of tile dimension (was 30%). Reduced by ~1/3 because
+        // standalone single tiles were getting visually swallowed by the
+        // blend on every side. Narrower fringe = tile interior dominates.
+        const FEATHER_FRAC = 0.20;
         // Upsample factor for the bake canvas. Source tiles are tiny
         // (e.g. 8 px) so a 30% fringe is only 3 px tall — at that resolution
         // a CSS gradient produces just ~3 distinct alpha values across the
@@ -1008,7 +1011,7 @@ export class GameRenderer {
         // INTO this tile from a wall neighbor. Walls are architectural
         // boundaries — softening them with feathers reads as visual mush
         // and clashes with the wall extrusion bands drawn in PASS 2.
-        const FEATHER_FRAC = 0.30;
+        const FEATHER_FRAC = 0.20;
         const featherPx = Math.max(2, Math.round(drawSize * FEATHER_FRAC));
         const feathers = this._tileFeathers;
         if (feathers) {
