@@ -997,10 +997,20 @@ export class GameState {
             local.pos.x = replayX;
             local.pos.y = replayY;
         } else {
-            // Under 0.5px: client and server agree. This should be the normal case
-            // at any ping because both run identical physics at the same tick rate.
-            local.pos.x = savedX;
-            local.pos.y = savedY;
+            // Under 2px: still adopt the REPLAY result, not the saved
+            // prediction. Even tiny per-ack errors compound — using
+            // savedX/savedY here meant the client clung to its own
+            // slightly-divergent prediction every ack, drifting from
+            // server pos by ~0.5-2 px per ack. Over a few minutes of play
+            // the diff grew large enough that a subsequent reconciliation
+            // crossed the 2 px threshold mid-game and snapped the player
+            // visibly. Always trusting the replay keeps the client
+            // anchored to the server's authoritative position; with
+            // identical physics on both sides the replay essentially
+            // equals saved anyway (within floating-point noise), so
+            // there's no visible jerk under normal conditions.
+            local.pos.x = replayX;
+            local.pos.y = replayY;
         }
     }
 
