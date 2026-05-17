@@ -81,6 +81,9 @@ let selectedProjGroup = null;
 let selectedMap = null;
 let mapBrushTileId = -1;
 let mapPainting = false;
+// Mirrors mapPainting for the right-mouse-button drag-erase path; flipped
+// in the overlay's mousedown handler and cleared on mouseup/mouseleave.
+let mapErasing = false;
 let pickMode = false;
 let dirtyTiles = false;
 let dirtyTerrains = false;
@@ -6087,7 +6090,57 @@ function _downloadJson(filename, data, indent) {
   URL.revokeObjectURL(a.href);
 }
 
+// Scan every collection that the game server resolves by NAME from admin
+// commands (/spawn, /item, /portal etc — see GameDataLookup.java in the
+// openrealm repo) and report any duplicate names. Duplicates make those
+// commands throw "ambiguous" with the colliding ids, which is loud and
+// recoverable — but it's still better to catch it at the editor save
+// boundary so the data file never reaches prod with the conflict.
+//
+// Returns null when clean, or a human-readable error message otherwise.
+// Comparison is case-insensitive (matches the server-side lookup).
+function findDuplicateNames() {
+  const collisions = [];
+  const checkColl = (rows, label, nameKey, idKey) => {
+    if (!Array.isArray(rows)) return;
+    const byLower = new Map(); // lowerName -> [ids]
+    for (const r of rows) {
+      if (!r) continue;
+      const raw = r[nameKey];
+      if (raw == null || String(raw).trim() === '') continue;
+      const key = String(raw).trim().toLowerCase();
+      if (!byLower.has(key)) byLower.set(key, []);
+      byLower.get(key).push(r[idKey] != null ? r[idKey] : '?');
+    }
+    for (const [key, ids] of byLower) {
+      if (ids.length > 1) {
+        collisions.push(`  ${label}: "${key}" used by ${ids.length} records (ids=${ids.join(', ')})`);
+      }
+    }
+  };
+  checkColl(maps,       'maps',        'mapName',    'mapId');
+  checkColl(enemies,    'enemies',     'name',       'enemyId');
+  checkColl(items,      'items',       'name',       'itemId');
+  checkColl(portals,    'portals',     'portalName', 'portalId');
+  checkColl(tiles,      'tiles',       'name',       'tileId');
+  checkColl(setpieces,  'setpieces',   'name',       'setPieceId');
+  checkColl(lootGroups, 'lootGroups',  'name',       'lootGroupId');
+  checkColl(terrains,   'terrains',    'name',       'terrainId');
+  if (collisions.length === 0) return null;
+  return 'Duplicate names detected — server-side /spawn /item /portal etc '
+       + 'would throw "ambiguous" on these. Rename in the editor first:\n'
+       + collisions.join('\n');
+}
+
 async function saveAll() {
+  // Hard guard at the save boundary so duplicate names never ship.
+  const dupMsg = findDuplicateNames();
+  if (dupMsg) {
+    saveStatus.textContent = 'Save blocked: duplicate names';
+    saveStatus.style.color = '#f88';
+    window.alert(dupMsg);
+    return;
+  }
   saveBtn.disabled = true;
   saveStatus.textContent = 'Saving...';
   saveStatus.style.color = '#ff0';
@@ -6512,16 +6565,11 @@ function bindEvents() {
     });
   });
 
-  // Map canvas paint events
-  const mapOverlay = document.getElementById('mapOverlayCanvas');
-  mapOverlay.addEventListener('mousedown', (e) => { mapPainting = true; mapCanvasClick(e); });
-  mapOverlay.addEventListener('mousemove', (e) => { mapCanvasHover(e); mapCanvasDrag(e); });
-  document.addEventListener('mouseup', () => { mapPainting = false; });
-  mapOverlay.addEventListener('mouseleave', () => { mapPainting = false; });
-
-  // Right-click to erase (set to 0). Honors the same brush radius as paint.
-  mapOverlay.addEventListener('contextmenu', (e) => {
-    e.preventDefault();
+  // Erase one disc-shaped brush footprint at the row/col under the event.
+  // Shared by the right-click handler (single click) AND the hold-to-erase
+  // drag handler below — keeping the math in one place so the two paths
+  // can never drift in how they compute cell coords or honor brush radius.
+  function eraseAtEvent(e) {
     if (!selectedMap || !selectedMap.data) return;
     const rect = mapOverlay.getBoundingClientRect();
     const scaleX = mapOverlay.width / rect.width;
@@ -6536,7 +6584,48 @@ function bindEvents() {
       markDirty('maps');
       redrawMapCell(r, c);
     });
+  }
+
+  // Map canvas paint events. Left-button = paint; right-button = erase.
+  // The erase path used to fire only on the `contextmenu` event, which
+  // is a single discrete click — holding right-mouse down and dragging
+  // did nothing. Mirror the left-button paint flow with a `mapErasing`
+  // flag so drag-erase works the same way drag-paint does.
+  const mapOverlay = document.getElementById('mapOverlayCanvas');
+  mapOverlay.addEventListener('mousedown', (e) => {
+    if (e.button === 2) {
+      // Right-button: start an erase drag. preventDefault here too so
+      // the browser doesn't try to start a text selection during the
+      // hold; the contextmenu handler below still suppresses the menu.
+      e.preventDefault();
+      mapErasing = true;
+      eraseAtEvent(e);
+      return;
+    }
+    if (e.button === 0) {
+      mapPainting = true;
+      mapCanvasClick(e);
+    }
   });
+  mapOverlay.addEventListener('mousemove', (e) => {
+    mapCanvasHover(e);
+    if (mapErasing) {
+      // The user might release the right button outside the canvas
+      // before mouseup fires — `e.buttons` is the live bitmask of
+      // currently-held buttons (bit 2 = right). Bail when it clears.
+      if ((e.buttons & 2) === 0) { mapErasing = false; return; }
+      eraseAtEvent(e);
+      return;
+    }
+    mapCanvasDrag(e);
+  });
+  document.addEventListener('mouseup', () => { mapPainting = false; mapErasing = false; });
+  mapOverlay.addEventListener('mouseleave', () => { mapPainting = false; mapErasing = false; });
+
+  // Right-click on the overlay: suppress the OS context menu. The erase
+  // action itself lives on the mousedown path above so a single right
+  // click + a held right drag both flow through the same eraseAtEvent.
+  mapOverlay.addEventListener('contextmenu', (e) => { e.preventDefault(); });
 
   // Enemies
   document.getElementById('enemySearch').addEventListener('input', (e) => renderEnemyList(e.target.value));
