@@ -5,19 +5,19 @@ if (window.location.search) {
     window.history.replaceState({}, '', window.location.pathname);
 }
 
-import { ApiClient } from './api.js?v=20260517a';
-import { GameNetwork } from './network.js?v=20260517a';
-import { GameState, CLASS_NAMES, setClassNames, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260517a';
-import { GameRenderer } from './renderer.js?v=20260517a';
-import { InputHandler } from './input.js?v=20260517a';
-import { PacketId, PacketWriters } from './codec.js?v=20260517a';
-import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260517a';
-import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260517a';
-import { Minimap } from './minimap.js?v=20260517a';
-import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260517a';
-import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260517a';
-import { initUiAtlas } from './ui-atlas.js?v=20260517a';
-import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260517a';
+import { ApiClient } from './api.js?v=20260517b';
+import { GameNetwork } from './network.js?v=20260517b';
+import { GameState, CLASS_NAMES, setClassNames, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260517b';
+import { GameRenderer } from './renderer.js?v=20260517b';
+import { InputHandler } from './input.js?v=20260517b';
+import { PacketId, PacketWriters } from './codec.js?v=20260517b';
+import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260517b';
+import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260517b';
+import { Minimap } from './minimap.js?v=20260517b';
+import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260517b';
+import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260517b';
+import { initUiAtlas } from './ui-atlas.js?v=20260517b';
+import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260517b';
 
 // Boot the UI atlas loader as soon as the module evaluates. Mount happens
 // later from startGame() so the sprite HUD doesn't float over the login
@@ -1738,6 +1738,16 @@ async function startGame() {
     setupNetworkHandlers();
 
     network.onConnect = () => {
+        // Race: the WebSocket can complete its handshake AFTER the user has
+        // navigated back to character select (which clears selectedCharacter
+        // -> null). Without this guard the login send threw
+        //   "Cannot read properties of null (reading 'characterUuid')"
+        // — visible to the user as a hard error in the JS console even
+        // though there's nothing to do here anymore.
+        if (!selectedCharacter) {
+            console.warn('[NET] onConnect fired but no character selected — ignoring.');
+            return;
+        }
         statusEl.textContent = 'Logging in...';
         statusEl.className = '';
         // Send login command (prefer token-based auth, fall back to email+password)
@@ -1908,6 +1918,14 @@ function setupNetworkHandlers() {
             game.bullets.clear();
             if (game.lootContainers) game.lootContainers.clear();
             game.portals.clear();
+            // Drop the fixed-timestep tick backlog. If the LoadMap arrived
+            // during a long frame (asset decode, GC pause) the accumulator
+            // may hold up to 250 ms of "owed" ticks from the OLD realm — the
+            // very next processInput() call would drain them all at once and
+            // send ~16 stale-direction packets at the new realm spawn before
+            // the keyboard sample for the new frame even runs. Wipe so the
+            // new realm starts from a clean 0-tick budget.
+            simAccumulator = 0;
         }
         if (renderer) {
             renderer.updateTileSize(data.mapId);

@@ -1029,12 +1029,40 @@ export class GameState {
                             p.targetX = mov.posX; p.targetY = mov.posY;
                             this.cameraX = mov.posX; this.cameraY = mov.posY;
                             this.awaitingRealmTransition = false;
+                            // CRITICAL: clear the pending-input replay buffer
+                            // AND the per-tick interp endpoints. _inputBuffer
+                            // below was a stale field — the live buffer is
+                            // _pendingInputs (drained by handlePosAck). With
+                            // it never cleared on teleport, any PosAck that
+                            // landed AFTER the local snap to the new realm
+                            // position would (1) yank the player back to the
+                            // server's PRE-teleport pos via line 959-960,
+                            // (2) replay leftover seqs from before teleport,
+                            // (3) produce err > 64 px and re-snap. That
+                            // post-transition mid-snap window was the
+                            // "occasional desync" the user was seeing
+                            // resolve on realm change — each realm change
+                            // would land the player at a fresh server pos
+                            // so the stale-buffer drift was being masked
+                            // ONLY because the very next ack snapped them
+                            // to the right spot. Same fix on the teleport
+                            // path below.
                             this._inputBuffer = [];
+                            this._pendingInputs = [];
+                            p._smoothX = 0; p._smoothY = 0;
+                            p._interpFromX = mov.posX; p._interpFromY = mov.posY;
+                            p._interpToX   = mov.posX; p._interpToY   = mov.posY;
+                            p._renderX = mov.posX; p._renderY = mov.posY;
                         } else {
                             // Teleport (planewalker etc) — snap + clear input buffer
                             p.pos.x = mov.posX; p.pos.y = mov.posY;
                             p.targetX = mov.posX; p.targetY = mov.posY;
                             this._inputBuffer = [];
+                            this._pendingInputs = [];
+                            p._smoothX = 0; p._smoothY = 0;
+                            p._interpFromX = mov.posX; p._interpFromY = mov.posY;
+                            p._interpToX   = mov.posX; p._interpToY   = mov.posY;
+                            p._renderX = mov.posX; p._renderY = mov.posY;
                         }
                     } else {
                         p.targetX = mov.posX; p.targetY = mov.posY;

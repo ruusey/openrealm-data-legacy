@@ -153,11 +153,23 @@ public class AccountController {
             if (!this.authFilter.accountGuidMatch(account.getAccountGuid(), req)) {
                 throw new Exception("Invalid token");
             }
-            // Prevent privilege escalation: only admins can modify account provisions
-            final AccountDto callerAccount = this.authFilter.getAuthedUser(req);
+            // Prevent privilege escalation: only admins can modify account
+            // provisions. Trusted hosts (loopback + the game server) bypass
+            // this guard — the /op command flow on the game server already
+            // enforces OPENREALM_SYS_ADMIN at the AdminRestrictedCommand
+            // layer BEFORE calling this endpoint, and DATA_SERVICE.executePut
+            // sends no Authorization header (server-to-server is identified
+            // by remote IP via Util.isTrustedHost, same path accountGuidMatch
+            // above relies on). Without this bypass an admin invoking /op
+            // got "Insufficient permissions to modify account provisions"
+            // even though the game-server side had verified them.
             if (account.getAccountProvisions() != null && !account.getAccountProvisions().isEmpty()) {
-                if (callerAccount == null || !callerAccount.isAdmin()) {
-                    throw new Exception("Insufficient permissions to modify account provisions");
+                final boolean trusted = com.openrealm.data.util.Util.isTrustedHost(req.getRemoteAddr());
+                if (!trusted) {
+                    final AccountDto callerAccount = this.authFilter.getAuthedUser(req);
+                    if (callerAccount == null || !callerAccount.isAdmin()) {
+                        throw new Exception("Insufficient permissions to modify account provisions");
+                    }
                 }
             }
             final AccountEntity updatedAccount = this.openRealmAccounts.updateAccountAndAuth(account);
