@@ -6240,9 +6240,9 @@
 	},
 	{
 		"itemId": 830,
-		"row": 18,
-		"col": 12,
-		"spriteKey": "d3LofiObj.png",
+		"row": 12,
+		"col": 9,
+		"spriteKey": "rotmg-misc.png",
 		"name": "Wisdom Scaling Gem",
 		"description": "Forge into equipment to grant +10% Wisdom. Effect type: STAT_SCALE.",
 		"consumable": false,
@@ -6268,13 +6268,15 @@
 			"dex": 0,
 			"vit": 0,
 			"wis": 0
-		}
+		},
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"itemId": 831,
-		"row": 18,
-		"col": 10,
-		"spriteKey": "d3LofiObj.png",
+		"row": 12,
+		"col": 8,
+		"spriteKey": "rotmg-misc.png",
 		"name": "Swift Scaling Gem",
 		"description": "Forge into equipment to grant +10% Speed. Effect type: STAT_SCALE.",
 		"consumable": false,
@@ -6300,13 +6302,15 @@
 			"dex": 0,
 			"vit": 0,
 			"wis": 0
-		}
+		},
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"itemId": 832,
-		"row": 18,
-		"col": 13,
-		"spriteKey": "d3LofiObj.png",
+		"row": 12,
+		"col": 6,
+		"spriteKey": "rotmg-misc.png",
 		"name": "Multishot Gem",
 		"description": "Forge into a weapon or ability to fire +1 additional projectile per shot.",
 		"consumable": false,
@@ -6332,13 +6336,15 @@
 			"dex": 0,
 			"vit": 0,
 			"wis": 0
-		}
+		},
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"itemId": 833,
-		"row": 18,
-		"col": 15,
-		"spriteKey": "d3LofiObj.png",
+		"row": 12,
+		"col": 4,
+		"spriteKey": "rotmg-misc.png",
 		"name": "Crushing Gem",
 		"description": "Forge into a weapon or ability to grant +15% projectile damage.",
 		"consumable": false,
@@ -6364,13 +6370,15 @@
 			"dex": 0,
 			"vit": 0,
 			"wis": 0
-		}
+		},
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"itemId": 834,
-		"row": 18,
-		"col": 11,
-		"spriteKey": "d3LofiObj.png",
+		"row": 12,
+		"col": 7,
+		"spriteKey": "rotmg-misc.png",
 		"name": "Slowing Gem",
 		"description": "Forge into a weapon or ability to slow enemies on hit for 1.5 seconds. (Slowed status)",
 		"consumable": false,
@@ -6396,13 +6404,15 @@
 			"dex": 0,
 			"vit": 0,
 			"wis": 0
-		}
+		},
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"itemId": 835,
-		"row": 18,
-		"col": 14,
-		"spriteKey": "d3LofiObj.png",
+		"row": 12,
+		"col": 5,
+		"spriteKey": "rotmg-misc.png",
 		"name": "Vampiric Gem",
 		"description": "Forge into a weapon or ability to heal for 5% of damage dealt.",
 		"consumable": false,
@@ -6428,7 +6438,9 @@
 			"dex": 0,
 			"vit": 0,
 			"wis": 0
-		}
+		},
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"itemId": 836,

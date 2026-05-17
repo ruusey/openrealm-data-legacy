@@ -3,9 +3,11 @@
 		"portalId": 0,
 		"portalName": "Beach_0_Portal",
 		"mapId": 2,
-		"row": 7,
-		"col": 11,
-		"spriteKey": "rotmg-tiles-1.png"
+		"row": 11,
+		"col": 8,
+		"spriteKey": "rotmg-misc.png",
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"portalId": 1,
@@ -171,9 +173,11 @@
 		"portalId": 21,
 		"portalName": "Admin_Arena_21",
 		"mapId": 28,
-		"row": 25,
-		"col": 2,
-		"spriteKey": "rotmg-tiles.png"
+		"row": 11,
+		"col": 7,
+		"spriteKey": "rotmg-misc.png",
+		"spriteSize": 8,
+		"spriteHeight": 0
 	},
 	{
 		"portalId": 22,
@@ -200,6 +204,16 @@
 		"row": 2,
 		"col": 14,
 		"spriteKey": "lostHallsObjects8x8.png",
+		"spriteSize": 8,
+		"spriteHeight": 0
+	},
+	{
+		"portalId": 25,
+		"portalName": "Portal_TO_MAP_32",
+		"mapId": 32,
+		"row": 9,
+		"col": 12,
+		"spriteKey": "rotmg-tiles.png",
 		"spriteSize": 8,
 		"spriteHeight": 0
 	}
