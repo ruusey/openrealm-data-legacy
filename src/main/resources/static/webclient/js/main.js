@@ -5,19 +5,19 @@ if (window.location.search) {
     window.history.replaceState({}, '', window.location.pathname);
 }
 
-import { ApiClient } from './api.js?v=20260516h';
-import { GameNetwork } from './network.js?v=20260516h';
-import { GameState, CLASS_NAMES, setClassNames, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260516h';
-import { GameRenderer } from './renderer.js?v=20260516h';
-import { InputHandler } from './input.js?v=20260516h';
-import { PacketId, PacketWriters } from './codec.js?v=20260516h';
-import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260516h';
-import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260516h';
-import { Minimap } from './minimap.js?v=20260516h';
-import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260516h';
-import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260516h';
-import { initUiAtlas } from './ui-atlas.js?v=20260516h';
-import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260516h';
+import { ApiClient } from './api.js?v=20260516i';
+import { GameNetwork } from './network.js?v=20260516i';
+import { GameState, CLASS_NAMES, setClassNames, ProjectileFlag, StatusEffect, saveSettings } from './game.js?v=20260516i';
+import { GameRenderer } from './renderer.js?v=20260516i';
+import { InputHandler } from './input.js?v=20260516i';
+import { PacketId, PacketWriters } from './codec.js?v=20260516i';
+import { initTradeUI, updateNearbyPlayers, updateTradeOverlay } from './trade.js?v=20260516i';
+import { initTouchControls, isTouchDevice, getJoystickDir, getAimDir, setDoubleTapHandler } from './touch.js?v=20260516i';
+import { Minimap } from './minimap.js?v=20260516i';
+import { initForgeUI, openForgeModal, closeForgeModal, isForgeOpen, tryForgeDrop, notifyInventoryChanged as forgeInventoryChanged } from './forge.js?v=20260516i';
+import { initPotionStorageUI, openPotionStorageModal, closePotionStorageModal, isPotionStorageOpen, refreshPotionStorage, tryPotionStorageDrop } from './potion-storage.js?v=20260516i';
+import { initUiAtlas } from './ui-atlas.js?v=20260516i';
+import { mountSpriteHud, updateSpriteHud, updateLootExt, setSpriteHudVisible, updateAbilityBar, triggerHotbarCooldown, isHotbarOnCooldown, clearAllHotbarCooldowns } from './ui-widgets.js?v=20260516i';
 
 // Boot the UI atlas loader as soon as the module evaluates. Mount happens
 // later from startGame() so the sprite HUD doesn't float over the login
@@ -1885,6 +1885,30 @@ function setupNetworkHandlers() {
             game.awaitingRealmTransition = false;
         }
         game.handleLoadMap(data);
+        if (realmChanged) {
+            // Defensive entity wipe on a confirmed realm transition. The
+            // client-initiated transition path (game.prepareRealmTransition,
+            // fired on portal click / F2-tp) clears entity maps too, but
+            // there's a window — typically 100-500 ms — between that
+            // initiation and the server's LoadMapPacket landing. Any
+            // LoadPacket / UpdatePacket that arrives in that window can
+            // repopulate the maps with stale entities from the OLD realm
+            // (other players, portals, sometimes enemies). They then sit
+            // in the new realm at their old-world coords because the
+            // server never explicitly Unloads them (the new ledger
+            // doesn't contain them, so no diff fires). Re-clear here on
+            // the server-confirmed transition to flush any that snuck in.
+            // Local player stays in this.players (cleared separately on
+            // logout / death).
+            const localId = game.playerId;
+            const localPlayer = game.players.get(localId);
+            game.players.clear();
+            if (localPlayer != null) game.players.set(localId, localPlayer);
+            game.enemies.clear();
+            game.bullets.clear();
+            if (game.lootContainers) game.lootContainers.clear();
+            game.portals.clear();
+        }
         if (renderer) {
             renderer.updateTileSize(data.mapId);
             if (realmChanged) {
