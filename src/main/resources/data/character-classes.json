@@ -5,7 +5,7 @@
 		"className": "Rogue",
 		"baseStats": {
 			"spd": 15,
-			"att": 10,
+			"str": 10,
 			"dex": 15,
 			"wis": 10,
 			"vit": 15,
@@ -15,7 +15,7 @@
 		},
 		"maxStats": {
 			"spd": 75,
-			"att": 50,
+			"str": 50,
 			"dex": 75,
 			"wis": 50,
 			"vit": 40,
@@ -50,7 +50,7 @@
 		"className": "Archer",
 		"baseStats": {
 			"spd": 12,
-			"att": 12,
+			"str": 12,
 			"dex": 12,
 			"wis": 10,
 			"vit": 10,
@@ -60,7 +60,7 @@
 		},
 		"maxStats": {
 			"spd": 55,
-			"att": 75,
+			"str": 75,
 			"dex": 50,
 			"wis": 50,
 			"vit": 40,
@@ -95,7 +95,7 @@
 		"className": "Wizard",
 		"baseStats": {
 			"spd": 10,
-			"att": 12,
+			"str": 12,
 			"dex": 15,
 			"wis": 12,
 			"vit": 12,
@@ -105,7 +105,7 @@
 		},
 		"maxStats": {
 			"spd": 50,
-			"att": 75,
+			"str": 75,
 			"dex": 75,
 			"wis": 60,
 			"vit": 40,
@@ -140,7 +140,7 @@
 		"className": "Priest",
 		"baseStats": {
 			"spd": 12,
-			"att": 12,
+			"str": 12,
 			"dex": 12,
 			"wis": 15,
 			"vit": 10,
@@ -150,7 +150,7 @@
 		},
 		"maxStats": {
 			"spd": 55,
-			"att": 50,
+			"str": 50,
 			"dex": 55,
 			"wis": 75,
 			"vit": 40,
@@ -185,7 +185,7 @@
 		"className": "Warrior",
 		"baseStats": {
 			"spd": 7,
-			"att": 15,
+			"str": 15,
 			"dex": 10,
 			"wis": 10,
 			"vit": 10,
@@ -195,7 +195,7 @@
 		},
 		"maxStats": {
 			"spd": 50,
-			"att": 75,
+			"str": 75,
 			"dex": 50,
 			"wis": 50,
 			"vit": 75,
@@ -230,7 +230,7 @@
 		"className": "Knight",
 		"baseStats": {
 			"spd": 7,
-			"att": 15,
+			"str": 15,
 			"dex": 10,
 			"wis": 10,
 			"vit": 10,
@@ -240,7 +240,7 @@
 		},
 		"maxStats": {
 			"spd": 50,
-			"att": 50,
+			"str": 50,
 			"dex": 50,
 			"wis": 50,
 			"vit": 75,
@@ -275,7 +275,7 @@
 		"className": "Palladin",
 		"baseStats": {
 			"spd": 12,
-			"att": 12,
+			"str": 12,
 			"dex": 10,
 			"wis": 10,
 			"vit": 10,
@@ -285,7 +285,7 @@
 		},
 		"maxStats": {
 			"spd": 50,
-			"att": 50,
+			"str": 50,
 			"dex": 50,
 			"wis": 75,
 			"vit": 60,
@@ -320,7 +320,7 @@
 		"className": "Assassin",
 		"baseStats": {
 			"spd": 15,
-			"att": 12,
+			"str": 12,
 			"dex": 15,
 			"wis": 12,
 			"vit": 15,
@@ -330,7 +330,7 @@
 		},
 		"maxStats": {
 			"spd": 75,
-			"att": 60,
+			"str": 60,
 			"dex": 75,
 			"wis": 60,
 			"vit": 40,
@@ -365,7 +365,7 @@
 		"className": "Necromancer",
 		"baseStats": {
 			"spd": 10,
-			"att": 12,
+			"str": 12,
 			"dex": 12,
 			"wis": 15,
 			"vit": 10,
@@ -375,7 +375,7 @@
 		},
 		"maxStats": {
 			"spd": 50,
-			"att": 75,
+			"str": 75,
 			"dex": 60,
 			"wis": 75,
 			"vit": 30,
@@ -410,7 +410,7 @@
 		"className": "Mystic",
 		"baseStats": {
 			"spd": 12,
-			"att": 12,
+			"str": 12,
 			"dex": 10,
 			"wis": 15,
 			"vit": 12,
@@ -420,7 +420,7 @@
 		},
 		"maxStats": {
 			"spd": 60,
-			"att": 60,
+			"str": 60,
 			"dex": 55,
 			"wis": 75,
 			"vit": 40,
@@ -455,7 +455,7 @@
 		"className": "Trickster",
 		"baseStats": {
 			"spd": 15,
-			"att": 12,
+			"str": 12,
 			"dex": 15,
 			"wis": 12,
 			"vit": 12,
@@ -465,7 +465,7 @@
 		},
 		"maxStats": {
 			"spd": 75,
-			"att": 65,
+			"str": 65,
 			"dex": 75,
 			"wis": 60,
 			"vit": 40,
@@ -500,7 +500,7 @@
 		"className": "Sorcerer",
 		"baseStats": {
 			"spd": 12,
-			"att": 14,
+			"str": 14,
 			"dex": 12,
 			"wis": 12,
 			"vit": 15,
@@ -510,7 +510,7 @@
 		},
 		"maxStats": {
 			"spd": 60,
-			"att": 70,
+			"str": 70,
 			"dex": 60,
 			"wis": 60,
 			"vit": 75,
@@ -545,7 +545,7 @@
 		"className": "Huntress",
 		"baseStats": {
 			"spd": 12,
-			"att": 12,
+			"str": 12,
 			"dex": 12,
 			"wis": 12,
 			"vit": 10,
@@ -555,7 +555,7 @@
 		},
 		"maxStats": {
 			"spd": 50,
-			"att": 75,
+			"str": 75,
 			"dex": 50,
 			"wis": 50,
 			"vit": 40,
@@ -590,7 +590,7 @@
 		"className": "Ninja",
 		"baseStats": {
 			"spd": 12,
-			"att": 12,
+			"str": 12,
 			"dex": 12,
 			"wis": 10,
 			"vit": 10,
@@ -600,7 +600,7 @@
 		},
 		"maxStats": {
 			"spd": 60,
-			"att": 75,
+			"str": 75,
 			"dex": 60,
 			"wis": 50,
 			"vit": 40,
@@ -635,7 +635,7 @@
 		"className": "Heavy Debuffer",
 		"baseStats": {
 			"spd": 7,
-			"att": 15,
+			"str": 15,
 			"dex": 10,
 			"wis": 10,
 			"vit": 10,
@@ -645,7 +645,7 @@
 		},
 		"maxStats": {
 			"spd": 50,
-			"att": 50,
+			"str": 50,
 			"dex": 50,
 			"wis": 50,
 			"vit": 75,
@@ -679,7 +679,7 @@
 		"className": "Heavy Buffer",
 		"baseStats": {
 			"spd": 7,
-			"att": 15,
+			"str": 15,
 			"dex": 10,
 			"wis": 10,
 			"vit": 10,
@@ -689,7 +689,7 @@
 		},
 		"maxStats": {
 			"spd": 50,
-			"att": 50,
+			"str": 50,
 			"dex": 50,
 			"wis": 50,
 			"vit": 75,
@@ -723,7 +723,7 @@
 		"className": "Heavy DPS",
 		"baseStats": {
 			"spd": 7,
-			"att": 15,
+			"str": 15,
 			"dex": 10,
 			"wis": 10,
 			"vit": 10,
@@ -733,7 +733,7 @@
 		},
 		"maxStats": {
 			"spd": 50,
-			"att": 50,
+			"str": 50,
 			"dex": 50,
 			"wis": 50,
 			"vit": 75,
@@ -767,7 +767,7 @@
 		"className": "Heavy Oddball",
 		"baseStats": {
 			"spd": 7,
-			"att": 15,
+			"str": 15,
 			"dex": 10,
 			"wis": 10,
 			"vit": 10,
@@ -777,7 +777,7 @@
 		},
 		"maxStats": {
 			"spd": 50,
-			"att": 50,
+			"str": 50,
 			"dex": 50,
 			"wis": 50,
 			"vit": 75,

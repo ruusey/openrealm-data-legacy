@@ -705,7 +705,7 @@ function showCharacterSelect() {
                 <div class="char-name">${className} <span class="char-level">${xpFameLabel}</span></div>
                 <div class="char-details">
                     HP: ${stats.hp ?? '?'} | MP: ${stats.mp ?? '?'} |
-                    ATT: ${stats.att ?? '?'} | DEF: ${stats.def ?? '?'} |
+                    STR: ${stats.str ?? '?'} | DEF: ${stats.def ?? '?'} |
                     SPD: ${stats.spd ?? '?'} | DEX: ${stats.dex ?? '?'}
                 </div>
                 <div class="char-details char-uuid">${char.characterUuid}</div>
@@ -824,7 +824,7 @@ async function renderGraveyard(deadChars) {
             <div class="char-name">${className}</div>
             <div class="char-details">
                 HP: ${stats.hp ?? '?'} | MP: ${stats.mp ?? '?'} |
-                ATT: ${stats.att ?? '?'} | DEF: ${stats.def ?? '?'} |
+                STR: ${stats.str ?? '?'} | DEF: ${stats.def ?? '?'} |
                 SPD: ${stats.spd ?? '?'} | DEX: ${stats.dex ?? '?'}
             </div>
             <div class="grave-date">Died: ${deathDate}</div>
@@ -955,7 +955,7 @@ function showEquipmentTooltip(event, entry) {
         html += '<div class="lb-tooltip-stats">'
             + `<div class="lb-stat"><span class="lb-stat-label">HP</span><span class="lb-stat-val lb-stat-hp">${s.hp ?? 0}</span></div>`
             + `<div class="lb-stat"><span class="lb-stat-label">MP</span><span class="lb-stat-val lb-stat-mp">${s.mp ?? 0}</span></div>`
-            + `<div class="lb-stat"><span class="lb-stat-label">ATT</span><span class="lb-stat-val">${s.att ?? 0}</span></div>`
+            + `<div class="lb-stat"><span class="lb-stat-label">STR</span><span class="lb-stat-val">${s.str ?? 0}</span></div>`
             + `<div class="lb-stat"><span class="lb-stat-label">DEF</span><span class="lb-stat-val">${s.def ?? 0}</span></div>`
             + `<div class="lb-stat"><span class="lb-stat-label">SPD</span><span class="lb-stat-val">${s.spd ?? 0}</span></div>`
             + `<div class="lb-stat"><span class="lb-stat-label">DEX</span><span class="lb-stat-val">${s.dex ?? 0}</span></div>`
@@ -3058,7 +3058,7 @@ function updateHUD() {
                 + `</div>`;
         };
         document.getElementById('stats-panel').innerHTML =
-            statHtml('ATT', 'att', base.att, computed.att) +
+            statHtml('STR', 'str', base.str, computed.str) +
             statHtml('DEF', 'def', base.def, computed.def) +
             statHtml('SPD', 'spd', base.spd, computed.spd) +
             statHtml('DEX', 'dex', base.dex, computed.dex) +
@@ -4028,7 +4028,7 @@ function createSlot(item, label, slotIdx, isLoot = false) {
 
 // Empty item placeholder (matches server's empty slot representation)
 const EMPTY_ITEM = { itemId: 0, uid: '', name: '', description: '',
-    stats: {hp:0,mp:0,def:0,att:0,spd:0,dex:0,vit:0,wis:0},
+    stats: {hp:0,mp:0,def:0,str:0,spd:0,dex:0,vit:0,wis:0},
     damage: {projectileGroupId:0,min:0,max:0},
     effect: {self:false,effectId:0,duration:0n,cooldownDuration:0n,mpCost:0},
     consumable: false, tier: -1, targetSlot: 0, targetClass: -1, fameBonus: 0 };

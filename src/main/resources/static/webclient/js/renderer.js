@@ -5768,10 +5768,10 @@ export class GameRenderer {
         [StatusEffect.VULNERABLE,     'Vuln',  0xCC4080],  // incoming debuff dur x2
         [StatusEffect.GROUNDED,       'Grnd',  0x806040],  // slow + dash veto
         [StatusEffect.MARKED_FOR_LOOT,'Mark',  0xFFD840],  // Trickster passive marker
-        // Heavy Buffer Guiding Light — two icons so ATT and DEX show separately
+        // Heavy Buffer Guiding Light — two icons so STR and DEX show separately
         // above the player's head, matching how a dedicated DAMAGING buff
         // would. Same gold palette as PROTECTED to read as "aura buff".
-        [StatusEffect.EMPOWERED_ATT,  'Atk+',  0xFFAA44],
+        [StatusEffect.EMPOWERED_STR,  'Atk+',  0xFFAA44],
         [StatusEffect.EMPOWERED_DEX,  'Dex+',  0xFFD060],
     ];
 

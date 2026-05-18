@@ -29,7 +29,7 @@ public class CharacterStatsEntity extends TemporalEntity {
 	private Integer hp;
 	private Integer mp;
 	private Integer def;
-	private Integer att;
+	private Integer str;
 	private Integer spd;
 	private Integer dex;
 	private Integer vit;
@@ -50,7 +50,7 @@ public class CharacterStatsEntity extends TemporalEntity {
 				.hp((int)model.getBaseStats().getHp())
 				.mp((int)model.getBaseStats().getMp())
 				.def((int)model.getBaseStats().getDef())
-				.att((int)model.getBaseStats().getAtt())
+				.str((int)model.getBaseStats().getStr())
 				.spd((int)model.getBaseStats().getSpd())
 				.dex((int)model.getBaseStats().getDex())
 				.vit((int)model.getBaseStats().getVit())

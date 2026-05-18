@@ -25,7 +25,7 @@
 		"name": "Potion of Attack",
 		"description": "A potion that permenently increases attack.",
 		"stats": {
-			"att": 1
+			"str": 1
 		},
 		"consumable": true,
 		"tier": 0,
@@ -151,7 +151,7 @@
 		"name": "Exalted Ring of Attack",
 		"description": "A huge ring that increases attack.",
 		"stats": {
-			"att": 9
+			"str": 9
 		},
 		"consumable": false,
 		"tier": 4,
@@ -820,7 +820,7 @@
 		"description": "An Amulet that when worn, prevents death.",
 		"stats": {
 			"spd": 10,
-			"att": 10,
+			"str": 10,
 			"dex": 10,
 			"wis": 10,
 			"vit": 10,
@@ -845,7 +845,7 @@
 			"wis": 5,
 			"hp": 0,
 			"mp": 0,
-			"att": 0,
+			"str": 0,
 			"def": 0,
 			"spd": 0,
 			"dex": 0,
@@ -886,7 +886,7 @@
 		"name": "Superior Ring of Attack",
 		"description": "A medium ring that increases attack.",
 		"stats": {
-			"att": 6
+			"str": 6
 		},
 		"consumable": false,
 		"tier": 3,
@@ -1961,7 +1961,7 @@
 			"def": 8,
 			"wis": 4,
 			"mp": 35,
-			"att": 1
+			"str": 1
 		},
 		"consumable": false,
 		"tier": 8,
@@ -1980,7 +1980,7 @@
 			"def": 9,
 			"wis": 5,
 			"mp": 40,
-			"att": 2
+			"str": 2
 		},
 		"consumable": false,
 		"tier": 9,
@@ -1999,7 +1999,7 @@
 			"def": 10,
 			"wis": 5,
 			"mp": 45,
-			"att": 2
+			"str": 2
 		},
 		"consumable": false,
 		"tier": 10,
@@ -2018,7 +2018,7 @@
 			"def": 11,
 			"wis": 6,
 			"mp": 50,
-			"att": 3
+			"str": 3
 		},
 		"consumable": false,
 		"tier": 11,
@@ -2037,7 +2037,7 @@
 			"def": 12,
 			"wis": 6,
 			"mp": 50,
-			"att": 3
+			"str": 3
 		},
 		"consumable": false,
 		"tier": 12,
@@ -2056,7 +2056,7 @@
 			"def": 13,
 			"wis": 6,
 			"mp": 55,
-			"att": 4
+			"str": 4
 		},
 		"consumable": false,
 		"tier": 13,
@@ -2075,7 +2075,7 @@
 			"def": 15,
 			"wis": 7,
 			"mp": 65,
-			"att": 5
+			"str": 5
 		},
 		"consumable": false,
 		"tier": 14,
@@ -2094,7 +2094,7 @@
 			"def": 17,
 			"wis": 8,
 			"mp": 75,
-			"att": 6
+			"str": 6
 		},
 		"consumable": false,
 		"tier": 15,
@@ -2338,7 +2338,7 @@
 		"stats": {
 			"hp": 0,
 			"mp": 0,
-			"att": 0,
+			"str": 0,
 			"def": 0,
 			"spd": 0,
 			"dex": 0,
@@ -2384,7 +2384,7 @@
 		"stats": {
 			"hp": 0,
 			"mp": 0,
-			"att": 0,
+			"str": 0,
 			"def": 0,
 			"spd": 0,
 			"dex": 0,
@@ -2419,7 +2419,7 @@
 		"stats": {
 			"hp": 0,
 			"mp": 0,
-			"att": 0,
+			"str": 0,
 			"def": 0,
 			"spd": 0,
 			"dex": 0,
@@ -2785,7 +2785,7 @@
 		"description": "An ancient shield that shatters the armor of all it strikes",
 		"stats": {
 			"def": 10,
-			"att": 10,
+			"str": 10,
 			"wis": 10,
 			"hp": 0,
 			"mp": 0,
@@ -2820,7 +2820,7 @@
 		"description": "A warrior helmet for testing",
 		"stats": {
 			"def": 10,
-			"att": 10,
+			"str": 10,
 			"wis": 10
 		},
 		"effect": {
@@ -2845,7 +2845,7 @@
 		"description": "A priest tome for testing",
 		"stats": {
 			"def": 10,
-			"att": 10,
+			"str": 10,
 			"wis": 10
 		},
 		"effect": {
@@ -2872,7 +2872,7 @@
 			"dex": 10,
 			"hp": 0,
 			"mp": 0,
-			"att": 0,
+			"str": 0,
 			"def": 0,
 			"spd": 0,
 			"vit": 0,
@@ -2902,7 +2902,7 @@
 			"spd": 2,
 			"hp": 0,
 			"mp": 0,
-			"att": 0,
+			"str": 0,
 			"def": 0,
 			"vit": 0
 		},
@@ -2967,7 +2967,7 @@
 			"max": 40
 		},
 		"stats": {
-			"att": 4,
+			"str": 4,
 			"dex": 4
 		},
 		"consumable": false,
@@ -2989,7 +2989,7 @@
 			"max": 70
 		},
 		"stats": {
-			"att": 5,
+			"str": 5,
 			"def": 3
 		},
 		"consumable": false,
@@ -3033,7 +3033,7 @@
 			"max": 50
 		},
 		"stats": {
-			"att": 6,
+			"str": 6,
 			"dex": 3,
 			"wis": 3
 		},
@@ -3056,7 +3056,7 @@
 			"max": 60
 		},
 		"stats": {
-			"att": 3,
+			"str": 3,
 			"spd": 4,
 			"dex": 3
 		},
@@ -5007,7 +5007,7 @@
 			"spd": 5,
 			"hp": 0,
 			"mp": 0,
-			"att": 0,
+			"str": 0,
 			"dex": 0,
 			"vit": 0,
 			"wis": 0
@@ -5026,7 +5026,7 @@
 		"name": "Orb of Conflict",
 		"description": "A powerful orb that transforms the Mystic into a highly mobile killing machine, granting Speedy and Damaging for a few seconds.",
 		"stats": {
-			"att": 5,
+			"str": 5,
 			"dex": 5
 		},
 		"effect": {
@@ -5322,7 +5322,7 @@
 		"name": "Deepforest Trap",
 		"description": "A cunningly hidden trap lined with paralyzing thorns.",
 		"stats": {
-			"att": 1
+			"str": 1
 		},
 		"effect": {
 			"self": false,
@@ -5350,7 +5350,7 @@
 		"name": "Savage Trap",
 		"description": "A brutal trap with jagged teeth that locks enemies in place.",
 		"stats": {
-			"att": 2
+			"str": 2
 		},
 		"effect": {
 			"self": false,
@@ -5378,7 +5378,7 @@
 		"name": "Demonhunter Trap",
 		"description": "A trap forged to capture even the most powerful demons.",
 		"stats": {
-			"att": 3
+			"str": 3
 		},
 		"effect": {
 			"self": false,
@@ -5406,7 +5406,7 @@
 		"name": "Dragonstalker Trap",
 		"description": "A trap powerful enough to snare dragons in its paralyzing grip.",
 		"stats": {
-			"att": 4
+			"str": 4
 		},
 		"effect": {
 			"self": false,
@@ -5434,7 +5434,7 @@
 		"name": "Giantcatcher Trap",
 		"description": "A legendary trap that ensnares even the mightiest of foes in an inescapable paralyzing field.",
 		"stats": {
-			"att": 5,
+			"str": 5,
 			"hp": 20,
 			"mp": 20
 		},
@@ -5473,7 +5473,7 @@
 			"hp": 0,
 			"mp": 0,
 			"def": 0,
-			"att": 0,
+			"str": 0,
 			"spd": 0,
 			"dex": 0,
 			"vit": 0,
@@ -5497,7 +5497,7 @@
 			"hp": 0,
 			"mp": 0,
 			"def": 0,
-			"att": 0,
+			"str": 0,
 			"spd": 0,
 			"dex": 0,
 			"vit": 0,
@@ -5521,7 +5521,7 @@
 			"hp": 0,
 			"mp": 0,
 			"def": 0,
-			"att": 0,
+			"str": 0,
 			"spd": 0,
 			"dex": 0,
 			"vit": 0,
@@ -6262,7 +6262,7 @@
 		"stats": {
 			"hp": 0,
 			"mp": 0,
-			"att": 0,
+			"str": 0,
 			"def": 0,
 			"spd": 0,
 			"dex": 0,
@@ -6296,7 +6296,7 @@
 		"stats": {
 			"hp": 0,
 			"mp": 0,
-			"att": 0,
+			"str": 0,
 			"def": 0,
 			"spd": 0,
 			"dex": 0,
@@ -6330,7 +6330,7 @@
 		"stats": {
 			"hp": 0,
 			"mp": 0,
-			"att": 0,
+			"str": 0,
 			"def": 0,
 			"spd": 0,
 			"dex": 0,
@@ -6364,7 +6364,7 @@
 		"stats": {
 			"hp": 0,
 			"mp": 0,
-			"att": 0,
+			"str": 0,
 			"def": 0,
 			"spd": 0,
 			"dex": 0,
@@ -6398,7 +6398,7 @@
 		"stats": {
 			"hp": 0,
 			"mp": 0,
-			"att": 0,
+			"str": 0,
 			"def": 0,
 			"spd": 0,
 			"dex": 0,
@@ -6432,7 +6432,7 @@
 		"stats": {
 			"hp": 0,
 			"mp": 0,
-			"att": 0,
+			"str": 0,
 			"def": 0,
 			"spd": 0,
 			"dex": 0,
@@ -6466,7 +6466,7 @@
 		"stats": {
 			"hp": 0,
 			"mp": 0,
-			"att": 0,
+			"str": 0,
 			"def": 0,
 			"spd": 0,
 			"dex": 0,
@@ -6489,7 +6489,7 @@
 			"hp": 25,
 			"mp": 25,
 			"def": 0,
-			"att": 10,
+			"str": 10,
 			"spd": 0,
 			"dex": 10,
 			"vit": 0,
@@ -6533,7 +6533,7 @@
 			"hp": 150,
 			"mp": 150,
 			"def": 10,
-			"att": 10,
+			"str": 10,
 			"spd": 60,
 			"dex": 10,
 			"vit": 700,

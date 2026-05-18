@@ -1,19 +1,19 @@
 // Forge UI controller — pixel-edit enchantments onto an item using crystals + essence.
 // Server validates everything; this UI is presentational + cost preview.
 
-// statId order: 0=VIT 1=WIS 2=HP 3=MP 4=ATT 5=DEF 6=SPD 7=DEX
+// statId order: 0=VIT 1=WIS 2=HP 3=MP 4=STR 5=DEF 6=SPD 7=DEX
 // MUST match server-side ServerForgeHelper.STAT_COLORS (ARGB ints).
 const STAT_COLOR_ARGB = [
     0xFFC81F1F, // VIT red
     0xFF3F6CFF, // WIS blue
     0xFFF0A3A3, // HP pink
     0xFFA070D8, // MP purple
-    0xFFC850DC, // ATT magenta
+    0xFFC850DC, // STR magenta
     0xFF1A1A1A, // DEF black
     0xFF5FD06F, // SPD green
     0xFFF08C2C  // DEX orange
 ];
-const STAT_LABEL = ['VIT','WIS','HP','MP','ATT','DEF','SPD','DEX'];
+const STAT_LABEL = ['VIT','WIS','HP','MP','STR','DEF','SPD','DEX'];
 const SLOT_LABEL = ['Weapon','Ability','Armor','Ring'];
 
 // Hard ceiling — actual cap per item is rarity-driven via slotsForItem(). Kept

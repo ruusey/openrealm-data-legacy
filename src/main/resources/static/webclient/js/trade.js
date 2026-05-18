@@ -386,7 +386,7 @@ function _renderPartySection(game, network, addChatMessage) {
         const cdEnds   = Array.isArray(m.abilityCooldownEnds) ? m.abilityCooldownEnds : [];
         const teammateInvested = Array.isArray(m.hotbarInvested) ? m.hotbarInvested : [0,0,0,0];
         // Server-broadcast computed stats for this party member. Used by
-        // the ability hover tooltip so stat-scaled damage (ATT/DEX/VIT/etc)
+        // the ability hover tooltip so stat-scaled damage (STR/DEX/VIT/etc)
         // reflects the OWNER's real numbers — matching what they see on
         // their own hotbar — instead of the local viewer's stats.
         const teammateStats = m.stats || null;

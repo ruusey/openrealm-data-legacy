@@ -953,7 +953,7 @@ function addItem() {
     itemId: maxId + 1, name: 'New_Item_' + (maxId + 1),
     description: '', spriteKey: 'rotmg-items.png', row: 0, col: 0,
     spriteSize: 8, tier: 0, slotType: 0, rateOfFire: 1,
-    stats: { hp: 0, mp: 0, def: 0, att: 0, spd: 0, dex: 0, vit: 0, wis: 0 },
+    stats: { hp: 0, mp: 0, def: 0, str: 0, spd: 0, dex: 0, vit: 0, wis: 0 },
     damage: { min: 0, max: 0, projectileGroupId: -1 },
     effect: { effectId: 0, mpCost: 0, duration: 0, cooldownDuration: 0, self: false }
   };
@@ -1030,7 +1030,7 @@ function showItemDetail(item) {
   const s = item.stats || {};
   document.getElementById('statHp').value = s.hp || 0;
   document.getElementById('statMp').value = s.mp || 0;
-  document.getElementById('statAtt').value = s.att || 0;
+  document.getElementById('statStr').value = s.str || 0;
   document.getElementById('statDef').value = s.def || 0;
   document.getElementById('statSpd').value = s.spd || 0;
   document.getElementById('statDex').value = s.dex || 0;
@@ -1078,7 +1078,7 @@ function applyItemDetail() {
   if (!item.stats) item.stats = {};
   item.stats.hp = parseInt(document.getElementById('statHp').value) || 0;
   item.stats.mp = parseInt(document.getElementById('statMp').value) || 0;
-  item.stats.att = parseInt(document.getElementById('statAtt').value) || 0;
+  item.stats.str = parseInt(document.getElementById('statStr').value) || 0;
   item.stats.def = parseInt(document.getElementById('statDef').value) || 0;
   item.stats.spd = parseInt(document.getElementById('statSpd').value) || 0;
   item.stats.dex = parseInt(document.getElementById('statDex').value) || 0;
@@ -1128,7 +1128,7 @@ const EFFECT_NAMES = {
   21:'SLOWED', 22:'ARMOR_BROKEN', 23:'TAUNT_TARGET', 24:'BRACED',
   25:'PROTECTED', 26:'PHALANX_DOME', 27:'WEAKEN', 28:'BLIND',
   29:'WARDED', 30:'MANA_FOUNT', 31:'VULNERABLE', 32:'GROUNDED',
-  33:'MARKED_FOR_LOOT', 34:'EMPOWERED_ATT', 35:'EMPOWERED_DEX'
+  33:'MARKED_FOR_LOOT', 34:'EMPOWERED_STR', 35:'EMPOWERED_DEX'
 };
 
 // Searchable dropdown picker for ID fields.
@@ -1603,7 +1603,7 @@ function showEnemyDetail(enemy) {
     const s = enemy.stats || {};
     document.getElementById('eStatHp').value = s.hp || 0;
     document.getElementById('eStatMp').value = s.mp || 0;
-    document.getElementById('eStatAtt').value = s.att || 0;
+    document.getElementById('eStatStr').value = s.str || 0;
     document.getElementById('eStatDef').value = s.def || 0;
     document.getElementById('eStatSpd').value = s.spd || 0;
     document.getElementById('eStatDex').value = s.dex || 0;
@@ -1651,7 +1651,7 @@ function applyEnemyDetail() {
     if (!enemy.stats) enemy.stats = {};
     enemy.stats.hp = parseInt(document.getElementById('eStatHp').value) || 0;
     enemy.stats.mp = parseInt(document.getElementById('eStatMp').value) || 0;
-    enemy.stats.att = parseInt(document.getElementById('eStatAtt').value) || 0;
+    enemy.stats.str = parseInt(document.getElementById('eStatStr').value) || 0;
     enemy.stats.def = parseInt(document.getElementById('eStatDef').value) || 0;
     enemy.stats.spd = parseInt(document.getElementById('eStatSpd').value) || 0;
     enemy.stats.dex = parseInt(document.getElementById('eStatDex').value) || 0;
@@ -4067,7 +4067,7 @@ const _STATUS_NAMES_VIEWER = {
     // with server StatusEffectType.java + webclient game.js STATUS_EFFECT_NAMES.
     '27':'WEAKEN', '28':'BLIND', '29':'WARDED', '30':'MANA_FOUNT',
     '31':'VULNERABLE', '32':'GROUNDED', '33':'MARKED_FOR_LOOT',
-    '34':'EMPOWERED_ATT', '35':'EMPOWERED_DEX'
+    '34':'EMPOWERED_STR', '35':'EMPOWERED_DEX'
 };
 
 function _statusNameViewer(id) {

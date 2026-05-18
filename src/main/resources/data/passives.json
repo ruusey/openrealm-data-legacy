@@ -118,7 +118,7 @@
 		"name": "Bloodlust",
 		"classId": 4,
 		"iconKey": "rotmg-abilities.png",
-		"description": "On kill, +5 ATT for 3s. Stacks via refresh, not stacks. Best on combo-heavy weapons.",
+		"description": "On kill, +5 STR for 3s. Stacks via refresh, not stacks. Best on combo-heavy weapons.",
 		"triggers": [],
 		"tags": [
 			"flavor"
@@ -271,7 +271,7 @@
 		"name": "Guiding Light",
 		"classId": 15,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Currently adding +{WIS/5} ATT and +{WIS/5} DEX to every ally (and yourself) within a 5-tile radius (formula: floor(WIS / 5)). Two icons stack above each affected player. Refreshes every server tick; decays cleanly when allies leave the radius.",
+		"description": "Currently adding +{WIS/5} STR and +{WIS/5} DEX to every ally (and yourself) within a 5-tile radius (formula: floor(WIS / 5)). Two icons stack above each affected player. Refreshes every server tick; decays cleanly when allies leave the radius.",
 		"triggers": [],
 		"tags": [
 			"support",
@@ -283,7 +283,7 @@
 		"name": "Muscle for Brains",
 		"classId": 16,
 		"iconKey": "rotmg-abilities.png",
-		"description": "MP regen now scales off ATT instead of WIS. Currently regenerating from ATT {ATT} (formula: 0.12 × (ATT + 4.2) MP/sec). MANA_FOUNT still doubles it.",
+		"description": "MP regen now scales off STR instead of WIS. Currently regenerating from STR {STR} (formula: 0.12 × (STR + 4.2) MP/sec). MANA_FOUNT still doubles it.",
 		"triggers": [],
 		"tags": [
 			"flavor",

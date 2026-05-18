@@ -65,7 +65,7 @@
 		],
 		"scalings": [
 			{
-				"stat": "ATT",
+				"stat": "STR",
 				"coeff": 1.0,
 				"target": "DAMAGE"
 			}
@@ -108,7 +108,7 @@
 		],
 		"scalings": [
 			{
-				"stat": "ATT",
+				"stat": "STR",
 				"coeff": 1.0,
 				"target": "DAMAGE"
 			}
@@ -238,7 +238,7 @@
 		],
 		"scalings": [
 			{
-				"stat": "ATT",
+				"stat": "STR",
 				"coeff": 1.0,
 				"target": "DAMAGE"
 			}
@@ -1257,7 +1257,7 @@
 		],
 		"scalings": [
 			{
-				"stat": "ATT",
+				"stat": "STR",
 				"coeff": 8.0,
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
@@ -1311,7 +1311,7 @@
 		],
 		"scalings": [
 			{
-				"stat": "ATT",
+				"stat": "STR",
 				"coeff": 1.5,
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
@@ -2912,7 +2912,7 @@
 		],
 		"scalings": [
 			{
-				"stat": "ATT",
+				"stat": "STR",
 				"coeff": 1.5,
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",
@@ -2962,7 +2962,7 @@
 		],
 		"scalings": [
 			{
-				"stat": "ATT",
+				"stat": "STR",
 				"coeff": 2.2,
 				"target": "DAMAGE",
 				"curve": "LINEAR_THRESHOLD",

@@ -26,9 +26,9 @@ export const StatusEffect = {
     WEAKEN: 27, BLIND: 28, WARDED: 29, MANA_FOUNT: 30,
     VULNERABLE: 31, GROUNDED: 32, MARKED_FOR_LOOT: 33,
     // Heavy Buffer "Guiding Light" aura — split into two parallel statuses
-    // so the HUD stacks two icons (ATT, DEX) above the player. Always
+    // so the HUD stacks two icons (STR, DEX) above the player. Always
     // applied together; magnitude per-instance, server-authoritative.
-    EMPOWERED_ATT: 34, EMPOWERED_DEX: 35
+    EMPOWERED_STR: 34, EMPOWERED_DEX: 35
 };
 
 // Class-name lookup used by HUD/tooltip/welcome-message code. The const
@@ -55,9 +55,9 @@ export function setClassNames(arr) {
 export const RARITY_NAMES = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythical'];
 export const RARITY_GEM_SLOTS = [1, 2, 3, 4, 5, 6];
 
-// Mirror server Stats column order: 0=VIT 1=WIS 2=HP 3=MP 4=ATT 5=DEF 6=SPD 7=DEX.
+// Mirror server Stats column order: 0=VIT 1=WIS 2=HP 3=MP 4=STR 5=DEF 6=SPD 7=DEX.
 // Used for affix/enchantment labels.
-export const STAT_LABELS = ['VIT', 'WIS', 'HP', 'MP', 'ATT', 'DEF', 'SPD', 'DEX'];
+export const STAT_LABELS = ['VIT', 'WIS', 'HP', 'MP', 'STR', 'DEF', 'SPD', 'DEX'];
 
 // StatusEffect names (for ON_HIT_EFFECT gem tooltip text). Indexed by id.
 const STATUS_EFFECT_NAMES = {
@@ -68,7 +68,7 @@ const STATUS_EFFECT_NAMES = {
     23: 'Taunt Target', 24: 'Braced', 25: 'Protected', 26: 'Phalanx Dome',
     27: 'Weakened', 28: 'Blinded', 29: 'Warded', 30: 'Mana Fount',
     31: 'Vulnerable', 32: 'Grounded', 33: 'Marked',
-    34: 'Empowered ATT', 35: 'Empowered DEX'
+    34: 'Empowered STR', 35: 'Empowered DEX'
 };
 
 const ENCH_COLORS = {
@@ -132,7 +132,7 @@ export function isItemCompatible(viewerClassId, targetClass) {
     }
 }
 
-/** Plain-text description of an enchantment, e.g. "+1 ATT", "+10% Wisdom",
+/** Plain-text description of an enchantment, e.g. "+1 STR", "+10% Wisdom",
  *  "+1 Projectile", "Slowed on hit (1.5s)", "5% Lifesteal", "10% Crit". */
 export function describeEnchantment(e) {
     if (!e) return '';
@@ -562,15 +562,15 @@ export class GameState {
         }
         const s = item.stats;
         if (s) {
-            const statNames = ['HP','MP','DEF','ATT','SPD','DEX','VIT','WIS'];
-            const vals = [s.hp, s.mp, s.def, s.att, s.spd, s.dex, s.vit, s.wis];
+            const statNames = ['HP','MP','DEF','STR','SPD','DEX','VIT','WIS'];
+            const vals = [s.hp, s.mp, s.def, s.str, s.spd, s.dex, s.vit, s.wis];
             const bonuses = vals.map((v, i) => v !== 0 ? `${v > 0 ? '+' : ''}${v} ${statNames[i]}` : null).filter(Boolean);
             if (bonuses.length) lines.push(bonuses.join(', '));
         }
         // Forged enchantments — group by stat, sum deltas. Five +1 DEX
         // enchantments show as "+5 DEX" instead of five separate lines.
         if (item.enchantments && item.enchantments.length > 0) {
-            const statLabel = ['VIT','WIS','HP','MP','ATT','DEF','SPD','DEX'];
+            const statLabel = ['VIT','WIS','HP','MP','STR','DEF','SPD','DEX'];
             lines.push(`Forged (${item.enchantments.length}/5):`);
             const totals = new Map();
             for (const e of item.enchantments) {
@@ -638,8 +638,8 @@ export class GameState {
         }
         const s = item.stats;
         if (s) {
-            const statNames = ['HP','MP','DEF','ATT','SPD','DEX','VIT','WIS'];
-            const vals = [s.hp, s.mp, s.def, s.att, s.spd, s.dex, s.vit, s.wis];
+            const statNames = ['HP','MP','DEF','STR','SPD','DEX','VIT','WIS'];
+            const vals = [s.hp, s.mp, s.def, s.str, s.spd, s.dex, s.vit, s.wis];
             const cells = [];
             for (let i = 0; i < statNames.length; i++) {
                 const v = vals[i];

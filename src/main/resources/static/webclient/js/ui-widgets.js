@@ -520,10 +520,10 @@ function _bindInvOnlyPanel() {
 // -------------------------------------------------------------------
 
 // ---- Ability tooltip (item-tooltip-style rich card) ----
-const _STAT_INDEX = { VIT: 0, WIS: 1, HP: 2, MP: 3, ATT: 4, DEF: 5, SPD: 6, DEX: 7 };
+const _STAT_INDEX = { VIT: 0, WIS: 1, HP: 2, MP: 3, STR: 4, DEF: 5, SPD: 6, DEX: 7 };
 const _STAT_COLOR = {
     VIT: '#c81f1f', WIS: '#3f6cff', HP: '#f0a3a3', MP: '#a070d8',
-    ATT: '#c850dc', DEF: '#1a1a1a', SPD: '#5fd06f', DEX: '#f08c2c'
+    STR: '#c850dc', DEF: '#1a1a1a', SPD: '#5fd06f', DEX: '#f08c2c'
 };
 const _STATUS_NAMES = {
     '0': 'INVISIBLE', '1': 'HEALING', '2': 'PARALYZED', '3': 'STUNNED',
@@ -537,7 +537,7 @@ const _STATUS_NAMES = {
     // Without these, tooltips fell back to "#21" / "#32" placeholders.
     '27': 'WEAKEN', '28': 'BLIND', '29': 'WARDED', '30': 'MANA_FOUNT',
     '31': 'VULNERABLE', '32': 'GROUNDED', '33': 'MARKED',
-    '34': 'EMPOWERED_ATT', '35': 'EMPOWERED_DEX'
+    '34': 'EMPOWERED_STR', '35': 'EMPOWERED_DEX'
 };
 const _EVENT_LABEL = {
     ON_PROJECTILE_HIT_SELF: 'When struck by a projectile',
@@ -613,7 +613,7 @@ function _statSpan(name) {
 /**
  * Substitute live-computed stat templates in ability/passive descriptions.
  * Lets a designer write descriptions like:
- *   "Adds {WIS/5} to ATT and DEX of allies"
+ *   "Adds {WIS/5} to STR and DEX of allies"
  * and have the tooltip render the actual current number (e.g. "Adds 10").
  *
  * Supported syntax:
@@ -623,7 +623,7 @@ function _statSpan(name) {
  *   {STAT+N}       — stat plus N
  *   {STAT-N}       — stat minus N (floored at 0)
  *
- * STAT is the 3-letter name (ATT, DEF, SPD, DEX, VIT, WIS, HP, MP), case-
+ * STAT is the 3-letter name (STR, DEF, SPD, DEX, VIT, WIS, HP, MP), case-
  * insensitive. {STAT} with no operator returns the raw value. Unknown stats
  * leave the placeholder untouched so a typo is visible in the UI.
  *
@@ -635,7 +635,7 @@ function _substituteStatTemplates(desc, stats) {
     if (!desc || typeof desc !== 'string') return desc;
     if (!stats) return desc;
     const statLookup = {
-        ATT: stats.att || 0, DEF: stats.def || 0,
+        STR: stats.str || 0, DEF: stats.def || 0,
         SPD: stats.spd || 0, DEX: stats.dex || 0,
         VIT: stats.vit || 0, WIS: stats.wis || 0,
         HP:  stats.hp  || 0, MP:  stats.mp  || 0
@@ -1820,7 +1820,7 @@ function _attachReparentedDom() {
     // value can't spill into the adjacent equip slots.
     // Stats grid sits in equipment_with_stats.stats (114×32 sheet = 228×64
     // screen at scale 2). 3 cols × 2 rows; tight font + minimal padding so
-    // "ATT 91 +16" doesn't get clipped on the rightmost column.
+    // "STR 91 +16" doesn't get clipped on the rightmost column.
     const statsPanel = document.getElementById('stats-panel');
     if (statsPanel) {
         statsPanel.style.gridTemplateColumns = '1fr 1fr 1fr';

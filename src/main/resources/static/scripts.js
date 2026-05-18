@@ -105,7 +105,7 @@ function login() {
 					{
 						data: 'stats',
 						render: function(dat, typ) {
-							return ` HP: ${dat.hp}<br> MP: ${dat.mp}<br> ATT: ${dat.att}<br> DEF: ${dat.def}<br> SPD: ${dat.spd}<br> DEX: ${dat.dex}<br> VIT: ${dat.vit}<br> WIS: ${dat.wis}<br>`
+							return ` HP: ${dat.hp}<br> MP: ${dat.mp}<br> STR: ${dat.str}<br> DEF: ${dat.def}<br> SPD: ${dat.spd}<br> DEX: ${dat.dex}<br> VIT: ${dat.vit}<br> WIS: ${dat.wis}<br>`
 						}
 					},
 					{ data: 'stats.xp' }

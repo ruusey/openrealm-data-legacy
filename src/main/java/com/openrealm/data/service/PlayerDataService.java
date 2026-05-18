@@ -127,7 +127,7 @@ public class PlayerDataService {
         character.getStats().setHp(newData.getStats().getHp());
         character.getStats().setMp(newData.getStats().getMp());
         character.getStats().setDef(newData.getStats().getDef());
-        character.getStats().setAtt(newData.getStats().getAtt());
+        character.getStats().setStr(newData.getStats().getStr());
         character.getStats().setSpd(newData.getStats().getSpd());
         character.getStats().setDex(newData.getStats().getDex());
         character.getStats().setWis(newData.getStats().getWis());

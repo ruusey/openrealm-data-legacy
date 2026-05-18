@@ -641,7 +641,7 @@ for monster in candidates:
             "def": defense,
             "dex": dex,
             "mp": 0,
-            "att": 0,
+            "str": 0,
             "spd": 0,
             "vit": vit,
             "wis": 0,
