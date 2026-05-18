@@ -2937,7 +2937,7 @@
 		"row": 5,
 		"col": 13,
 		"spriteKey": "rotmg-items-1.png",
-		"name": "Serpentine Staff",
+		"name": "Serpentine Staff (161)",
 		"description": "A staff that fires gentle, serpentine bolts of energy.",
 		"damage": {
 			"projectileGroupId": 47,

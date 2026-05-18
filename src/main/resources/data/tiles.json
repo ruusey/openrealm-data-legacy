@@ -2430,7 +2430,7 @@
     },
     {
         "tileId": 172,
-        "name": "Stones_3",
+        "name": "Stones_3 (172)",
         "spriteKey": "mountainTempleObjects8x8.png",
         "row": 4,
         "col": 15,
@@ -2444,7 +2444,7 @@
     },
     {
         "tileId": 173,
-        "name": "Tree_0",
+        "name": "Tree_0 (173)",
         "spriteKey": "mountainTempleObjects8x8.png",
         "row": 6,
         "col": 4,
@@ -2458,7 +2458,7 @@
     },
     {
         "tileId": 174,
-        "name": "Tree_1",
+        "name": "Tree_1 (174)",
         "spriteKey": "mountainTempleObjects8x8.png",
         "row": 6,
         "col": 5,
@@ -2472,7 +2472,7 @@
     },
     {
         "tileId": 175,
-        "name": "Tree_2",
+        "name": "Tree_2 (175)",
         "spriteKey": "mountainTempleObjects8x8.png",
         "row": 6,
         "col": 7,
@@ -2486,7 +2486,7 @@
     },
     {
         "tileId": 176,
-        "name": "Tree_3",
+        "name": "Tree_3 (176)",
         "spriteKey": "mountainTempleObjects8x8.png",
         "row": 6,
         "col": 8,
@@ -2514,7 +2514,7 @@
     },
     {
         "tileId": 178,
-        "name": "Bush_0",
+        "name": "Bush_0 (178)",
         "spriteKey": "mountainTempleObjects8x8.png",
         "row": 7,
         "col": 12,
@@ -3234,7 +3234,7 @@
     },
     {
         "tileId": 308,
-        "name": "Forest_Floor_0",
+        "name": "Forest_Floor_0 (308)",
         "spriteKey": "rotmg-tiles-all.png",
         "row": 39,
         "col": 1,

@@ -216,5 +216,15 @@
 		"spriteKey": "rotmg-tiles.png",
 		"spriteSize": 8,
 		"spriteHeight": 0
+	},
+	{
+		"portalId": 26,
+		"portalName": "New_Portal_26",
+		"mapId": 33,
+		"row": 9,
+		"col": 9,
+		"spriteKey": "rotmg-tiles-all.png",
+		"spriteSize": 8,
+		"spriteHeight": 8
 	}
 ]

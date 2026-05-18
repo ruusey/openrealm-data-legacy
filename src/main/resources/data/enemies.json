@@ -4150,7 +4150,7 @@
 	},
 	{
 		"enemyId": 76,
-		"name": "Goblin Mage",
+		"name": "Goblin Mage (76)",
 		"spriteKey": "rotmg-bosses-1.png",
 		"row": 3,
 		"col": 7,
@@ -4242,7 +4242,7 @@
 	},
 	{
 		"enemyId": 78,
-		"name": "Ice Sprite",
+		"name": "Ice Sprite (78)",
 		"spriteKey": "lofiCharacter10x10.png",
 		"row": 28,
 		"col": 3,
@@ -5163,7 +5163,7 @@
 	},
 	{
 		"enemyId": 94,
-		"name": "Ghost God",
+		"name": "Ghost God (94)",
 		"spriteKey": "rotmg-bosses-1.png",
 		"row": 5,
 		"col": 15,
@@ -5543,7 +5543,7 @@
 	},
 	{
 		"enemyId": 100,
-		"name": "Medusa",
+		"name": "Medusa (100)",
 		"spriteKey": "rotmg-bosses-1.png",
 		"row": 14,
 		"col": 2,
@@ -5756,7 +5756,7 @@
 	},
 	{
 		"enemyId": 104,
-		"name": "Slime God",
+		"name": "Slime God (104)",
 		"spriteKey": "rotmg-bosses-1.png",
 		"row": 9,
 		"col": 1,
@@ -6734,7 +6734,7 @@
 	},
 	{
 		"enemyId": 115,
-		"name": "Red Demon",
+		"name": "Red Demon (115)",
 		"spriteKey": "archbishopObjects16x16.png",
 		"row": 3,
 		"col": 1,
@@ -7147,7 +7147,7 @@
 	},
 	{
 		"enemyId": 119,
-		"name": "Cube God",
+		"name": "Cube God (119)",
 		"spriteKey": "lofiObjBig.png",
 		"row": 25,
 		"col": 7,
@@ -7567,7 +7567,7 @@
 	},
 	{
 		"enemyId": 123,
-		"name": "Lord of the Lost Lands",
+		"name": "Lord of the Lost Lands (123)",
 		"spriteKey": "chars16x16dEncounters.png",
 		"row": 13,
 		"col": 0,
@@ -8016,7 +8016,7 @@
 	},
 	{
 		"enemyId": 127,
-		"name": "Skull Shrine",
+		"name": "Skull Shrine (127)",
 		"spriteKey": "lofiBosses16x16.png",
 		"row": 0,
 		"col": 1,
@@ -8207,7 +8207,7 @@
 	},
 	{
 		"enemyId": 129,
-		"name": "Void Entity",
+		"name": "Void Entity (129)",
 		"spriteKey": "archbishopObjects16x16.png",
 		"row": 2,
 		"col": 10,
