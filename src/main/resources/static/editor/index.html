@@ -40,6 +40,7 @@
       <button class="tab" data-tab="realmevents">Events</button>
       <button class="tab" data-tab="uiatlas">UI Atlas</button>
       <button class="tab" data-tab="abilities">Abilities</button>
+      <button class="tab" data-tab="archetypes">Archetypes</button>
     </div>
     <div class="toolbar">
       <label>Sheet:
@@ -332,6 +333,20 @@
           <label>Tier: <input type="number" id="itemTier" min="0"></label>
           <label>Slot: <input type="number" id="itemSlot" min="-1"></label>
           <label>Class: <input type="number" id="itemClass"></label>
+          <label>Archetype:
+            <select id="itemArchetypeId" title="Weapon archetype id — foreign key into weapon-archetypes.json. 0 = none (non-weapon).">
+              <option value="0">None</option>
+              <option value="1">Sword (HEAVY/STR)</option>
+              <option value="2">Axe (HEAVY/STR)</option>
+              <option value="3">Hammer (HEAVY/STR)</option>
+              <option value="10">Dagger (LIGHT/DEX)</option>
+              <option value="11">Bow (LIGHT/DEX)</option>
+              <option value="12">Chakram (LIGHT/DEX)</option>
+              <option value="20">Tome (MAGIC/WIS)</option>
+              <option value="21">Staff (MAGIC/WIS)</option>
+              <option value="22">Wand (MAGIC/WIS)</option>
+            </select>
+          </label>
           <label>Fame: <input type="number" id="itemFame" min="0"></label>
           <label><input type="checkbox" id="itemConsumable"> Consumable</label>
           <label><input type="checkbox" id="itemStackable"> Stackable</label>
@@ -368,6 +383,20 @@
               <option value="3">Ring</option>
             </select>
           </label>
+          <label title="For category=gem items: which Gemstone this gem produces when forged. 0 = none.">Gemstone Type:
+            <select id="itemGemstoneType">
+              <option value="0">(none)</option>
+              <option value="1">1 — Vampiric Gem (lifesteal)</option>
+              <option value="2">2 — Crit Gem</option>
+              <option value="3">3 — Multishot Gem</option>
+              <option value="4">4 — Venom Gem (poison on hit)</option>
+              <option value="5">5 — Frost Gem (slow on hit)</option>
+              <option value="6">6 — Thorns Gem (reflect)</option>
+              <option value="7">7 — Crushing Gem (+15% damage)</option>
+              <option value="8">8 — Wisdom Scaling Gem (+10% WIS)</option>
+              <option value="9">9 — Swift Scaling Gem (+10% SPD)</option>
+            </select>
+          </label>
         </div>
         <div class="detail-preview">
           <span>Preview:</span>
@@ -395,6 +424,18 @@
           <label>Min: <input type="number" id="dmgMin" min="0"></label>
           <label>Max: <input type="number" id="dmgMax" min="0"></label>
           <label>Proj Group: <input type="number" id="dmgProjGroup" min="-1"></label>
+          <label>Scaling Stat:
+            <select id="itemScalingStat" title="Player stat that this item's damage scales off of. Defaults to STR.">
+              <option value="0">VIT</option>
+              <option value="1">WIS</option>
+              <option value="2">HP</option>
+              <option value="3">MP</option>
+              <option value="4">STR</option>
+              <option value="5">DEF</option>
+              <option value="6">SPD</option>
+              <option value="7">DEX</option>
+            </select>
+          </label>
           <label>
             <button id="viewProjGroupBtn" class="btn-pick" style="padding:3px 8px">View Inline</button>
             <button id="editProjGroupTabBtn" class="btn-pick" style="padding:3px 8px;margin-left:4px">Edit in Tab</button>
@@ -866,6 +907,66 @@
         <div class="detail-actions" style="margin-top:8px">
           <button onclick="applyRealmEvent()" class="btn-apply">Apply</button>
           <button id="deleteRealmEventBtn" class="btn-delete">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weapon Archetypes Tab — data-driven weapon-shape tuning (Sword/Bow/Tome
+         /etc.). Drives attack-speed, damage, range, fan, piercing per archetype.
+         Stored in weapon-archetypes.json; items reference these by their
+         WeaponArchetype byte id. -->
+    <div class="panel tile-panel" id="archetypesTab" style="display:none">
+      <div class="tile-header">
+        <h2>Weapon Archetypes (<span id="archCount">0</span>)</h2>
+        <input type="text" id="archSearch" placeholder="Search archetypes..." oninput="renderArchetypeList(this.value)">
+        <button id="addArchBtn" class="btn-add" onclick="addArchetype()">+ Add</button>
+      </div>
+      <div class="tile-list" id="archListView"></div>
+      <div id="archDetail" style="display:none">
+        <h3>Archetype Detail</h3>
+        <div class="detail-grid">
+          <label>ID: <input type="number" id="archId" min="0" max="127"></label>
+          <label>Name: <input type="text" id="archName"></label>
+          <label>Family:
+            <select id="archFamily">
+              <option value="NONE">NONE</option>
+              <option value="HEAVY">HEAVY (STR)</option>
+              <option value="LIGHT">LIGHT (DEX)</option>
+              <option value="MAGIC">MAGIC (WIS)</option>
+            </select>
+          </label>
+          <label>Scaling Stat:
+            <select id="archScalingStat">
+              <option value="0">VIT</option>
+              <option value="1">WIS</option>
+              <option value="2">HP</option>
+              <option value="3">MP</option>
+              <option value="4">STR</option>
+              <option value="5">DEF</option>
+              <option value="6">SPD</option>
+              <option value="7">DEX</option>
+            </select>
+          </label>
+        </div>
+        <h4 style="margin-top:8px">Combat Shape</h4>
+        <div class="detail-grid">
+          <label>Attack Speed ×: <input type="number" id="archAttackSpeedMul" min="0.1" max="5" step="0.05" title="1.0 = baseline Sword. >1 faster, <1 slower."></label>
+          <label>Damage ×: <input type="number" id="archDamageMul" min="0.1" max="5" step="0.05" title="Damage roll multiplier vs the item's declared range."></label>
+          <label>Range ×: <input type="number" id="archRangeMul" min="0.1" max="5" step="0.05" title="Projectile range multiplier vs the projectile-group's declared range."></label>
+          <label>Projectiles: <input type="number" id="archProjectileCount" min="1" max="9" step="1" title="Default fan size. 1 = single shot. Combines additively with PROJECTILE_COUNT gems."></label>
+          <label>Spread (rad): <input type="number" id="archSpreadRad" min="0" max="1.5" step="0.01" title="Fan-spread in radians when projectiles > 1."></label>
+          <label><input type="checkbox" id="archPiercing"> Piercing</label>
+        </div>
+        <div class="detail-actions" style="margin-top:8px">
+          <button onclick="applyArchetype()" class="btn-apply">Apply</button>
+          <button id="deleteArchetypeBtn" class="btn-delete" onclick="deleteArchetype()">Delete</button>
+        </div>
+        <div style="margin-top:8px;padding:6px 8px;background:#1a1218;border:1px solid #3a2a38;font-size:11px;color:#a89c8c">
+          Items reference this archetype by its <strong>ID byte</strong>. Built-in IDs from
+          <code>WeaponArchetype.java</code>: 0=NONE, 1=Sword, 2=Axe, 3=Hammer,
+          10=Dagger, 11=Bow, 12=Chakram, 20=Tome, 21=Staff, 22=Wand. Server
+          falls back to the enum's <code>itemClass()</code> mapping when an ID
+          here doesn't match; gameplay shape (this table) is still applied.
         </div>
       </div>
     </div>

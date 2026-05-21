@@ -27,7 +27,7 @@ function getAddCharacterButton(accountUuid) {
 	var button = $("<button>");
 	button.text("Create Character")
 	button.on("click", function(evt) {
-		let classId = prompt("Character Class - ROGUE(0), ARCHER(1), WIZARD(2), PRIEST(3), WARRIOR(4), KNIGHT(5), PALLADIN(6)");
+		let classId = prompt("Character Class - BARBARIAN(0), ASSASSIN(1), WIZARD(2), DUELIST(3), TRAPPER(4), NECROMANCER(5), PALADIN(6), DRUID(7), PRIEST(8), KNIGHT(9), NINJA(10), CULTIST(11)");
 		//if(!classId || Number.parseInt(classId)) return;
 		$.postJSON(BASE_URL + "data/account/" + accountUuid + "/character?classId=" + classId, null, function(data) {
 			addToConsole(data)
@@ -36,31 +36,21 @@ function getAddCharacterButton(accountUuid) {
 	return button;
 }
 function getClassNameFromId(classId) {
-	var res = null;
 	switch (classId) {
-		case 0:
-			res = "Rogue";
-			break;
-		case 1:
-			res = "Archer";
-			break;
-		case 2:
-			res = "Wizard";
-			break;
-		case 3:
-			res = "Priest";
-			break;
-		case 4:
-			res = "Warrior";
-			break;
-		case 5:
-			res = "Knight";
-			break;
-		case 6:
-			res = "Palladin";
-			break;
+		case 0:  return "Barbarian";
+		case 1:  return "Assassin";
+		case 2:  return "Wizard";
+		case 3:  return "Duelist";
+		case 4:  return "Trapper";
+		case 5:  return "Necromancer";
+		case 6:  return "Paladin";
+		case 7:  return "Druid";
+		case 8:  return "Priest";
+		case 9:  return "Knight";
+		case 10: return "Ninja";
+		case 11: return "Cultist";
+		default: return null;
 	}
-	return res;
 }
 function login() {
 	var login = { "email": $("#user-email").val(), "password": $("#user-pass").val() }

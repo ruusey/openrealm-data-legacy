@@ -359,7 +359,37 @@ public class PlayerDataService {
                 (Instant.now().toEpochMilli() - start));
         this.playerAccountRepository.save(account);
     }
-    
+
+    /**
+     * Soft-deletes every non-deleted character across every account. Used by
+     * the 2026-05-18 class-system rewrite to wipe pre-migration character data
+     * (the new class enum has different classIds and starting equipment).
+     * Returns the number of characters marked deleted.
+     *
+     * No fame banking — this is an admin wipe, not normal permadeath.
+     */
+    public int wipeAllCharacters() {
+        final long start = Instant.now().toEpochMilli();
+        final Date now = new Date(start);
+        int wiped = 0;
+        for (PlayerAccountEntity account : this.playerAccountRepository.findAll()) {
+            if (account.getCharacters() == null) continue;
+            boolean touched = false;
+            for (CharacterEntity c : account.getCharacters()) {
+                if (c.getDeleted() == null) {
+                    c.setDeleted(now);
+                    wiped++;
+                    touched = true;
+                }
+            }
+            if (touched) this.playerAccountRepository.save(account);
+        }
+        PlayerDataService.log.info("Wiped {} characters across {} accounts in {}ms",
+                wiped, this.playerAccountRepository.count(),
+                (Instant.now().toEpochMilli() - start));
+        return wiped;
+    }
+
     public List<PlayerAccountDto> getAllAccounts(){
         final List<PlayerAccountDto> results = new ArrayList<>();
         for(PlayerAccountEntity account : this.playerAccountRepository.findAll()) {

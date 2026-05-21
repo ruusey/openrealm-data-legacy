@@ -47,7 +47,7 @@ public class GameDataFileService {
 		"loot-containers.json", "animations.json", "portals.json", "setpieces.json",
 		"realm-events.json", "character-class-masks.json", "character-classes.json",
 		"dye-assets.json", "exp-levels.json", "dungeon-graph.json", "ui-components.json",
-		"abilities.json", "passives.json"));
+		"abilities.json", "passives.json", "weapon-archetypes.json"));
 
 	@Value("${openrealm.data-dir}")
 	private String dataDir;

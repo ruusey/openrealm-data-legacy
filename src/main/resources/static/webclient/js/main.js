@@ -377,9 +377,8 @@ function _ensureCharSpriteSheet(sheetKey, redraw) {
 // classId/className that actually ships is sourced from JSON so adding a new
 // class only requires a data-file edit.
 let ALL_CLASSES = [
-    'Rogue', 'Archer', 'Wizard', 'Priest', 'Warrior', 'Knight',
-    'Paladin', 'Assassin', 'Necromancer', 'Mystic', 'Trickster', 'Sorcerer', 'Huntress',
-    'Ninja'
+    'Barbarian', 'Assassin', 'Wizard', 'Duelist', 'Trapper', 'Necromancer',
+    'Paladin', 'Druid', 'Priest', 'Knight', 'Ninja', 'Cultist'
 ];
 // Full class entries (classId, className, …) for the create-character picker.
 // Populated alongside ALL_CLASSES from character-classes.json. The picker
@@ -2392,6 +2391,87 @@ function getLegacyAbilityItem() {
     return game.itemData[aid] || null;
 }
 
+/**
+ * Send the ability and locally predict any projectile_group projectiles
+ * for it. SHARED by right-click and the 1/2/3/4 hotbar keys — without this
+ * helper, the right-click path was predicting bullets (snappy feel) while
+ * the keypress path was not (projectiles only appeared after the server
+ * round-trip), producing inconsistent behaviour for the same ability.
+ *
+ * Returns true if the cast was actually issued (mana/cd ok), false otherwise.
+ */
+function castWithPrediction(world, abilityIndex) {
+    const local = game.getLocalPlayer();
+    if (!tryUseAbility(world.x, world.y, abilityIndex) || !local) return false;
+
+    // Predict any PROJECTILE_GROUP projectiles. AoE-only abilities (no
+    // projectile group) have nothing to predict — the server's
+    // CreateEffectPacket carries the visual when it arrives.
+    const ab = getHotbarAbility(abilityIndex);
+    const legacyAb = (abilityIndex === 0) ? getLegacyAbilityItem() : null;
+    let projGroupId = 0;
+    if (ab && ab.effects) {
+        const pgEffect = ab.effects.find(e => e.type === 'PROJECTILE_GROUP');
+        if (pgEffect) projGroupId = pgEffect.projectileGroupId;
+    }
+    if (!projGroupId && legacyAb && legacyAb.damage) projGroupId = legacyAb.damage.projectileGroupId || 0;
+    const pg = projGroupId ? game.projectileGroups[projGroupId] : null;
+    if (!pg || !pg.projectiles || pg.projectiles.length === 0) return true;
+
+    const halfSize = (local.size || 28) / 2;
+    const cx = local.pos.x + halfSize;
+    const cy = local.pos.y + halfSize;
+    const baseAngle = -(Math.atan2(world.y - cy, world.x - cx) - Math.PI / 2);
+    // Mirror server's two paths from RealmManagerServer.handleUseAbility:
+    //   has-effect + damage  → angle = playerToCursor + proj.angle
+    //                          source = PLAYER unless positionMode != TARGET_PLAYER.
+    //   damage-only          → angle = proj.angle (raw), source = CURSOR.
+    const hasEffect = !!(legacyAb && legacyAb.effect && legacyAb.effect.effectId);
+    const shootSeq = ++projectileCounter;
+    for (let pi = 0; pi < pg.projectiles.length; pi++) {
+        const proj = pg.projectiles[pi];
+        const projAngleOffset = parseFloat(proj.angle) || 0;
+        const localId = -(shootSeq * 100 + pi);
+        let startX, startY, finalAngle;
+        if (hasEffect) {
+            const targetsPlayer = (proj.positionMode == null) || (proj.positionMode === 0);
+            if (targetsPlayer) { startX = cx - halfSize; startY = cy - halfSize; }
+            else { startX = world.x - halfSize; startY = world.y - halfSize; }
+            finalAngle = baseAngle + projAngleOffset;
+        } else {
+            // Ability-only (no legacy item effect) — TARGET_PLAYER projectiles
+            // still spawn at the player and aim at cursor; everything else
+            // spawns at cursor with its own preset angle.
+            const targetsPlayer = (proj.positionMode == null) || (proj.positionMode === 0);
+            if (targetsPlayer) {
+                startX = cx - halfSize; startY = cy - halfSize;
+                finalAngle = baseAngle + projAngleOffset;
+            } else {
+                startX = world.x - halfSize; startY = world.y - halfSize;
+                finalAngle = projAngleOffset;
+            }
+        }
+        game.bullets.set(localId, {
+            id: localId,
+            projectileId: projGroupId,
+            pos: { x: startX, y: startY },
+            angle: finalAngle,
+            magnitude: proj.magnitude || 3,
+            range: proj.range || 400,
+            size: proj.size || 16,
+            damage: 0,
+            amplitude: proj.amplitude || 0,
+            frequency: proj.frequency || 0,
+            flags: proj.flags || [],
+            invert: (proj.flags || []).includes(13),
+            _traveled: 0,
+            _clientCreatedTime: Date.now(),
+            _predicted: true,
+        });
+    }
+    return true;
+}
+
 function tryUseAbility(tx, ty, abilityIndex = 0) {
     if (!game.playerId) return false;
     const now = Date.now();
@@ -2480,8 +2560,37 @@ function processInput(dt) {
             game._pendingInputs.shift();
         }
 
-        // Send every tick — 1:1 with server processing. 21 bytes * 64Hz ≈ 1.3KB/s.
-        network.sendPlayerMove(game.playerId, game._inputSeq, vx, vy);
+        // Send moves only when meaningful:
+        //   - any non-zero input vector
+        //   - the transition tick (last vector was non-zero, this one is zero —
+        //     send one zero packet so the server stops the player)
+        //   - a low-rate idle keepalive (every 16 ticks ≈ 4 Hz) so the server's
+        //     reconciliation can still trust client position when idle
+        // Without this gate the client blasted ~64 Hz of (0,0) PlayerMovePackets
+        // while standing still — ~12 kbit/s of pure noise on the inbound side.
+        if (game._lastSentVx === undefined) game._lastSentVx = 0;
+        if (game._lastSentVy === undefined) game._lastSentVy = 0;
+        if (game._idleSendCounter === undefined) game._idleSendCounter = 0;
+        const moving = (vx !== 0 || vy !== 0);
+        const wasMoving = (game._lastSentVx !== 0 || game._lastSentVy !== 0);
+        let shouldSend = false;
+        if (moving) {
+            shouldSend = true;
+            game._idleSendCounter = 0;
+        } else if (wasMoving) {
+            // Stop-edge: ensure server sees the (0,0) so prediction halts.
+            shouldSend = true;
+            game._idleSendCounter = 0;
+        } else if ((game._idleSendCounter = (game._idleSendCounter + 1)) >= 16) {
+            // Idle keepalive at ~4 Hz so reconciliation stays anchored.
+            shouldSend = true;
+            game._idleSendCounter = 0;
+        }
+        if (shouldSend) {
+            network.sendPlayerMove(game.playerId, game._inputSeq, vx, vy);
+            game._lastSentVx = vx;
+            game._lastSentVy = vy;
+        }
     }
 
     // Interpolation between 64Hz ticks for smooth rendering at any fps.
@@ -2670,84 +2779,10 @@ function processInput(dt) {
     // (without that, the player would see ghost shots that the server
     // refused to fire).
     if (input.wantsAbility() && !isMouseOverHud && renderer) {
+        // Right-click is a shortcut for hotbar slot 0. Same path as the "1"
+        // key — castWithPrediction handles the send + projectile prediction.
         const world = renderer.getWorldCoords(input.mouseX, input.mouseY, game);
-        // tryUseAbility returns false on insufficient mana (or no ability
-        // equipped). On false we skip both the network send and the
-        // local prediction below, but stay in processInput so the rest
-        // of the input pipeline (ESC, F1/F2, hotbar) still ticks.
-        const local = game.getLocalPlayer();
-        // Right-click defaults to hotbar slot 0. Phase 2: read the projectile
-        // group from the new Ability data first, fall back to the legacy item.
-        const ab = getHotbarAbility(0);
-        const legacyAb = getLegacyAbilityItem();
-        let projGroupId = 0;
-        if (ab && ab.effects) {
-            const pgEffect = ab.effects.find(e => e.type === 'PROJECTILE_GROUP');
-            if (pgEffect) projGroupId = pgEffect.projectileGroupId;
-        }
-        if (!projGroupId && legacyAb && legacyAb.damage) projGroupId = legacyAb.damage.projectileGroupId || 0;
-        const pg = projGroupId ? game.projectileGroups[projGroupId] : null;
-        if (tryUseAbility(world.x, world.y, 0) && local && pg && pg.projectiles && pg.projectiles.length > 0) {
-            const halfSize = (local.size || 28) / 2;
-            const cx = local.pos.x + halfSize;
-            const cy = local.pos.y + halfSize;
-            const baseAngle = -(Math.atan2(world.y - cy, world.x - cx) - Math.PI / 2);
-            // Mirror the server's two ability paths from RealmManagerServer.handleUseAbility:
-            //   has-effect + damage  → angle = playerToCursor + proj.angle
-            //                          source defaults to PLAYER, but per-projectile
-            //                          positionMode != TARGET_PLAYER overrides to CURSOR.
-            //   damage-only          → angle = proj.angle (raw), source = CURSOR.
-            // (Wizard spell hits this first branch with positionMode=2 ABSOLUTE on every
-            // projectile — the previous client logic always spawned at the player there,
-            // producing phantom bullets at the wrong location that even masked the real
-            // server bullets via the angle-matched dedup in handleLoad.)
-            // POS_MODE 0 = TARGET_PLAYER; anything else (1=RELATIVE, 2=ABSOLUTE) means cursor.
-            // Mirror server: "has-effect + damage" branch when the legacy
-            // ability item has an effect AND damage. For ported abilities the
-            // legacy item is still the source of truth for this gate.
-            const hasEffect = !!(legacyAb && legacyAb.effect && legacyAb.effect.effectId);
-            const shootSeq = ++projectileCounter;
-            for (let pi = 0; pi < pg.projectiles.length; pi++) {
-                const proj = pg.projectiles[pi];
-                const projAngleOffset = parseFloat(proj.angle) || 0;
-                const localId = -(shootSeq * 100 + pi);
-
-                let startX, startY, finalAngle;
-                if (hasEffect) {
-                    const targetsPlayer = (proj.positionMode == null) || (proj.positionMode === 0);
-                    if (targetsPlayer) {
-                        startX = cx - halfSize;
-                        startY = cy - halfSize;
-                    } else {
-                        startX = world.x - halfSize;
-                        startY = world.y - halfSize;
-                    }
-                    finalAngle = baseAngle + projAngleOffset;
-                } else {
-                    startX = world.x - halfSize;
-                    startY = world.y - halfSize;
-                    finalAngle = projAngleOffset;
-                }
-
-                game.bullets.set(localId, {
-                    id: localId,
-                    projectileId: projGroupId,
-                    pos: { x: startX, y: startY },
-                    angle: finalAngle,
-                    magnitude: proj.magnitude || 3,
-                    range: proj.range || 400,
-                    size: proj.size || 16,
-                    damage: 0,
-                    amplitude: proj.amplitude || 0,
-                    frequency: proj.frequency || 0,
-                    flags: proj.flags || [],
-                    invert: (proj.flags || []).includes(13),
-                    _traveled: 0,
-                    _clientCreatedTime: Date.now(),
-                    _predicted: true
-                });
-            }
-        }
+        castWithPrediction(world, 0);
     }
 
     // Phase 2: plain 1..4 fire hotbar abilities 0..3 at the current cursor
@@ -2766,7 +2801,10 @@ function processInput(dt) {
             for (let i = 0; i < slotKeys.length; i++) {
                 if (!input.isKeyDown(slotKeys[i])) continue;
                 const world = renderer.getWorldCoords(input.mouseX, input.mouseY, game);
-                tryUseAbility(world.x, world.y, i);
+                // Same path as right-click (which is the slot-0 shortcut) —
+                // both go through castWithPrediction so projectile prediction
+                // and send-gating are identical.
+                castWithPrediction(world, i);
                 break;
             }
         }
@@ -3423,7 +3461,9 @@ window.__webclientFireAbilityFromUI = function(idx) {
         return;
     }
     const world = renderer.getWorldCoords(input.mouseX, input.mouseY, game);
-    tryUseAbility(world.x, world.y, idx);
+    // Same predict-and-send path as right-click + 1-key so UI-driven casts
+    // produce identical visual behaviour.
+    castWithPrediction(world, idx);
 };
 
 // Phase 2D — right-click on an ability cell opens an "Invest 1 skill point?"
@@ -4343,11 +4383,14 @@ function endDrag(e) {
 //
 // targetClass values follow the server enum:
 //   >= 0  : exact class id (must match playerClassId)
-//   -1    : ROBE   (Wizard/Priest/Necromancer/Mystic/Sorcerer)
-//   -2    : LEATHER(Archer/Rogue/Assassin/Trickster/Huntress)
-//   -3    : HEAVY  (Warrior/Knight/Paladin)
+//   -1    : ROBE   (Wizard/Necromancer/Priest/Cultist)
+//   -2    : LIGHT  (Assassin/Trapper/Druid/Ninja)
+//   -3    : HEAVY  (Barbarian/Duelist/Paladin/Knight)
 //   -4    : ALL    (any class)
-//   -5..-8: weapon-type groups (STAFF/WAND/DAGGER/BOW user)
+//   -5..-8: legacy weapon-type groups (STAFF/WAND/DAGGER/BOW user). The new
+//           equip system encodes weapon eligibility via the item's
+//           archetypeId + the class's allowedWeaponArchetypes list — these
+//           negative codes only exist on legacy item entries.
 function canEquipInSlot(itemDef, targetSlotIdx, playerClassId) {
     if (!itemDef) return false;
     // Consumable + stackable items can't be equipped at all.
@@ -4361,21 +4404,20 @@ function canEquipInSlot(itemDef, targetSlotIdx, playerClassId) {
     const tc = itemDef.targetClass;
     if (tc == null || tc === -4) return true; // ALL
     if (tc >= 0) return tc === playerClassId;
-    // Class groups: Wizard 2 / Priest 3 / Necromancer 8 / Mystic 9 / Sorcerer 11 = ROBE
-    //               Archer 1 / Rogue 0 / Assassin 7 / Trickster 10 / Huntress 12 / Ninja 13 = LEATHER
-    //               Warrior 4 / Knight 5 / Paladin 6 = HEAVY
-    const ROBE    = new Set([2, 3, 8, 9, 11]);
-    const LEATHER = new Set([0, 1, 7, 10, 12, 13]);
-    const HEAVY   = new Set([4, 5, 6]);
-    // Weapon-type users — same groupings as Java's CharacterClass:
-    //   isStaffUser  -> Wizard, Necromancer, Mystic
-    //   isWandUser   -> Priest, Sorcerer
-    //   isDaggerUser -> Rogue, Assassin, Trickster, Ninja
-    //   isBowUser    -> Archer, Huntress
-    const STAFF  = new Set([2, 8, 9]);
-    const WAND   = new Set([3, 11]);
-    const DAGGER = new Set([0, 7, 10, 13]);
-    const BOW    = new Set([1, 12]);
+    // Class groups (post-2026-05-18 rewrite, 12-class roster).
+    //   ROBE  = Wizard 2 / Necromancer 5 / Priest 8 / Cultist 11
+    //   LIGHT = Assassin 1 / Trapper 4 / Druid 7 / Ninja 10
+    //   HEAVY = Barbarian 0 / Duelist 3 / Paladin 6 / Knight 9
+    const ROBE    = new Set([2, 5, 8, 11]);
+    const LEATHER = new Set([1, 4, 7, 10]);
+    const HEAVY   = new Set([0, 3, 6, 9]);
+    // Legacy weapon-type sets — kept as empty placeholders so any items still
+    // carrying targetClass -5..-8 fail closed (server will reject via the
+    // archetype-aware canEquip path anyway).
+    const STAFF  = new Set();
+    const WAND   = new Set();
+    const DAGGER = new Set();
+    const BOW    = new Set();
     switch (tc) {
         case -1: return ROBE.has(playerClassId);
         case -2: return LEATHER.has(playerClassId);

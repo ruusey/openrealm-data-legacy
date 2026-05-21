@@ -321,4 +321,26 @@ public class SysAdminController {
             return ApiUtils.buildAndLogError("Failed to load audit log", e.getMessage());
         }
     }
+
+    /**
+     * Wipe every character across every account. Added 2026-05-18 for the
+     * class-system rewrite — pre-migration characters reference classIds
+     * (and starting equipment) that no longer exist. Requires the sysadmin
+     * to call with {@code confirm=WIPE_ALL_CHARACTERS} so it can't be hit
+     * accidentally from a stale browser tab.
+     */
+    @DeleteMapping(value = "/characters/wipe-all", produces = { "application/json" })
+    @AdminRestricted(provisions = { AccountProvision.OPENREALM_SYS_ADMIN })
+    public ResponseEntity<?> wipeAllCharacters(@RequestParam(name = "confirm", required = false) final String confirm) {
+        try {
+            if (!"WIPE_ALL_CHARACTERS".equals(confirm)) {
+                return ApiUtils.buildAndLogError("Refused", "missing confirm=WIPE_ALL_CHARACTERS");
+            }
+            final int wiped = this.playerDataService.wipeAllCharacters();
+            log.warn("[Admin] Wiped {} characters via /characters/wipe-all", wiped);
+            return ApiUtils.buildSuccess(wiped);
+        } catch (Exception e) {
+            return ApiUtils.buildAndLogError("Failed to wipe characters", e.getMessage());
+        }
+    }
 }

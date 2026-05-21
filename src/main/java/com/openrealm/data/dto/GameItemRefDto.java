@@ -28,8 +28,16 @@ public class GameItemRefDto extends TemporalDto {
 	private String itemUuid;
 	private Integer stackCount;
 	private List<EnchantmentDto> enchantments;
-	// Per-instance rarity (0..5). Null on legacy records — server defaults to
-	// COMMON, with a one-time bump to fit existing enchantment count.
+	// Per-instance rarity (0..5). Null on legacy records. 2026-05-18 reshape
+	// pinned ordinals to MUNDANE(0)..LEGENDARY(5); the game server bumps any
+	// legacy record whose crystal-enchantment count exceeds the new cap.
 	private Byte rarity;
 	private List<AttributeModifierDto> attributeModifiers;
+	// 2026-05-18 gem socket — distinct high-impact effect on EPIC/LEGENDARY
+	// items only. -1 effectType means empty socket. Stored alongside the
+	// crystal enchantment list rather than inside it.
+	private Byte gemSocketEffectType;
+	private Byte gemSocketParam1;
+	private Short gemSocketMagnitude;
+	private Integer gemSocketDurationMs;
 }

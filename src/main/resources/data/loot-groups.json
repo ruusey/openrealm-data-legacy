@@ -34,320 +34,6 @@
 		]
 	},
 	{
-		"lootGroupId": 3,
-		"lootGroupName": "Tier 0 Weapons",
-		"potentialDrops": [
-			17,
-			75,
-			91,
-			121,
-			137
-		]
-	},
-	{
-		"lootGroupId": 4,
-		"lootGroupName": "Tier 1 Weapons",
-		"potentialDrops": [
-			18,
-			76,
-			92,
-			122,
-			138
-		]
-	},
-	{
-		"lootGroupId": 5,
-		"lootGroupName": "Tier 2 Weapons",
-		"potentialDrops": [
-			19,
-			77,
-			93,
-			123,
-			139
-		]
-	},
-	{
-		"lootGroupId": 6,
-		"lootGroupName": "Tier 3 Weapons",
-		"potentialDrops": [
-			20,
-			78,
-			94,
-			124,
-			140
-		]
-	},
-	{
-		"lootGroupId": 7,
-		"lootGroupName": "Tier 4 Weapons",
-		"potentialDrops": [
-			21,
-			79,
-			95,
-			125,
-			141
-		]
-	},
-	{
-		"lootGroupId": 8,
-		"lootGroupName": "Tier 5 Weapons",
-		"potentialDrops": [
-			22,
-			80,
-			96,
-			126,
-			142
-		]
-	},
-	{
-		"lootGroupId": 9,
-		"lootGroupName": "Tier 6 Weapons",
-		"potentialDrops": [
-			23,
-			81,
-			97,
-			127,
-			143
-		]
-	},
-	{
-		"lootGroupId": 10,
-		"lootGroupName": "Tier 7 Weapons",
-		"potentialDrops": [
-			24,
-			82,
-			98,
-			128,
-			144
-		]
-	},
-	{
-		"lootGroupId": 11,
-		"lootGroupName": "Tier 8 Weapons",
-		"potentialDrops": [
-			25,
-			83,
-			99,
-			129,
-			145
-		]
-	},
-	{
-		"lootGroupId": 12,
-		"lootGroupName": "Tier 9 Weapons",
-		"potentialDrops": [
-			26,
-			84,
-			100,
-			130,
-			146
-		]
-	},
-	{
-		"lootGroupId": 13,
-		"lootGroupName": "Tier 10 Weapons",
-		"potentialDrops": [
-			27,
-			85,
-			101,
-			131,
-			147
-		]
-	},
-	{
-		"lootGroupId": 14,
-		"lootGroupName": "Tier 11 Weapons",
-		"potentialDrops": [
-			28,
-			86,
-			102,
-			132,
-			148
-		]
-	},
-	{
-		"lootGroupId": 15,
-		"lootGroupName": "Tier 12 Weapons",
-		"potentialDrops": [
-			29,
-			87,
-			103,
-			133,
-			149
-		]
-	},
-	{
-		"lootGroupId": 16,
-		"lootGroupName": "Tier 13 Weapons",
-		"potentialDrops": [
-			30,
-			88,
-			104,
-			134,
-			150
-		]
-	},
-	{
-		"lootGroupId": 17,
-		"lootGroupName": "Tier 14 Weapons",
-		"potentialDrops": [
-			31,
-			90,
-			105,
-			135,
-			151
-		]
-	},
-	{
-		"lootGroupId": 18,
-		"lootGroupName": "Tier 1 Armor",
-		"potentialDrops": [
-			32,
-			60,
-			106
-		]
-	},
-	{
-		"lootGroupId": 19,
-		"lootGroupName": "Tier 2 Armor",
-		"potentialDrops": [
-			33,
-			61,
-			107
-		]
-	},
-	{
-		"lootGroupId": 20,
-		"lootGroupName": "Tier 3 Armor",
-		"potentialDrops": [
-			34,
-			63,
-			108
-		]
-	},
-	{
-		"lootGroupId": 21,
-		"lootGroupName": "Tier 4 Armor",
-		"potentialDrops": [
-			35,
-			64,
-			109
-		]
-	},
-	{
-		"lootGroupId": 22,
-		"lootGroupName": "Tier 5 Armor",
-		"potentialDrops": [
-			36,
-			65,
-			110
-		]
-	},
-	{
-		"lootGroupId": 22,
-		"lootGroupName": "Tier 7 Armor",
-		"potentialDrops": [
-			38,
-			66,
-			112
-		]
-	},
-	{
-		"lootGroupId": 23,
-		"lootGroupName": "Tier 6 Armor",
-		"potentialDrops": [
-			37,
-			66,
-			111
-		]
-	},
-	{
-		"lootGroupId": 23,
-		"lootGroupName": "Tier 8 Armor",
-		"potentialDrops": [
-			39,
-			67,
-			113
-		]
-	},
-	{
-		"lootGroupId": 24,
-		"lootGroupName": "Tier 9 Armor",
-		"potentialDrops": [
-			40,
-			68,
-			114
-		]
-	},
-	{
-		"lootGroupId": 25,
-		"lootGroupName": "Tier 10 Armor",
-		"potentialDrops": [
-			41,
-			69,
-			115
-		]
-	},
-	{
-		"lootGroupId": 26,
-		"lootGroupName": "Tier 11 Armor",
-		"potentialDrops": [
-			42,
-			70,
-			116
-		]
-	},
-	{
-		"lootGroupId": 27,
-		"lootGroupName": "Tier 12 Armor",
-		"potentialDrops": [
-			43,
-			71,
-			117
-		]
-	},
-	{
-		"lootGroupId": 28,
-		"lootGroupName": "Tier 13 Armor",
-		"potentialDrops": [
-			44,
-			72,
-			118
-		]
-	},
-	{
-		"lootGroupId": 29,
-		"lootGroupName": "Tier 14 Armor",
-		"potentialDrops": [
-			45,
-			73,
-			119
-		]
-	},
-	{
-		"lootGroupId": 30,
-		"lootGroupName": "Tier 15 Armor",
-		"potentialDrops": [
-			46,
-			74,
-			120
-		]
-	},
-	{
-		"lootGroupId": 31,
-		"lootGroupName": "Superior Rings",
-		"potentialDrops": [
-			50,
-			51,
-			52,
-			53,
-			54,
-			55,
-			56,
-			57
-		]
-	},
-	{
 		"lootGroupId": 32,
 		"lootGroupName": "All Potions",
 		"potentialDrops": [
@@ -362,26 +48,6 @@
 		]
 	},
 	{
-		"lootGroupId": 33,
-		"lootGroupName": "T0-T1 Abilities",
-		"potentialDrops": []
-	},
-	{
-		"lootGroupId": 34,
-		"lootGroupName": "T2-T3 Abilities",
-		"potentialDrops": []
-	},
-	{
-		"lootGroupId": 35,
-		"lootGroupName": "T4-T5 Abilities",
-		"potentialDrops": []
-	},
-	{
-		"lootGroupId": 36,
-		"lootGroupName": "T6 Abilities",
-		"potentialDrops": []
-	},
-	{
 		"lootGroupId": 37,
 		"lootGroupName": "Superior Rings",
 		"potentialDrops": [
@@ -393,20 +59,6 @@
 			55,
 			56,
 			57
-		]
-	},
-	{
-		"lootGroupId": 38,
-		"lootGroupName": "Exalted Rings",
-		"potentialDrops": [
-			8,
-			9,
-			10,
-			11,
-			12,
-			13,
-			14,
-			15
 		]
 	},
 	{
@@ -488,6 +140,222 @@
 		"potentialDrops": [
 			849,
 			850
+		]
+	},
+	{
+		"lootGroupId": 50,
+		"lootGroupName": "Wood Tier Weapons",
+		"potentialDrops": [
+			3000,
+			3001,
+			3002,
+			3003,
+			3004,
+			3005,
+			3006,
+			3007,
+			3008
+		]
+	},
+	{
+		"lootGroupId": 51,
+		"lootGroupName": "Copper Tier Weapons",
+		"potentialDrops": [
+			3100,
+			3101,
+			3102,
+			3103,
+			3104,
+			3105,
+			3106,
+			3107,
+			3108
+		]
+	},
+	{
+		"lootGroupId": 52,
+		"lootGroupName": "Iron Tier Weapons",
+		"potentialDrops": [
+			3200,
+			3201,
+			3202,
+			3203,
+			3204,
+			3205,
+			3206,
+			3207,
+			3208
+		]
+	},
+	{
+		"lootGroupId": 53,
+		"lootGroupName": "Gold Tier Weapons",
+		"potentialDrops": [
+			3300,
+			3301,
+			3302,
+			3303,
+			3304,
+			3305,
+			3306,
+			3307,
+			3308
+		]
+	},
+	{
+		"lootGroupId": 54,
+		"lootGroupName": "Obsidian Tier Weapons",
+		"potentialDrops": [
+			3400,
+			3401,
+			3402,
+			3403,
+			3404,
+			3405,
+			3406,
+			3407,
+			3408
+		]
+	},
+	{
+		"lootGroupId": 55,
+		"lootGroupName": "Mithril Tier Weapons",
+		"potentialDrops": [
+			3500,
+			3501,
+			3502,
+			3503,
+			3504,
+			3505,
+			3506,
+			3507,
+			3508
+		]
+	},
+	{
+		"lootGroupId": 56,
+		"lootGroupName": "Adamantite Tier Weapons",
+		"potentialDrops": [
+			3600,
+			3601,
+			3602,
+			3603,
+			3604,
+			3605,
+			3606,
+			3607,
+			3608
+		]
+	},
+	{
+		"lootGroupId": 57,
+		"lootGroupName": "Hellstone Tier Weapons",
+		"potentialDrops": [
+			3700,
+			3701,
+			3702,
+			3703,
+			3704,
+			3705,
+			3706,
+			3707,
+			3708
+		]
+	},
+	{
+		"lootGroupId": 58,
+		"lootGroupName": "Soulstone Tier Weapons",
+		"potentialDrops": [
+			3800,
+			3801,
+			3802,
+			3803,
+			3804,
+			3805,
+			3806,
+			3807,
+			3808
+		]
+	},
+	{
+		"lootGroupId": 60,
+		"lootGroupName": "Wood Tier Armor",
+		"potentialDrops": [
+			3010,
+			3011,
+			3012
+		]
+	},
+	{
+		"lootGroupId": 61,
+		"lootGroupName": "Copper Tier Armor",
+		"potentialDrops": [
+			3110,
+			3111,
+			3112
+		]
+	},
+	{
+		"lootGroupId": 62,
+		"lootGroupName": "Iron Tier Armor",
+		"potentialDrops": [
+			3210,
+			3211,
+			3212
+		]
+	},
+	{
+		"lootGroupId": 63,
+		"lootGroupName": "Gold Tier Armor",
+		"potentialDrops": [
+			3310,
+			3311,
+			3312
+		]
+	},
+	{
+		"lootGroupId": 64,
+		"lootGroupName": "Obsidian Tier Armor",
+		"potentialDrops": [
+			3410,
+			3411,
+			3412
+		]
+	},
+	{
+		"lootGroupId": 65,
+		"lootGroupName": "Mithril Tier Armor",
+		"potentialDrops": [
+			3510,
+			3511,
+			3512
+		]
+	},
+	{
+		"lootGroupId": 66,
+		"lootGroupName": "Adamantite Tier Armor",
+		"potentialDrops": [
+			3610,
+			3611,
+			3612
+		]
+	},
+	{
+		"lootGroupId": 67,
+		"lootGroupName": "Hellstone Tier Armor",
+		"potentialDrops": [
+			3710,
+			3711,
+			3712
+		]
+	},
+	{
+		"lootGroupId": 68,
+		"lootGroupName": "Soulstone Tier Armor",
+		"potentialDrops": [
+			3810,
+			3811,
+			3812
 		]
 	}
 ]

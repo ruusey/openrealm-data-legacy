@@ -153,21 +153,13 @@ export const NetEnchantment = {
         return {
             statId: r.readByte(), deltaValue: r.readByte(),
             pixelX: r.readByte(), pixelY: r.readByte(),
-            pixelColor: r.readInt(),
-            // Typed gem-effect fields. effectType=0 (STAT_DELTA) reproduces the
-            // legacy stat-only enchantment.
-            effectType: r.readByte(), param1: r.readByte(),
-            magnitude: r.readShort(), durationMs: r.readInt()
+            pixelColor: r.readInt()
         };
     },
     write(w, e) {
         w.writeByte(e.statId); w.writeByte(e.deltaValue);
         w.writeByte(e.pixelX); w.writeByte(e.pixelY);
         w.writeInt(e.pixelColor);
-        w.writeByte(e.effectType == null ? 0 : e.effectType);
-        w.writeByte(e.param1 == null ? (e.statId || 0) : e.param1);
-        w.writeShort(e.magnitude == null ? (e.deltaValue || 0) : e.magnitude);
-        w.writeInt(e.durationMs == null ? 0 : e.durationMs);
     }
 };
 
@@ -194,16 +186,16 @@ export const NetGameItem = {
         const enchantments = [];
         for (let i = 0; i < enchCount; i++) enchantments.push(NetEnchantment.read(r));
         base.enchantments = enchantments;
-        // Appended block: rarity, attribute modifiers, gem template fields.
+        // Appended block: rarity, attribute modifiers, gemstone footer.
         base.rarity = r.readByte();
         const modCount = r.readInt();
         const mods = [];
         for (let i = 0; i < modCount; i++) mods.push(NetAttributeModifier.read(r));
         base.attributeModifiers = mods;
-        base.gemEffectType = r.readByte();
-        base.gemParam1 = r.readByte();
-        base.gemMagnitude = r.readShort();
-        base.gemDurationMs = r.readInt();
+        base.gemstoneType = r.readByte();
+        base.gemPixelX = r.readByte();
+        base.gemPixelY = r.readByte();
+        base.gemPixelColor = r.readInt();
         return base;
     },
     write(w, item) {
@@ -224,10 +216,10 @@ export const NetGameItem = {
         const mods = item.attributeModifiers || [];
         w.writeInt(mods.length);
         for (const m of mods) NetAttributeModifier.write(w, m);
-        w.writeByte(item.gemEffectType == null ? -1 : item.gemEffectType);
-        w.writeByte(item.gemParam1 == null ? 0 : item.gemParam1);
-        w.writeShort(item.gemMagnitude == null ? 0 : item.gemMagnitude);
-        w.writeInt(item.gemDurationMs == null ? 0 : item.gemDurationMs);
+        w.writeByte(item.gemstoneType == null ? 0 : item.gemstoneType);
+        w.writeByte(item.gemPixelX == null ? 0 : item.gemPixelX);
+        w.writeByte(item.gemPixelY == null ? 0 : item.gemPixelY);
+        w.writeInt(item.gemPixelColor == null ? 0 : item.gemPixelColor);
     }
 };
 

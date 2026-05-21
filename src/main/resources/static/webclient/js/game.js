@@ -39,7 +39,7 @@ export const StatusEffect = {
 // IDs 0-13 are the base classes; 14-17 are heavy-armor role classes (Phase 3
 // role-test scaffolding). Names must match CharacterClass.java on the native
 // client and abilities/passives.json on the server.
-export const CLASS_NAMES = ['Rogue', 'Archer', 'Wizard', 'Priest', 'Warrior', 'Knight', 'Paladin', 'Assassin', 'Necromancer', 'Mystic', 'Trickster', 'Sorcerer', 'Huntress', 'Ninja', 'Heavy Debuffer', 'Heavy Buffer', 'Heavy DPS', 'Heavy Oddball'];
+export const CLASS_NAMES = ['Barbarian', 'Assassin', 'Wizard', 'Duelist', 'Trapper', 'Necromancer', 'Paladin', 'Druid', 'Priest', 'Knight', 'Ninja', 'Cultist'];
 
 /** Replace the CLASS_NAMES array contents in place with values from
  *  character-classes.json. The hardcoded list above is the cold-start
@@ -50,10 +50,15 @@ export function setClassNames(arr) {
     for (const name of arr) CLASS_NAMES.push(name);
 }
 
-// Rarity tiers (mirror Java Rarity enum). gemSlots controls how many gems an
-// item of this rarity can hold. Tooltip + Forge UI key off this list.
-export const RARITY_NAMES = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythical'];
-export const RARITY_GEM_SLOTS = [1, 2, 3, 4, 5, 6];
+// Rarity tiers (mirror Java Rarity enum — 2026-05-18 reshape).
+// RARITY_CRYSTAL_SLOTS: how many crystal enchantments fit on an item at this
+// rarity. RARITY_HAS_GEM: whether the item also gets the high-impact gem
+// socket (only EPIC + LEGENDARY). Tooltip + Forge UI key off these.
+export const RARITY_NAMES = ['Mundane', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
+export const RARITY_CRYSTAL_SLOTS = [0, 1, 2, 3, 4, 5];
+export const RARITY_HAS_GEM = [false, false, false, false, true, true];
+// Back-compat alias for older code paths that still read gem slots count.
+export const RARITY_GEM_SLOTS = RARITY_CRYSTAL_SLOTS;
 
 // Mirror server Stats column order: 0=VIT 1=WIS 2=HP 3=MP 4=STR 5=DEF 6=SPD 7=DEX.
 // Used for affix/enchantment labels.
@@ -80,103 +85,125 @@ const GEM_EFFECT_COLORS = {
     2: '#FFD700', 3: '#FF4040', 4: '#A040FF', 5: '#40FF80', 6: '#FFA000'
 };
 
-// ─── Class-compatibility — mirror of CharacterClass.isValidUser on the
-//     server. Items declare a targetClass byte:
-//        ≥ 0   specific class id (0=Rogue, 1=Archer, ... 13=Ninja, 14–17 Heavy)
-//       -1     ROBE (caster classes that wear cloth)
-//       -2     LEATHER (dagger/bow classes)
-//       -3     HEAVY (knight/warrior/paladin and the Phase-3 roles)
-//       -4     ALL (any class)
-//       -5     STAFF_USER, -6 WAND_USER, -7 DAGGER_USER, -8 BOW_USER
-//     Sets below MUST match the server's CharacterClass groups exactly.
-const ROBE_CLASSES    = new Set([2, 3, 8, 9, 11]);          // Wizard, Priest, Necro, Mystic, Sorc
-const LEATHER_CLASSES = new Set([0, 1, 7, 10, 12, 13]);     // Rogue, Archer, Assassin, Trickster, Huntress, Ninja
-const HEAVY_CLASSES   = new Set([4, 5, 6, 14, 15, 16, 17]); // Warrior, Knight, Paladin, Heavy_*
-const STAFF_USERS     = new Set([2, 8, 9]);                 // Wizard, Necro, Mystic
-const WAND_USERS      = new Set([3, 11]);                   // Priest, Sorc
-const DAGGER_USERS    = new Set([0, 7, 10, 13]);            // Rogue, Assassin, Trickster, Ninja
-const BOW_USERS       = new Set([1, 12]);                   // Archer, Huntress
+// ─── Class-compatibility — new modular system (2026-05-18).
+//     Items declare `itemClass` (HEAVY/LIGHT/MAGIC × WEAPON/ARMOR or ROBE_ARMOR)
+//     and `weaponArchetype` (Sword/Axe/Hammer/Dagger/Bow/Chakram/Tome/Staff/Wand).
+//     Each character class JSON declares allowedArmorClasses, allowedWeaponClasses,
+//     and (optional) allowedWeaponArchetypes — a null/missing list means
+//     "any archetype within the allowed weapon class".
+//     The old targetClass byte system is gone — items with no itemClass set
+//     fall back to "any class" so legacy potions / dyes / etc still show.
 
-/** Human-readable label for an item's class requirement. */
-export function classRequirementLabel(targetClass) {
-    switch (targetClass) {
-        case -1: return 'Robe classes';
-        case -2: return 'Leather classes';
-        case -3: return 'Heavy classes';
-        case -4: return 'All classes';
-        case -5: return 'Staff users';
-        case -6: return 'Wand users';
-        case -7: return 'Dagger users';
-        case -8: return 'Bow users';
-        default:
-            if (targetClass >= 0 && targetClass < CLASS_NAMES.length) return CLASS_NAMES[targetClass];
-            return 'Unknown class';
+// ItemClass enum ids (must mirror server src/.../item/ItemClass.java).
+const IC_NONE = 0;
+const IC_HEAVY_WEAPON = 1, IC_LIGHT_WEAPON = 2, IC_MAGIC_WEAPON = 3;
+const IC_HEAVY_ARMOR = 10, IC_LIGHT_ARMOR = 11, IC_ROBE_ARMOR = 12;
+const IC_UNIVERSAL = 99;
+// WeaponArchetype enum ids.
+const WA_SWORD = 1, WA_AXE = 2, WA_HAMMER = 3;
+const WA_DAGGER = 10, WA_BOW = 11, WA_CHAKRAM = 12;
+const WA_TOME = 20, WA_STAFF = 21, WA_WAND = 22;
+
+const ITEM_CLASS_LABEL = {
+    [IC_HEAVY_WEAPON]: 'Heavy Weapon',
+    [IC_LIGHT_WEAPON]: 'Light Weapon',
+    [IC_MAGIC_WEAPON]: 'Magic Weapon',
+    [IC_HEAVY_ARMOR]:  'Heavy Armor',
+    [IC_LIGHT_ARMOR]:  'Light Armor',
+    // Internally still ItemClass.ROBE_ARMOR (the enum byte stays at 12) —
+    // user-facing label is "Cloak Armor" per the 2026-05-18 rename.
+    [IC_ROBE_ARMOR]:   'Cloak Armor',
+    [IC_UNIVERSAL]:    'Any class',
+};
+const WEAPON_ARCH_LABEL = {
+    [WA_SWORD]:  'Sword',  [WA_AXE]:     'Axe',   [WA_HAMMER]:  'Hammer',
+    // CHAKRAM enum byte stays at 12 — label is "Knife" per the 2026-05-18 rename.
+    [WA_DAGGER]: 'Dagger', [WA_BOW]:     'Bow',   [WA_CHAKRAM]: 'Knife',
+    [WA_TOME]:   'Tome',   [WA_STAFF]:   'Staff', [WA_WAND]:    'Wand',
+};
+
+/** Human-readable requirement label. Modern items use itemClass +
+ *  weaponArchetype (e.g. "Heavy Sword / Axe users"). Legacy items with
+ *  no itemClass fall through to "Any class". */
+export function itemClassRequirementLabel(item) {
+    const ic = item && item.itemClass ? item.itemClass : IC_NONE;
+    if (ic === IC_NONE) return 'Any class';
+    const arch = item && item.archetypeId ? item.archetypeId : 0;
+    if (ic === IC_HEAVY_WEAPON || ic === IC_LIGHT_WEAPON || ic === IC_MAGIC_WEAPON) {
+        const archName = WEAPON_ARCH_LABEL[arch];
+        if (archName) return `${ITEM_CLASS_LABEL[ic]} (${archName})`;
+        return ITEM_CLASS_LABEL[ic];
     }
+    return ITEM_CLASS_LABEL[ic] || 'Unknown';
 }
 
-/** True iff a player of {@code viewerClassId} can equip an item whose
- *  declared {@code targetClass} is one of the group sentinels above
- *  (or a specific class id). Pure mirror of server CharacterClass.isValidUser. */
-export function isItemCompatible(viewerClassId, targetClass) {
-    if (viewerClassId == null || viewerClassId < 0) return false;
-    switch (targetClass) {
-        case -1: return ROBE_CLASSES.has(viewerClassId);
-        case -2: return LEATHER_CLASSES.has(viewerClassId);
-        case -3: return HEAVY_CLASSES.has(viewerClassId);
-        case -4: return true;
-        case -5: return STAFF_USERS.has(viewerClassId);
-        case -6: return WAND_USERS.has(viewerClassId);
-        case -7: return DAGGER_USERS.has(viewerClassId);
-        case -8: return BOW_USERS.has(viewerClassId);
-        default: return targetClass === viewerClassId;
+/** True iff the viewer's class (looked up in {@code characterClasses})
+ *  is permitted to equip {@code item}. Mirrors server
+ *  CharacterClassModel.allowsItemClass + allowsWeaponArchetype. */
+export function isItemEquippableByClass(item, classDef) {
+    const ic = item && item.itemClass ? item.itemClass : IC_NONE;
+    if (ic === IC_NONE) return true; // unmigrated catalog entry — let server gate
+    if (ic === IC_UNIVERSAL) return true; // explicitly any-class
+    if (!classDef) return false;
+    const isWeapon = (ic === IC_HEAVY_WEAPON || ic === IC_LIGHT_WEAPON || ic === IC_MAGIC_WEAPON);
+    const isArmor  = (ic === IC_HEAVY_ARMOR  || ic === IC_LIGHT_ARMOR  || ic === IC_ROBE_ARMOR);
+    if (isWeapon) {
+        const allowed = classDef.allowedWeaponClasses;
+        if (!Array.isArray(allowed) || !allowed.includes(ic)) return false;
+        const archetypes = classDef.allowedWeaponArchetypes;
+        if (Array.isArray(archetypes) && archetypes.length > 0) {
+            const arch = item.archetypeId || 0;
+            if (!archetypes.includes(arch)) return false;
+        }
+        return true;
     }
+    if (isArmor) {
+        const allowed = classDef.allowedArmorClasses;
+        return Array.isArray(allowed) && allowed.includes(ic);
+    }
+    return false;
 }
 
-/** Plain-text description of an enchantment, e.g. "+1 STR", "+10% Wisdom",
- *  "+1 Projectile", "Slowed on hit (1.5s)", "5% Lifesteal", "10% Crit". */
+/** Plain-text description of an enchantment, e.g. "+1 STR". Enchantments
+ *  are now pure stat-delta crystals; behavioral effects live on gemstones. */
 export function describeEnchantment(e) {
     if (!e) return '';
-    const eff = e.effectType == null ? 0 : e.effectType;
-    switch (eff) {
-        case 0: { // STAT_DELTA
-            const sid = e.param1 != null ? e.param1 : e.statId;
-            const mag = e.magnitude != null && e.magnitude !== 0 ? e.magnitude : (e.deltaValue || 0);
-            const sign = mag > 0 ? '+' : '';
-            return `${sign}${mag} ${STAT_LABELS[sid] || '?'}`;
-        }
-        case 1: { // STAT_SCALE
-            const sign = e.magnitude > 0 ? '+' : '';
-            return `${sign}${e.magnitude}% ${STAT_LABELS[e.param1] || '?'} Scaling`;
-        }
-        case 2: return `+${e.magnitude} Projectile${e.magnitude === 1 ? '' : 's'}`;
-        case 3: return `+${e.magnitude}% Projectile Damage`;
-        case 4: {
-            const eff = STATUS_EFFECT_NAMES[e.param1] || `Effect ${e.param1}`;
-            const ms = e.durationMs || 0;
-            return `${eff} on hit (${(ms / 1000).toFixed(1)}s)`;
-        }
-        case 5: return `${e.magnitude}% Lifesteal`;
-        case 6: return `${e.magnitude}% Crit Chance`;
-        default: return `Unknown effect ${eff}`;
-    }
+    const mag = e.deltaValue || 0;
+    const sign = mag > 0 ? '+' : '';
+    return `${sign}${mag} ${STAT_LABELS[e.statId] || '?'}`;
 }
 
 /** Color used for the dot indicator next to an enchantment line. */
 export function enchColor(e) {
     if (!e) return '#FFFFFF';
-    const eff = e.effectType == null ? 0 : e.effectType;
-    if (eff === 0 || eff === 1) {
-        const sid = e.param1 != null ? e.param1 : e.statId;
-        return ENCH_COLORS[sid] || '#FFFFFF';
-    }
-    return GEM_EFFECT_COLORS[eff] || '#FFFFFF';
+    return ENCH_COLORS[e.statId] || '#FFFFFF';
 }
 
-/** Describe a gem item's pending effect (used in gem tooltips before forging). */
-export function describeGemEffect(effectType, param1, magnitude, durationMs) {
-    if (effectType == null || effectType < 0) return null;
-    return describeEnchantment({ effectType, param1, magnitude, durationMs, statId: param1, deltaValue: magnitude });
-}
+/** Display strings keyed by gemstoneType — keep in sync with the server's
+ *  GemstoneRegistry. typeId 0 means "no gem". */
+export const GEMSTONE_NAMES = {
+    1: 'Vampiric Gem',
+    2: 'Crit Gem',
+    3: 'Multishot Gem',
+    4: 'Venom Gem',
+    5: 'Frost Gem',
+    6: 'Thorns Gem',
+    7: 'Crushing Gem',
+    8: 'Wisdom Scaling Gem',
+    9: 'Swift Scaling Gem',
+};
+
+export const GEMSTONE_DESCRIPTIONS = {
+    1: 'Heals 8% of damage dealt on basic attack hits.',
+    2: '+15% chance per shot to deal double damage.',
+    3: 'Fires +2 extra projectiles per basic attack.',
+    4: 'Basic attacks poison targets for 4s.',
+    5: 'Basic attacks slow targets for 2s.',
+    6: 'Reflects 20% of damage taken back to enemy attackers.',
+    7: '+15% basic attack damage.',
+    8: '+10% Wisdom while equipped.',
+    9: '+10% Speed while equipped.',
+};
 
 // Circle-collision radius factor for projectile vs entity hit detection.
 // radius = sprite_size * BULLET_HIT_RADIUS_FACTOR. Mirrors GlobalConstants.HIT_RADIUS_FACTOR
@@ -600,7 +627,7 @@ export class GameState {
         const parts = [];
         const name = item.name || def.name || 'Unknown Item';
         const rarityIdx = item.rarity == null ? 0 : item.rarity;
-        const rarityName = RARITY_NAMES[rarityIdx] || 'Common';
+        const rarityName = RARITY_NAMES[rarityIdx] || 'Mundane';
         const rarityClass = `it-rarity-${rarityIdx}`;
         const tierClass = item.tier >= 0 ? `it-name-tier-${Math.min(item.tier, 5)}` : '';
         // Item name uses the rarity color so the player's eye lands on it first.
@@ -615,17 +642,25 @@ export class GameState {
         if (subtitleBits.length) {
             parts.push(`<div class="it-subtitle">${subtitleBits.join(' · ')}</div>`);
         }
-        // Class-compatibility row — green when the local player can equip
-        // the item, red otherwise. -4 ALL is a special "any class" badge
-        // (always green). Suppressed if we don't yet know the viewer's
-        // classId (login race) so we don't flash a false negative.
-        if (this.classId != null && this.classId >= 0 && item.targetClass != null) {
-            const tc = item.targetClass;
-            const label = classRequirementLabel(tc);
-            if (tc === -4) {
+        // Class-compatibility row — modular itemClass + weaponArchetype check
+        // against the viewer's character class JSON. Suppressed if we don't
+        // yet know the viewer's classId (login race) so we don't flash a
+        // false negative.
+        if (this.classId != null && this.classId >= 0) {
+            // Pull itemClass / weaponArchetype from the instance first, then
+            // from the catalog template — consumables and legacy items lack
+            // these fields, in which case the helper short-circuits to true.
+            const itemForCheck = {
+                itemClass: (item.itemClass != null ? item.itemClass : (def.itemClass || 0)),
+                archetypeId: (item.archetypeId != null ? item.archetypeId : (def.archetypeId || 0)),
+            };
+            const ic = itemForCheck.itemClass;
+            if (ic === 0) {
                 parts.push(`<div class="it-compat it-compat-any">Usable by: Any class</div>`);
             } else {
-                const ok = isItemCompatible(this.classId, tc);
+                const classDef = this.characterClasses ? this.characterClasses[this.classId] : null;
+                const ok = isItemEquippableByClass(itemForCheck, classDef);
+                const label = itemClassRequirementLabel(itemForCheck);
                 const css = ok ? 'it-compat it-compat-ok' : 'it-compat it-compat-no';
                 const prefix = ok ? 'Compatible — ' : 'Cannot equip — requires ';
                 parts.push(`<div class="${css}">${prefix}${esc(label)}</div>`);
@@ -634,7 +669,13 @@ export class GameState {
         const desc = item.description || def.description;
         if (desc) parts.push(`<div class="it-desc">${esc(desc)}</div>`);
         if (item.damage && (item.damage.min > 0 || item.damage.max > 0)) {
-            parts.push(`<div class="it-damage">Damage: <span class="it-damage-val">${item.damage.min}–${item.damage.max}</span></div>`);
+            // Surface the weapon's scaling stat next to the damage range so
+            // a glance at the tooltip explains why a DEX dagger isn't
+            // scaling off STR. Default = STR for legacy items.
+            const ss = (item.scalingStat != null ? item.scalingStat : (def.scalingStat != null ? def.scalingStat : 4));
+            const ssLabel = STAT_LABELS[ss] || '?';
+            parts.push(`<div class="it-damage">Damage: <span class="it-damage-val">${item.damage.min}–${item.damage.max}</span>` +
+                ` <span class="it-scaling-stat">(scales with ${ssLabel})</span></div>`);
         }
         const s = item.stats;
         if (s) {
@@ -666,28 +707,38 @@ export class GameState {
         // the player knows what they're forging into a piece before they spend
         // essence. Drawn even when the item itself can't be enchanted.
         if (def.category === 'gem' || item.category === 'gem') {
-            const effectDesc = describeGemEffect(item.gemEffectType ?? def.gemEffectType,
-                item.gemParam1 ?? def.gemParam1, item.gemMagnitude ?? def.gemMagnitude,
-                item.gemDurationMs ?? def.gemDurationMs);
-            if (effectDesc) {
-                parts.push(`<div class="it-gem-effect"><span class="it-mod-header">Gem Effect:</span> ${esc(effectDesc)}</div>`);
+            const gType = item.gemstoneType ?? def.gemstoneType;
+            if (gType && GEMSTONE_DESCRIPTIONS[gType]) {
+                parts.push(`<div class="it-gem-effect"><span class="it-mod-header">Gem Effect:</span> ${esc(GEMSTONE_DESCRIPTIONS[gType])}</div>`);
             }
         }
-        // Forged enchantments: render each gem on its own line with a readable
+        // Forged crystal enchantments: render each on its own line with a readable
         // effect description, capped by the item's rarity-derived slot count.
-        const slotCap = (RARITY_GEM_SLOTS[rarityIdx] || 1);
+        // MUNDANE items have 0 crystal slots, so the empty-slot line is suppressed.
+        const slotCap = (RARITY_CRYSTAL_SLOTS[rarityIdx] ?? 0);
         if (item.enchantments && item.enchantments.length > 0) {
             const lines = item.enchantments.map(e => {
                 const text = describeEnchantment(e);
                 return `<div class="it-ench-line"><span class="it-ench-dot" style="background:${enchColor(e)}"></span>${esc(text)}</div>`;
             }).join('');
             parts.push(
-                `<div class="it-ench"><div class="it-ench-header">Forged (${item.enchantments.length}/${slotCap})</div>` +
+                `<div class="it-ench"><div class="it-ench-header">Crystals (${item.enchantments.length}/${slotCap})</div>` +
                 `<div class="it-ench-list">${lines}</div></div>`);
-        } else if (item.targetSlot >= 0 && item.targetSlot <= 3) {
-            // Empty equipment: surface available slots so the player knows the
-            // ceiling on this rarity even before they forge anything in.
-            parts.push(`<div class="it-ench it-ench-empty">Forge slots: 0/${slotCap}</div>`);
+        } else if (slotCap > 0 && item.targetSlot >= 0 && item.targetSlot <= 3) {
+            parts.push(`<div class="it-ench it-ench-empty">Crystal slots: 0/${slotCap}</div>`);
+        }
+        // Gem socket — distinct, high-impact slot present only on EPIC/LEGENDARY
+        // items per the new design. Drawn below the crystal block so the player
+        // can read the item in tier order (rarity → stats → crystals → gem).
+        if (RARITY_HAS_GEM[rarityIdx] && item.targetSlot >= 0 && item.targetSlot <= 3) {
+            const gType = item.gemstoneType;
+            if (gType && gType > 0) {
+                const label = GEMSTONE_NAMES[gType] || `Gem ${gType}`;
+                const desc = GEMSTONE_DESCRIPTIONS[gType];
+                parts.push(`<div class="it-gem-socket"><span class="it-mod-header">Gem:</span> ${esc(label)}${desc ? ' — ' + esc(desc) : ''}</div>`);
+            } else {
+                parts.push(`<div class="it-gem-socket it-gem-empty">Gem socket: empty</div>`);
+            }
         }
         if (item.stackable && (item.stackCount || 1) > 1) {
             parts.push(`<div class="it-stack">Stack ×${item.stackCount}<span class="it-stack-max">/${item.maxStack}</span></div>`);

@@ -1,317 +1,143 @@
 [
 	{
-		"id": 11000,
-		"name": "Arcane Surge",
-		"classId": 2,
-		"iconKey": "rotmg-abilities.png",
-		"description": "Every Nth basic attack is empowered — deals 1.5x damage and flashes a wizard burst at the target. N decreases as WIS rises (from every 5 down to every 2).",
-		"triggers": [
-			{
-				"event": "ON_BASIC_ATTACK",
-				"tickMs": 0,
-				"conditions": [],
-				"effects": [
-					{
-						"type": "EMPOWER_NEXT_BASIC",
-						"baseMagnitude": 50,
-						"target": "SELF"
-					}
-				],
-				"scalings": [
-					{
-						"stat": "WIS",
-						"coeff": 0.033,
-						"target": "EMPOWER_FREQUENCY"
-					}
-				]
-			}
-		],
-		"tags": [
-			"offensive",
-			"sustain"
-		]
-	},
-	{
-		"id": 11001,
-		"name": "Deflect",
-		"classId": 5,
-		"iconKey": "rotmg-abilities.png",
-		"description": "Chance to deflect an incoming projectile back at the source. Proc scales with DEF. Returned shot does 1 + DEF*0.005 of the original damage and is now drawn as a chain-lightning arc to the attacker.",
-		"triggers": [
-			{
-				"event": "ON_PROJECTILE_HIT_SELF",
-				"tickMs": 0,
-				"conditions": [
-					{
-						"stat": "DEF",
-						"coeff": 0.001,
-						"target": "PROC_CHANCE",
-						"cap": 0.25
-					}
-				],
-				"effects": [],
-				"scalings": []
-			}
-		],
-		"tags": [
-			"defensive",
-			"reactive"
-		]
-	},
-	{
-		"id": 11002,
-		"name": "Hawkeye",
-		"classId": 1,
-		"iconKey": "rotmg-abilities.png",
-		"description": "Every Nth basic attack is empowered — deals 1.5x damage. N decreases as DEX rises (from every 5 down to every 2).",
-		"triggers": [
-			{
-				"event": "ON_BASIC_ATTACK",
-				"tickMs": 0,
-				"conditions": [],
-				"effects": [
-					{
-						"type": "EMPOWER_NEXT_BASIC",
-						"baseMagnitude": 50,
-						"target": "SELF"
-					}
-				],
-				"scalings": [
-					{
-						"stat": "DEX",
-						"coeff": 0.033,
-						"target": "EMPOWER_FREQUENCY"
-					}
-				]
-			}
-		],
-		"tags": [
-			"offensive",
-			"opener"
-		]
-	},
-	{
-		"id": 11003,
-		"name": "Protective Aura",
-		"classId": 3,
-		"iconKey": "rotmg-abilities.png",
-		"description": "Every ally within a 5-tile radius (the priest included) gains +5 VIT. Effect refreshes continuously while in range.",
-		"triggers": [],
-		"tags": [
-			"support",
-			"aura"
-		]
-	},
-	{
-		"id": 11004,
-		"name": "Shadow Step",
+		"id": 12000,
+		"name": "Muscle for Brains",
 		"classId": 0,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Chance on taking damage to gain INVISIBLE 1s, scaling with SPD.",
+		"description": "Mana regen scales off STR instead of WIS. Currently regenerating from STR {STR} (formula: STR/40 MP per second). MANA_FOUNT still doubles it.",
 		"triggers": [],
-		"tags": [
-			"flavor"
-		]
+		"tags": ["flavor", "regen"]
 	},
 	{
-		"id": 11005,
-		"name": "Bloodlust",
+		"id": 12001,
+		"name": "Hitting the Gaps",
+		"classId": 1,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Basic attacks crit on a (5 + DEX/20)% chance, dealing (2 + DEX/50)× damage.",
+		"triggers": [
+			{
+				"event": "ON_BULLET_HIT_ENEMY",
+				"conditions": [
+					{ "stat": "DEX", "coeff": 0.0005, "target": "PROC_CHANCE", "cap": 0.5 }
+				],
+				"effects": [
+					{ "type": "EMPOWER_NEXT_BASIC", "baseMagnitude": 100, "target": "SELF" }
+				],
+				"scalings": [
+					{ "stat": "DEX", "coeff": 0.02, "target": "EMPOWER_FREQUENCY" }
+				]
+			}
+		],
+		"tags": ["on_hit", "crit"]
+	},
+	{
+		"id": 12002,
+		"name": "Uncontestable Knowledge",
+		"classId": 2,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Every {bonus MP / 20} bonus mana grants +1 WIS. Scales with gear and level-up MP.",
+		"triggers": [],
+		"tags": ["flavor", "scaling"]
+	},
+	{
+		"id": 12003,
+		"name": "Precision Striker",
+		"classId": 3,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Currently piercing {DEX/10} points of enemy DEF on every shot you fire.",
+		"triggers": [],
+		"tags": ["flavor", "armor_pen"]
+	},
+	{
+		"id": 12004,
+		"name": "Knowhow",
 		"classId": 4,
 		"iconKey": "rotmg-abilities.png",
-		"description": "On kill, +5 STR for 3s. Stacks via refresh, not stacks. Best on combo-heavy weapons.",
+		"description": "Debuff duration on you is reduced by (20 + DEX/10)%.",
 		"triggers": [],
-		"tags": [
-			"flavor"
-		]
+		"tags": ["defensive", "debuff_resist"]
 	},
 	{
-		"id": 11006,
-		"name": "Holy Resolve",
+		"id": 12005,
+		"name": "Cost of Living",
+		"classId": 5,
+		"iconKey": "rotmg-abilities.png",
+		"description": "Party debuffs you apply have their duration extended by {WIS/50} seconds.",
+		"triggers": [],
+		"tags": ["support", "debuff"]
+	},
+	{
+		"id": 12006,
+		"name": "Guiding Light",
 		"classId": 6,
 		"iconKey": "rotmg-abilities.png",
-		"description": "While your HP is below 50%, you are continuously BRACED (1.5x DEF). Effect drops the moment you heal above the threshold.",
+		"description": "Aura — every ally (incl self) within 5 tiles gains {WIS/10} STR and {WIS/10} DEX.",
 		"triggers": [],
-		"tags": [
-			"support",
-			"stance"
-		]
+		"tags": ["support", "aura"]
 	},
 	{
-		"id": 11007,
-		"name": "Lethal Wound",
+		"id": 12007,
+		"name": "Will of Nature",
 		"classId": 7,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Your basic attacks have a 15% base chance (+1% per DEX, max 60%) to apply POISONED for 3s on hit.",
-		"triggers": [
-			{
-				"event": "ON_BULLET_HIT_ENEMY",
-				"conditions": [
-					{
-						"stat": "DEX",
-						"coeff": 0.01,
-						"target": "PROC_CHANCE",
-						"cap": 0.6
-					}
-				]
-			}
-		],
-		"tags": [
-			"on_hit",
-			"poison"
-		]
+		"description": "Gain {DEX/10} bonus WIS — your dex-based kit scales as if it were wisdom-based.",
+		"triggers": [],
+		"tags": ["flavor", "scaling"]
 	},
 	{
-		"id": 11008,
-		"name": "Necrotic Aura",
+		"id": 12008,
+		"name": "Blessed One",
 		"classId": 8,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Enemies in melee range are continuously CURSED, taking 25% more damage from all sources. The debuff drops the moment they leave the aura — get up close to make it pay.",
+		"description": "All healing you grant to allies is amplified by {WIS}%.",
 		"triggers": [],
-		"tags": [
-			"aura",
-			"debuff"
-		]
+		"tags": ["support", "heal_boost"]
 	},
 	{
-		"id": 11009,
-		"name": "Arcane Mastery",
+		"id": 12009,
+		"name": "Thick Skin",
 		"classId": 9,
 		"iconKey": "rotmg-abilities.png",
-		"description": "10% MP cost reduction on all class abilities.",
+		"description": "Gain {VIT/5} flat DEF. Stacks on top of armor.",
 		"triggers": [],
-		"tags": [
-			"flavor"
-		]
+		"tags": ["defensive", "flavor"]
 	},
 	{
-		"id": 11010,
-		"name": "Wild Instinct",
+		"id": 12010,
+		"name": "Light On Your Feet",
 		"classId": 10,
 		"iconKey": "rotmg-abilities.png",
-		"description": "While above 75% HP, gain +5 DEX.",
-		"triggers": [],
-		"tags": [
-			"flavor"
-		]
-	},
-	{
-		"id": 11011,
-		"name": "Static Charge",
-		"classId": 11,
-		"iconKey": "rotmg-abilities.png",
-		"description": "Basic attacks have a small chance to STUN 0.5s.",
-		"triggers": [],
-		"tags": [
-			"flavor"
-		]
-	},
-	{
-		"id": 11012,
-		"name": "Sleight of Hand",
-		"classId": 12,
-		"iconKey": "rotmg-abilities.png",
-		"description": "Your basic attacks have a 12% chance (+0.4% per DEX, max 40%) to MARK an enemy for the party. If a marked enemy dies while the mark is active, every qualifying player's loot-upgrade chance is boosted by +25% — better drops for everyone, not just you.",
-		"triggers": [
-			{
-				"event": "ON_BULLET_HIT_ENEMY",
-				"conditions": [
-					{
-						"stat": "DEX",
-						"coeff": 0.004,
-						"target": "PROC_CHANCE",
-						"cap": 0.4
-					}
-				]
-			}
-		],
-		"tags": [
-			"on_hit",
-			"party_buff"
-		]
-	},
-	{
-		"id": 11013,
-		"name": "Kage Bunshin",
-		"classId": 13,
-		"iconKey": "rotmg-abilities.png",
-		"description": "On taking a hit, small chance (scaling with DEX, max 12%) to leave behind a shadow clone identical to you. The clone walks toward the attacker and taunts enemies for 3s before vanishing in a puff of smoke. You still take the hit.",
+		"description": "If you haven't been hit in 30 seconds, the next incoming hit is dodged and you gain SPEEDY 3s.",
 		"triggers": [
 			{
 				"event": "ON_PROJECTILE_HIT_SELF",
 				"conditions": [
-					{
-						"stat": "DEX",
-						"coeff": 0.002,
-						"target": "PROC_CHANCE",
-						"cap": 0.12
-					}
+					{ "stat": "DEX", "coeff": 0.0, "target": "PROC_CHANCE", "cap": 1.0 }
+				],
+				"effects": [
+					{ "type": "STATUS_APPLY", "statusId": "4", "baseDurationMs": 3000, "target": "SELF" }
 				]
 			}
 		],
-		"tags": [
-			"defensive",
-			"reactive"
-		]
+		"tags": ["defensive", "reactive"]
 	},
 	{
-		"id": 11014,
-		"name": "Precision Striker",
-		"classId": 14,
+		"id": 12011,
+		"name": "Leech Energy",
+		"classId": 11,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Currently piercing {DEX/10} points of enemy DEF on every shot you fire (formula: floor(DEX / 10)). ARMOR_PIERCING and ARMOR_BROKEN still fully ignore DEF on top of this.",
-		"triggers": [],
-		"tags": [
-			"flavor",
-			"on_hit",
-			"armor_pen"
-		]
-	},
-	{
-		"id": 11015,
-		"name": "Guiding Light",
-		"classId": 15,
-		"iconKey": "rotmg-abilities.png",
-		"description": "Currently adding +{WIS/5} STR and +{WIS/5} DEX to every ally (and yourself) within a 5-tile radius (formula: floor(WIS / 5)). Two icons stack above each affected player. Refreshes every server tick; decays cleanly when allies leave the radius.",
-		"triggers": [],
-		"tags": [
-			"support",
-			"aura"
-		]
-	},
-	{
-		"id": 11016,
-		"name": "Muscle for Brains",
-		"classId": 16,
-		"iconKey": "rotmg-abilities.png",
-		"description": "MP regen now scales off STR instead of WIS. Currently regenerating from STR {STR} (formula: 0.12 × (STR + 4.2) MP/sec). MANA_FOUNT still doubles it.",
-		"triggers": [],
-		"tags": [
-			"flavor",
-			"regen"
-		]
-	},
-	{
-		"id": 11017,
-		"name": "Lucky Strikes",
-		"classId": 17,
-		"iconKey": "rotmg-abilities.png",
-		"description": "Currently MARKING enemies on hit with chance from your DEX {DEX} (formula: 10% + 0.3% per DEX, capped at 35%). If a marked enemy dies during the window, the whole party's loot-upgrade chance is +25%.",
+		"description": "Main-hand basic attacks restore (1 + DEX/100) MP per hit.",
 		"triggers": [
 			{
 				"event": "ON_BULLET_HIT_ENEMY",
-				"conditions": [
-					{
-						"stat": "DEX",
-						"coeff": 0.003,
-						"target": "PROC_CHANCE",
-						"cap": 0.35
-					}
+				"effects": [
+					{ "type": "RESTORE_MP", "baseMagnitude": 1, "target": "SELF" }
+				],
+				"scalings": [
+					{ "stat": "DEX", "coeff": 0.01, "target": "DAMAGE" }
 				]
 			}
 		],
-		"tags": [
-			"on_hit",
-			"party_buff"
-		]
+		"tags": ["sustain", "on_hit"]
 	}
 ]

@@ -1,7 +1,7 @@
 [
 	{
 		"classId": 0,
-		"className": "Rogue",
+		"className": "Barbarian",
 		"spriteKey": "rotmg-classes-0.png",
 		"spriteSize": 8,
 		"frames": [
@@ -1171,7 +1171,7 @@
 	},
 	{
 		"classId": 1,
-		"className": "Archer",
+		"className": "Assassin",
 		"spriteKey": "rotmg-classes-0.png",
 		"spriteSize": 8,
 		"frames": [
@@ -3511,7 +3511,7 @@
 	},
 	{
 		"classId": 3,
-		"className": "Priest",
+		"className": "Duelist",
 		"spriteKey": "rotmg-classes-1.png",
 		"spriteSize": 8,
 		"frames": [
@@ -4681,7 +4681,7 @@
 	},
 	{
 		"classId": 4,
-		"className": "Warrior",
+		"className": "Trapper",
 		"spriteKey": "rotmg-classes-1.png",
 		"spriteSize": 8,
 		"frames": [
@@ -5851,7 +5851,7 @@
 	},
 	{
 		"classId": 5,
-		"className": "Knight",
+		"className": "Necromancer",
 		"spriteKey": "rotmg-classes-1.png",
 		"spriteSize": 8,
 		"frames": [
@@ -8191,7 +8191,7 @@
 	},
 	{
 		"classId": 7,
-		"className": "Assassin",
+		"className": "Druid",
 		"spriteKey": "rotmg-classes-2.png",
 		"spriteSize": 8,
 		"frames": [
@@ -9361,7 +9361,7 @@
 	},
 	{
 		"classId": 8,
-		"className": "Necromancer",
+		"className": "Priest",
 		"spriteKey": "rotmg-classes-2.png",
 		"spriteSize": 8,
 		"frames": [
@@ -10531,7 +10531,7 @@
 	},
 	{
 		"classId": 9,
-		"className": "Mystic",
+		"className": "Knight",
 		"spriteKey": "rotmg-classes-3.png",
 		"spriteSize": 8,
 		"frames": [
@@ -11701,7 +11701,7 @@
 	},
 	{
 		"classId": 10,
-		"className": "Trickster",
+		"className": "Ninja",
 		"spriteKey": "rotmg-classes-3.png",
 		"spriteSize": 8,
 		"frames": [
@@ -12871,7 +12871,7 @@
 	},
 	{
 		"classId": 11,
-		"className": "Sorcerer",
+		"className": "Cultist",
 		"spriteKey": "rotmg-classes-3.png",
 		"spriteSize": 8,
 		"frames": [

@@ -15,7 +15,8 @@
 		"targetClass": -5,
 		"fameBonus": 0,
 		"stackable": true,
-		"maxStack": 8
+		"maxStack": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 1,
@@ -33,7 +34,8 @@
 		"targetClass": -5,
 		"fameBonus": 0,
 		"stackable": true,
-		"maxStack": 8
+		"maxStack": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 2,
@@ -51,7 +53,8 @@
 		"targetClass": -1,
 		"fameBonus": 0,
 		"stackable": true,
-		"maxStack": 8
+		"maxStack": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 3,
@@ -69,7 +72,8 @@
 		"targetClass": -1,
 		"fameBonus": 0,
 		"stackable": true,
-		"maxStack": 8
+		"maxStack": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 4,
@@ -87,7 +91,8 @@
 		"targetClass": -1,
 		"fameBonus": 0,
 		"stackable": true,
-		"maxStack": 8
+		"maxStack": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 5,
@@ -105,7 +110,8 @@
 		"targetClass": -1,
 		"fameBonus": 0,
 		"stackable": true,
-		"maxStack": 8
+		"maxStack": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 6,
@@ -123,7 +129,8 @@
 		"targetClass": -1,
 		"fameBonus": 0,
 		"stackable": true,
-		"maxStack": 8
+		"maxStack": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 7,
@@ -141,7 +148,8 @@
 		"targetClass": -1,
 		"fameBonus": 0,
 		"stackable": true,
-		"maxStack": 8
+		"maxStack": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 8,
@@ -157,7 +165,8 @@
 		"tier": 4,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 9,
@@ -173,7 +182,8 @@
 		"tier": 4,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 10,
@@ -189,7 +199,8 @@
 		"tier": 4,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 11,
@@ -205,7 +216,8 @@
 		"tier": 4,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 12,
@@ -221,7 +233,8 @@
 		"tier": 4,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 13,
@@ -237,7 +250,8 @@
 		"tier": 4,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 14,
@@ -253,7 +267,8 @@
 		"tier": 4,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 15,
@@ -269,7 +284,8 @@
 		"tier": 4,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 17,
@@ -287,7 +303,8 @@
 		"tier": 0,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 2
 	},
 	{
 		"itemId": 18,
@@ -305,7 +322,8 @@
 		"tier": 1,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 2
 	},
 	{
 		"itemId": 19,
@@ -323,7 +341,8 @@
 		"tier": 2,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 2
 	},
 	{
 		"itemId": 20,
@@ -341,7 +360,8 @@
 		"tier": 3,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 2
 	},
 	{
 		"itemId": 21,
@@ -359,7 +379,8 @@
 		"tier": 4,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 2
 	},
 	{
 		"itemId": 22,
@@ -377,7 +398,8 @@
 		"tier": 5,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 2
 	},
 	{
 		"itemId": 23,
@@ -395,7 +417,8 @@
 		"tier": 6,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 2
 	},
 	{
 		"itemId": 24,
@@ -413,7 +436,8 @@
 		"tier": 7,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 2
 	},
 	{
 		"itemId": 25,
@@ -431,7 +455,8 @@
 		"tier": 8,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 2
 	},
 	{
 		"itemId": 26,
@@ -449,7 +474,8 @@
 		"tier": 9,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 3
+		"fameBonus": 3,
+		"itemClass": 2
 	},
 	{
 		"itemId": 27,
@@ -467,7 +493,8 @@
 		"tier": 10,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 2
 	},
 	{
 		"itemId": 28,
@@ -485,7 +512,8 @@
 		"tier": 11,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 5
+		"fameBonus": 5,
+		"itemClass": 2
 	},
 	{
 		"itemId": 29,
@@ -503,7 +531,8 @@
 		"tier": 12,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 2
 	},
 	{
 		"itemId": 30,
@@ -521,7 +550,8 @@
 		"tier": 13,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 7
+		"fameBonus": 7,
+		"itemClass": 2
 	},
 	{
 		"itemId": 31,
@@ -539,7 +569,8 @@
 		"tier": 14,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 2
 	},
 	{
 		"itemId": 32,
@@ -555,7 +586,8 @@
 		"tier": 1,
 		"targetSlot": 1,
 		"targetClass": -2,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 11
 	},
 	{
 		"itemId": 33,
@@ -571,7 +603,8 @@
 		"tier": 2,
 		"targetSlot": 1,
 		"targetClass": -2,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 11
 	},
 	{
 		"itemId": 34,
@@ -587,7 +620,8 @@
 		"tier": 3,
 		"targetSlot": 1,
 		"targetClass": -2,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 11
 	},
 	{
 		"itemId": 35,
@@ -604,7 +638,8 @@
 		"tier": 4,
 		"targetSlot": 1,
 		"targetClass": -2,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 11
 	},
 	{
 		"itemId": 36,
@@ -621,7 +656,8 @@
 		"tier": 5,
 		"targetSlot": 1,
 		"targetClass": -2,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 11
 	},
 	{
 		"itemId": 37,
@@ -638,7 +674,8 @@
 		"tier": 6,
 		"targetSlot": 1,
 		"targetClass": -2,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 11
 	},
 	{
 		"itemId": 38,
@@ -655,7 +692,8 @@
 		"tier": 7,
 		"targetSlot": 1,
 		"targetClass": -2,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 11
 	},
 	{
 		"itemId": 39,
@@ -672,7 +710,8 @@
 		"tier": 8,
 		"targetSlot": 1,
 		"targetClass": -2,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 11
 	},
 	{
 		"itemId": 40,
@@ -689,7 +728,8 @@
 		"tier": 9,
 		"targetSlot": 1,
 		"targetClass": -2,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 11
 	},
 	{
 		"itemId": 41,
@@ -706,7 +746,8 @@
 		"tier": 10,
 		"targetSlot": 1,
 		"targetClass": -2,
-		"fameBonus": 3
+		"fameBonus": 3,
+		"itemClass": 11
 	},
 	{
 		"itemId": 42,
@@ -723,7 +764,8 @@
 		"tier": 11,
 		"targetSlot": 1,
 		"targetClass": -2,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 11
 	},
 	{
 		"itemId": 43,
@@ -740,7 +782,8 @@
 		"tier": 12,
 		"targetSlot": 1,
 		"targetClass": -2,
-		"fameBonus": 5
+		"fameBonus": 5,
+		"itemClass": 11
 	},
 	{
 		"itemId": 44,
@@ -757,7 +800,8 @@
 		"tier": 13,
 		"targetSlot": 1,
 		"targetClass": -2,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 11
 	},
 	{
 		"itemId": 45,
@@ -774,7 +818,8 @@
 		"tier": 14,
 		"targetSlot": 1,
 		"targetClass": -2,
-		"fameBonus": 7
+		"fameBonus": 7,
+		"itemClass": 11
 	},
 	{
 		"itemId": 46,
@@ -791,7 +836,8 @@
 		"tier": 15,
 		"targetSlot": 1,
 		"targetClass": -2,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 11
 	},
 	{
 		"itemId": 47,
@@ -809,7 +855,8 @@
 		"tier": -1,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 2
 	},
 	{
 		"itemId": 48,
@@ -832,7 +879,8 @@
 		"tier": -1,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 49,
@@ -860,7 +908,8 @@
 		"tier": -1,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 2
 	},
 	{
 		"itemId": 50,
@@ -876,7 +925,8 @@
 		"tier": 3,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 51,
@@ -892,7 +942,8 @@
 		"tier": 3,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 52,
@@ -908,7 +959,8 @@
 		"tier": 3,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 53,
@@ -924,7 +976,8 @@
 		"tier": 3,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 54,
@@ -940,7 +993,8 @@
 		"tier": 3,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 55,
@@ -956,7 +1010,8 @@
 		"tier": 3,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 56,
@@ -972,7 +1027,8 @@
 		"tier": 3,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 57,
@@ -988,7 +1044,8 @@
 		"tier": 3,
 		"targetSlot": 4,
 		"targetClass": -4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 58,
@@ -1009,7 +1066,8 @@
 		"tier": 14,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 3
 	},
 	{
 		"itemId": 59,
@@ -1027,7 +1085,8 @@
 		"tier": -1,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 1
 	},
 	{
 		"itemId": 60,
@@ -1043,7 +1102,8 @@
 		"tier": 1,
 		"targetSlot": 1,
 		"targetClass": -3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 10
 	},
 	{
 		"itemId": 61,
@@ -1059,7 +1119,8 @@
 		"tier": 2,
 		"targetSlot": 1,
 		"targetClass": -3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 10
 	},
 	{
 		"itemId": 62,
@@ -1075,7 +1136,8 @@
 		"tier": 3,
 		"targetSlot": 1,
 		"targetClass": -3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 10
 	},
 	{
 		"itemId": 63,
@@ -1091,7 +1153,8 @@
 		"tier": 4,
 		"targetSlot": 1,
 		"targetClass": -3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 10
 	},
 	{
 		"itemId": 64,
@@ -1107,7 +1170,8 @@
 		"tier": 5,
 		"targetSlot": 1,
 		"targetClass": -3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 10
 	},
 	{
 		"itemId": 65,
@@ -1123,7 +1187,8 @@
 		"tier": 6,
 		"targetSlot": 1,
 		"targetClass": -3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 10
 	},
 	{
 		"itemId": 66,
@@ -1139,7 +1204,8 @@
 		"tier": 7,
 		"targetSlot": 1,
 		"targetClass": -3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 10
 	},
 	{
 		"itemId": 67,
@@ -1155,7 +1221,8 @@
 		"tier": 8,
 		"targetSlot": 1,
 		"targetClass": -3,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 10
 	},
 	{
 		"itemId": 68,
@@ -1171,7 +1238,8 @@
 		"tier": 9,
 		"targetSlot": 1,
 		"targetClass": -3,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 10
 	},
 	{
 		"itemId": 69,
@@ -1187,7 +1255,8 @@
 		"tier": 10,
 		"targetSlot": 1,
 		"targetClass": -3,
-		"fameBonus": 3
+		"fameBonus": 3,
+		"itemClass": 10
 	},
 	{
 		"itemId": 70,
@@ -1203,7 +1272,8 @@
 		"tier": 11,
 		"targetSlot": 1,
 		"targetClass": -3,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 10
 	},
 	{
 		"itemId": 71,
@@ -1219,7 +1289,8 @@
 		"tier": 12,
 		"targetSlot": 1,
 		"targetClass": -3,
-		"fameBonus": 5
+		"fameBonus": 5,
+		"itemClass": 10
 	},
 	{
 		"itemId": 72,
@@ -1235,7 +1306,8 @@
 		"tier": 13,
 		"targetSlot": 1,
 		"targetClass": -3,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 10
 	},
 	{
 		"itemId": 73,
@@ -1251,7 +1323,8 @@
 		"tier": 14,
 		"targetSlot": 1,
 		"targetClass": -3,
-		"fameBonus": 7
+		"fameBonus": 7,
+		"itemClass": 10
 	},
 	{
 		"itemId": 74,
@@ -1267,7 +1340,8 @@
 		"tier": 15,
 		"targetSlot": 1,
 		"targetClass": -3,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 10
 	},
 	{
 		"itemId": 75,
@@ -1285,7 +1359,8 @@
 		"tier": 0,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 1
 	},
 	{
 		"itemId": 76,
@@ -1303,7 +1378,8 @@
 		"tier": 1,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 1
 	},
 	{
 		"itemId": 77,
@@ -1321,7 +1397,8 @@
 		"tier": 2,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 1
 	},
 	{
 		"itemId": 78,
@@ -1339,7 +1416,8 @@
 		"tier": 3,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 1
 	},
 	{
 		"itemId": 79,
@@ -1357,7 +1435,8 @@
 		"tier": 4,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 1
 	},
 	{
 		"itemId": 80,
@@ -1375,7 +1454,8 @@
 		"tier": 5,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 1
 	},
 	{
 		"itemId": 81,
@@ -1393,7 +1473,8 @@
 		"tier": 6,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 1
 	},
 	{
 		"itemId": 82,
@@ -1411,7 +1492,8 @@
 		"tier": 7,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 1
 	},
 	{
 		"itemId": 83,
@@ -1429,7 +1511,8 @@
 		"tier": 8,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 1
 	},
 	{
 		"itemId": 84,
@@ -1447,7 +1530,8 @@
 		"tier": 9,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 3
+		"fameBonus": 3,
+		"itemClass": 1
 	},
 	{
 		"itemId": 85,
@@ -1465,7 +1549,8 @@
 		"tier": 10,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 1
 	},
 	{
 		"itemId": 86,
@@ -1483,7 +1568,8 @@
 		"tier": 11,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 5
+		"fameBonus": 5,
+		"itemClass": 1
 	},
 	{
 		"itemId": 87,
@@ -1501,7 +1587,8 @@
 		"tier": 12,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 1
 	},
 	{
 		"itemId": 88,
@@ -1519,7 +1606,8 @@
 		"tier": 13,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 7
+		"fameBonus": 7,
+		"itemClass": 1
 	},
 	{
 		"itemId": 89,
@@ -1537,7 +1625,8 @@
 		"tier": -1,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 7
+		"fameBonus": 7,
+		"itemClass": 1
 	},
 	{
 		"itemId": 90,
@@ -1555,7 +1644,8 @@
 		"tier": 14,
 		"targetSlot": 0,
 		"targetClass": -3,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 1
 	},
 	{
 		"itemId": 91,
@@ -1573,7 +1663,8 @@
 		"tier": 0,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 2
 	},
 	{
 		"itemId": 92,
@@ -1591,7 +1682,8 @@
 		"tier": 1,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 2
 	},
 	{
 		"itemId": 93,
@@ -1609,7 +1701,8 @@
 		"tier": 2,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 2
 	},
 	{
 		"itemId": 94,
@@ -1627,7 +1720,8 @@
 		"tier": 3,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 2
 	},
 	{
 		"itemId": 95,
@@ -1645,7 +1739,8 @@
 		"tier": 4,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 2
 	},
 	{
 		"itemId": 96,
@@ -1663,7 +1758,8 @@
 		"tier": 5,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 2
 	},
 	{
 		"itemId": 97,
@@ -1681,7 +1777,8 @@
 		"tier": 6,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 2
 	},
 	{
 		"itemId": 98,
@@ -1699,7 +1796,8 @@
 		"tier": 7,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 2
 	},
 	{
 		"itemId": 99,
@@ -1717,7 +1815,8 @@
 		"tier": 8,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 2
 	},
 	{
 		"itemId": 100,
@@ -1735,7 +1834,8 @@
 		"tier": 9,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 3
+		"fameBonus": 3,
+		"itemClass": 2
 	},
 	{
 		"itemId": 101,
@@ -1753,7 +1853,8 @@
 		"tier": 10,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 2
 	},
 	{
 		"itemId": 102,
@@ -1771,7 +1872,8 @@
 		"tier": 11,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 5
+		"fameBonus": 5,
+		"itemClass": 2
 	},
 	{
 		"itemId": 103,
@@ -1789,7 +1891,8 @@
 		"tier": 12,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 2
 	},
 	{
 		"itemId": 104,
@@ -1807,7 +1910,8 @@
 		"tier": 13,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 7
+		"fameBonus": 7,
+		"itemClass": 2
 	},
 	{
 		"itemId": 105,
@@ -1825,7 +1929,8 @@
 		"tier": 14,
 		"targetSlot": 0,
 		"targetClass": -7,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 2
 	},
 	{
 		"itemId": 106,
@@ -1841,7 +1946,8 @@
 		"tier": 1,
 		"targetSlot": 1,
 		"targetClass": -1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 12
 	},
 	{
 		"itemId": 107,
@@ -1858,7 +1964,8 @@
 		"tier": 2,
 		"targetSlot": 1,
 		"targetClass": -1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 12
 	},
 	{
 		"itemId": 108,
@@ -1876,7 +1983,8 @@
 		"tier": 3,
 		"targetSlot": 1,
 		"targetClass": -1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 12
 	},
 	{
 		"itemId": 109,
@@ -1894,7 +2002,8 @@
 		"tier": 4,
 		"targetSlot": 1,
 		"targetClass": -1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 12
 	},
 	{
 		"itemId": 110,
@@ -1912,7 +2021,8 @@
 		"tier": 5,
 		"targetSlot": 1,
 		"targetClass": -1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 12
 	},
 	{
 		"itemId": 111,
@@ -1930,7 +2040,8 @@
 		"tier": 6,
 		"targetSlot": 1,
 		"targetClass": -1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 12
 	},
 	{
 		"itemId": 112,
@@ -1948,7 +2059,8 @@
 		"tier": 7,
 		"targetSlot": 1,
 		"targetClass": -1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 12
 	},
 	{
 		"itemId": 113,
@@ -1967,7 +2079,8 @@
 		"tier": 8,
 		"targetSlot": 1,
 		"targetClass": -1,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 12
 	},
 	{
 		"itemId": 114,
@@ -1986,7 +2099,8 @@
 		"tier": 9,
 		"targetSlot": 1,
 		"targetClass": -1,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 12
 	},
 	{
 		"itemId": 115,
@@ -2005,7 +2119,8 @@
 		"tier": 10,
 		"targetSlot": 1,
 		"targetClass": -1,
-		"fameBonus": 3
+		"fameBonus": 3,
+		"itemClass": 12
 	},
 	{
 		"itemId": 116,
@@ -2024,7 +2139,8 @@
 		"tier": 11,
 		"targetSlot": 1,
 		"targetClass": -1,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 12
 	},
 	{
 		"itemId": 117,
@@ -2043,7 +2159,8 @@
 		"tier": 12,
 		"targetSlot": 1,
 		"targetClass": -1,
-		"fameBonus": 5
+		"fameBonus": 5,
+		"itemClass": 12
 	},
 	{
 		"itemId": 118,
@@ -2062,7 +2179,8 @@
 		"tier": 13,
 		"targetSlot": 1,
 		"targetClass": -1,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 12
 	},
 	{
 		"itemId": 119,
@@ -2081,7 +2199,8 @@
 		"tier": 14,
 		"targetSlot": 1,
 		"targetClass": -1,
-		"fameBonus": 7
+		"fameBonus": 7,
+		"itemClass": 12
 	},
 	{
 		"itemId": 120,
@@ -2100,7 +2219,8 @@
 		"tier": 15,
 		"targetSlot": 1,
 		"targetClass": -1,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 12
 	},
 	{
 		"itemId": 121,
@@ -2118,7 +2238,8 @@
 		"tier": 0,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 3
 	},
 	{
 		"itemId": 122,
@@ -2136,7 +2257,8 @@
 		"tier": 1,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 3
 	},
 	{
 		"itemId": 123,
@@ -2154,7 +2276,8 @@
 		"tier": 2,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 3
 	},
 	{
 		"itemId": 124,
@@ -2172,7 +2295,8 @@
 		"tier": 3,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 3
 	},
 	{
 		"itemId": 125,
@@ -2190,7 +2314,8 @@
 		"tier": 4,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 3
 	},
 	{
 		"itemId": 126,
@@ -2208,7 +2333,8 @@
 		"tier": 5,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 3
 	},
 	{
 		"itemId": 127,
@@ -2226,7 +2352,8 @@
 		"tier": 6,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 3
 	},
 	{
 		"itemId": 128,
@@ -2244,7 +2371,8 @@
 		"tier": 7,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 3
 	},
 	{
 		"itemId": 129,
@@ -2262,7 +2390,8 @@
 		"tier": 8,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 3
 	},
 	{
 		"itemId": 130,
@@ -2280,7 +2409,8 @@
 		"tier": 9,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 3
+		"fameBonus": 3,
+		"itemClass": 3
 	},
 	{
 		"itemId": 131,
@@ -2298,7 +2428,8 @@
 		"tier": 10,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 3
 	},
 	{
 		"itemId": 132,
@@ -2316,7 +2447,8 @@
 		"tier": 11,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 5
+		"fameBonus": 5,
+		"itemClass": 3
 	},
 	{
 		"itemId": 133,
@@ -2344,7 +2476,8 @@
 			"dex": 0,
 			"vit": 0,
 			"wis": 0
-		}
+		},
+		"itemClass": 3
 	},
 	{
 		"itemId": 134,
@@ -2362,7 +2495,8 @@
 		"tier": 13,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 7
+		"fameBonus": 7,
+		"itemClass": 3
 	},
 	{
 		"itemId": 135,
@@ -2390,7 +2524,8 @@
 			"dex": 0,
 			"vit": 0,
 			"wis": 0
-		}
+		},
+		"itemClass": 3
 	},
 	{
 		"itemId": 136,
@@ -2425,7 +2560,8 @@
 			"dex": 0,
 			"vit": 0,
 			"wis": 0
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 137,
@@ -2443,7 +2579,8 @@
 		"tier": 0,
 		"targetSlot": 0,
 		"targetClass": -6,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 3
 	},
 	{
 		"itemId": 138,
@@ -2461,7 +2598,8 @@
 		"tier": 1,
 		"targetSlot": 0,
 		"targetClass": -6,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 3
 	},
 	{
 		"itemId": 139,
@@ -2479,7 +2617,8 @@
 		"tier": 2,
 		"targetSlot": 0,
 		"targetClass": -6,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 3
 	},
 	{
 		"itemId": 140,
@@ -2497,7 +2636,8 @@
 		"tier": 3,
 		"targetSlot": 0,
 		"targetClass": -6,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 3
 	},
 	{
 		"itemId": 141,
@@ -2515,7 +2655,8 @@
 		"tier": 4,
 		"targetSlot": 0,
 		"targetClass": -6,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 3
 	},
 	{
 		"itemId": 142,
@@ -2533,7 +2674,8 @@
 		"tier": 5,
 		"targetSlot": 0,
 		"targetClass": -6,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 3
 	},
 	{
 		"itemId": 143,
@@ -2551,7 +2693,8 @@
 		"tier": 6,
 		"targetSlot": 0,
 		"targetClass": -6,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 3
 	},
 	{
 		"itemId": 144,
@@ -2569,7 +2712,8 @@
 		"tier": 7,
 		"targetSlot": 0,
 		"targetClass": -6,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 3
 	},
 	{
 		"itemId": 145,
@@ -2587,7 +2731,8 @@
 		"tier": 8,
 		"targetSlot": 0,
 		"targetClass": -6,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 3
 	},
 	{
 		"itemId": 146,
@@ -2605,7 +2750,8 @@
 		"tier": 9,
 		"targetSlot": 0,
 		"targetClass": -6,
-		"fameBonus": 3
+		"fameBonus": 3,
+		"itemClass": 3
 	},
 	{
 		"itemId": 147,
@@ -2623,7 +2769,8 @@
 		"tier": 10,
 		"targetSlot": 0,
 		"targetClass": -6,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 3
 	},
 	{
 		"itemId": 148,
@@ -2641,7 +2788,8 @@
 		"tier": 11,
 		"targetSlot": 0,
 		"targetClass": -6,
-		"fameBonus": 5
+		"fameBonus": 5,
+		"itemClass": 3
 	},
 	{
 		"itemId": 149,
@@ -2659,7 +2807,8 @@
 		"tier": 12,
 		"targetSlot": 0,
 		"targetClass": -6,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 3
 	},
 	{
 		"itemId": 150,
@@ -2677,7 +2826,8 @@
 		"tier": 13,
 		"targetSlot": 0,
 		"targetClass": -6,
-		"fameBonus": 7
+		"fameBonus": 7,
+		"itemClass": 3
 	},
 	{
 		"itemId": 151,
@@ -2695,7 +2845,8 @@
 		"tier": 14,
 		"targetSlot": 0,
 		"targetClass": -6,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 3
 	},
 	{
 		"itemId": 152,
@@ -2719,7 +2870,8 @@
 		"tier": 14,
 		"targetSlot": -1,
 		"targetClass": 0,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 153,
@@ -2744,7 +2896,8 @@
 		"tier": 14,
 		"targetSlot": -1,
 		"targetClass": 6,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 154,
@@ -2774,7 +2927,8 @@
 		"tier": 14,
 		"targetSlot": -1,
 		"targetClass": 1,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 155,
@@ -2809,7 +2963,8 @@
 		"tier": 14,
 		"targetSlot": -1,
 		"targetClass": 5,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 156,
@@ -2834,7 +2989,8 @@
 		"tier": 14,
 		"targetSlot": -1,
 		"targetClass": 4,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 157,
@@ -2859,7 +3015,8 @@
 		"tier": 14,
 		"targetSlot": -1,
 		"targetClass": 1,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 158,
@@ -2887,7 +3044,8 @@
 		"tier": -1,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 2
 	},
 	{
 		"itemId": 159,
@@ -2917,7 +3075,8 @@
 		"tier": -1,
 		"targetSlot": -1,
 		"targetClass": 0,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 160,
@@ -2930,7 +3089,8 @@
 		"tier": -1,
 		"targetSlot": -2,
 		"targetClass": -4,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 161,
@@ -2952,7 +3112,8 @@
 		"tier": 8,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 3
+		"fameBonus": 3,
+		"itemClass": 3
 	},
 	{
 		"itemId": 162,
@@ -2974,7 +3135,8 @@
 		"tier": 10,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 3
 	},
 	{
 		"itemId": 163,
@@ -2996,7 +3158,8 @@
 		"tier": 12,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 5
+		"fameBonus": 5,
+		"itemClass": 3
 	},
 	{
 		"itemId": 164,
@@ -3018,7 +3181,8 @@
 		"tier": 10,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 2
 	},
 	{
 		"itemId": 165,
@@ -3041,7 +3205,8 @@
 		"tier": 13,
 		"targetSlot": 0,
 		"targetClass": -5,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 3
 	},
 	{
 		"itemId": 166,
@@ -3064,7 +3229,8 @@
 		"tier": 11,
 		"targetSlot": 0,
 		"targetClass": -8,
-		"fameBonus": 5
+		"fameBonus": 5,
+		"itemClass": 2
 	},
 	{
 		"itemId": 200,
@@ -3084,7 +3250,8 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": 8,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 201,
@@ -3107,7 +3274,8 @@
 		"tier": 1,
 		"targetSlot": -1,
 		"targetClass": 8,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 202,
@@ -3130,7 +3298,8 @@
 		"tier": 2,
 		"targetSlot": -1,
 		"targetClass": 8,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 203,
@@ -3153,7 +3322,8 @@
 		"tier": 3,
 		"targetSlot": -1,
 		"targetClass": 8,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 204,
@@ -3176,7 +3346,8 @@
 		"tier": 4,
 		"targetSlot": -1,
 		"targetClass": 8,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 99
 	},
 	{
 		"itemId": 205,
@@ -3199,7 +3370,8 @@
 		"tier": 5,
 		"targetSlot": -1,
 		"targetClass": 8,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 99
 	},
 	{
 		"itemId": 206,
@@ -3223,7 +3395,8 @@
 		"tier": 6,
 		"targetSlot": -1,
 		"targetClass": 8,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 99
 	},
 	{
 		"itemId": 207,
@@ -3243,7 +3416,8 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": 0,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 208,
@@ -3263,7 +3437,8 @@
 		"tier": 1,
 		"targetSlot": -1,
 		"targetClass": 0,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 209,
@@ -3286,7 +3461,8 @@
 		"tier": 2,
 		"targetSlot": -1,
 		"targetClass": 0,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 210,
@@ -3309,7 +3485,8 @@
 		"tier": 3,
 		"targetSlot": -1,
 		"targetClass": 0,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 211,
@@ -3333,7 +3510,8 @@
 		"tier": 4,
 		"targetSlot": -1,
 		"targetClass": 0,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 99
 	},
 	{
 		"itemId": 212,
@@ -3357,7 +3535,8 @@
 		"tier": 5,
 		"targetSlot": -1,
 		"targetClass": 0,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 99
 	},
 	{
 		"itemId": 213,
@@ -3383,7 +3562,8 @@
 		"tier": 6,
 		"targetSlot": -1,
 		"targetClass": 0,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 99
 	},
 	{
 		"itemId": 214,
@@ -3408,7 +3588,8 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": 1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 215,
@@ -3436,7 +3617,8 @@
 		"tier": 1,
 		"targetSlot": -1,
 		"targetClass": 1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 216,
@@ -3464,7 +3646,8 @@
 		"tier": 2,
 		"targetSlot": -1,
 		"targetClass": 1,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 217,
@@ -3492,7 +3675,8 @@
 		"tier": 3,
 		"targetSlot": -1,
 		"targetClass": 1,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 218,
@@ -3520,7 +3704,8 @@
 		"tier": 4,
 		"targetSlot": -1,
 		"targetClass": 1,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 99
 	},
 	{
 		"itemId": 219,
@@ -3548,7 +3733,8 @@
 		"tier": 5,
 		"targetSlot": -1,
 		"targetClass": 1,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 99
 	},
 	{
 		"itemId": 220,
@@ -3578,7 +3764,8 @@
 		"tier": 6,
 		"targetSlot": -1,
 		"targetClass": 1,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 99
 	},
 	{
 		"itemId": 221,
@@ -3603,7 +3790,8 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": 2,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 222,
@@ -3631,7 +3819,8 @@
 		"tier": 1,
 		"targetSlot": -1,
 		"targetClass": 2,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 223,
@@ -3659,7 +3848,8 @@
 		"tier": 2,
 		"targetSlot": -1,
 		"targetClass": 2,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 224,
@@ -3687,7 +3877,8 @@
 		"tier": 3,
 		"targetSlot": -1,
 		"targetClass": 2,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 225,
@@ -3715,7 +3906,8 @@
 		"tier": 4,
 		"targetSlot": -1,
 		"targetClass": 2,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 99
 	},
 	{
 		"itemId": 226,
@@ -3743,7 +3935,8 @@
 		"tier": 5,
 		"targetSlot": -1,
 		"targetClass": 2,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 99
 	},
 	{
 		"itemId": 227,
@@ -3773,7 +3966,8 @@
 		"tier": 6,
 		"targetSlot": -1,
 		"targetClass": 2,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 99
 	},
 	{
 		"itemId": 228,
@@ -3793,7 +3987,8 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": 3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 229,
@@ -3816,7 +4011,8 @@
 		"tier": 1,
 		"targetSlot": -1,
 		"targetClass": 3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 230,
@@ -3839,7 +4035,8 @@
 		"tier": 2,
 		"targetSlot": -1,
 		"targetClass": 3,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 231,
@@ -3862,7 +4059,8 @@
 		"tier": 3,
 		"targetSlot": -1,
 		"targetClass": 3,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 232,
@@ -3885,7 +4083,8 @@
 		"tier": 4,
 		"targetSlot": -1,
 		"targetClass": 3,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 99
 	},
 	{
 		"itemId": 233,
@@ -3908,7 +4107,8 @@
 		"tier": 5,
 		"targetSlot": -1,
 		"targetClass": 3,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 99
 	},
 	{
 		"itemId": 234,
@@ -3933,7 +4133,8 @@
 		"tier": 6,
 		"targetSlot": -1,
 		"targetClass": 3,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 99
 	},
 	{
 		"itemId": 235,
@@ -3956,7 +4157,8 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": 4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 236,
@@ -3979,7 +4181,8 @@
 		"tier": 1,
 		"targetSlot": -1,
 		"targetClass": 4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 237,
@@ -4002,7 +4205,8 @@
 		"tier": 2,
 		"targetSlot": -1,
 		"targetClass": 4,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 238,
@@ -4025,7 +4229,8 @@
 		"tier": 3,
 		"targetSlot": -1,
 		"targetClass": 4,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 239,
@@ -4048,7 +4253,8 @@
 		"tier": 4,
 		"targetSlot": -1,
 		"targetClass": 4,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 99
 	},
 	{
 		"itemId": 240,
@@ -4071,7 +4277,8 @@
 		"tier": 5,
 		"targetSlot": -1,
 		"targetClass": 4,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 99
 	},
 	{
 		"itemId": 241,
@@ -4096,7 +4303,8 @@
 		"tier": 6,
 		"targetSlot": -1,
 		"targetClass": 4,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 99
 	},
 	{
 		"itemId": 242,
@@ -4124,7 +4332,8 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": 5,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 243,
@@ -4152,7 +4361,8 @@
 		"tier": 1,
 		"targetSlot": -1,
 		"targetClass": 5,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 244,
@@ -4180,7 +4390,8 @@
 		"tier": 2,
 		"targetSlot": -1,
 		"targetClass": 5,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 245,
@@ -4208,7 +4419,8 @@
 		"tier": 3,
 		"targetSlot": -1,
 		"targetClass": 5,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 246,
@@ -4236,7 +4448,8 @@
 		"tier": 4,
 		"targetSlot": -1,
 		"targetClass": 5,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 99
 	},
 	{
 		"itemId": 247,
@@ -4264,7 +4477,8 @@
 		"tier": 5,
 		"targetSlot": -1,
 		"targetClass": 5,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 99
 	},
 	{
 		"itemId": 248,
@@ -4294,7 +4508,8 @@
 		"tier": 6,
 		"targetSlot": -1,
 		"targetClass": 5,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 99
 	},
 	{
 		"itemId": 249,
@@ -4319,7 +4534,8 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": 7,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 250,
@@ -4347,7 +4563,8 @@
 		"tier": 1,
 		"targetSlot": -1,
 		"targetClass": 7,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 251,
@@ -4375,7 +4592,8 @@
 		"tier": 2,
 		"targetSlot": -1,
 		"targetClass": 7,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 252,
@@ -4403,7 +4621,8 @@
 		"tier": 3,
 		"targetSlot": -1,
 		"targetClass": 7,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 253,
@@ -4431,7 +4650,8 @@
 		"tier": 4,
 		"targetSlot": -1,
 		"targetClass": 7,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 99
 	},
 	{
 		"itemId": 254,
@@ -4459,7 +4679,8 @@
 		"tier": 5,
 		"targetSlot": -1,
 		"targetClass": 7,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 99
 	},
 	{
 		"itemId": 255,
@@ -4489,7 +4710,8 @@
 		"tier": 6,
 		"targetSlot": -1,
 		"targetClass": 7,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 99
 	},
 	{
 		"itemId": 256,
@@ -4509,7 +4731,8 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": 9,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 257,
@@ -4529,7 +4752,8 @@
 		"tier": 1,
 		"targetSlot": -1,
 		"targetClass": 9,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 258,
@@ -4549,7 +4773,8 @@
 		"tier": 2,
 		"targetSlot": -1,
 		"targetClass": 9,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 259,
@@ -4572,7 +4797,8 @@
 		"tier": 3,
 		"targetSlot": -1,
 		"targetClass": 9,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 260,
@@ -4595,7 +4821,8 @@
 		"tier": 4,
 		"targetSlot": -1,
 		"targetClass": 9,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 99
 	},
 	{
 		"itemId": 261,
@@ -4618,7 +4845,8 @@
 		"tier": 5,
 		"targetSlot": -1,
 		"targetClass": 9,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 99
 	},
 	{
 		"itemId": 262,
@@ -4643,7 +4871,8 @@
 		"tier": 6,
 		"targetSlot": -1,
 		"targetClass": 9,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 99
 	},
 	{
 		"itemId": 263,
@@ -4663,7 +4892,8 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": 6,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 264,
@@ -4683,7 +4913,8 @@
 		"tier": 1,
 		"targetSlot": -1,
 		"targetClass": 6,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 265,
@@ -4706,7 +4937,8 @@
 		"tier": 2,
 		"targetSlot": -1,
 		"targetClass": 6,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 266,
@@ -4729,7 +4961,8 @@
 		"tier": 3,
 		"targetSlot": -1,
 		"targetClass": 6,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 267,
@@ -4752,7 +4985,8 @@
 		"tier": 4,
 		"targetSlot": -1,
 		"targetClass": 6,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 99
 	},
 	{
 		"itemId": 268,
@@ -4775,7 +5009,8 @@
 		"tier": 5,
 		"targetSlot": -1,
 		"targetClass": 6,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 99
 	},
 	{
 		"itemId": 269,
@@ -4800,7 +5035,8 @@
 		"tier": 6,
 		"targetSlot": -1,
 		"targetClass": 6,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 99
 	},
 	{
 		"itemId": 270,
@@ -4825,7 +5061,8 @@
 			"projectileGroupId": -1,
 			"min": 60,
 			"max": 100
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 271,
@@ -4850,7 +5087,8 @@
 			"projectileGroupId": -1,
 			"min": 100,
 			"max": 140
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 272,
@@ -4875,7 +5113,8 @@
 			"projectileGroupId": -1,
 			"min": 140,
 			"max": 180
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 273,
@@ -4900,7 +5139,8 @@
 			"projectileGroupId": -1,
 			"min": 180,
 			"max": 220
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 274,
@@ -4928,7 +5168,8 @@
 			"projectileGroupId": -1,
 			"min": 220,
 			"max": 260
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 275,
@@ -4956,7 +5197,8 @@
 			"projectileGroupId": -1,
 			"min": 260,
 			"max": 300
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 276,
@@ -4986,7 +5228,8 @@
 			"projectileGroupId": -1,
 			"min": 280,
 			"max": 320
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 277,
@@ -5016,7 +5259,8 @@
 		"tier": -1,
 		"targetSlot": -1,
 		"targetClass": 4,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 278,
@@ -5050,7 +5294,8 @@
 		"tier": -1,
 		"targetSlot": -1,
 		"targetClass": 9,
-		"fameBonus": 8
+		"fameBonus": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 279,
@@ -5070,7 +5315,8 @@
 		"tier": 0,
 		"targetSlot": -1,
 		"targetClass": 10,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 280,
@@ -5093,7 +5339,8 @@
 		"tier": 1,
 		"targetSlot": -1,
 		"targetClass": 10,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 281,
@@ -5116,7 +5363,8 @@
 		"tier": 2,
 		"targetSlot": -1,
 		"targetClass": 10,
-		"fameBonus": 0
+		"fameBonus": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 282,
@@ -5139,7 +5387,8 @@
 		"tier": 3,
 		"targetSlot": -1,
 		"targetClass": 10,
-		"fameBonus": 1
+		"fameBonus": 1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 283,
@@ -5162,7 +5411,8 @@
 		"tier": 4,
 		"targetSlot": -1,
 		"targetClass": 10,
-		"fameBonus": 2
+		"fameBonus": 2,
+		"itemClass": 99
 	},
 	{
 		"itemId": 284,
@@ -5185,7 +5435,8 @@
 		"tier": 5,
 		"targetSlot": -1,
 		"targetClass": 10,
-		"fameBonus": 4
+		"fameBonus": 4,
+		"itemClass": 99
 	},
 	{
 		"itemId": 285,
@@ -5210,7 +5461,8 @@
 		"tier": 6,
 		"targetSlot": -1,
 		"targetClass": 10,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 99
 	},
 	{
 		"itemId": 286,
@@ -5234,7 +5486,8 @@
 		"tier": -1,
 		"targetSlot": -1,
 		"targetClass": 3,
-		"fameBonus": 7
+		"fameBonus": 7,
+		"itemClass": 99
 	},
 	{
 		"itemId": 287,
@@ -5260,7 +5513,8 @@
 		"tier": -1,
 		"targetSlot": -1,
 		"targetClass": 6,
-		"fameBonus": 6
+		"fameBonus": 6,
+		"itemClass": 99
 	},
 	{
 		"itemId": 288,
@@ -5287,7 +5541,8 @@
 			"max": 95
 		},
 		"trapRadius": 3.5,
-		"trapLifetime": 10000
+		"trapLifetime": 10000,
+		"itemClass": 99
 	},
 	{
 		"itemId": 289,
@@ -5312,7 +5567,8 @@
 			"projectileGroupId": -1,
 			"min": 130,
 			"max": 160
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 290,
@@ -5340,7 +5596,8 @@
 			"projectileGroupId": -1,
 			"min": 200,
 			"max": 240
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 291,
@@ -5368,7 +5625,8 @@
 			"projectileGroupId": -1,
 			"min": 280,
 			"max": 330
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 292,
@@ -5396,7 +5654,8 @@
 			"projectileGroupId": -1,
 			"min": 380,
 			"max": 440
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 293,
@@ -5424,7 +5683,8 @@
 			"projectileGroupId": -1,
 			"min": 470,
 			"max": 530
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 294,
@@ -5454,7 +5714,8 @@
 			"projectileGroupId": -1,
 			"min": 550,
 			"max": 620
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 295,
@@ -5478,7 +5739,8 @@
 			"dex": 0,
 			"vit": 0,
 			"wis": 0
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 296,
@@ -5502,7 +5764,8 @@
 			"dex": 0,
 			"vit": 0,
 			"wis": 0
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 297,
@@ -5526,7 +5789,8 @@
 			"dex": 0,
 			"vit": 0,
 			"wis": 0
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 298,
@@ -5551,7 +5815,8 @@
 			"projectileGroupId": -1,
 			"min": 120,
 			"max": 180
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 299,
@@ -5576,7 +5841,8 @@
 			"projectileGroupId": -1,
 			"min": 180,
 			"max": 240
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 300,
@@ -5601,7 +5867,8 @@
 			"projectileGroupId": -1,
 			"min": 240,
 			"max": 300
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 301,
@@ -5626,7 +5893,8 @@
 			"projectileGroupId": -1,
 			"min": 300,
 			"max": 370
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 302,
@@ -5651,7 +5919,8 @@
 			"projectileGroupId": -1,
 			"min": 360,
 			"max": 440
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 303,
@@ -5676,7 +5945,8 @@
 			"projectileGroupId": -1,
 			"min": 430,
 			"max": 510
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 304,
@@ -5701,7 +5971,8 @@
 			"projectileGroupId": -1,
 			"min": 500,
 			"max": 580
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 800,
@@ -5719,7 +5990,8 @@
 		"maxStack": 10,
 		"category": "shard",
 		"forgeStatId": 0,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 801,
@@ -5737,7 +6009,8 @@
 		"maxStack": 10,
 		"category": "shard",
 		"forgeStatId": 1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 802,
@@ -5755,7 +6028,8 @@
 		"maxStack": 10,
 		"category": "shard",
 		"forgeStatId": 2,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 803,
@@ -5773,7 +6047,8 @@
 		"maxStack": 10,
 		"category": "shard",
 		"forgeStatId": 3,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 804,
@@ -5791,7 +6066,8 @@
 		"maxStack": 10,
 		"category": "shard",
 		"forgeStatId": 4,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 805,
@@ -5809,7 +6085,8 @@
 		"maxStack": 10,
 		"category": "shard",
 		"forgeStatId": 5,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 806,
@@ -5827,7 +6104,8 @@
 		"maxStack": 10,
 		"category": "shard",
 		"forgeStatId": 6,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 807,
@@ -5845,7 +6123,8 @@
 		"maxStack": 10,
 		"category": "shard",
 		"forgeStatId": 7,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 808,
@@ -5863,7 +6142,8 @@
 		"maxStack": 1,
 		"category": "crystal",
 		"forgeStatId": 0,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 809,
@@ -5881,7 +6161,8 @@
 		"maxStack": 1,
 		"category": "crystal",
 		"forgeStatId": 1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 810,
@@ -5899,7 +6180,8 @@
 		"maxStack": 1,
 		"category": "crystal",
 		"forgeStatId": 2,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 811,
@@ -5917,7 +6199,8 @@
 		"maxStack": 1,
 		"category": "crystal",
 		"forgeStatId": 3,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 812,
@@ -5935,7 +6218,8 @@
 		"maxStack": 1,
 		"category": "crystal",
 		"forgeStatId": 4,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 813,
@@ -5953,7 +6237,8 @@
 		"maxStack": 1,
 		"category": "crystal",
 		"forgeStatId": 5,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 814,
@@ -5971,7 +6256,8 @@
 		"maxStack": 1,
 		"category": "crystal",
 		"forgeStatId": 6,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 815,
@@ -5989,7 +6275,8 @@
 		"maxStack": 1,
 		"category": "crystal",
 		"forgeStatId": 7,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 816,
@@ -6007,7 +6294,8 @@
 		"maxStack": 50,
 		"category": "essence",
 		"forgeStatId": -1,
-		"forgeSlotId": 0
+		"forgeSlotId": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 817,
@@ -6025,7 +6313,8 @@
 		"maxStack": 50,
 		"category": "essence",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 818,
@@ -6043,7 +6332,8 @@
 		"maxStack": 50,
 		"category": "essence",
 		"forgeStatId": -1,
-		"forgeSlotId": 1
+		"forgeSlotId": 1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 819,
@@ -6061,7 +6351,8 @@
 		"maxStack": 50,
 		"category": "essence",
 		"forgeStatId": -1,
-		"forgeSlotId": 4
+		"forgeSlotId": 4,
+		"itemClass": 99
 	},
 	{
 		"itemId": 820,
@@ -6079,7 +6370,8 @@
 		"maxStack": 1,
 		"category": "essence",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 821,
@@ -6095,7 +6387,8 @@
 		"targetClass": -1,
 		"fameBonus": 0,
 		"category": "dye",
-		"dyeId": 1
+		"dyeId": 1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 822,
@@ -6111,7 +6404,8 @@
 		"targetClass": -1,
 		"fameBonus": 0,
 		"category": "dye",
-		"dyeId": 2
+		"dyeId": 2,
+		"itemClass": 99
 	},
 	{
 		"itemId": 823,
@@ -6127,7 +6421,8 @@
 		"targetClass": -1,
 		"fameBonus": 0,
 		"category": "dye",
-		"dyeId": 3
+		"dyeId": 3,
+		"itemClass": 99
 	},
 	{
 		"itemId": 824,
@@ -6143,7 +6438,8 @@
 		"targetClass": -1,
 		"fameBonus": 0,
 		"category": "dye",
-		"dyeId": 4
+		"dyeId": 4,
+		"itemClass": 99
 	},
 	{
 		"itemId": 825,
@@ -6159,7 +6455,8 @@
 		"targetClass": -1,
 		"fameBonus": 0,
 		"category": "dye",
-		"dyeId": 5
+		"dyeId": 5,
+		"itemClass": 99
 	},
 	{
 		"itemId": 826,
@@ -6175,7 +6472,8 @@
 		"targetClass": -1,
 		"fameBonus": 0,
 		"category": "dye",
-		"dyeId": 6
+		"dyeId": 6,
+		"itemClass": 99
 	},
 	{
 		"itemId": 827,
@@ -6191,7 +6489,8 @@
 		"targetClass": -1,
 		"fameBonus": 0,
 		"category": "dye",
-		"dyeId": 7
+		"dyeId": 7,
+		"itemClass": 99
 	},
 	{
 		"itemId": 828,
@@ -6207,7 +6506,8 @@
 		"targetClass": -1,
 		"fameBonus": 0,
 		"category": "dye",
-		"dyeId": 8
+		"dyeId": 8,
+		"itemClass": 99
 	},
 	{
 		"itemId": 829,
@@ -6236,7 +6536,8 @@
 		"tier": -1,
 		"targetSlot": -1,
 		"targetClass": 7,
-		"fameBonus": 5
+		"fameBonus": 5,
+		"itemClass": 99
 	},
 	{
 		"itemId": 830,
@@ -6244,7 +6545,7 @@
 		"col": 9,
 		"spriteKey": "rotmg-misc.png",
 		"name": "Wisdom Scaling Gem",
-		"description": "Forge into equipment to grant +10% Wisdom. Effect type: STAT_SCALE.",
+		"description": "Forge into equipment to grant +10% Wisdom while equipped.",
 		"consumable": false,
 		"tier": 8,
 		"targetSlot": -1,
@@ -6255,10 +6556,7 @@
 		"category": "gem",
 		"forgeStatId": -1,
 		"forgeSlotId": -1,
-		"gemEffectType": 1,
-		"gemParam1": 1,
-		"gemMagnitude": 10,
-		"gemDurationMs": 0,
+		"gemstoneType": 8,
 		"stats": {
 			"hp": 0,
 			"mp": 0,
@@ -6270,7 +6568,8 @@
 			"wis": 0
 		},
 		"spriteSize": 8,
-		"spriteHeight": 0
+		"spriteHeight": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 831,
@@ -6278,7 +6577,7 @@
 		"col": 8,
 		"spriteKey": "rotmg-misc.png",
 		"name": "Swift Scaling Gem",
-		"description": "Forge into equipment to grant +10% Speed. Effect type: STAT_SCALE.",
+		"description": "Forge into equipment to grant +10% Speed while equipped.",
 		"consumable": false,
 		"tier": 8,
 		"targetSlot": -1,
@@ -6289,10 +6588,7 @@
 		"category": "gem",
 		"forgeStatId": -1,
 		"forgeSlotId": -1,
-		"gemEffectType": 1,
-		"gemParam1": 6,
-		"gemMagnitude": 10,
-		"gemDurationMs": 0,
+		"gemstoneType": 9,
 		"stats": {
 			"hp": 0,
 			"mp": 0,
@@ -6304,7 +6600,8 @@
 			"wis": 0
 		},
 		"spriteSize": 8,
-		"spriteHeight": 0
+		"spriteHeight": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 832,
@@ -6312,7 +6609,7 @@
 		"col": 6,
 		"spriteKey": "rotmg-misc.png",
 		"name": "Multishot Gem",
-		"description": "Forge into a weapon or ability to fire +1 additional projectile per shot.",
+		"description": "Socket into an EPIC+ weapon to fire +2 additional projectiles per shot.",
 		"consumable": false,
 		"tier": 9,
 		"targetSlot": -1,
@@ -6323,10 +6620,7 @@
 		"category": "gem",
 		"forgeStatId": -1,
 		"forgeSlotId": -1,
-		"gemEffectType": 2,
-		"gemParam1": 0,
-		"gemMagnitude": 1,
-		"gemDurationMs": 0,
+		"gemstoneType": 3,
 		"stats": {
 			"hp": 0,
 			"mp": 0,
@@ -6338,7 +6632,8 @@
 			"wis": 0
 		},
 		"spriteSize": 8,
-		"spriteHeight": 0
+		"spriteHeight": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 833,
@@ -6346,7 +6641,7 @@
 		"col": 4,
 		"spriteKey": "rotmg-misc.png",
 		"name": "Crushing Gem",
-		"description": "Forge into a weapon or ability to grant +15% projectile damage.",
+		"description": "Socket into an EPIC+ weapon to grant +15% basic attack damage.",
 		"consumable": false,
 		"tier": 9,
 		"targetSlot": -1,
@@ -6357,10 +6652,7 @@
 		"category": "gem",
 		"forgeStatId": -1,
 		"forgeSlotId": -1,
-		"gemEffectType": 3,
-		"gemParam1": 0,
-		"gemMagnitude": 15,
-		"gemDurationMs": 0,
+		"gemstoneType": 7,
 		"stats": {
 			"hp": 0,
 			"mp": 0,
@@ -6372,15 +6664,16 @@
 			"wis": 0
 		},
 		"spriteSize": 8,
-		"spriteHeight": 0
+		"spriteHeight": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 834,
 		"row": 12,
 		"col": 7,
 		"spriteKey": "rotmg-misc.png",
-		"name": "Slowing Gem",
-		"description": "Forge into a weapon or ability to slow enemies on hit for 1.5 seconds. (Slowed status)",
+		"name": "Frost Gem",
+		"description": "Socket into an EPIC+ weapon to slow targets on hit for 2 seconds.",
 		"consumable": false,
 		"tier": 10,
 		"targetSlot": -1,
@@ -6391,10 +6684,7 @@
 		"category": "gem",
 		"forgeStatId": -1,
 		"forgeSlotId": -1,
-		"gemEffectType": 4,
-		"gemParam1": 14,
-		"gemMagnitude": 0,
-		"gemDurationMs": 1500,
+		"gemstoneType": 5,
 		"stats": {
 			"hp": 0,
 			"mp": 0,
@@ -6406,7 +6696,8 @@
 			"wis": 0
 		},
 		"spriteSize": 8,
-		"spriteHeight": 0
+		"spriteHeight": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 835,
@@ -6414,7 +6705,7 @@
 		"col": 5,
 		"spriteKey": "rotmg-misc.png",
 		"name": "Vampiric Gem",
-		"description": "Forge into a weapon or ability to heal for 5% of damage dealt.",
+		"description": "Socket into an EPIC+ weapon to heal for 8% of damage dealt on basic attacks.",
 		"consumable": false,
 		"tier": 10,
 		"targetSlot": -1,
@@ -6425,10 +6716,7 @@
 		"category": "gem",
 		"forgeStatId": -1,
 		"forgeSlotId": -1,
-		"gemEffectType": 5,
-		"gemParam1": 0,
-		"gemMagnitude": 5,
-		"gemDurationMs": 0,
+		"gemstoneType": 1,
 		"stats": {
 			"hp": 0,
 			"mp": 0,
@@ -6440,15 +6728,16 @@
 			"wis": 0
 		},
 		"spriteSize": 8,
-		"spriteHeight": 0
+		"spriteHeight": 0,
+		"itemClass": 99
 	},
 	{
 		"itemId": 836,
 		"row": 6,
 		"col": 10,
 		"spriteKey": "d3LofiObj.png",
-		"name": "Brutal Gem",
-		"description": "Forge into a weapon or ability to grant a 10% chance per shot to deal double damage.",
+		"name": "Crit Gem",
+		"description": "Socket into an EPIC+ weapon to gain +15% chance per shot to deal double damage.",
 		"consumable": false,
 		"tier": 11,
 		"targetSlot": -1,
@@ -6459,10 +6748,7 @@
 		"category": "gem",
 		"forgeStatId": -1,
 		"forgeSlotId": -1,
-		"gemEffectType": 6,
-		"gemParam1": 0,
-		"gemMagnitude": 10,
-		"gemDurationMs": 0,
+		"gemstoneType": 2,
 		"stats": {
 			"hp": 0,
 			"mp": 0,
@@ -6472,7 +6758,8 @@
 			"dex": 0,
 			"vit": 0,
 			"wis": 0
-		}
+		},
+		"itemClass": 99
 	},
 	{
 		"itemId": 837,
@@ -6516,7 +6803,8 @@
 		"category": "generic",
 		"forgeStatId": -1,
 		"forgeSlotId": -1,
-		"spriteHeight": 0
+		"spriteHeight": 0,
+		"itemClass": 2
 	},
 	{
 		"itemId": 838,
@@ -6560,7 +6848,8 @@
 		"maxStack": 1,
 		"category": "generic",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 839,
@@ -6598,7 +6887,8 @@
 		"maxStack": 1,
 		"category": "gauntlets",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 840,
@@ -6636,7 +6926,8 @@
 		"maxStack": 1,
 		"category": "gauntlets",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 841,
@@ -6674,7 +6965,8 @@
 		"maxStack": 1,
 		"category": "gauntlets",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 842,
@@ -6712,7 +7004,8 @@
 		"maxStack": 1,
 		"category": "gauntlets",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 843,
@@ -6750,7 +7043,8 @@
 		"maxStack": 1,
 		"category": "gauntlets",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 844,
@@ -6788,7 +7082,8 @@
 		"maxStack": 1,
 		"category": "gauntlets",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 845,
@@ -6826,7 +7121,8 @@
 		"maxStack": 1,
 		"category": "boots",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 846,
@@ -6864,7 +7160,8 @@
 		"maxStack": 1,
 		"category": "boots",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 847,
@@ -6902,7 +7199,8 @@
 		"maxStack": 1,
 		"category": "boots",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 848,
@@ -6940,7 +7238,8 @@
 		"maxStack": 1,
 		"category": "boots",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 849,
@@ -6978,7 +7277,8 @@
 		"maxStack": 1,
 		"category": "boots",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
 	},
 	{
 		"itemId": 850,
@@ -7016,6 +7316,2094 @@
 		"maxStack": 1,
 		"category": "boots",
 		"forgeStatId": -1,
-		"forgeSlotId": -1
+		"forgeSlotId": -1,
+		"itemClass": 99
+	},
+	{
+		"itemId": 3010,
+		"name": "Wood Heavy Plate",
+		"description": "Heavy armor (tier 0). Forged from wood.",
+		"spriteKey": "openrealm-items.png",
+		"row": 1,
+		"col": 0,
+		"stats": {
+			"def": 8
+		},
+		"consumable": false,
+		"tier": 0,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 10,
+		"archetypeId": 0,
+		"rarity": 1
+	},
+	{
+		"itemId": 3011,
+		"name": "Wood Light Armor",
+		"description": "Light armor (tier 0). Forged from wood.",
+		"spriteKey": "openrealm-items.png",
+		"row": 2,
+		"col": 0,
+		"stats": {
+			"def": 4,
+			"spd": 2
+		},
+		"consumable": false,
+		"tier": 0,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 11,
+		"archetypeId": 0,
+		"rarity": 1
+	},
+	{
+		"itemId": 3012,
+		"name": "Wood Robe",
+		"description": "Robe / cloak (tier 0). Forged from wood.",
+		"spriteKey": "openrealm-items.png",
+		"row": 3,
+		"col": 0,
+		"stats": {
+			"def": 2,
+			"wis": 3
+		},
+		"consumable": false,
+		"tier": 0,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 12,
+		"archetypeId": 0,
+		"rarity": 1
+	},
+	{
+		"itemId": 3000,
+		"name": "Wood Sword",
+		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 4,
+		"col": 0,
+		"damage": {
+			"min": 25,
+			"max": 49,
+			"projectileGroupId": 75
+		},
+		"consumable": false,
+		"tier": 0,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 1,
+		"archetypeId": 1
+	},
+	{
+		"itemId": 3001,
+		"name": "Wood Axe",
+		"description": "Heavy weapon. Trades range for raw damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 17,
+		"col": 10,
+		"damage": {
+			"min": 32,
+			"max": 60,
+			"projectileGroupId": 76
+		},
+		"consumable": false,
+		"tier": 0,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 1,
+		"archetypeId": 2
+	},
+	{
+		"itemId": 3002,
+		"name": "Wood Hammer",
+		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 15,
+		"col": 10,
+		"damage": {
+			"min": 45,
+			"max": 84,
+			"projectileGroupId": 77
+		},
+		"consumable": false,
+		"tier": 0,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 1,
+		"archetypeId": 3
+	},
+	{
+		"itemId": 3003,
+		"name": "Wood Dagger",
+		"description": "Light weapon. High attack speed, lower DPS than swords.",
+		"spriteKey": "openrealm-items.png",
+		"row": 6,
+		"col": 0,
+		"damage": {
+			"min": 14,
+			"max": 32,
+			"projectileGroupId": 83
+		},
+		"consumable": false,
+		"tier": 0,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 2,
+		"archetypeId": 10
+	},
+	{
+		"itemId": 3004,
+		"name": "Wood Bow",
+		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
+		"spriteKey": "openrealm-items.png",
+		"row": 8,
+		"col": 0,
+		"damage": {
+			"min": 19,
+			"max": 40,
+			"projectileGroupId": 84
+		},
+		"consumable": false,
+		"tier": 0,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 2,
+		"archetypeId": 11
+	},
+	{
+		"itemId": 3005,
+		"name": "Wood Knife",
+		"description": "Light weapon. Thrown blade — mid range, decent damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 7,
+		"col": 0,
+		"damage": {
+			"min": 16,
+			"max": 37,
+			"projectileGroupId": 85
+		},
+		"consumable": false,
+		"tier": 0,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 2,
+		"archetypeId": 12
+	},
+	{
+		"itemId": 3006,
+		"name": "Wood Tome",
+		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 5,
+		"col": 10,
+		"damage": {
+			"min": 30,
+			"max": 58,
+			"projectileGroupId": 92
+		},
+		"consumable": false,
+		"tier": 0,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 3,
+		"archetypeId": 20
+	},
+	{
+		"itemId": 3007,
+		"name": "Wood Staff",
+		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 12,
+		"col": 0,
+		"damage": {
+			"min": 21,
+			"max": 44,
+			"projectileGroupId": 90
+		},
+		"consumable": false,
+		"tier": 0,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 3,
+		"archetypeId": 21
+	},
+	{
+		"itemId": 3008,
+		"name": "Wood Wand",
+		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
+		"spriteKey": "openrealm-items.png",
+		"row": 14,
+		"col": 0,
+		"damage": {
+			"min": 18,
+			"max": 37,
+			"projectileGroupId": 91
+		},
+		"consumable": false,
+		"tier": 0,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 3,
+		"archetypeId": 22
+	},
+	{
+		"itemId": 3100,
+		"name": "Copper Sword",
+		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 4,
+		"col": 1,
+		"damage": {
+			"min": 38,
+			"max": 73,
+			"projectileGroupId": 75
+		},
+		"consumable": false,
+		"tier": 1,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 1,
+		"archetypeId": 1
+	},
+	{
+		"itemId": 3101,
+		"name": "Copper Axe",
+		"description": "Heavy weapon. Trades range for raw damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 17,
+		"col": 11,
+		"damage": {
+			"min": 49,
+			"max": 88,
+			"projectileGroupId": 76
+		},
+		"consumable": false,
+		"tier": 1,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 1,
+		"archetypeId": 2
+	},
+	{
+		"itemId": 3102,
+		"name": "Copper Hammer",
+		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 15,
+		"col": 11,
+		"damage": {
+			"min": 68,
+			"max": 125,
+			"projectileGroupId": 77
+		},
+		"consumable": false,
+		"tier": 1,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 1,
+		"archetypeId": 3
+	},
+	{
+		"itemId": 3103,
+		"name": "Copper Dagger",
+		"description": "Light weapon. High attack speed, lower DPS than swords.",
+		"spriteKey": "openrealm-items.png",
+		"row": 6,
+		"col": 1,
+		"damage": {
+			"min": 21,
+			"max": 47,
+			"projectileGroupId": 83
+		},
+		"consumable": false,
+		"tier": 1,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 2,
+		"archetypeId": 10
+	},
+	{
+		"itemId": 3104,
+		"name": "Copper Bow",
+		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
+		"spriteKey": "openrealm-items.png",
+		"row": 8,
+		"col": 1,
+		"damage": {
+			"min": 28,
+			"max": 60,
+			"projectileGroupId": 84
+		},
+		"consumable": false,
+		"tier": 1,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 2,
+		"archetypeId": 11
+	},
+	{
+		"itemId": 3105,
+		"name": "Copper Knife",
+		"description": "Light weapon. Thrown blade — mid range, decent damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 7,
+		"col": 1,
+		"damage": {
+			"min": 25,
+			"max": 55,
+			"projectileGroupId": 85
+		},
+		"consumable": false,
+		"tier": 1,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 2,
+		"archetypeId": 12
+	},
+	{
+		"itemId": 3106,
+		"name": "Copper Tome",
+		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 5,
+		"col": 11,
+		"damage": {
+			"min": 46,
+			"max": 86,
+			"projectileGroupId": 92
+		},
+		"consumable": false,
+		"tier": 1,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 3,
+		"archetypeId": 20
+	},
+	{
+		"itemId": 3107,
+		"name": "Copper Staff",
+		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 12,
+		"col": 1,
+		"damage": {
+			"min": 32,
+			"max": 65,
+			"projectileGroupId": 90
+		},
+		"consumable": false,
+		"tier": 1,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 3,
+		"archetypeId": 21
+	},
+	{
+		"itemId": 3108,
+		"name": "Copper Wand",
+		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
+		"spriteKey": "openrealm-items.png",
+		"row": 14,
+		"col": 1,
+		"damage": {
+			"min": 27,
+			"max": 55,
+			"projectileGroupId": 91
+		},
+		"consumable": false,
+		"tier": 1,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 3,
+		"archetypeId": 22
+	},
+	{
+		"itemId": 3200,
+		"name": "Iron Sword",
+		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 4,
+		"col": 2,
+		"damage": {
+			"min": 55,
+			"max": 101,
+			"projectileGroupId": 75
+		},
+		"consumable": false,
+		"tier": 2,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 1,
+		"archetypeId": 1
+	},
+	{
+		"itemId": 3201,
+		"name": "Iron Axe",
+		"description": "Heavy weapon. Trades range for raw damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 17,
+		"col": 12,
+		"damage": {
+			"min": 72,
+			"max": 122,
+			"projectileGroupId": 76
+		},
+		"consumable": false,
+		"tier": 2,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 1,
+		"archetypeId": 2
+	},
+	{
+		"itemId": 3202,
+		"name": "Iron Hammer",
+		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 15,
+		"col": 12,
+		"damage": {
+			"min": 99,
+			"max": 173,
+			"projectileGroupId": 77
+		},
+		"consumable": false,
+		"tier": 2,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 1,
+		"archetypeId": 3
+	},
+	{
+		"itemId": 3203,
+		"name": "Iron Dagger",
+		"description": "Light weapon. High attack speed, lower DPS than swords.",
+		"spriteKey": "openrealm-items.png",
+		"row": 6,
+		"col": 2,
+		"damage": {
+			"min": 30,
+			"max": 65,
+			"projectileGroupId": 83
+		},
+		"consumable": false,
+		"tier": 2,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 2,
+		"archetypeId": 10
+	},
+	{
+		"itemId": 3204,
+		"name": "Iron Bow",
+		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
+		"spriteKey": "openrealm-items.png",
+		"row": 8,
+		"col": 2,
+		"damage": {
+			"min": 41,
+			"max": 83,
+			"projectileGroupId": 84
+		},
+		"consumable": false,
+		"tier": 2,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 2,
+		"archetypeId": 11
+	},
+	{
+		"itemId": 3205,
+		"name": "Iron Knife",
+		"description": "Light weapon. Thrown blade — mid range, decent damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 7,
+		"col": 2,
+		"damage": {
+			"min": 36,
+			"max": 76,
+			"projectileGroupId": 85
+		},
+		"consumable": false,
+		"tier": 2,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 2,
+		"archetypeId": 12
+	},
+	{
+		"itemId": 3206,
+		"name": "Iron Tome",
+		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 5,
+		"col": 12,
+		"damage": {
+			"min": 66,
+			"max": 119,
+			"projectileGroupId": 92
+		},
+		"consumable": false,
+		"tier": 2,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 3,
+		"archetypeId": 20
+	},
+	{
+		"itemId": 3207,
+		"name": "Iron Staff",
+		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 12,
+		"col": 2,
+		"damage": {
+			"min": 47,
+			"max": 90,
+			"projectileGroupId": 90
+		},
+		"consumable": false,
+		"tier": 2,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 3,
+		"archetypeId": 21
+	},
+	{
+		"itemId": 3208,
+		"name": "Iron Wand",
+		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
+		"spriteKey": "openrealm-items.png",
+		"row": 14,
+		"col": 2,
+		"damage": {
+			"min": 38,
+			"max": 76,
+			"projectileGroupId": 91
+		},
+		"consumable": false,
+		"tier": 2,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 3,
+		"archetypeId": 22
+	},
+	{
+		"itemId": 3300,
+		"name": "Gold Sword",
+		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 4,
+		"col": 3,
+		"damage": {
+			"min": 75,
+			"max": 133,
+			"projectileGroupId": 75
+		},
+		"consumable": false,
+		"tier": 3,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 1,
+		"itemClass": 1,
+		"archetypeId": 1
+	},
+	{
+		"itemId": 3301,
+		"name": "Gold Axe",
+		"description": "Heavy weapon. Trades range for raw damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 17,
+		"col": 13,
+		"damage": {
+			"min": 98,
+			"max": 162,
+			"projectileGroupId": 76
+		},
+		"consumable": false,
+		"tier": 3,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 1,
+		"itemClass": 1,
+		"archetypeId": 2
+	},
+	{
+		"itemId": 3302,
+		"name": "Gold Hammer",
+		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 15,
+		"col": 13,
+		"damage": {
+			"min": 135,
+			"max": 228,
+			"projectileGroupId": 77
+		},
+		"consumable": false,
+		"tier": 3,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 1,
+		"itemClass": 1,
+		"archetypeId": 3
+	},
+	{
+		"itemId": 3303,
+		"name": "Gold Dagger",
+		"description": "Light weapon. High attack speed, lower DPS than swords.",
+		"spriteKey": "openrealm-items.png",
+		"row": 6,
+		"col": 3,
+		"damage": {
+			"min": 41,
+			"max": 86,
+			"projectileGroupId": 83
+		},
+		"consumable": false,
+		"tier": 3,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 1,
+		"itemClass": 2,
+		"archetypeId": 10
+	},
+	{
+		"itemId": 3304,
+		"name": "Gold Bow",
+		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
+		"spriteKey": "openrealm-items.png",
+		"row": 8,
+		"col": 3,
+		"damage": {
+			"min": 56,
+			"max": 109,
+			"projectileGroupId": 84
+		},
+		"consumable": false,
+		"tier": 3,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 1,
+		"itemClass": 2,
+		"archetypeId": 11
+	},
+	{
+		"itemId": 3305,
+		"name": "Gold Knife",
+		"description": "Light weapon. Thrown blade — mid range, decent damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 7,
+		"col": 3,
+		"damage": {
+			"min": 49,
+			"max": 100,
+			"projectileGroupId": 85
+		},
+		"consumable": false,
+		"tier": 3,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 1,
+		"itemClass": 2,
+		"archetypeId": 12
+	},
+	{
+		"itemId": 3306,
+		"name": "Gold Tome",
+		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 5,
+		"col": 13,
+		"damage": {
+			"min": 90,
+			"max": 157,
+			"projectileGroupId": 92
+		},
+		"consumable": false,
+		"tier": 3,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 1,
+		"itemClass": 3,
+		"archetypeId": 20
+	},
+	{
+		"itemId": 3307,
+		"name": "Gold Staff",
+		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 12,
+		"col": 3,
+		"damage": {
+			"min": 64,
+			"max": 119,
+			"projectileGroupId": 90
+		},
+		"consumable": false,
+		"tier": 3,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 1,
+		"itemClass": 3,
+		"archetypeId": 21
+	},
+	{
+		"itemId": 3308,
+		"name": "Gold Wand",
+		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
+		"spriteKey": "openrealm-items.png",
+		"row": 14,
+		"col": 3,
+		"damage": {
+			"min": 52,
+			"max": 100,
+			"projectileGroupId": 91
+		},
+		"consumable": false,
+		"tier": 3,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 1,
+		"itemClass": 3,
+		"archetypeId": 22
+	},
+	{
+		"itemId": 3400,
+		"name": "Obsidian Sword",
+		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 4,
+		"col": 4,
+		"damage": {
+			"min": 95,
+			"max": 168,
+			"projectileGroupId": 75
+		},
+		"consumable": false,
+		"tier": 4,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 2,
+		"itemClass": 1,
+		"archetypeId": 1
+	},
+	{
+		"itemId": 3401,
+		"name": "Obsidian Axe",
+		"description": "Heavy weapon. Trades range for raw damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 17,
+		"col": 14,
+		"damage": {
+			"min": 124,
+			"max": 204,
+			"projectileGroupId": 76
+		},
+		"consumable": false,
+		"tier": 4,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 2,
+		"itemClass": 1,
+		"archetypeId": 2
+	},
+	{
+		"itemId": 3402,
+		"name": "Obsidian Hammer",
+		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 15,
+		"col": 14,
+		"damage": {
+			"min": 171,
+			"max": 288,
+			"projectileGroupId": 77
+		},
+		"consumable": false,
+		"tier": 4,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 2,
+		"itemClass": 1,
+		"archetypeId": 3
+	},
+	{
+		"itemId": 3403,
+		"name": "Obsidian Dagger",
+		"description": "Light weapon. High attack speed, lower DPS than swords.",
+		"spriteKey": "openrealm-items.png",
+		"row": 6,
+		"col": 4,
+		"damage": {
+			"min": 52,
+			"max": 108,
+			"projectileGroupId": 83
+		},
+		"consumable": false,
+		"tier": 4,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 2,
+		"itemClass": 2,
+		"archetypeId": 10
+	},
+	{
+		"itemId": 3404,
+		"name": "Obsidian Bow",
+		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
+		"spriteKey": "openrealm-items.png",
+		"row": 8,
+		"col": 4,
+		"damage": {
+			"min": 71,
+			"max": 138,
+			"projectileGroupId": 84
+		},
+		"consumable": false,
+		"tier": 4,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 2,
+		"itemClass": 2,
+		"archetypeId": 11
+	},
+	{
+		"itemId": 3405,
+		"name": "Obsidian Knife",
+		"description": "Light weapon. Thrown blade — mid range, decent damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 7,
+		"col": 4,
+		"damage": {
+			"min": 62,
+			"max": 126,
+			"projectileGroupId": 85
+		},
+		"consumable": false,
+		"tier": 4,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 2,
+		"itemClass": 2,
+		"archetypeId": 12
+	},
+	{
+		"itemId": 3406,
+		"name": "Obsidian Tome",
+		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 5,
+		"col": 14,
+		"damage": {
+			"min": 114,
+			"max": 198,
+			"projectileGroupId": 92
+		},
+		"consumable": false,
+		"tier": 4,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 2,
+		"itemClass": 3,
+		"archetypeId": 20
+	},
+	{
+		"itemId": 3407,
+		"name": "Obsidian Staff",
+		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 12,
+		"col": 4,
+		"damage": {
+			"min": 81,
+			"max": 150,
+			"projectileGroupId": 90
+		},
+		"consumable": false,
+		"tier": 4,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 2,
+		"itemClass": 3,
+		"archetypeId": 21
+	},
+	{
+		"itemId": 3408,
+		"name": "Obsidian Wand",
+		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
+		"spriteKey": "openrealm-items.png",
+		"row": 14,
+		"col": 4,
+		"damage": {
+			"min": 66,
+			"max": 126,
+			"projectileGroupId": 91
+		},
+		"consumable": false,
+		"tier": 4,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 2,
+		"itemClass": 3,
+		"archetypeId": 22
+	},
+	{
+		"itemId": 3500,
+		"name": "Mithril Sword",
+		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 4,
+		"col": 5,
+		"damage": {
+			"min": 120,
+			"max": 210,
+			"projectileGroupId": 75
+		},
+		"consumable": false,
+		"tier": 5,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 3,
+		"itemClass": 1,
+		"archetypeId": 1
+	},
+	{
+		"itemId": 3501,
+		"name": "Mithril Axe",
+		"description": "Heavy weapon. Trades range for raw damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 17,
+		"col": 15,
+		"damage": {
+			"min": 156,
+			"max": 255,
+			"projectileGroupId": 76
+		},
+		"consumable": false,
+		"tier": 5,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 3,
+		"itemClass": 1,
+		"archetypeId": 2
+	},
+	{
+		"itemId": 3502,
+		"name": "Mithril Hammer",
+		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 15,
+		"col": 15,
+		"damage": {
+			"min": 216,
+			"max": 360,
+			"projectileGroupId": 77
+		},
+		"consumable": false,
+		"tier": 5,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 3,
+		"itemClass": 1,
+		"archetypeId": 3
+	},
+	{
+		"itemId": 3503,
+		"name": "Mithril Dagger",
+		"description": "Light weapon. High attack speed, lower DPS than swords.",
+		"spriteKey": "openrealm-items.png",
+		"row": 6,
+		"col": 5,
+		"damage": {
+			"min": 66,
+			"max": 135,
+			"projectileGroupId": 83
+		},
+		"consumable": false,
+		"tier": 5,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 3,
+		"itemClass": 2,
+		"archetypeId": 10
+	},
+	{
+		"itemId": 3504,
+		"name": "Mithril Bow",
+		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
+		"spriteKey": "openrealm-items.png",
+		"row": 8,
+		"col": 5,
+		"damage": {
+			"min": 90,
+			"max": 172,
+			"projectileGroupId": 84
+		},
+		"consumable": false,
+		"tier": 5,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 3,
+		"itemClass": 2,
+		"archetypeId": 11
+	},
+	{
+		"itemId": 3505,
+		"name": "Mithril Knife",
+		"description": "Light weapon. Thrown blade — mid range, decent damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 7,
+		"col": 5,
+		"damage": {
+			"min": 78,
+			"max": 158,
+			"projectileGroupId": 85
+		},
+		"consumable": false,
+		"tier": 5,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 3,
+		"itemClass": 2,
+		"archetypeId": 12
+	},
+	{
+		"itemId": 3506,
+		"name": "Mithril Tome",
+		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 5,
+		"col": 15,
+		"damage": {
+			"min": 144,
+			"max": 248,
+			"projectileGroupId": 92
+		},
+		"consumable": false,
+		"tier": 5,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 3,
+		"itemClass": 3,
+		"archetypeId": 20
+	},
+	{
+		"itemId": 3507,
+		"name": "Mithril Staff",
+		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 12,
+		"col": 5,
+		"damage": {
+			"min": 102,
+			"max": 188,
+			"projectileGroupId": 90
+		},
+		"consumable": false,
+		"tier": 5,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 3,
+		"itemClass": 3,
+		"archetypeId": 21
+	},
+	{
+		"itemId": 3508,
+		"name": "Mithril Wand",
+		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
+		"spriteKey": "openrealm-items.png",
+		"row": 14,
+		"col": 5,
+		"damage": {
+			"min": 84,
+			"max": 158,
+			"projectileGroupId": 91
+		},
+		"consumable": false,
+		"tier": 5,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 3,
+		"itemClass": 3,
+		"archetypeId": 22
+	},
+	{
+		"itemId": 3600,
+		"name": "Adamantite Sword",
+		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 4,
+		"col": 6,
+		"damage": {
+			"min": 145,
+			"max": 252,
+			"projectileGroupId": 75
+		},
+		"consumable": false,
+		"tier": 6,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 4,
+		"itemClass": 1,
+		"archetypeId": 1
+	},
+	{
+		"itemId": 3601,
+		"name": "Adamantite Axe",
+		"description": "Heavy weapon. Trades range for raw damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 17,
+		"col": 16,
+		"damage": {
+			"min": 188,
+			"max": 306,
+			"projectileGroupId": 76
+		},
+		"consumable": false,
+		"tier": 6,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 4,
+		"itemClass": 1,
+		"archetypeId": 2
+	},
+	{
+		"itemId": 3602,
+		"name": "Adamantite Hammer",
+		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 15,
+		"col": 16,
+		"damage": {
+			"min": 261,
+			"max": 432,
+			"projectileGroupId": 77
+		},
+		"consumable": false,
+		"tier": 6,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 4,
+		"itemClass": 1,
+		"archetypeId": 3
+	},
+	{
+		"itemId": 3603,
+		"name": "Adamantite Dagger",
+		"description": "Light weapon. High attack speed, lower DPS than swords.",
+		"spriteKey": "openrealm-items.png",
+		"row": 6,
+		"col": 6,
+		"damage": {
+			"min": 80,
+			"max": 162,
+			"projectileGroupId": 83
+		},
+		"consumable": false,
+		"tier": 6,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 4,
+		"itemClass": 2,
+		"archetypeId": 10
+	},
+	{
+		"itemId": 3604,
+		"name": "Adamantite Bow",
+		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
+		"spriteKey": "openrealm-items.png",
+		"row": 8,
+		"col": 6,
+		"damage": {
+			"min": 109,
+			"max": 207,
+			"projectileGroupId": 84
+		},
+		"consumable": false,
+		"tier": 6,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 4,
+		"itemClass": 2,
+		"archetypeId": 11
+	},
+	{
+		"itemId": 3605,
+		"name": "Adamantite Knife",
+		"description": "Light weapon. Thrown blade — mid range, decent damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 7,
+		"col": 6,
+		"damage": {
+			"min": 94,
+			"max": 189,
+			"projectileGroupId": 85
+		},
+		"consumable": false,
+		"tier": 6,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 4,
+		"itemClass": 2,
+		"archetypeId": 12
+	},
+	{
+		"itemId": 3606,
+		"name": "Adamantite Tome",
+		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 5,
+		"col": 16,
+		"damage": {
+			"min": 174,
+			"max": 297,
+			"projectileGroupId": 92
+		},
+		"consumable": false,
+		"tier": 6,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 4,
+		"itemClass": 3,
+		"archetypeId": 20
+	},
+	{
+		"itemId": 3607,
+		"name": "Adamantite Staff",
+		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 12,
+		"col": 6,
+		"damage": {
+			"min": 123,
+			"max": 225,
+			"projectileGroupId": 90
+		},
+		"consumable": false,
+		"tier": 6,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 4,
+		"itemClass": 3,
+		"archetypeId": 21
+	},
+	{
+		"itemId": 3608,
+		"name": "Adamantite Wand",
+		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
+		"spriteKey": "openrealm-items.png",
+		"row": 14,
+		"col": 6,
+		"damage": {
+			"min": 102,
+			"max": 189,
+			"projectileGroupId": 91
+		},
+		"consumable": false,
+		"tier": 6,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 4,
+		"itemClass": 3,
+		"archetypeId": 22
+	},
+	{
+		"itemId": 3700,
+		"name": "Hellstone Sword",
+		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 4,
+		"col": 7,
+		"damage": {
+			"min": 170,
+			"max": 294,
+			"projectileGroupId": 75
+		},
+		"consumable": false,
+		"tier": 7,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 5,
+		"itemClass": 1,
+		"archetypeId": 1
+	},
+	{
+		"itemId": 3701,
+		"name": "Hellstone Axe",
+		"description": "Heavy weapon. Trades range for raw damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 17,
+		"col": 17,
+		"damage": {
+			"min": 221,
+			"max": 357,
+			"projectileGroupId": 76
+		},
+		"consumable": false,
+		"tier": 7,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 5,
+		"itemClass": 1,
+		"archetypeId": 2
+	},
+	{
+		"itemId": 3702,
+		"name": "Hellstone Hammer",
+		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 15,
+		"col": 17,
+		"damage": {
+			"min": 306,
+			"max": 504,
+			"projectileGroupId": 77
+		},
+		"consumable": false,
+		"tier": 7,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 5,
+		"itemClass": 1,
+		"archetypeId": 3
+	},
+	{
+		"itemId": 3703,
+		"name": "Hellstone Dagger",
+		"description": "Light weapon. High attack speed, lower DPS than swords.",
+		"spriteKey": "openrealm-items.png",
+		"row": 6,
+		"col": 7,
+		"damage": {
+			"min": 94,
+			"max": 189,
+			"projectileGroupId": 83
+		},
+		"consumable": false,
+		"tier": 7,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 5,
+		"itemClass": 2,
+		"archetypeId": 10
+	},
+	{
+		"itemId": 3704,
+		"name": "Hellstone Bow",
+		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
+		"spriteKey": "openrealm-items.png",
+		"row": 8,
+		"col": 7,
+		"damage": {
+			"min": 128,
+			"max": 241,
+			"projectileGroupId": 84
+		},
+		"consumable": false,
+		"tier": 7,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 5,
+		"itemClass": 2,
+		"archetypeId": 11
+	},
+	{
+		"itemId": 3705,
+		"name": "Hellstone Knife",
+		"description": "Light weapon. Thrown blade — mid range, decent damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 7,
+		"col": 7,
+		"damage": {
+			"min": 110,
+			"max": 220,
+			"projectileGroupId": 85
+		},
+		"consumable": false,
+		"tier": 7,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 5,
+		"itemClass": 2,
+		"archetypeId": 12
+	},
+	{
+		"itemId": 3706,
+		"name": "Hellstone Tome",
+		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 5,
+		"col": 17,
+		"damage": {
+			"min": 204,
+			"max": 346,
+			"projectileGroupId": 92
+		},
+		"consumable": false,
+		"tier": 7,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 5,
+		"itemClass": 3,
+		"archetypeId": 20
+	},
+	{
+		"itemId": 3707,
+		"name": "Hellstone Staff",
+		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 12,
+		"col": 7,
+		"damage": {
+			"min": 144,
+			"max": 262,
+			"projectileGroupId": 90
+		},
+		"consumable": false,
+		"tier": 7,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 5,
+		"itemClass": 3,
+		"archetypeId": 21
+	},
+	{
+		"itemId": 3708,
+		"name": "Hellstone Wand",
+		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
+		"spriteKey": "openrealm-items.png",
+		"row": 14,
+		"col": 7,
+		"damage": {
+			"min": 119,
+			"max": 220,
+			"projectileGroupId": 91
+		},
+		"consumable": false,
+		"tier": 7,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 5,
+		"itemClass": 3,
+		"archetypeId": 22
+	},
+	{
+		"itemId": 3800,
+		"name": "Soulstone Sword",
+		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 4,
+		"col": 8,
+		"damage": {
+			"min": 200,
+			"max": 350,
+			"projectileGroupId": 75
+		},
+		"consumable": false,
+		"tier": 8,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 6,
+		"itemClass": 1,
+		"archetypeId": 1
+	},
+	{
+		"itemId": 3801,
+		"name": "Soulstone Axe",
+		"description": "Heavy weapon. Trades range for raw damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 17,
+		"col": 18,
+		"damage": {
+			"min": 260,
+			"max": 425,
+			"projectileGroupId": 76
+		},
+		"consumable": false,
+		"tier": 8,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 6,
+		"itemClass": 1,
+		"archetypeId": 2
+	},
+	{
+		"itemId": 3802,
+		"name": "Soulstone Hammer",
+		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 15,
+		"col": 18,
+		"damage": {
+			"min": 360,
+			"max": 600,
+			"projectileGroupId": 77
+		},
+		"consumable": false,
+		"tier": 8,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 6,
+		"itemClass": 1,
+		"archetypeId": 3
+	},
+	{
+		"itemId": 3803,
+		"name": "Soulstone Dagger",
+		"description": "Light weapon. High attack speed, lower DPS than swords.",
+		"spriteKey": "openrealm-items.png",
+		"row": 6,
+		"col": 8,
+		"damage": {
+			"min": 110,
+			"max": 225,
+			"projectileGroupId": 83
+		},
+		"consumable": false,
+		"tier": 8,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 6,
+		"itemClass": 2,
+		"archetypeId": 10
+	},
+	{
+		"itemId": 3804,
+		"name": "Soulstone Bow",
+		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
+		"spriteKey": "openrealm-items.png",
+		"row": 8,
+		"col": 8,
+		"damage": {
+			"min": 150,
+			"max": 288,
+			"projectileGroupId": 84
+		},
+		"consumable": false,
+		"tier": 8,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 6,
+		"itemClass": 2,
+		"archetypeId": 11
+	},
+	{
+		"itemId": 3805,
+		"name": "Soulstone Knife",
+		"description": "Light weapon. Thrown blade — mid range, decent damage.",
+		"spriteKey": "openrealm-items.png",
+		"row": 7,
+		"col": 8,
+		"damage": {
+			"min": 130,
+			"max": 262,
+			"projectileGroupId": 85
+		},
+		"consumable": false,
+		"tier": 8,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 6,
+		"itemClass": 2,
+		"archetypeId": 12
+	},
+	{
+		"itemId": 3806,
+		"name": "Soulstone Tome",
+		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 5,
+		"col": 18,
+		"damage": {
+			"min": 240,
+			"max": 412,
+			"projectileGroupId": 92
+		},
+		"consumable": false,
+		"tier": 8,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 6,
+		"itemClass": 3,
+		"archetypeId": 20
+	},
+	{
+		"itemId": 3807,
+		"name": "Soulstone Staff",
+		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
+		"spriteKey": "openrealm-items.png",
+		"row": 12,
+		"col": 8,
+		"damage": {
+			"min": 170,
+			"max": 312,
+			"projectileGroupId": 90
+		},
+		"consumable": false,
+		"tier": 8,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 6,
+		"itemClass": 3,
+		"archetypeId": 21
+	},
+	{
+		"itemId": 3808,
+		"name": "Soulstone Wand",
+		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
+		"spriteKey": "openrealm-items.png",
+		"row": 14,
+		"col": 8,
+		"damage": {
+			"min": 140,
+			"max": 262,
+			"projectileGroupId": 91
+		},
+		"consumable": false,
+		"tier": 8,
+		"targetSlot": 0,
+		"targetClass": -4,
+		"fameBonus": 6,
+		"itemClass": 3,
+		"archetypeId": 22
+	},
+	{
+		"itemId": 3110,
+		"name": "Copper Heavy Plate",
+		"description": "Heavy Armor (tier 1). Forged from copper.",
+		"spriteKey": "openrealm-items.png",
+		"row": 1,
+		"col": 1,
+		"stats": {
+			"def": 6
+		},
+		"consumable": false,
+		"tier": 1,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 10
+	},
+	{
+		"itemId": 3210,
+		"name": "Iron Heavy Plate",
+		"description": "Heavy Armor (tier 2). Forged from iron.",
+		"spriteKey": "openrealm-items.png",
+		"row": 1,
+		"col": 2,
+		"stats": {
+			"def": 7
+		},
+		"consumable": false,
+		"tier": 2,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 10
+	},
+	{
+		"itemId": 3310,
+		"name": "Gold Heavy Plate",
+		"description": "Heavy Armor (tier 3). Forged from gold.",
+		"spriteKey": "openrealm-items.png",
+		"row": 1,
+		"col": 3,
+		"stats": {
+			"def": 8
+		},
+		"consumable": false,
+		"tier": 3,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 10
+	},
+	{
+		"itemId": 3410,
+		"name": "Obsidian Heavy Plate",
+		"description": "Heavy Armor (tier 4). Forged from obsidian.",
+		"spriteKey": "openrealm-items.png",
+		"row": 1,
+		"col": 4,
+		"stats": {
+			"def": 9
+		},
+		"consumable": false,
+		"tier": 4,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 10
+	},
+	{
+		"itemId": 3510,
+		"name": "Mithril Heavy Plate",
+		"description": "Heavy Armor (tier 5). Forged from mithril.",
+		"spriteKey": "openrealm-items.png",
+		"row": 1,
+		"col": 5,
+		"stats": {
+			"def": 10
+		},
+		"consumable": false,
+		"tier": 5,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 10
+	},
+	{
+		"itemId": 3610,
+		"name": "Adamantite Heavy Plate",
+		"description": "Heavy Armor (tier 6). Forged from adamantite.",
+		"spriteKey": "openrealm-items.png",
+		"row": 1,
+		"col": 6,
+		"stats": {
+			"def": 11
+		},
+		"consumable": false,
+		"tier": 6,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 10
+	},
+	{
+		"itemId": 3710,
+		"name": "Hellstone Heavy Plate",
+		"description": "Heavy Armor (tier 7). Forged from hellstone.",
+		"spriteKey": "openrealm-items.png",
+		"row": 1,
+		"col": 7,
+		"stats": {
+			"def": 12
+		},
+		"consumable": false,
+		"tier": 7,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 10
+	},
+	{
+		"itemId": 3810,
+		"name": "Soulstone Heavy Plate",
+		"description": "Heavy Armor (tier 8). Forged from soulstone.",
+		"spriteKey": "openrealm-items.png",
+		"row": 1,
+		"col": 8,
+		"stats": {
+			"def": 13
+		},
+		"consumable": false,
+		"tier": 8,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 10
+	},
+	{
+		"itemId": 3111,
+		"name": "Copper Light Armor",
+		"description": "Light Armor (tier 1). Forged from copper.",
+		"spriteKey": "openrealm-items.png",
+		"row": 2,
+		"col": 1,
+		"stats": {
+			"def": 4
+		},
+		"consumable": false,
+		"tier": 1,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 11
+	},
+	{
+		"itemId": 3211,
+		"name": "Iron Light Armor",
+		"description": "Light Armor (tier 2). Forged from iron.",
+		"spriteKey": "openrealm-items.png",
+		"row": 2,
+		"col": 2,
+		"stats": {
+			"def": 5
+		},
+		"consumable": false,
+		"tier": 2,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 11
+	},
+	{
+		"itemId": 3311,
+		"name": "Gold Light Armor",
+		"description": "Light Armor (tier 3). Forged from gold.",
+		"spriteKey": "openrealm-items.png",
+		"row": 2,
+		"col": 3,
+		"stats": {
+			"def": 6
+		},
+		"consumable": false,
+		"tier": 3,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 11
+	},
+	{
+		"itemId": 3411,
+		"name": "Obsidian Light Armor",
+		"description": "Light Armor (tier 4). Forged from obsidian.",
+		"spriteKey": "openrealm-items.png",
+		"row": 2,
+		"col": 4,
+		"stats": {
+			"def": 7
+		},
+		"consumable": false,
+		"tier": 4,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 11
+	},
+	{
+		"itemId": 3511,
+		"name": "Mithril Light Armor",
+		"description": "Light Armor (tier 5). Forged from mithril.",
+		"spriteKey": "openrealm-items.png",
+		"row": 2,
+		"col": 5,
+		"stats": {
+			"def": 8
+		},
+		"consumable": false,
+		"tier": 5,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 11
+	},
+	{
+		"itemId": 3611,
+		"name": "Adamantite Light Armor",
+		"description": "Light Armor (tier 6). Forged from adamantite.",
+		"spriteKey": "openrealm-items.png",
+		"row": 2,
+		"col": 6,
+		"stats": {
+			"def": 9
+		},
+		"consumable": false,
+		"tier": 6,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 11
+	},
+	{
+		"itemId": 3711,
+		"name": "Hellstone Light Armor",
+		"description": "Light Armor (tier 7). Forged from hellstone.",
+		"spriteKey": "openrealm-items.png",
+		"row": 2,
+		"col": 7,
+		"stats": {
+			"def": 10
+		},
+		"consumable": false,
+		"tier": 7,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 11
+	},
+	{
+		"itemId": 3811,
+		"name": "Soulstone Light Armor",
+		"description": "Light Armor (tier 8). Forged from soulstone.",
+		"spriteKey": "openrealm-items.png",
+		"row": 2,
+		"col": 8,
+		"stats": {
+			"def": 11
+		},
+		"consumable": false,
+		"tier": 8,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 11
+	},
+	{
+		"itemId": 3112,
+		"name": "Copper Robe",
+		"description": "Robe / Cloak (tier 1). Forged from copper.",
+		"spriteKey": "openrealm-items.png",
+		"row": 3,
+		"col": 1,
+		"stats": {
+			"def": 3
+		},
+		"consumable": false,
+		"tier": 1,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 12
+	},
+	{
+		"itemId": 3212,
+		"name": "Iron Robe",
+		"description": "Robe / Cloak (tier 2). Forged from iron.",
+		"spriteKey": "openrealm-items.png",
+		"row": 3,
+		"col": 2,
+		"stats": {
+			"def": 4
+		},
+		"consumable": false,
+		"tier": 2,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 12
+	},
+	{
+		"itemId": 3312,
+		"name": "Gold Robe",
+		"description": "Robe / Cloak (tier 3). Forged from gold.",
+		"spriteKey": "openrealm-items.png",
+		"row": 3,
+		"col": 3,
+		"stats": {
+			"def": 5
+		},
+		"consumable": false,
+		"tier": 3,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 12
+	},
+	{
+		"itemId": 3412,
+		"name": "Obsidian Robe",
+		"description": "Robe / Cloak (tier 4). Forged from obsidian.",
+		"spriteKey": "openrealm-items.png",
+		"row": 3,
+		"col": 4,
+		"stats": {
+			"def": 6
+		},
+		"consumable": false,
+		"tier": 4,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 12
+	},
+	{
+		"itemId": 3512,
+		"name": "Mithril Robe",
+		"description": "Robe / Cloak (tier 5). Forged from mithril.",
+		"spriteKey": "openrealm-items.png",
+		"row": 3,
+		"col": 5,
+		"stats": {
+			"def": 7
+		},
+		"consumable": false,
+		"tier": 5,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 12
+	},
+	{
+		"itemId": 3612,
+		"name": "Adamantite Robe",
+		"description": "Robe / Cloak (tier 6). Forged from adamantite.",
+		"spriteKey": "openrealm-items.png",
+		"row": 3,
+		"col": 6,
+		"stats": {
+			"def": 8
+		},
+		"consumable": false,
+		"tier": 6,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 12
+	},
+	{
+		"itemId": 3712,
+		"name": "Hellstone Robe",
+		"description": "Robe / Cloak (tier 7). Forged from hellstone.",
+		"spriteKey": "openrealm-items.png",
+		"row": 3,
+		"col": 7,
+		"stats": {
+			"def": 9
+		},
+		"consumable": false,
+		"tier": 7,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 12
+	},
+	{
+		"itemId": 3812,
+		"name": "Soulstone Robe",
+		"description": "Robe / Cloak (tier 8). Forged from soulstone.",
+		"spriteKey": "openrealm-items.png",
+		"row": 3,
+		"col": 8,
+		"stats": {
+			"def": 10
+		},
+		"consumable": false,
+		"tier": 8,
+		"targetSlot": 1,
+		"targetClass": -4,
+		"fameBonus": 0,
+		"itemClass": 12
 	}
 ]

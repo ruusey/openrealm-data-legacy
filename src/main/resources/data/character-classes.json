@@ -1,808 +1,206 @@
 [
 	{
-		"spriteOffset": 0,
+		"spriteOffset": 16,
 		"classId": 0,
-		"className": "Rogue",
-		"baseStats": {
-			"spd": 15,
-			"str": 10,
-			"dex": 15,
-			"wis": 10,
-			"vit": 15,
-			"def": 0,
-			"hp": 150,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 75,
-			"str": 50,
-			"dex": 75,
-			"wis": 50,
-			"vit": 40,
-			"def": 25,
-			"hp": 720,
-			"mp": 252
-		},
-		"startingEquipment": {
-			"0": 91,
-			"1": 207
-		},
-		"classAbilityId": 207,
+		"className": "Barbarian",
+		"baseStats": { "spd": 10, "str": 18, "dex": 12, "wis": 8,  "vit": 18, "def": 0, "hp": 200, "mp": 100 },
+		"maxStats":  { "spd": 50, "str": 75, "dex": 50, "wis": 40, "vit": 75, "def": 25, "hp": 780, "mp": 252 },
+		"startingEquipment": { "0": 3000, "1": 3010 },
+		"classAbilityId": 13000,
 		"abilityTree": {
-			"pool": [
-				10000,
-				10500,
-				10501,
-				10502
-			],
-			"defaultHotbar": [
-				10000,
-				10500,
-				10501,
-				10502
-			],
-			"passive": 11004
-		}
+			"pool": [13000, 13001, 13002],
+			"defaultHotbar": [13000, 13001, 13002, 0],
+			"passive": 12000
+		},
+		"allowedArmorClasses": [10],
+		"allowedWeaponClasses": [1],
+		"allowedWeaponArchetypes": [1, 2]
 	},
 	{
-		"spriteOffset": 4,
+		"spriteOffset": 28,
 		"classId": 1,
-		"className": "Archer",
-		"baseStats": {
-			"spd": 12,
-			"str": 12,
-			"dex": 12,
-			"wis": 10,
-			"vit": 10,
-			"def": 0,
-			"hp": 130,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 55,
-			"str": 75,
-			"dex": 50,
-			"wis": 50,
-			"vit": 40,
-			"def": 25,
-			"hp": 700,
-			"mp": 252
-		},
-		"startingEquipment": {
-			"0": 17,
-			"1": 214
-		},
-		"classAbilityId": 214,
+		"className": "Assassin",
+		"baseStats": { "spd": 15, "str": 12, "dex": 18, "wis": 8,  "vit": 12, "def": 0, "hp": 150, "mp": 100 },
+		"maxStats":  { "spd": 70, "str": 50, "dex": 75, "wis": 40, "vit": 50, "def": 25, "hp": 700, "mp": 252 },
+		"startingEquipment": { "0": 3003, "1": 3011 },
+		"classAbilityId": 13003,
 		"abilityTree": {
-			"pool": [
-				10001,
-				10301,
-				10302,
-				10303
-			],
-			"defaultHotbar": [
-				10001,
-				10301,
-				10302,
-				10303
-			],
-			"passive": 11002
-		}
+			"pool": [13003, 13004, 13005],
+			"defaultHotbar": [13003, 13004, 13005, 0],
+			"passive": 12001
+		},
+		"allowedArmorClasses": [11],
+		"allowedWeaponClasses": [2],
+		"allowedWeaponArchetypes": [10, 11]
 	},
 	{
 		"spriteOffset": 8,
 		"classId": 2,
 		"className": "Wizard",
-		"baseStats": {
-			"spd": 10,
-			"str": 12,
-			"dex": 15,
-			"wis": 12,
-			"vit": 12,
-			"def": 0,
-			"hp": 100,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 50,
-			"str": 75,
-			"dex": 75,
-			"wis": 60,
-			"vit": 40,
-			"def": 25,
-			"hp": 670,
-			"mp": 385
-		},
-		"startingEquipment": {
-			"0": 121,
-			"1": 221
-		},
-		"classAbilityId": 221,
+		"baseStats": { "spd": 10, "str": 8,  "dex": 12, "wis": 18, "vit": 10, "def": 0, "hp": 130, "mp": 130 },
+		"maxStats":  { "spd": 50, "str": 40, "dex": 50, "wis": 75, "vit": 50, "def": 25, "hp": 660, "mp": 320 },
+		"startingEquipment": { "0": 3006, "1": 3012 },
+		"classAbilityId": 13006,
 		"abilityTree": {
-			"pool": [
-				10002,
-				10100,
-				10101,
-				10102
-			],
-			"defaultHotbar": [
-				10002,
-				10100,
-				10101,
-				10102
-			],
-			"passive": 11000
-		}
+			"pool": [13006, 13007, 13008],
+			"defaultHotbar": [13006, 13007, 13008, 0],
+			"passive": 12002
+		},
+		"allowedArmorClasses": [12],
+		"allowedWeaponClasses": [3],
+		"allowedWeaponArchetypes": [20, 21]
 	},
 	{
 		"spriteOffset": 12,
 		"classId": 3,
-		"className": "Priest",
-		"baseStats": {
-			"spd": 12,
-			"str": 12,
-			"dex": 12,
-			"wis": 15,
-			"vit": 10,
-			"def": 0,
-			"hp": 100,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 55,
-			"str": 50,
-			"dex": 55,
-			"wis": 75,
-			"vit": 40,
-			"def": 25,
-			"hp": 670,
-			"mp": 385
-		},
-		"startingEquipment": {
-			"0": 137,
-			"1": 228
-		},
-		"classAbilityId": 228,
+		"className": "Duelist",
+		"baseStats": { "spd": 14, "str": 15, "dex": 15, "wis": 8,  "vit": 14, "def": 0, "hp": 170, "mp": 110 },
+		"maxStats":  { "spd": 60, "str": 65, "dex": 65, "wis": 40, "vit": 60, "def": 25, "hp": 740, "mp": 252 },
+		"startingEquipment": { "0": 3000, "1": 3010 },
+		"classAbilityId": 13009,
 		"abilityTree": {
-			"pool": [
-				10003,
-				10400,
-				10401,
-				10402
-			],
-			"defaultHotbar": [
-				10003,
-				10400,
-				10401,
-				10402
-			],
-			"passive": 11003
-		}
+			"pool": [13009, 13010, 13011],
+			"defaultHotbar": [13009, 13010, 13011, 0],
+			"passive": 12003
+		},
+		"allowedArmorClasses": [10],
+		"allowedWeaponClasses": [1],
+		"allowedWeaponArchetypes": [1, 2]
+	},
+	{
+		"spriteOffset": 43,
+		"classId": 4,
+		"className": "Trapper",
+		"baseStats": { "spd": 14, "str": 10, "dex": 16, "wis": 10, "vit": 12, "def": 0, "hp": 150, "mp": 110 },
+		"maxStats":  { "spd": 70, "str": 50, "dex": 75, "wis": 50, "vit": 50, "def": 25, "hp": 700, "mp": 252 },
+		"startingEquipment": { "0": 3004, "1": 3011 },
+		"classAbilityId": 13012,
+		"abilityTree": {
+			"pool": [13012, 13013, 13014],
+			"defaultHotbar": [13012, 13013, 13014, 0],
+			"passive": 12004
+		},
+		"allowedArmorClasses": [11],
+		"allowedWeaponClasses": [2],
+		"allowedWeaponArchetypes": [10, 11]
 	},
 	{
 		"spriteOffset": 16,
-		"classId": 4,
-		"className": "Warrior",
-		"baseStats": {
-			"spd": 7,
-			"str": 15,
-			"dex": 10,
-			"wis": 10,
-			"vit": 10,
-			"def": 0,
-			"hp": 200,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 50,
-			"str": 75,
-			"dex": 50,
-			"wis": 50,
-			"vit": 75,
-			"def": 25,
-			"hp": 770,
-			"mp": 252
-		},
-		"startingEquipment": {
-			"0": 75,
-			"1": 235
-		},
-		"classAbilityId": 235,
+		"classId": 5,
+		"className": "Necromancer",
+		"baseStats": { "spd": 10, "str": 8,  "dex": 12, "wis": 18, "vit": 8,  "def": 0, "hp": 120, "mp": 140 },
+		"maxStats":  { "spd": 50, "str": 40, "dex": 50, "wis": 75, "vit": 40, "def": 25, "hp": 640, "mp": 330 },
+		"startingEquipment": { "0": 3007, "1": 3012 },
+		"classAbilityId": 13015,
 		"abilityTree": {
-			"pool": [
-				10004,
-				10600,
-				10601,
-				10602
-			],
-			"defaultHotbar": [
-				10004,
-				10600,
-				10601,
-				10602
-			],
-			"passive": 11005
-		}
+			"pool": [13015, 13016, 13017],
+			"defaultHotbar": [13015, 13016, 13017, 0],
+			"passive": 12005
+		},
+		"allowedArmorClasses": [12],
+		"allowedWeaponClasses": [3],
+		"allowedWeaponArchetypes": [20, 21]
 	},
 	{
 		"spriteOffset": 20,
-		"classId": 5,
-		"className": "Knight",
-		"baseStats": {
-			"spd": 7,
-			"str": 15,
-			"dex": 10,
-			"wis": 10,
-			"vit": 10,
-			"def": 0,
-			"hp": 200,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 50,
-			"str": 50,
-			"dex": 50,
-			"wis": 50,
-			"vit": 75,
-			"def": 40,
-			"hp": 770,
-			"mp": 252
-		},
-		"startingEquipment": {
-			"0": 75,
-			"1": 242
-		},
-		"classAbilityId": 242,
+		"classId": 6,
+		"className": "Paladin",
+		"baseStats": { "spd": 10, "str": 14, "dex": 12, "wis": 14, "vit": 16, "def": 0, "hp": 190, "mp": 120 },
+		"maxStats":  { "spd": 50, "str": 65, "dex": 50, "wis": 65, "vit": 70, "def": 25, "hp": 760, "mp": 280 },
+		"startingEquipment": { "0": 3000, "1": 3010 },
+		"classAbilityId": 13018,
 		"abilityTree": {
-			"pool": [
-				10005,
-				10200,
-				10201,
-				10202
-			],
-			"defaultHotbar": [
-				10005,
-				10200,
-				10201,
-				10202
-			],
-			"passive": 11001
-		}
+			"pool": [13018, 13019, 13020],
+			"defaultHotbar": [13018, 13019, 13020, 0],
+			"passive": 12006
+		},
+		"allowedArmorClasses": [10],
+		"allowedWeaponClasses": [1],
+		"allowedWeaponArchetypes": [1, 2]
+	},
+	{
+		"spriteOffset": 4,
+		"classId": 7,
+		"className": "Druid",
+		"baseStats": { "spd": 13, "str": 10, "dex": 15, "wis": 14, "vit": 13, "def": 0, "hp": 160, "mp": 120 },
+		"maxStats":  { "spd": 65, "str": 50, "dex": 70, "wis": 65, "vit": 55, "def": 25, "hp": 720, "mp": 270 },
+		"startingEquipment": { "0": 3003, "1": 3011 },
+		"classAbilityId": 13021,
+		"abilityTree": {
+			"pool": [13021, 13022, 13023],
+			"defaultHotbar": [13021, 13022, 13023, 0],
+			"passive": 12007
+		},
+		"allowedArmorClasses": [11],
+		"allowedWeaponClasses": [2],
+		"allowedWeaponArchetypes": [10, 11]
 	},
 	{
 		"spriteOffset": 24,
-		"classId": 6,
-		"className": "Palladin",
-		"baseStats": {
-			"spd": 12,
-			"str": 12,
-			"dex": 10,
-			"wis": 10,
-			"vit": 10,
-			"def": 0,
-			"hp": 200,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 50,
-			"str": 50,
-			"dex": 50,
-			"wis": 75,
-			"vit": 60,
-			"def": 30,
-			"hp": 770,
-			"mp": 252
-		},
-		"startingEquipment": {
-			"0": 75,
-			"1": 263
-		},
-		"classAbilityId": 263,
+		"classId": 8,
+		"className": "Priest",
+		"baseStats": { "spd": 10, "str": 8,  "dex": 12, "wis": 18, "vit": 10, "def": 0, "hp": 130, "mp": 130 },
+		"maxStats":  { "spd": 50, "str": 40, "dex": 50, "wis": 75, "vit": 50, "def": 25, "hp": 660, "mp": 320 },
+		"startingEquipment": { "0": 3007, "1": 3012 },
+		"classAbilityId": 13024,
 		"abilityTree": {
-			"pool": [
-				10006,
-				10700,
-				10701,
-				10702
-			],
-			"defaultHotbar": [
-				10006,
-				10700,
-				10701,
-				10702
-			],
-			"passive": 11006
-		}
-	},
-	{
-		"spriteOffset": 28,
-		"classId": 7,
-		"className": "Assassin",
-		"baseStats": {
-			"spd": 15,
-			"str": 12,
-			"dex": 15,
-			"wis": 12,
-			"vit": 15,
-			"def": 0,
-			"hp": 150,
-			"mp": 100
+			"pool": [13024, 13025, 13026],
+			"defaultHotbar": [13024, 13025, 13026, 0],
+			"passive": 12008
 		},
-		"maxStats": {
-			"spd": 75,
-			"str": 60,
-			"dex": 75,
-			"wis": 60,
-			"vit": 40,
-			"def": 25,
-			"hp": 720,
-			"mp": 252
-		},
-		"startingEquipment": {
-			"0": 91,
-			"1": 249
-		},
-		"classAbilityId": 249,
-		"abilityTree": {
-			"pool": [
-				10007,
-				10800,
-				10801,
-				10802
-			],
-			"defaultHotbar": [
-				10007,
-				10800,
-				10801,
-				10802
-			],
-			"passive": 11007
-		}
+		"allowedArmorClasses": [12],
+		"allowedWeaponClasses": [3],
+		"allowedWeaponArchetypes": [20, 21]
 	},
 	{
 		"spriteOffset": 31,
-		"classId": 8,
-		"className": "Necromancer",
-		"baseStats": {
-			"spd": 10,
-			"str": 12,
-			"dex": 12,
-			"wis": 15,
-			"vit": 10,
-			"def": 0,
-			"hp": 100,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 50,
-			"str": 75,
-			"dex": 60,
-			"wis": 75,
-			"vit": 30,
-			"def": 25,
-			"hp": 670,
-			"mp": 385
-		},
-		"startingEquipment": {
-			"0": 121,
-			"1": 200
-		},
-		"classAbilityId": 200,
-		"abilityTree": {
-			"pool": [
-				10008,
-				10900,
-				10901,
-				10902
-			],
-			"defaultHotbar": [
-				10008,
-				10900,
-				10901,
-				10902
-			],
-			"passive": 11008
-		}
-	},
-	{
-		"spriteOffset": 34,
 		"classId": 9,
-		"className": "Mystic",
-		"baseStats": {
-			"spd": 12,
-			"str": 12,
-			"dex": 10,
-			"wis": 15,
-			"vit": 12,
-			"def": 0,
-			"hp": 100,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 60,
-			"str": 60,
-			"dex": 55,
-			"wis": 75,
-			"vit": 40,
-			"def": 25,
-			"hp": 670,
-			"mp": 385
-		},
-		"startingEquipment": {
-			"0": 121,
-			"1": 256
-		},
-		"classAbilityId": 256,
+		"className": "Knight",
+		"baseStats": { "spd": 9,  "str": 14, "dex": 10, "wis": 8,  "vit": 20, "def": 5, "hp": 220, "mp": 90 },
+		"maxStats":  { "spd": 45, "str": 65, "dex": 45, "wis": 40, "vit": 80, "def": 35, "hp": 820, "mp": 232 },
+		"startingEquipment": { "0": 3000, "1": 3010 },
+		"classAbilityId": 13027,
 		"abilityTree": {
-			"pool": [
-				10009,
-				12000,
-				12001,
-				12002
-			],
-			"defaultHotbar": [
-				10009,
-				12000,
-				12001,
-				12002
-			],
-			"passive": 11009
-		}
+			"pool": [13027, 13028, 13029],
+			"defaultHotbar": [13027, 13028, 13029, 0],
+			"passive": 12009
+		},
+		"allowedArmorClasses": [10],
+		"allowedWeaponClasses": [1],
+		"allowedWeaponArchetypes": [1, 2]
 	},
 	{
-		"spriteOffset": 37,
+		"spriteOffset": 0,
 		"classId": 10,
-		"className": "Trickster",
-		"baseStats": {
-			"spd": 15,
-			"str": 12,
-			"dex": 15,
-			"wis": 12,
-			"vit": 12,
-			"def": 0,
-			"hp": 130,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 75,
-			"str": 65,
-			"dex": 75,
-			"wis": 60,
-			"vit": 40,
-			"def": 25,
-			"hp": 720,
-			"mp": 252
-		},
-		"startingEquipment": {
-			"0": 91,
-			"1": 279
-		},
-		"classAbilityId": 279,
+		"className": "Ninja",
+		"baseStats": { "spd": 18, "str": 10, "dex": 16, "wis": 8,  "vit": 10, "def": 0, "hp": 140, "mp": 100 },
+		"maxStats":  { "spd": 80, "str": 50, "dex": 75, "wis": 40, "vit": 50, "def": 25, "hp": 700, "mp": 252 },
+		"startingEquipment": { "0": 3003, "1": 3011 },
+		"classAbilityId": 13030,
 		"abilityTree": {
-			"pool": [
-				10010,
-				12100,
-				12101,
-				12102
-			],
-			"defaultHotbar": [
-				10010,
-				12100,
-				12101,
-				12102
-			],
-			"passive": 11010
-		}
+			"pool": [13030, 13031, 13032],
+			"defaultHotbar": [13030, 13031, 13032, 0],
+			"passive": 12010
+		},
+		"allowedArmorClasses": [11],
+		"allowedWeaponClasses": [2],
+		"allowedWeaponArchetypes": [10, 11]
 	},
 	{
 		"spriteOffset": 40,
 		"classId": 11,
-		"className": "Sorcerer",
-		"baseStats": {
-			"spd": 12,
-			"str": 14,
-			"dex": 12,
-			"wis": 12,
-			"vit": 15,
-			"def": 0,
-			"hp": 100,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 60,
-			"str": 70,
-			"dex": 60,
-			"wis": 60,
-			"vit": 75,
-			"def": 25,
-			"hp": 670,
-			"mp": 385
-		},
-		"startingEquipment": {
-			"0": 137,
-			"1": 270
-		},
-		"classAbilityId": 270,
+		"className": "Cultist",
+		"baseStats": { "spd": 12, "str": 8,  "dex": 14, "wis": 16, "vit": 9,  "def": 0, "hp": 130, "mp": 130 },
+		"maxStats":  { "spd": 55, "str": 40, "dex": 70, "wis": 70, "vit": 45, "def": 25, "hp": 660, "mp": 300 },
+		"startingEquipment": { "0": 3003, "1": 3012 },
+		"classAbilityId": 13033,
 		"abilityTree": {
-			"pool": [
-				10011,
-				12200,
-				12201,
-				12202
-			],
-			"defaultHotbar": [
-				10011,
-				12200,
-				12201,
-				12202
-			],
-			"passive": 11011
-		}
-	},
-	{
-		"spriteOffset": 43,
-		"classId": 12,
-		"className": "Huntress",
-		"baseStats": {
-			"spd": 12,
-			"str": 12,
-			"dex": 12,
-			"wis": 12,
-			"vit": 10,
-			"def": 0,
-			"hp": 150,
-			"mp": 100
+			"pool": [13033, 13034, 13035],
+			"defaultHotbar": [13033, 13034, 13035, 0],
+			"passive": 12011
 		},
-		"maxStats": {
-			"spd": 50,
-			"str": 75,
-			"dex": 50,
-			"wis": 50,
-			"vit": 40,
-			"def": 25,
-			"hp": 750,
-			"mp": 252
-		},
-		"startingEquipment": {
-			"0": 17,
-			"1": 288
-		},
-		"classAbilityId": 288,
-		"abilityTree": {
-			"pool": [
-				10012,
-				12300,
-				12301,
-				12302
-			],
-			"defaultHotbar": [
-				10012,
-				12300,
-				12301,
-				12302
-			],
-			"passive": 11012
-		}
-	},
-	{
-		"spriteOffset": 12,
-		"classId": 13,
-		"className": "Ninja",
-		"baseStats": {
-			"spd": 12,
-			"str": 12,
-			"dex": 12,
-			"wis": 10,
-			"vit": 10,
-			"def": 0,
-			"hp": 130,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 60,
-			"str": 75,
-			"dex": 60,
-			"wis": 50,
-			"vit": 40,
-			"def": 25,
-			"hp": 700,
-			"mp": 252
-		},
-		"startingEquipment": {
-			"0": 91,
-			"1": 298
-		},
-		"classAbilityId": 298,
-		"abilityTree": {
-			"pool": [
-				10013,
-				12400,
-				12401,
-				12402
-			],
-			"defaultHotbar": [
-				10013,
-				12400,
-				12401,
-				12402
-			],
-			"passive": 11013
-		}
-	},
-	{
-		"spriteOffset": 20,
-		"classId": 14,
-		"className": "Heavy Debuffer",
-		"baseStats": {
-			"spd": 7,
-			"str": 15,
-			"dex": 10,
-			"wis": 10,
-			"vit": 10,
-			"def": 0,
-			"hp": 200,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 50,
-			"str": 50,
-			"dex": 50,
-			"wis": 50,
-			"vit": 75,
-			"def": 25,
-			"hp": 770,
-			"mp": 252
-		},
-		"startingEquipment": {
-			"0": 75,
-			"1": 60
-		},
-		"classAbilityId": 0,
-		"abilityTree": {
-			"pool": [
-				12500,
-				12501,
-				12502
-			],
-			"defaultHotbar": [
-				12500,
-				12501,
-				12502,
-				0
-			],
-			"passive": 11014
-		}
-	},
-	{
-		"spriteOffset": 24,
-		"classId": 15,
-		"className": "Heavy Buffer",
-		"baseStats": {
-			"spd": 7,
-			"str": 15,
-			"dex": 10,
-			"wis": 10,
-			"vit": 10,
-			"def": 0,
-			"hp": 200,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 50,
-			"str": 50,
-			"dex": 50,
-			"wis": 50,
-			"vit": 75,
-			"def": 25,
-			"hp": 770,
-			"mp": 252
-		},
-		"startingEquipment": {
-			"0": 75,
-			"1": 60
-		},
-		"classAbilityId": 0,
-		"abilityTree": {
-			"pool": [
-				12600,
-				12601,
-				12602
-			],
-			"defaultHotbar": [
-				12600,
-				12601,
-				12602,
-				0
-			],
-			"passive": 11015
-		}
-	},
-	{
-		"spriteOffset": 16,
-		"classId": 16,
-		"className": "Heavy DPS",
-		"baseStats": {
-			"spd": 7,
-			"str": 15,
-			"dex": 10,
-			"wis": 10,
-			"vit": 10,
-			"def": 0,
-			"hp": 200,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 50,
-			"str": 50,
-			"dex": 50,
-			"wis": 50,
-			"vit": 75,
-			"def": 25,
-			"hp": 770,
-			"mp": 252
-		},
-		"startingEquipment": {
-			"0": 75,
-			"1": 60
-		},
-		"classAbilityId": 0,
-		"abilityTree": {
-			"pool": [
-				12700,
-				12701,
-				12702
-			],
-			"defaultHotbar": [
-				12700,
-				12701,
-				12702,
-				0
-			],
-			"passive": 11016
-		}
-	},
-	{
-		"spriteOffset": 20,
-		"classId": 17,
-		"className": "Heavy Oddball",
-		"baseStats": {
-			"spd": 7,
-			"str": 15,
-			"dex": 10,
-			"wis": 10,
-			"vit": 10,
-			"def": 0,
-			"hp": 200,
-			"mp": 100
-		},
-		"maxStats": {
-			"spd": 50,
-			"str": 50,
-			"dex": 50,
-			"wis": 50,
-			"vit": 75,
-			"def": 25,
-			"hp": 770,
-			"mp": 252
-		},
-		"startingEquipment": {
-			"0": 75,
-			"1": 60
-		},
-		"classAbilityId": 0,
-		"abilityTree": {
-			"pool": [
-				12800,
-				12801,
-				12802
-			],
-			"defaultHotbar": [
-				12800,
-				12801,
-				12802,
-				0
-			],
-			"passive": 11017
-		}
+		"allowedArmorClasses": [12],
+		"allowedWeaponClasses": [2],
+		"allowedWeaponArchetypes": [10, 11]
 	}
 ]

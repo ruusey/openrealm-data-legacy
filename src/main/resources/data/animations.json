@@ -2,15 +2,15 @@
 	{
 		"objectId": 0,
 		"objectType": "player",
-		"className": "Rogue",
+		"className": "Barbarian",
 		"spriteKey": "openrealm-classes.png",
 		"spriteSize": 8,
 		"animations": {
 			"idle_side": {
 				"frames": [
 					{
-						"row": 9,
-						"col": 0
+						"row": 6,
+						"col": 7
 					}
 				],
 				"durations": [
@@ -20,12 +20,12 @@
 			"walk_side": {
 				"frames": [
 					{
-						"row": 9,
-						"col": 0
+						"row": 6,
+						"col": 8
 					},
 					{
-						"row": 9,
-						"col": 1
+						"row": 6,
+						"col": 9
 					}
 				],
 				"durations": [
@@ -36,12 +36,12 @@
 			"attack_side": {
 				"frames": [
 					{
-						"row": 9,
-						"col": 4
+						"row": 6,
+						"col": 11
 					},
 					{
-						"row": 9,
-						"col": 5,
+						"row": 6,
+						"col": 12,
 						"spriteWidth": 16
 					}
 				],
@@ -53,8 +53,8 @@
 			"idle_front": {
 				"frames": [
 					{
-						"row": 10,
-						"col": 0
+						"row": 7,
+						"col": 7
 					}
 				],
 				"durations": [
@@ -64,12 +64,12 @@
 			"walk_front": {
 				"frames": [
 					{
-						"row": 10,
-						"col": 1
+						"row": 7,
+						"col": 8
 					},
 					{
-						"row": 10,
-						"col": 2
+						"row": 7,
+						"col": 9
 					}
 				],
 				"durations": [
@@ -80,12 +80,12 @@
 			"attack_down": {
 				"frames": [
 					{
-						"row": 10,
-						"col": 4
+						"row": 7,
+						"col": 11
 					},
 					{
-						"row": 10,
-						"col": 5
+						"row": 7,
+						"col": 12
 					}
 				],
 				"durations": [
@@ -96,8 +96,8 @@
 			"idle_back": {
 				"frames": [
 					{
-						"row": 11,
-						"col": 0
+						"row": 8,
+						"col": 7
 					}
 				],
 				"durations": [
@@ -107,12 +107,12 @@
 			"walk_back": {
 				"frames": [
 					{
-						"row": 11,
-						"col": 1
+						"row": 8,
+						"col": 8
 					},
 					{
-						"row": 11,
-						"col": 2
+						"row": 8,
+						"col": 9
 					}
 				],
 				"durations": [
@@ -123,12 +123,12 @@
 			"attack_up": {
 				"frames": [
 					{
-						"row": 11,
-						"col": 4
+						"row": 8,
+						"col": 11
 					},
 					{
-						"row": 11,
-						"col": 5
+						"row": 8,
+						"col": 12
 					}
 				],
 				"durations": [
@@ -137,864 +137,11 @@
 				]
 			}
 		},
-		"spriteHeight": 8
+		"spriteHeight": 0,
+		"objectName": "Barbarian"
 	},
 	{
 		"objectId": 1,
-		"objectType": "player",
-		"className": "Archer",
-		"spriteKey": "openrealm-classes.png",
-		"spriteSize": 8,
-		"animations": {
-			"idle_side": {
-				"frames": [
-					{
-						"row": 3,
-						"col": 7
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_side": {
-				"frames": [
-					{
-						"row": 3,
-						"col": 8
-					},
-					{
-						"row": 3,
-						"col": 9
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_side": {
-				"frames": [
-					{
-						"row": 3,
-						"col": 11
-					},
-					{
-						"row": 3,
-						"col": 12
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			},
-			"idle_front": {
-				"frames": [
-					{
-						"row": 4,
-						"col": 7
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_front": {
-				"frames": [
-					{
-						"row": 4,
-						"col": 8
-					},
-					{
-						"row": 4,
-						"col": 9
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_down": {
-				"frames": [
-					{
-						"row": 4,
-						"col": 11
-					},
-					{
-						"row": 4,
-						"col": 12
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			},
-			"idle_back": {
-				"frames": [
-					{
-						"row": 5,
-						"col": 7
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_back": {
-				"frames": [
-					{
-						"row": 5,
-						"col": 8
-					},
-					{
-						"row": 5,
-						"col": 9
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_up": {
-				"frames": [
-					{
-						"row": 5,
-						"col": 11
-					},
-					{
-						"row": 5,
-						"col": 12
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			}
-		},
-		"spriteHeight": 0
-	},
-	{
-		"objectId": 2,
-		"objectType": "player",
-		"className": "Wizard",
-		"spriteKey": "openrealm-classes.png",
-		"spriteSize": 8,
-		"animations": {
-			"idle_side": {
-				"frames": [
-					{
-						"row": 0,
-						"col": 7
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_side": {
-				"frames": [
-					{
-						"row": 0,
-						"col": 8
-					},
-					{
-						"row": 0,
-						"col": 9
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_side": {
-				"frames": [
-					{
-						"row": 0,
-						"col": 11
-					},
-					{
-						"row": 0,
-						"col": 12,
-						"spriteWidth": 16
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			},
-			"idle_front": {
-				"frames": [
-					{
-						"row": 1,
-						"col": 7
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_front": {
-				"frames": [
-					{
-						"row": 1,
-						"col": 8
-					},
-					{
-						"row": 1,
-						"col": 9
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_down": {
-				"frames": [
-					{
-						"row": 1,
-						"col": 11
-					},
-					{
-						"row": 1,
-						"col": 12
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			},
-			"idle_back": {
-				"frames": [
-					{
-						"row": 2,
-						"col": 7
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_back": {
-				"frames": [
-					{
-						"row": 2,
-						"col": 8
-					},
-					{
-						"row": 2,
-						"col": 9
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_up": {
-				"frames": [
-					{
-						"row": 2,
-						"col": 11
-					},
-					{
-						"row": 2,
-						"col": 12
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			}
-		},
-		"spriteHeight": 8
-	},
-	{
-		"objectId": 3,
-		"objectType": "player",
-		"className": "Priest",
-		"spriteKey": "rotmg-classes-1.png",
-		"spriteSize": 8,
-		"animations": {
-			"idle_side": {
-				"frames": [
-					{
-						"row": 0,
-						"col": 0
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_side": {
-				"frames": [
-					{
-						"row": 0,
-						"col": 0
-					},
-					{
-						"row": 0,
-						"col": 1
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_side": {
-				"frames": [
-					{
-						"row": 0,
-						"col": 0
-					},
-					{
-						"row": 0,
-						"col": 4
-					},
-					{
-						"row": 0,
-						"col": 5,
-						"spriteWidth": 11
-					}
-				],
-				"durations": [
-					5,
-					5,
-					5
-				]
-			},
-			"idle_front": {
-				"frames": [
-					{
-						"row": 1,
-						"col": 0
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_front": {
-				"frames": [
-					{
-						"row": 1,
-						"col": 1
-					},
-					{
-						"row": 1,
-						"col": 2
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_down": {
-				"frames": [
-					{
-						"row": 1,
-						"col": 0
-					},
-					{
-						"row": 1,
-						"col": 4
-					},
-					{
-						"row": 1,
-						"col": 5
-					}
-				],
-				"durations": [
-					5,
-					5,
-					5
-				]
-			},
-			"idle_back": {
-				"frames": [
-					{
-						"row": 2,
-						"col": 0
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_back": {
-				"frames": [
-					{
-						"row": 2,
-						"col": 0
-					},
-					{
-						"row": 2,
-						"col": 1
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_up": {
-				"frames": [
-					{
-						"row": 2,
-						"col": 0
-					},
-					{
-						"row": 2,
-						"col": 4
-					},
-					{
-						"row": 2,
-						"col": 5
-					}
-				],
-				"durations": [
-					5,
-					5,
-					5
-				]
-			}
-		},
-		"spriteHeight": 8
-	},
-	{
-		"objectId": 4,
-		"objectType": "player",
-		"className": "Warrior",
-		"spriteKey": "openrealm-classes.png",
-		"spriteSize": 8,
-		"animations": {
-			"idle_side": {
-				"frames": [
-					{
-						"row": 6,
-						"col": 7
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_side": {
-				"frames": [
-					{
-						"row": 6,
-						"col": 8
-					},
-					{
-						"row": 6,
-						"col": 9
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_side": {
-				"frames": [
-					{
-						"row": 6,
-						"col": 11
-					},
-					{
-						"row": 6,
-						"col": 12,
-						"spriteWidth": 16
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			},
-			"idle_front": {
-				"frames": [
-					{
-						"row": 7,
-						"col": 7
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_front": {
-				"frames": [
-					{
-						"row": 7,
-						"col": 8
-					},
-					{
-						"row": 7,
-						"col": 9
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_down": {
-				"frames": [
-					{
-						"row": 7,
-						"col": 11
-					},
-					{
-						"row": 7,
-						"col": 12
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			},
-			"idle_back": {
-				"frames": [
-					{
-						"row": 8,
-						"col": 7
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_back": {
-				"frames": [
-					{
-						"row": 8,
-						"col": 8
-					},
-					{
-						"row": 8,
-						"col": 9
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_up": {
-				"frames": [
-					{
-						"row": 8,
-						"col": 11
-					},
-					{
-						"row": 8,
-						"col": 12
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			}
-		},
-		"spriteHeight": 0
-	},
-	{
-		"objectId": 5,
-		"objectType": "player",
-		"className": "Knight",
-		"spriteKey": "openrealm-classes.png",
-		"spriteSize": 8,
-		"animations": {
-			"idle_side": {
-				"frames": [
-					{
-						"row": 6,
-						"col": 0
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_side": {
-				"frames": [
-					{
-						"row": 6,
-						"col": 0
-					},
-					{
-						"row": 6,
-						"col": 1
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_side": {
-				"frames": [
-					{
-						"row": 6,
-						"col": 4
-					},
-					{
-						"row": 6,
-						"col": 5,
-						"spriteWidth": 16
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			},
-			"idle_front": {
-				"frames": [
-					{
-						"row": 7,
-						"col": 0
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_front": {
-				"frames": [
-					{
-						"row": 7,
-						"col": 1
-					},
-					{
-						"row": 7,
-						"col": 2
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_down": {
-				"frames": [
-					{
-						"row": 7,
-						"col": 4
-					},
-					{
-						"row": 7,
-						"col": 5
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			},
-			"idle_back": {
-				"frames": [
-					{
-						"row": 8,
-						"col": 0
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_back": {
-				"frames": [
-					{
-						"row": 8,
-						"col": 1
-					},
-					{
-						"row": 8,
-						"col": 2
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_up": {
-				"frames": [
-					{
-						"row": 8,
-						"col": 4
-					},
-					{
-						"row": 8,
-						"col": 5
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			}
-		},
-		"spriteHeight": 0
-	},
-	{
-		"objectId": 6,
-		"objectType": "player",
-		"className": "Paladin",
-		"spriteKey": "openrealm-classes.png",
-		"spriteSize": 8,
-		"animations": {
-			"idle_side": {
-				"frames": [
-					{
-						"row": 12,
-						"col": 7
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_side": {
-				"frames": [
-					{
-						"row": 12,
-						"col": 8
-					},
-					{
-						"row": 12,
-						"col": 9
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_side": {
-				"frames": [
-					{
-						"row": 12,
-						"col": 11
-					},
-					{
-						"row": 12,
-						"col": 12,
-						"spriteWidth": 16
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			},
-			"idle_front": {
-				"frames": [
-					{
-						"row": 13,
-						"col": 7
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_front": {
-				"frames": [
-					{
-						"row": 13,
-						"col": 8
-					},
-					{
-						"row": 13,
-						"col": 9
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_down": {
-				"frames": [
-					{
-						"row": 13,
-						"col": 11
-					},
-					{
-						"row": 13,
-						"col": 12
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			},
-			"idle_back": {
-				"frames": [
-					{
-						"row": 14,
-						"col": 7
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_back": {
-				"frames": [
-					{
-						"row": 14,
-						"col": 8
-					},
-					{
-						"row": 14,
-						"col": 9
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_up": {
-				"frames": [
-					{
-						"row": 14,
-						"col": 11
-					},
-					{
-						"row": 14,
-						"col": 12
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			}
-		},
-		"spriteHeight": 8
-	},
-	{
-		"objectId": 7,
 		"objectType": "player",
 		"className": "Assassin",
 		"spriteKey": "rotmg-classes-2.png",
@@ -1146,10 +293,433 @@
 				]
 			}
 		},
-		"spriteHeight": 8
+		"spriteHeight": 8,
+		"objectName": "Assassin"
 	},
 	{
-		"objectId": 8,
+		"objectId": 2,
+		"objectType": "player",
+		"className": "Wizard",
+		"spriteKey": "openrealm-classes.png",
+		"spriteSize": 8,
+		"animations": {
+			"idle_side": {
+				"frames": [
+					{
+						"row": 0,
+						"col": 7
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_side": {
+				"frames": [
+					{
+						"row": 0,
+						"col": 8
+					},
+					{
+						"row": 0,
+						"col": 9
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_side": {
+				"frames": [
+					{
+						"row": 0,
+						"col": 11
+					},
+					{
+						"row": 0,
+						"col": 12,
+						"spriteWidth": 16
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			},
+			"idle_front": {
+				"frames": [
+					{
+						"row": 1,
+						"col": 7
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_front": {
+				"frames": [
+					{
+						"row": 1,
+						"col": 8
+					},
+					{
+						"row": 1,
+						"col": 9
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_down": {
+				"frames": [
+					{
+						"row": 1,
+						"col": 11
+					},
+					{
+						"row": 1,
+						"col": 12
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			},
+			"idle_back": {
+				"frames": [
+					{
+						"row": 2,
+						"col": 7
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_back": {
+				"frames": [
+					{
+						"row": 2,
+						"col": 8
+					},
+					{
+						"row": 2,
+						"col": 9
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_up": {
+				"frames": [
+					{
+						"row": 2,
+						"col": 11
+					},
+					{
+						"row": 2,
+						"col": 12
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			}
+		},
+		"spriteHeight": 8,
+		"objectName": "Wizard"
+	},
+	{
+		"objectId": 3,
+		"objectType": "player",
+		"className": "Duelist",
+		"spriteKey": "openrealm-classes.png",
+		"spriteSize": 8,
+		"animations": {
+			"idle_side": {
+				"frames": [
+					{
+						"row": 12,
+						"col": 7
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_side": {
+				"frames": [
+					{
+						"row": 12,
+						"col": 8
+					},
+					{
+						"row": 12,
+						"col": 9
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_side": {
+				"frames": [
+					{
+						"row": 12,
+						"col": 11
+					},
+					{
+						"row": 12,
+						"col": 12,
+						"spriteWidth": 16
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			},
+			"idle_front": {
+				"frames": [
+					{
+						"row": 13,
+						"col": 7
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_front": {
+				"frames": [
+					{
+						"row": 13,
+						"col": 8
+					},
+					{
+						"row": 13,
+						"col": 9
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_down": {
+				"frames": [
+					{
+						"row": 13,
+						"col": 11
+					},
+					{
+						"row": 13,
+						"col": 12
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			},
+			"idle_back": {
+				"frames": [
+					{
+						"row": 14,
+						"col": 7
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_back": {
+				"frames": [
+					{
+						"row": 14,
+						"col": 8
+					},
+					{
+						"row": 14,
+						"col": 9
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_up": {
+				"frames": [
+					{
+						"row": 14,
+						"col": 11
+					},
+					{
+						"row": 14,
+						"col": 12
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			}
+		},
+		"spriteHeight": 8,
+		"objectName": "Duelist"
+	},
+	{
+		"objectId": 4,
+		"objectType": "player",
+		"className": "Trapper",
+		"spriteKey": "openrealm-classes.png",
+		"spriteSize": 8,
+		"animations": {
+			"idle_side": {
+				"frames": [
+					{
+						"row": 3,
+						"col": 0
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_side": {
+				"frames": [
+					{
+						"row": 3,
+						"col": 0
+					},
+					{
+						"row": 3,
+						"col": 1
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_side": {
+				"frames": [
+					{
+						"row": 3,
+						"col": 4
+					},
+					{
+						"row": 3,
+						"col": 5
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			},
+			"idle_front": {
+				"frames": [
+					{
+						"row": 4,
+						"col": 0
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_front": {
+				"frames": [
+					{
+						"row": 4,
+						"col": 1
+					},
+					{
+						"row": 4,
+						"col": 2
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_down": {
+				"frames": [
+					{
+						"row": 4,
+						"col": 4
+					},
+					{
+						"row": 4,
+						"col": 5
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			},
+			"idle_back": {
+				"frames": [
+					{
+						"row": 5,
+						"col": 0
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_back": {
+				"frames": [
+					{
+						"row": 5,
+						"col": 1
+					},
+					{
+						"row": 5,
+						"col": 2
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_up": {
+				"frames": [
+					{
+						"row": 5,
+						"col": 4
+					},
+					{
+						"row": 5,
+						"col": 5
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			}
+		},
+		"spriteHeight": 0,
+		"objectName": "Trapper"
+	},
+	{
+		"objectId": 5,
 		"objectType": "player",
 		"className": "Necromancer",
 		"spriteKey": "openrealm-classes.png",
@@ -1286,19 +856,20 @@
 				]
 			}
 		},
-		"spriteHeight": 0
+		"spriteHeight": 0,
+		"objectName": "Necromancer"
 	},
 	{
-		"objectId": 9,
+		"objectId": 6,
 		"objectType": "player",
-		"className": "Mystic",
+		"className": "Paladin",
 		"spriteKey": "openrealm-classes.png",
 		"spriteSize": 8,
 		"animations": {
 			"idle_side": {
 				"frames": [
 					{
-						"row": 15,
+						"row": 6,
 						"col": 0
 					}
 				],
@@ -1309,11 +880,11 @@
 			"walk_side": {
 				"frames": [
 					{
-						"row": 15,
+						"row": 6,
 						"col": 0
 					},
 					{
-						"row": 15,
+						"row": 6,
 						"col": 1
 					}
 				],
@@ -1325,11 +896,11 @@
 			"attack_side": {
 				"frames": [
 					{
-						"row": 15,
+						"row": 6,
 						"col": 4
 					},
 					{
-						"row": 15,
+						"row": 6,
 						"col": 5,
 						"spriteWidth": 16
 					}
@@ -1342,7 +913,7 @@
 			"idle_front": {
 				"frames": [
 					{
-						"row": 16,
+						"row": 7,
 						"col": 0
 					}
 				],
@@ -1353,11 +924,11 @@
 			"walk_front": {
 				"frames": [
 					{
-						"row": 16,
+						"row": 7,
 						"col": 1
 					},
 					{
-						"row": 16,
+						"row": 7,
 						"col": 2
 					}
 				],
@@ -1369,13 +940,12 @@
 			"attack_down": {
 				"frames": [
 					{
-						"row": 16,
+						"row": 7,
 						"col": 4
 					},
 					{
-						"row": 16,
-						"col": 5,
-						"spriteWidth": 16
+						"row": 7,
+						"col": 5
 					}
 				],
 				"durations": [
@@ -1386,7 +956,7 @@
 			"idle_back": {
 				"frames": [
 					{
-						"row": 17,
+						"row": 8,
 						"col": 0
 					}
 				],
@@ -1397,11 +967,11 @@
 			"walk_back": {
 				"frames": [
 					{
-						"row": 17,
+						"row": 8,
 						"col": 1
 					},
 					{
-						"row": 17,
+						"row": 8,
 						"col": 2
 					}
 				],
@@ -1413,13 +983,12 @@
 			"attack_up": {
 				"frames": [
 					{
-						"row": 17,
+						"row": 8,
 						"col": 4
 					},
 					{
-						"row": 17,
-						"col": 5,
-						"spriteWidth": 16
+						"row": 8,
+						"col": 5
 					}
 				],
 				"durations": [
@@ -1428,20 +997,21 @@
 				]
 			}
 		},
-		"spriteHeight": 0
+		"spriteHeight": 0,
+		"objectName": "Paladin"
 	},
 	{
-		"objectId": 10,
+		"objectId": 7,
 		"objectType": "player",
-		"className": "Trickster",
-		"spriteKey": "rotmg-classes-3.png",
+		"className": "Druid",
+		"spriteKey": "openrealm-classes.png",
 		"spriteSize": 8,
 		"animations": {
 			"idle_side": {
 				"frames": [
 					{
 						"row": 3,
-						"col": 0
+						"col": 7
 					}
 				],
 				"durations": [
@@ -1452,11 +1022,11 @@
 				"frames": [
 					{
 						"row": 3,
-						"col": 0
+						"col": 8
 					},
 					{
 						"row": 3,
-						"col": 1
+						"col": 9
 					}
 				],
 				"durations": [
@@ -1468,14 +1038,154 @@
 				"frames": [
 					{
 						"row": 3,
+						"col": 11
+					},
+					{
+						"row": 3,
+						"col": 12
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			},
+			"idle_front": {
+				"frames": [
+					{
+						"row": 4,
+						"col": 7
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_front": {
+				"frames": [
+					{
+						"row": 4,
+						"col": 8
+					},
+					{
+						"row": 4,
+						"col": 9
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_down": {
+				"frames": [
+					{
+						"row": 4,
+						"col": 11
+					},
+					{
+						"row": 4,
+						"col": 12
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			},
+			"idle_back": {
+				"frames": [
+					{
+						"row": 5,
+						"col": 7
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_back": {
+				"frames": [
+					{
+						"row": 5,
+						"col": 8
+					},
+					{
+						"row": 5,
+						"col": 9
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_up": {
+				"frames": [
+					{
+						"row": 5,
+						"col": 11
+					},
+					{
+						"row": 5,
+						"col": 12
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			}
+		},
+		"spriteHeight": 0,
+		"objectName": "Druid"
+	},
+	{
+		"objectId": 8,
+		"objectType": "player",
+		"className": "Priest",
+		"spriteKey": "rotmg-classes-1.png",
+		"spriteSize": 8,
+		"animations": {
+			"idle_side": {
+				"frames": [
+					{
+						"row": 0,
+						"col": 0
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_side": {
+				"frames": [
+					{
+						"row": 0,
 						"col": 0
 					},
 					{
-						"row": 3,
+						"row": 0,
+						"col": 1
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_side": {
+				"frames": [
+					{
+						"row": 0,
+						"col": 0
+					},
+					{
+						"row": 0,
 						"col": 4
 					},
 					{
-						"row": 3,
+						"row": 0,
 						"col": 5,
 						"spriteWidth": 11
 					}
@@ -1489,7 +1199,7 @@
 			"idle_front": {
 				"frames": [
 					{
-						"row": 4,
+						"row": 1,
 						"col": 0
 					}
 				],
@@ -1500,11 +1210,11 @@
 			"walk_front": {
 				"frames": [
 					{
-						"row": 4,
+						"row": 1,
 						"col": 1
 					},
 					{
-						"row": 4,
+						"row": 1,
 						"col": 2
 					}
 				],
@@ -1516,15 +1226,15 @@
 			"attack_down": {
 				"frames": [
 					{
-						"row": 4,
+						"row": 1,
 						"col": 0
 					},
 					{
-						"row": 4,
+						"row": 1,
 						"col": 4
 					},
 					{
-						"row": 4,
+						"row": 1,
 						"col": 5
 					}
 				],
@@ -1537,7 +1247,7 @@
 			"idle_back": {
 				"frames": [
 					{
-						"row": 5,
+						"row": 2,
 						"col": 0
 					}
 				],
@@ -1548,11 +1258,11 @@
 			"walk_back": {
 				"frames": [
 					{
-						"row": 5,
+						"row": 2,
 						"col": 0
 					},
 					{
-						"row": 5,
+						"row": 2,
 						"col": 1
 					}
 				],
@@ -1564,15 +1274,15 @@
 			"attack_up": {
 				"frames": [
 					{
-						"row": 5,
+						"row": 2,
 						"col": 0
 					},
 					{
-						"row": 5,
+						"row": 2,
 						"col": 4
 					},
 					{
-						"row": 5,
+						"row": 2,
 						"col": 5
 					}
 				],
@@ -1583,12 +1293,295 @@
 				]
 			}
 		},
-		"spriteHeight": 8
+		"spriteHeight": 8,
+		"objectName": "Priest"
+	},
+	{
+		"objectId": 9,
+		"objectType": "player",
+		"className": "Knight",
+		"spriteKey": "openrealm-classes.png",
+		"spriteSize": 8,
+		"animations": {
+			"idle_side": {
+				"frames": [
+					{
+						"row": 6,
+						"col": 7
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_side": {
+				"frames": [
+					{
+						"row": 6,
+						"col": 8
+					},
+					{
+						"row": 6,
+						"col": 9
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_side": {
+				"frames": [
+					{
+						"row": 6,
+						"col": 11
+					},
+					{
+						"row": 6,
+						"col": 12,
+						"spriteWidth": 16
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			},
+			"idle_front": {
+				"frames": [
+					{
+						"row": 7,
+						"col": 7
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_front": {
+				"frames": [
+					{
+						"row": 7,
+						"col": 8
+					},
+					{
+						"row": 7,
+						"col": 9
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_down": {
+				"frames": [
+					{
+						"row": 7,
+						"col": 11
+					},
+					{
+						"row": 7,
+						"col": 12
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			},
+			"idle_back": {
+				"frames": [
+					{
+						"row": 8,
+						"col": 7
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_back": {
+				"frames": [
+					{
+						"row": 8,
+						"col": 8
+					},
+					{
+						"row": 8,
+						"col": 9
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_up": {
+				"frames": [
+					{
+						"row": 8,
+						"col": 11
+					},
+					{
+						"row": 8,
+						"col": 12
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			}
+		},
+		"spriteHeight": 0,
+		"objectName": "Knight"
+	},
+	{
+		"objectId": 10,
+		"objectType": "player",
+		"className": "Ninja",
+		"spriteKey": "openrealm-classes.png",
+		"spriteSize": 8,
+		"animations": {
+			"idle_side": {
+				"frames": [
+					{
+						"row": 9,
+						"col": 0
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_side": {
+				"frames": [
+					{
+						"row": 9,
+						"col": 0
+					},
+					{
+						"row": 9,
+						"col": 1
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_side": {
+				"frames": [
+					{
+						"row": 9,
+						"col": 4
+					},
+					{
+						"row": 9,
+						"col": 5,
+						"spriteWidth": 16
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			},
+			"idle_front": {
+				"frames": [
+					{
+						"row": 10,
+						"col": 0
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_front": {
+				"frames": [
+					{
+						"row": 10,
+						"col": 1
+					},
+					{
+						"row": 10,
+						"col": 2
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_down": {
+				"frames": [
+					{
+						"row": 10,
+						"col": 4
+					},
+					{
+						"row": 10,
+						"col": 5
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			},
+			"idle_back": {
+				"frames": [
+					{
+						"row": 11,
+						"col": 0
+					}
+				],
+				"durations": [
+					999
+				]
+			},
+			"walk_back": {
+				"frames": [
+					{
+						"row": 11,
+						"col": 1
+					},
+					{
+						"row": 11,
+						"col": 2
+					}
+				],
+				"durations": [
+					8,
+					8
+				]
+			},
+			"attack_up": {
+				"frames": [
+					{
+						"row": 11,
+						"col": 4
+					},
+					{
+						"row": 11,
+						"col": 5
+					}
+				],
+				"durations": [
+					5,
+					5
+				]
+			}
+		},
+		"spriteHeight": 8,
+		"objectName": "Ninja"
 	},
 	{
 		"objectId": 11,
 		"objectType": "player",
-		"className": "Sorcerer",
+		"className": "Cultist",
 		"spriteKey": "openrealm-classes.png",
 		"spriteSize": 8,
 		"animations": {
@@ -1723,474 +1716,7 @@
 				]
 			}
 		},
-		"spriteHeight": 8
-	},
-	{
-		"objectId": 12,
-		"objectType": "player",
-		"className": "Huntress",
-		"spriteKey": "openrealm-classes.png",
-		"spriteSize": 8,
-		"animations": {
-			"idle_side": {
-				"frames": [
-					{
-						"row": 3,
-						"col": 0
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_side": {
-				"frames": [
-					{
-						"row": 3,
-						"col": 0
-					},
-					{
-						"row": 3,
-						"col": 1
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_side": {
-				"frames": [
-					{
-						"row": 3,
-						"col": 4
-					},
-					{
-						"row": 3,
-						"col": 5
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			},
-			"idle_front": {
-				"frames": [
-					{
-						"row": 4,
-						"col": 0
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_front": {
-				"frames": [
-					{
-						"row": 4,
-						"col": 1
-					},
-					{
-						"row": 4,
-						"col": 2
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_down": {
-				"frames": [
-					{
-						"row": 4,
-						"col": 4
-					},
-					{
-						"row": 4,
-						"col": 5
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			},
-			"idle_back": {
-				"frames": [
-					{
-						"row": 5,
-						"col": 0
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_back": {
-				"frames": [
-					{
-						"row": 5,
-						"col": 1
-					},
-					{
-						"row": 5,
-						"col": 2
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_up": {
-				"frames": [
-					{
-						"row": 5,
-						"col": 4
-					},
-					{
-						"row": 5,
-						"col": 5
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			}
-		},
-		"spriteHeight": 0
-	},
-	{
-		"objectId": 13,
-		"objectType": "player",
-		"className": "Ninja",
-		"spriteKey": "TestClass16x16Render.png",
-		"spriteSize": 16,
-		"animations": {
-			"idle_side": {
-				"frames": [
-					{
-						"row": 1,
-						"col": 0
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_side": {
-				"frames": [
-					{
-						"row": 1,
-						"col": 2
-					},
-					{
-						"row": 1,
-						"col": 3
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_side": {
-				"frames": [
-					{
-						"row": 1,
-						"col": 5
-					},
-					{
-						"row": 1,
-						"col": 6
-					},
-					{
-						"row": 1,
-						"col": 6,
-						"spriteWidth": 20
-					}
-				],
-				"durations": [
-					5,
-					5,
-					5
-				]
-			},
-			"idle_front": {
-				"frames": [
-					{
-						"row": 0,
-						"col": 1
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_front": {
-				"frames": [
-					{
-						"row": 0,
-						"col": 2
-					},
-					{
-						"row": 0,
-						"col": 3
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_down": {
-				"frames": [
-					{
-						"row": 0,
-						"col": 5
-					},
-					{
-						"row": 0,
-						"col": 6
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			},
-			"idle_back": {
-				"frames": [
-					{
-						"row": 2,
-						"col": 1
-					}
-				],
-				"durations": [
-					999
-				]
-			},
-			"walk_back": {
-				"frames": [
-					{
-						"row": 2,
-						"col": 2
-					},
-					{
-						"row": 2,
-						"col": 3
-					}
-				],
-				"durations": [
-					8,
-					8
-				]
-			},
-			"attack_up": {
-				"frames": [
-					{
-						"row": 2,
-						"col": 5
-					},
-					{
-						"row": 2,
-						"col": 6
-					}
-				],
-				"durations": [
-					5,
-					5
-				]
-			}
-		},
-		"spriteHeight": 16
-	},
-	{
-		"objectId": 14,
-		"objectType": "player",
-		"className": "Heavy Debuffer",
-		"spriteKey": "openrealm-classes.png",
-		"spriteSize": 8,
-		"animations": {
-			"idle_side": {
-				"frames": [{ "row": 6, "col": 0 }],
-				"durations": [999]
-			},
-			"walk_side": {
-				"frames": [{ "row": 6, "col": 0 }, { "row": 6, "col": 1 }],
-				"durations": [8, 8]
-			},
-			"attack_side": {
-				"frames": [{ "row": 6, "col": 4 }, { "row": 6, "col": 5, "spriteWidth": 16 }],
-				"durations": [5, 5]
-			},
-			"idle_front": {
-				"frames": [{ "row": 7, "col": 0 }],
-				"durations": [999]
-			},
-			"walk_front": {
-				"frames": [{ "row": 7, "col": 1 }, { "row": 7, "col": 2 }],
-				"durations": [8, 8]
-			},
-			"attack_down": {
-				"frames": [{ "row": 7, "col": 4 }, { "row": 7, "col": 5 }],
-				"durations": [5, 5]
-			},
-			"idle_back": {
-				"frames": [{ "row": 8, "col": 0 }],
-				"durations": [999]
-			},
-			"walk_back": {
-				"frames": [{ "row": 8, "col": 1 }, { "row": 8, "col": 2 }],
-				"durations": [8, 8]
-			},
-			"attack_up": {
-				"frames": [{ "row": 8, "col": 4 }, { "row": 8, "col": 5 }],
-				"durations": [5, 5]
-			}
-		},
-		"spriteHeight": 0
-	},
-	{
-		"objectId": 15,
-		"objectType": "player",
-		"className": "Heavy Buffer",
-		"spriteKey": "openrealm-classes.png",
-		"spriteSize": 8,
-		"animations": {
-			"idle_side": {
-				"frames": [{ "row": 12, "col": 7 }],
-				"durations": [999]
-			},
-			"walk_side": {
-				"frames": [{ "row": 12, "col": 8 }, { "row": 12, "col": 9 }],
-				"durations": [8, 8]
-			},
-			"attack_side": {
-				"frames": [{ "row": 12, "col": 11 }, { "row": 12, "col": 12, "spriteWidth": 16 }],
-				"durations": [5, 5]
-			},
-			"idle_front": {
-				"frames": [{ "row": 13, "col": 7 }],
-				"durations": [999]
-			},
-			"walk_front": {
-				"frames": [{ "row": 13, "col": 8 }, { "row": 13, "col": 9 }],
-				"durations": [8, 8]
-			},
-			"attack_down": {
-				"frames": [{ "row": 13, "col": 11 }, { "row": 13, "col": 12 }],
-				"durations": [5, 5]
-			},
-			"idle_back": {
-				"frames": [{ "row": 14, "col": 7 }],
-				"durations": [999]
-			},
-			"walk_back": {
-				"frames": [{ "row": 14, "col": 8 }, { "row": 14, "col": 9 }],
-				"durations": [8, 8]
-			},
-			"attack_up": {
-				"frames": [{ "row": 14, "col": 11 }, { "row": 14, "col": 12 }],
-				"durations": [5, 5]
-			}
-		},
-		"spriteHeight": 8
-	},
-	{
-		"objectId": 16,
-		"objectType": "player",
-		"className": "Heavy DPS",
-		"spriteKey": "openrealm-classes.png",
-		"spriteSize": 8,
-		"animations": {
-			"idle_side": {
-				"frames": [{ "row": 6, "col": 7 }],
-				"durations": [999]
-			},
-			"walk_side": {
-				"frames": [{ "row": 6, "col": 8 }, { "row": 6, "col": 9 }],
-				"durations": [8, 8]
-			},
-			"attack_side": {
-				"frames": [{ "row": 6, "col": 11 }, { "row": 6, "col": 12, "spriteWidth": 16 }],
-				"durations": [5, 5]
-			},
-			"idle_front": {
-				"frames": [{ "row": 7, "col": 7 }],
-				"durations": [999]
-			},
-			"walk_front": {
-				"frames": [{ "row": 7, "col": 8 }, { "row": 7, "col": 9 }],
-				"durations": [8, 8]
-			},
-			"attack_down": {
-				"frames": [{ "row": 7, "col": 11 }, { "row": 7, "col": 12 }],
-				"durations": [5, 5]
-			},
-			"idle_back": {
-				"frames": [{ "row": 8, "col": 7 }],
-				"durations": [999]
-			},
-			"walk_back": {
-				"frames": [{ "row": 8, "col": 8 }, { "row": 8, "col": 9 }],
-				"durations": [8, 8]
-			},
-			"attack_up": {
-				"frames": [{ "row": 8, "col": 11 }, { "row": 8, "col": 12 }],
-				"durations": [5, 5]
-			}
-		},
-		"spriteHeight": 0
-	},
-	{
-		"objectId": 17,
-		"objectType": "player",
-		"className": "Heavy Oddball",
-		"spriteKey": "openrealm-classes.png",
-		"spriteSize": 8,
-		"animations": {
-			"idle_side": {
-				"frames": [{ "row": 6, "col": 0 }],
-				"durations": [999]
-			},
-			"walk_side": {
-				"frames": [{ "row": 6, "col": 0 }, { "row": 6, "col": 1 }],
-				"durations": [8, 8]
-			},
-			"attack_side": {
-				"frames": [{ "row": 6, "col": 4 }, { "row": 6, "col": 5, "spriteWidth": 16 }],
-				"durations": [5, 5]
-			},
-			"idle_front": {
-				"frames": [{ "row": 7, "col": 0 }],
-				"durations": [999]
-			},
-			"walk_front": {
-				"frames": [{ "row": 7, "col": 1 }, { "row": 7, "col": 2 }],
-				"durations": [8, 8]
-			},
-			"attack_down": {
-				"frames": [{ "row": 7, "col": 4 }, { "row": 7, "col": 5 }],
-				"durations": [5, 5]
-			},
-			"idle_back": {
-				"frames": [{ "row": 8, "col": 0 }],
-				"durations": [999]
-			},
-			"walk_back": {
-				"frames": [{ "row": 8, "col": 1 }, { "row": 8, "col": 2 }],
-				"durations": [8, 8]
-			},
-			"attack_up": {
-				"frames": [{ "row": 8, "col": 4 }, { "row": 8, "col": 5 }],
-				"durations": [5, 5]
-			}
-		},
-		"spriteHeight": 0
+		"spriteHeight": 8,
+		"objectName": "Cultist"
 	}
 ]

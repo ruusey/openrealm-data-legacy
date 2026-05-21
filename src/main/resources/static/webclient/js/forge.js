@@ -18,12 +18,13 @@ const SLOT_LABEL = ['Weapon','Ability','Armor','Ring'];
 
 // Hard ceiling — actual cap per item is rarity-driven via slotsForItem(). Kept
 // as a sanity floor matching the server's MAX_ENCHANTMENTS_PER_ITEM constant.
-const MAX_ENCHANTMENTS = 6;
-const RARITY_GEM_SLOTS_LOCAL = [1, 2, 3, 4, 5, 6];
+// Mirrors Java Rarity (2026-05-18 reshape: MUNDANE..LEGENDARY).
+const MAX_ENCHANTMENTS = 5;
+const RARITY_CRYSTAL_SLOTS_LOCAL = [0, 1, 2, 3, 4, 5];
 function slotsForItem(item) {
     if (!item) return MAX_ENCHANTMENTS;
     const idx = item.rarity == null ? 0 : item.rarity;
-    return RARITY_GEM_SLOTS_LOCAL[Math.min(Math.max(0, idx), RARITY_GEM_SLOTS_LOCAL.length - 1)];
+    return RARITY_CRYSTAL_SLOTS_LOCAL[Math.min(Math.max(0, idx), RARITY_CRYSTAL_SLOTS_LOCAL.length - 1)];
 }
 const ESSENCE_PER_FORGE = 50;
 // Universal essence: one non-stackable item subs for 50 of any typed essence.
@@ -31,23 +32,26 @@ const ESSENCE_PER_FORGE = 50;
 const UNIVERSAL_ESSENCE_ITEM_ID = 820;
 const isUniversalEssence = (it) => it && it.itemId === UNIVERSAL_ESSENCE_ITEM_ID;
 
+// Gem name lookup keyed by gemstoneType. Mirrors the GemstoneRegistry on
+// the server; if you add a new Gemstone class server-side, append it here.
+const GEMSTONE_LABEL = {
+    1: 'Vampiric Gem',
+    2: 'Crit Gem',
+    3: 'Multishot Gem',
+    4: 'Venom Gem',
+    5: 'Frost Gem',
+    6: 'Thorns Gem',
+    7: 'Crushing Gem',
+    8: 'Wisdom Scaling Gem',
+    9: 'Swift Scaling Gem',
+};
+
 /** Human-readable effect preview for a gem item in the Forge cost line. */
 function gemEffectPreview(gem) {
     if (!gem) return '';
-    const eff = gem.gemEffectType;
-    const p1 = gem.gemParam1;
-    const mag = gem.gemMagnitude;
-    const dur = gem.gemDurationMs;
-    switch (eff) {
-        case 0: return `+${mag} ${STAT_LABEL[p1] || '?'}`;
-        case 1: return `+${mag}% ${STAT_LABEL[p1] || '?'} Scaling`;
-        case 2: return `+${mag} Projectile${mag === 1 ? '' : 's'}`;
-        case 3: return `+${mag}% Projectile Damage`;
-        case 4: return `Status on hit (${(dur / 1000).toFixed(1)}s)`;
-        case 5: return `${mag}% Lifesteal`;
-        case 6: return `${mag}% Crit Chance`;
-        default: return gem.name || 'Unknown gem';
-    }
+    const gType = gem.gemstoneType;
+    if (!gType) return gem.name || 'Gemstone';
+    return GEMSTONE_LABEL[gType] || gem.name || `Gem ${gType}`;
 }
 
 let _game = null;
@@ -237,8 +241,8 @@ function refreshUi() {
             const enchN = target.enchantments?.length || 0;
             const slotCap = slotsForItem(target);
             const rarityIdx = target.rarity == null ? 0 : target.rarity;
-            const RARITY = ['Common','Uncommon','Rare','Epic','Legendary','Mythical'];
-            status.innerHTML = `<b>${target.name}</b> · <span class="forge-rarity-${rarityIdx}">${RARITY[rarityIdx] || 'Common'}</span> &nbsp; Gem Slots: ${enchN}/${slotCap}`;
+            const RARITY = ['Mundane','Common','Uncommon','Rare','Epic','Legendary'];
+            status.innerHTML = `<b>${target.name}</b> · <span class="forge-rarity-${rarityIdx}">${RARITY[rarityIdx] || 'Mundane'}</span> &nbsp; Crystal Slots: ${enchN}/${slotCap}`;
         } else {
             status.textContent = issues[0] || 'Drag an item to begin.';
         }

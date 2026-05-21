@@ -132,6 +132,11 @@ let spBrushRadius = 1;
 let realmEvents = [];
 let selectedRealmEvent = null;
 let dirtyRealmEvents = false;
+// Weapon archetypes — gameplay-shape table loaded from weapon-archetypes.json.
+// Items reference an archetype by byte id (matches WeaponArchetype enum).
+let archetypes = [];
+let selectedArchetype = null;
+let dirtyArchetypes = false;
 let animPickingFrame = null; // {animName, frameIdx} when picking a frame from the sheet
 let currentSheet = null; // assigned after loadSpriteSheets() runs
 let gridSize = 8;
@@ -204,7 +209,7 @@ async function init() {
   await loadSpriteSheets();
   if (SPRITE_SHEETS.length > 0) currentSheet = SPRITE_SHEETS[0];
   populateSheetSelect();
-  await Promise.all([loadMtimes(), loadTiles(), loadTerrains(), loadItems(), loadProjGroups(), loadMaps(), loadEnemies(), loadLootData(), loadLootContainers(), loadAnimations(), loadClassMasks(), loadPortals(), loadSetPieces(), loadRealmEvents(), loadAbilitiesData(), loadImages()]);
+  await Promise.all([loadMtimes(), loadTiles(), loadTerrains(), loadItems(), loadProjGroups(), loadMaps(), loadEnemies(), loadLootData(), loadLootContainers(), loadAnimations(), loadClassMasks(), loadPortals(), loadSetPieces(), loadRealmEvents(), loadAbilitiesData(), loadArchetypes(), loadImages()]);
   renderSheet();
   renderTileList();
   renderTerrainList();
@@ -1026,6 +1031,9 @@ function showItemDetail(item) {
   if (document.getElementById('itemCategory')) document.getElementById('itemCategory').value = item.category || 'generic';
   if (document.getElementById('itemForgeStatId')) document.getElementById('itemForgeStatId').value = item.forgeStatId != null ? item.forgeStatId : -1;
   if (document.getElementById('itemForgeSlotId')) document.getElementById('itemForgeSlotId').value = item.forgeSlotId != null ? item.forgeSlotId : -1;
+  if (document.getElementById('itemScalingStat')) document.getElementById('itemScalingStat').value = item.scalingStat != null ? item.scalingStat : 4;
+  if (document.getElementById('itemArchetypeId')) document.getElementById('itemArchetypeId').value = item.archetypeId != null ? item.archetypeId : 0;
+  if (document.getElementById('itemGemstoneType')) document.getElementById('itemGemstoneType').value = item.gemstoneType != null ? item.gemstoneType : 0;
 
   const s = item.stats || {};
   document.getElementById('statHp').value = s.hp || 0;
@@ -1074,6 +1082,9 @@ function applyItemDetail() {
   if (document.getElementById('itemCategory')) item.category = document.getElementById('itemCategory').value || 'generic';
   if (document.getElementById('itemForgeStatId')) item.forgeStatId = parseInt(document.getElementById('itemForgeStatId').value);
   if (document.getElementById('itemForgeSlotId')) item.forgeSlotId = parseInt(document.getElementById('itemForgeSlotId').value);
+  if (document.getElementById('itemScalingStat')) item.scalingStat = parseInt(document.getElementById('itemScalingStat').value);
+  if (document.getElementById('itemArchetypeId')) item.archetypeId = parseInt(document.getElementById('itemArchetypeId').value);
+  if (document.getElementById('itemGemstoneType')) item.gemstoneType = parseInt(document.getElementById('itemGemstoneType').value);
 
   if (!item.stats) item.stats = {};
   item.stats.hp = parseInt(document.getElementById('statHp').value) || 0;
@@ -5855,6 +5866,145 @@ async function loadRealmEvents() {
   if (el) el.textContent = realmEvents.length;
 }
 
+// ========== WEAPON ARCHETYPES ==========
+// One row per archetype id; drives attack-speed, damage, range, fan, piercing
+// for any weapon item that references it. Mirrors WeaponArchetypeModel.java.
+
+const ARCH_STAT_LABELS = ['VIT','WIS','HP','MP','STR','DEF','SPD','DEX'];
+
+async function loadArchetypes() {
+  try {
+    const res = await fetch(`${BASE}/weapon-archetypes.json`);
+    archetypes = res.ok ? await res.json() : [];
+  } catch (e) {
+    archetypes = [];
+  }
+  if (!Array.isArray(archetypes)) archetypes = [];
+  archetypes.sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
+  const el = document.getElementById('archCount');
+  if (el) el.textContent = archetypes.length;
+}
+
+function renderArchetypeList(filter = '') {
+  const list = document.getElementById('archListView');
+  if (!list) return;
+  list.innerHTML = '';
+  const lf = (filter || '').toLowerCase();
+  const rows = archetypes.filter(a => !lf
+      || (a.name && a.name.toLowerCase().includes(lf))
+      || (a.family && a.family.toLowerCase().includes(lf))
+      || String(a.id ?? '').includes(lf));
+  for (const a of rows) {
+    const row = document.createElement('div');
+    row.className = 'tile-row' + (selectedArchetype === a ? ' selected' : '');
+    const ss = ARCH_STAT_LABELS[a.scalingStat] || '?';
+    const pierce = a.piercing ? ' · pierce' : '';
+    row.innerHTML =
+        `<span class="tile-id">${a.id ?? '?'}</span>` +
+        `<span class="tile-name">${a.name || '(unnamed)'}</span>` +
+        `<span class="tile-flags">` +
+        `<span class="flag flag-c">${a.family || 'NONE'}</span>` +
+        `<span class="flag flag-c">${ss}</span>` +
+        `<span class="flag flag-c">×${(a.damageMul ?? 1).toFixed(2)} dmg</span>` +
+        `<span class="flag flag-c">×${(a.attackSpeedMul ?? 1).toFixed(2)} rate${pierce}</span>` +
+        `</span>`;
+    row.addEventListener('click', () => selectArchetype(a));
+    list.appendChild(row);
+  }
+  const el = document.getElementById('archCount');
+  if (el) el.textContent = archetypes.length;
+}
+
+function selectArchetype(a) {
+  selectedArchetype = a;
+  renderArchetypeList(document.getElementById('archSearch') ? document.getElementById('archSearch').value : '');
+  const detail = document.getElementById('archDetail');
+  if (!detail) return;
+  detail.style.display = '';
+  document.getElementById('archId').value = a.id ?? 0;
+  document.getElementById('archName').value = a.name || '';
+  document.getElementById('archFamily').value = a.family || 'NONE';
+  document.getElementById('archScalingStat').value = a.scalingStat != null ? a.scalingStat : 4;
+  document.getElementById('archAttackSpeedMul').value = a.attackSpeedMul != null ? a.attackSpeedMul : 1.0;
+  document.getElementById('archDamageMul').value = a.damageMul != null ? a.damageMul : 1.0;
+  document.getElementById('archRangeMul').value = a.rangeMul != null ? a.rangeMul : 1.0;
+  document.getElementById('archProjectileCount').value = a.projectileCount != null ? a.projectileCount : 1;
+  document.getElementById('archSpreadRad').value = a.spreadRad != null ? a.spreadRad : 0.10;
+  document.getElementById('archPiercing').checked = !!a.piercing;
+}
+
+function applyArchetype() {
+  if (!selectedArchetype) return;
+  const a = selectedArchetype;
+  const newId = parseInt(document.getElementById('archId').value);
+  if (Number.isFinite(newId) && newId !== a.id) {
+    // Reject ID collisions — archetype id is the join key items use.
+    if (archetypes.some(x => x !== a && x.id === newId)) {
+      alert('Archetype id ' + newId + ' is already used by another row.');
+      return;
+    }
+    a.id = newId;
+  }
+  a.name = document.getElementById('archName').value || ('Archetype ' + a.id);
+  a.family = document.getElementById('archFamily').value || 'NONE';
+  a.scalingStat = parseInt(document.getElementById('archScalingStat').value);
+  a.attackSpeedMul = parseFloat(document.getElementById('archAttackSpeedMul').value);
+  a.damageMul = parseFloat(document.getElementById('archDamageMul').value);
+  a.rangeMul = parseFloat(document.getElementById('archRangeMul').value);
+  a.projectileCount = parseInt(document.getElementById('archProjectileCount').value) || 1;
+  a.spreadRad = parseFloat(document.getElementById('archSpreadRad').value);
+  if (!Number.isFinite(a.attackSpeedMul) || a.attackSpeedMul <= 0) a.attackSpeedMul = 1.0;
+  if (!Number.isFinite(a.damageMul) || a.damageMul <= 0) a.damageMul = 1.0;
+  if (!Number.isFinite(a.rangeMul) || a.rangeMul <= 0) a.rangeMul = 1.0;
+  if (!Number.isFinite(a.spreadRad) || a.spreadRad < 0) a.spreadRad = 0;
+  a.piercing = !!document.getElementById('archPiercing').checked;
+  archetypes.sort((x, y) => (x.id ?? 0) - (y.id ?? 0));
+  markDirty('archetypes');
+  renderArchetypeList(document.getElementById('archSearch') ? document.getElementById('archSearch').value : '');
+}
+
+function addArchetype() {
+  // Pick the next free id. Built-ins live at 1-3 / 10-12 / 20-22 so jump
+  // into a free byte the user can then rename via the form.
+  let id = 30;
+  while (archetypes.some(a => a.id === id)) id++;
+  const a = {
+    id,
+    name: 'New Archetype ' + id,
+    family: 'NONE',
+    scalingStat: 4,
+    attackSpeedMul: 1.0,
+    damageMul: 1.0,
+    rangeMul: 1.0,
+    piercing: false,
+    projectileCount: 1,
+    spreadRad: 0.10
+  };
+  archetypes.push(a);
+  archetypes.sort((x, y) => (x.id ?? 0) - (y.id ?? 0));
+  markDirty('archetypes');
+  selectArchetype(a);
+  renderArchetypeList();
+}
+
+function deleteArchetype() {
+  if (!selectedArchetype) return;
+  const a = selectedArchetype;
+  // Warn if items reference this archetype — the server would silently lose
+  // the gameplay-shape mods, so let the editor flag it before save.
+  const refs = (items || []).filter(it => it && it.weaponArchetype === a.id);
+  const msg = refs.length > 0
+      ? `Delete archetype ${a.id} (${a.name})? ${refs.length} item(s) still reference it and would fall back to baseline shape.`
+      : `Delete archetype ${a.id} (${a.name})?`;
+  if (!confirm(msg)) return;
+  archetypes = archetypes.filter(x => x !== a);
+  selectedArchetype = null;
+  const detail = document.getElementById('archDetail');
+  if (detail) detail.style.display = 'none';
+  markDirty('archetypes');
+  renderArchetypeList();
+}
+
 function renderRealmEventList(filter = '') {
   const list = document.getElementById('reListView');
   if (!list) return;
@@ -6014,6 +6164,7 @@ function switchTab(tab) {
   document.getElementById('lootcontainersTab').style.display = tab === 'lootcontainers' ? '' : 'none';
   document.getElementById('setpiecesTab').style.display = tab === 'setpieces' ? '' : 'none';
   document.getElementById('realmeventsTab').style.display = tab === 'realmevents' ? '' : 'none';
+  document.getElementById('archetypesTab').style.display = tab === 'archetypes' ? '' : 'none';
   if (tab === 'lootgroups') renderLgList();
   if (tab === 'animations') renderAnimList();
   if (tab === 'classmasks') renderClassMaskList();
@@ -6021,6 +6172,7 @@ function switchTab(tab) {
   if (tab === 'lootcontainers') renderLcList();
   if (tab === 'setpieces') renderSetPieceList();
   if (tab === 'realmevents') renderRealmEventList();
+  if (tab === 'archetypes') renderArchetypeList();
 
   // UI Atlas owns its own canvas in the right-hand panel; hide the shared
   // sheet panel + resize handle when active so it can use the full width.
@@ -6053,6 +6205,7 @@ function markDirty(which) {
   if (which === 'setpieces') dirtySetPieces = true;
   if (which === 'realmEvents') dirtyRealmEvents = true;
   if (which === 'abilities') dirtyAbilities = true;
+  if (which === 'archetypes') dirtyArchetypes = true;
   saveBtn.disabled = false;
   const parts = [];
   if (dirtyTiles) parts.push('tiles');
@@ -6070,6 +6223,7 @@ function markDirty(which) {
   if (dirtyRealmEvents) parts.push('realm events');
   if (typeof dirtyUiAtlas !== 'undefined' && dirtyUiAtlas) parts.push('ui atlas');
   if (dirtyAbilities) parts.push('abilities');
+  if (dirtyArchetypes) parts.push('archetypes');
   saveStatus.textContent = `(unsaved: ${parts.join(', ')})`;
   saveStatus.style.color = '#fa0';
 }
@@ -6163,6 +6317,7 @@ async function saveAll() {
     { dirty: () => dirtyRealmEvents, clear: () => { dirtyRealmEvents = false; }, endpoint: '/gamedata/realm-events', filename: 'realm-events.json', data: realmEvents, indent: '\t',  label: 'realm events' },
     { dirty: () => (typeof dirtyUiAtlas !== 'undefined' && dirtyUiAtlas), clear: () => { if (typeof dirtyUiAtlas !== 'undefined') dirtyUiAtlas = false; }, endpoint: '/gamedata/file/ui-components.json', filename: 'ui-components.json', data: (typeof uiAtlasData !== 'undefined' ? uiAtlasData : null), indent: 2, label: 'ui atlas' },
     { dirty: () => dirtyAbilities,   clear: () => { dirtyAbilities = false; },   endpoint: '/gamedata/file/abilities.json', filename: 'abilities.json', data: abilitiesData, indent: '\t', label: 'abilities' },
+    { dirty: () => dirtyArchetypes,  clear: () => { dirtyArchetypes = false; },  endpoint: '/gamedata/file/weapon-archetypes.json', filename: 'weapon-archetypes.json', data: archetypes, indent: '\t', label: 'archetypes' },
   ];
 
   try {

@@ -8969,60 +8969,6 @@
 		]
 	},
 	{
-		"projectileGroupId": 200,
-		"row": 3,
-		"col": 10,
-		"spriteKey": "lofiProjs.png",
-		"projectiles": [
-			{
-				"projectileId": 200,
-				"positionMode": 0,
-				"damage": 70,
-				"angle": 0,
-				"range": 1248,
-				"size": 30,
-				"magnitude": 3.9,
-				"flags": []
-			}
-		]
-	},
-	{
-		"projectileGroupId": 201,
-		"row": 4,
-		"col": 5,
-		"spriteKey": "lofiProjs.png",
-		"projectiles": [
-			{
-				"projectileId": 201,
-				"positionMode": 0,
-				"damage": 120,
-				"angle": 0,
-				"range": 1056,
-				"size": 24,
-				"magnitude": 3.9,
-				"flags": []
-			}
-		]
-	},
-	{
-		"projectileGroupId": 202,
-		"row": 2,
-		"col": 13,
-		"spriteKey": "lofiProjs.png",
-		"projectiles": [
-			{
-				"projectileId": 202,
-				"positionMode": 0,
-				"damage": 60,
-				"angle": 0,
-				"range": 1152,
-				"size": 24,
-				"magnitude": 3.8,
-				"flags": []
-			}
-		]
-	},
-	{
 		"projectileGroupId": 203,
 		"row": 4,
 		"col": 0,
@@ -10102,5 +10048,59 @@
 		],
 		"spriteSize": 8,
 		"spriteHeight": 0
+	},
+	{
+		"projectileGroupId": 200,
+		"row": 11,
+		"col": 10,
+		"spriteKey": "rotmg-projectiles.png",
+		"angleOffset": "{{PI/4}}",
+		"projectiles": [
+			{
+				"projectileId": 15,
+				"positionMode": 0,
+				"damage": 0,
+				"range": 320,
+				"size": 24,
+				"magnitude": 5.0,
+				"flags": [
+					10,
+					25
+				],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "-0.2618"
+			},
+			{
+				"projectileId": 15,
+				"positionMode": 0,
+				"damage": 0,
+				"range": 320,
+				"size": 24,
+				"magnitude": 5.0,
+				"flags": [
+					10,
+					25
+				],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "0.0000"
+			},
+			{
+				"projectileId": 15,
+				"positionMode": 0,
+				"damage": 0,
+				"range": 320,
+				"size": 24,
+				"magnitude": 5.0,
+				"flags": [
+					10,
+					25
+				],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "0.2618"
+			}
+		]
 	}
 ]
