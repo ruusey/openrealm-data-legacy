@@ -731,7 +731,7 @@
 		"effects": [
 			{
 				"type": "PROJECTILE_GROUP",
-				"projectileGroupId": 15,
+				"projectileGroupId": 250,
 				"fanSpread": 0.0,
 				"originOffset": 0.5
 			},
@@ -876,7 +876,7 @@
 		"col": 0,
 		"spriteSize": 8,
 		"spriteHeight": 0,
-		"baseDamage": 50,
+		"baseDamage": 80,
 		"baseRadius": 128
 	},
 	{
@@ -976,7 +976,7 @@
 		"classId": 7,
 		"slotHint": 0,
 		"iconKey": "rotmg-abilities.png",
-		"description": "Large area around you — continuous damage to enemies, +(WIS/10) DEF to party for (2 + WIS/25)s.",
+		"description": "Large area around you — continuous damage to enemies, ARMORED (2× DEF) to party for (2 + WIS/25)s.",
 		"mpCost": 60,
 		"baseCooldownMs": 7000,
 		"baseCastMs": 0,
@@ -1216,6 +1216,11 @@
 		"castMovementSpeedMul": 0.5,
 		"effects": [
 			{
+				"type": "CLEANSE",
+				"baseMagnitude": 99,
+				"target": "ALLIES_HIT"
+			},
+			{
 				"type": "STATUS_APPLY",
 				"statusId": "5",
 				"baseDurationMs": 1500,
@@ -1350,9 +1355,9 @@
 		],
 		"scalings": [],
 		"tags": [
-			"aoe_ally",
 			"sanctuary",
-			"ultimate"
+			"ultimate",
+			"self_buff"
 		],
 		"maxSkillPoints": 3,
 		"cdReductionPerPointMs": 800,
@@ -1481,7 +1486,7 @@
 			{
 				"type": "STATUS_APPLY",
 				"statusId": "0",
-				"baseDurationMs": 1500,
+				"baseDurationMs": 3000,
 				"target": "SELF"
 			}
 		],

@@ -10102,5 +10102,28 @@
 				"angle": "0.2618"
 			}
 		]
+	},
+	{
+		"projectileGroupId": 250,
+		"row": 11,
+		"col": 11,
+		"spriteKey": "rotmg-projectiles.png",
+		"projectiles": [
+			{
+				"projectileId": 250,
+				"positionMode": 0,
+				"damage": 0,
+				"range": 360,
+				"size": 24,
+				"magnitude": 5.5,
+				"flags": [
+					10,
+					25
+				],
+				"amplitude": 0,
+				"frequency": 0,
+				"angle": "0"
+			}
+		]
 	}
 ]

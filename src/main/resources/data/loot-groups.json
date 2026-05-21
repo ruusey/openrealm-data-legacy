@@ -20,20 +20,6 @@
 		]
 	},
 	{
-		"lootGroupId": 2,
-		"lootGroupName": "Exalted Rings",
-		"potentialDrops": [
-			8,
-			9,
-			10,
-			11,
-			12,
-			13,
-			14,
-			15
-		]
-	},
-	{
 		"lootGroupId": 32,
 		"lootGroupName": "All Potions",
 		"potentialDrops": [
@@ -45,20 +31,6 @@
 			5,
 			6,
 			7
-		]
-	},
-	{
-		"lootGroupId": 37,
-		"lootGroupName": "Superior Rings",
-		"potentialDrops": [
-			50,
-			51,
-			52,
-			53,
-			54,
-			55,
-			56,
-			57
 		]
 	},
 	{
@@ -95,56 +67,8 @@
 		]
 	},
 	{
-		"lootGroupId": 41,
-		"lootGroupName": "Tier 1-2 Gauntlets",
-		"potentialDrops": [
-			839,
-			840
-		]
-	},
-	{
-		"lootGroupId": 42,
-		"lootGroupName": "Tier 3-4 Gauntlets",
-		"potentialDrops": [
-			841,
-			842
-		]
-	},
-	{
-		"lootGroupId": 43,
-		"lootGroupName": "Tier 5-6 Gauntlets",
-		"potentialDrops": [
-			843,
-			844
-		]
-	},
-	{
-		"lootGroupId": 44,
-		"lootGroupName": "Tier 1-2 Boots",
-		"potentialDrops": [
-			845,
-			846
-		]
-	},
-	{
-		"lootGroupId": 45,
-		"lootGroupName": "Tier 3-4 Boots",
-		"potentialDrops": [
-			847,
-			848
-		]
-	},
-	{
-		"lootGroupId": 46,
-		"lootGroupName": "Tier 5-6 Boots",
-		"potentialDrops": [
-			849,
-			850
-		]
-	},
-	{
-		"lootGroupId": 50,
-		"lootGroupName": "Wood Tier Weapons",
+		"lootGroupId": 70,
+		"lootGroupName": "Beach Equipment",
 		"potentialDrops": [
 			3000,
 			3001,
@@ -154,13 +78,10 @@
 			3005,
 			3006,
 			3007,
-			3008
-		]
-	},
-	{
-		"lootGroupId": 51,
-		"lootGroupName": "Copper Tier Weapons",
-		"potentialDrops": [
+			3008,
+			3010,
+			3011,
+			3012,
 			3100,
 			3101,
 			3102,
@@ -169,13 +90,10 @@
 			3105,
 			3106,
 			3107,
-			3108
-		]
-	},
-	{
-		"lootGroupId": 52,
-		"lootGroupName": "Iron Tier Weapons",
-		"potentialDrops": [
+			3108,
+			3110,
+			3111,
+			3112,
 			3200,
 			3201,
 			3202,
@@ -184,12 +102,15 @@
 			3205,
 			3206,
 			3207,
-			3208
+			3208,
+			3210,
+			3211,
+			3212
 		]
 	},
 	{
-		"lootGroupId": 53,
-		"lootGroupName": "Gold Tier Weapons",
+		"lootGroupId": 71,
+		"lootGroupName": "Grasslands Equipment",
 		"potentialDrops": [
 			3300,
 			3301,
@@ -199,13 +120,10 @@
 			3305,
 			3306,
 			3307,
-			3308
-		]
-	},
-	{
-		"lootGroupId": 54,
-		"lootGroupName": "Obsidian Tier Weapons",
-		"potentialDrops": [
+			3308,
+			3310,
+			3311,
+			3312,
 			3400,
 			3401,
 			3402,
@@ -214,13 +132,10 @@
 			3405,
 			3406,
 			3407,
-			3408
-		]
-	},
-	{
-		"lootGroupId": 55,
-		"lootGroupName": "Mithril Tier Weapons",
-		"potentialDrops": [
+			3408,
+			3410,
+			3411,
+			3412,
 			3500,
 			3501,
 			3502,
@@ -229,12 +144,15 @@
 			3505,
 			3506,
 			3507,
-			3508
+			3508,
+			3510,
+			3511,
+			3512
 		]
 	},
 	{
-		"lootGroupId": 56,
-		"lootGroupName": "Adamantite Tier Weapons",
+		"lootGroupId": 72,
+		"lootGroupName": "Godlands Equipment",
 		"potentialDrops": [
 			3600,
 			3601,
@@ -244,13 +162,10 @@
 			3605,
 			3606,
 			3607,
-			3608
-		]
-	},
-	{
-		"lootGroupId": 57,
-		"lootGroupName": "Hellstone Tier Weapons",
-		"potentialDrops": [
+			3608,
+			3610,
+			3611,
+			3612,
 			3700,
 			3701,
 			3702,
@@ -259,12 +174,15 @@
 			3705,
 			3706,
 			3707,
-			3708
+			3708,
+			3710,
+			3711,
+			3712
 		]
 	},
 	{
-		"lootGroupId": 58,
-		"lootGroupName": "Soulstone Tier Weapons",
+		"lootGroupId": 73,
+		"lootGroupName": "Summit Equipment",
 		"potentialDrops": [
 			3800,
 			3801,
@@ -274,88 +192,34 @@
 			3805,
 			3806,
 			3807,
-			3808
-		]
-	},
-	{
-		"lootGroupId": 60,
-		"lootGroupName": "Wood Tier Armor",
-		"potentialDrops": [
-			3010,
-			3011,
-			3012
-		]
-	},
-	{
-		"lootGroupId": 61,
-		"lootGroupName": "Copper Tier Armor",
-		"potentialDrops": [
-			3110,
-			3111,
-			3112
-		]
-	},
-	{
-		"lootGroupId": 62,
-		"lootGroupName": "Iron Tier Armor",
-		"potentialDrops": [
-			3210,
-			3211,
-			3212
-		]
-	},
-	{
-		"lootGroupId": 63,
-		"lootGroupName": "Gold Tier Armor",
-		"potentialDrops": [
-			3310,
-			3311,
-			3312
-		]
-	},
-	{
-		"lootGroupId": 64,
-		"lootGroupName": "Obsidian Tier Armor",
-		"potentialDrops": [
-			3410,
-			3411,
-			3412
-		]
-	},
-	{
-		"lootGroupId": 65,
-		"lootGroupName": "Mithril Tier Armor",
-		"potentialDrops": [
-			3510,
-			3511,
-			3512
-		]
-	},
-	{
-		"lootGroupId": 66,
-		"lootGroupName": "Adamantite Tier Armor",
-		"potentialDrops": [
-			3610,
-			3611,
-			3612
-		]
-	},
-	{
-		"lootGroupId": 67,
-		"lootGroupName": "Hellstone Tier Armor",
-		"potentialDrops": [
-			3710,
-			3711,
-			3712
-		]
-	},
-	{
-		"lootGroupId": 68,
-		"lootGroupName": "Soulstone Tier Armor",
-		"potentialDrops": [
+			3808,
 			3810,
 			3811,
 			3812
+		]
+	},
+	{
+		"lootGroupId": 74,
+		"lootGroupName": "All Gauntlets",
+		"potentialDrops": [
+			839,
+			840,
+			841,
+			842,
+			843,
+			844
+		]
+	},
+	{
+		"lootGroupId": 75,
+		"lootGroupName": "All Boots",
+		"potentialDrops": [
+			845,
+			846,
+			847,
+			848,
+			849,
+			850
 		]
 	}
 ]

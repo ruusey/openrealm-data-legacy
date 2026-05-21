@@ -2549,11 +2549,22 @@ function processInput(dt) {
         game._inputSeq++;
         ticksRan++;
 
-        // Predict movement locally using IDENTICAL physics to server
-        game.simulateTick(local, vx, vy);
+        // Snapshot effect state at send time so replay during reconciliation
+        // applies the SAME modifiers the server used when it processed this
+        // input. Without this, a SPEEDY/SLOWED that lands mid-burst causes
+        // the replay to compute a divergent position every ack until the
+        // pending buffer drains.
+        const _spd = (local.stats && local.stats.spd) != null ? local.stats.spd : 10;
+        const _speedy    = local.hasEffect && local.hasEffect(StatusEffect.SPEEDY);
+        const _slowed    = local.hasEffect && local.hasEffect(StatusEffect.SLOWED);
+        const _paralyzed = local.hasEffect && local.hasEffect(StatusEffect.PARALYZED);
+        const _snapshot = { spd: _spd, speedy: !!_speedy, slowed: !!_slowed, paralyzed: !!_paralyzed };
 
-        // Buffer this input for reconciliation
-        game._pendingInputs.push({ seq: game._inputSeq, vx, vy });
+        // Predict movement locally using IDENTICAL physics to server
+        game.simulateTick(local, vx, vy, _snapshot);
+
+        // Buffer this input for reconciliation (includes the effect snapshot)
+        game._pendingInputs.push({ seq: game._inputSeq, vx, vy, ..._snapshot });
 
         // Cap buffer (64 ticks = 1s)
         if (game._pendingInputs.length > 64) {

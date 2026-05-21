@@ -6,7 +6,10 @@
 		"iconKey": "rotmg-abilities.png",
 		"description": "Mana regen scales off STR instead of WIS. Currently regenerating from STR {STR} (formula: STR/40 MP per second). MANA_FOUNT still doubles it.",
 		"triggers": [],
-		"tags": ["flavor", "regen"]
+		"tags": [
+			"flavor",
+			"regen"
+		]
 	},
 	{
 		"id": 12001,
@@ -18,17 +21,33 @@
 			{
 				"event": "ON_BULLET_HIT_ENEMY",
 				"conditions": [
-					{ "stat": "DEX", "coeff": 0.0005, "target": "PROC_CHANCE", "cap": 0.5 }
+					{
+						"stat": "DEX",
+						"coeff": 0.0005,
+						"target": "PROC_CHANCE",
+						"cap": 0.5
+					}
 				],
 				"effects": [
-					{ "type": "EMPOWER_NEXT_BASIC", "baseMagnitude": 100, "target": "SELF" }
+					{
+						"type": "EMPOWER_NEXT_BASIC",
+						"baseMagnitude": 100,
+						"target": "SELF"
+					}
 				],
 				"scalings": [
-					{ "stat": "DEX", "coeff": 0.02, "target": "EMPOWER_FREQUENCY" }
+					{
+						"stat": "DEX",
+						"coeff": 0.02,
+						"target": "EMPOWER_FREQUENCY"
+					}
 				]
 			}
 		],
-		"tags": ["on_hit", "crit"]
+		"tags": [
+			"on_hit",
+			"crit"
+		]
 	},
 	{
 		"id": 12002,
@@ -37,7 +56,10 @@
 		"iconKey": "rotmg-abilities.png",
 		"description": "Every {bonus MP / 20} bonus mana grants +1 WIS. Scales with gear and level-up MP.",
 		"triggers": [],
-		"tags": ["flavor", "scaling"]
+		"tags": [
+			"flavor",
+			"scaling"
+		]
 	},
 	{
 		"id": 12003,
@@ -46,7 +68,10 @@
 		"iconKey": "rotmg-abilities.png",
 		"description": "Currently piercing {DEX/10} points of enemy DEF on every shot you fire.",
 		"triggers": [],
-		"tags": ["flavor", "armor_pen"]
+		"tags": [
+			"flavor",
+			"armor_pen"
+		]
 	},
 	{
 		"id": 12004,
@@ -55,7 +80,10 @@
 		"iconKey": "rotmg-abilities.png",
 		"description": "Debuff duration on you is reduced by (20 + DEX/10)%.",
 		"triggers": [],
-		"tags": ["defensive", "debuff_resist"]
+		"tags": [
+			"defensive",
+			"debuff_resist"
+		]
 	},
 	{
 		"id": 12005,
@@ -64,7 +92,10 @@
 		"iconKey": "rotmg-abilities.png",
 		"description": "Party debuffs you apply have their duration extended by {WIS/50} seconds.",
 		"triggers": [],
-		"tags": ["support", "debuff"]
+		"tags": [
+			"support",
+			"debuff"
+		]
 	},
 	{
 		"id": 12006,
@@ -73,7 +104,10 @@
 		"iconKey": "rotmg-abilities.png",
 		"description": "Aura — every ally (incl self) within 5 tiles gains {WIS/10} STR and {WIS/10} DEX.",
 		"triggers": [],
-		"tags": ["support", "aura"]
+		"tags": [
+			"support",
+			"aura"
+		]
 	},
 	{
 		"id": 12007,
@@ -82,7 +116,10 @@
 		"iconKey": "rotmg-abilities.png",
 		"description": "Gain {DEX/10} bonus WIS — your dex-based kit scales as if it were wisdom-based.",
 		"triggers": [],
-		"tags": ["flavor", "scaling"]
+		"tags": [
+			"flavor",
+			"scaling"
+		]
 	},
 	{
 		"id": 12008,
@@ -91,7 +128,10 @@
 		"iconKey": "rotmg-abilities.png",
 		"description": "All healing you grant to allies is amplified by {WIS}%.",
 		"triggers": [],
-		"tags": ["support", "heal_boost"]
+		"tags": [
+			"support",
+			"heal_boost"
+		]
 	},
 	{
 		"id": 12009,
@@ -100,7 +140,10 @@
 		"iconKey": "rotmg-abilities.png",
 		"description": "Gain {VIT/5} flat DEF. Stacks on top of armor.",
 		"triggers": [],
-		"tags": ["defensive", "flavor"]
+		"tags": [
+			"defensive",
+			"flavor"
+		]
 	},
 	{
 		"id": 12010,
@@ -108,18 +151,11 @@
 		"classId": 10,
 		"iconKey": "rotmg-abilities.png",
 		"description": "If you haven't been hit in 30 seconds, the next incoming hit is dodged and you gain SPEEDY 3s.",
-		"triggers": [
-			{
-				"event": "ON_PROJECTILE_HIT_SELF",
-				"conditions": [
-					{ "stat": "DEX", "coeff": 0.0, "target": "PROC_CHANCE", "cap": 1.0 }
-				],
-				"effects": [
-					{ "type": "STATUS_APPLY", "statusId": "4", "baseDurationMs": 3000, "target": "SELF" }
-				]
-			}
-		],
-		"tags": ["defensive", "reactive"]
+		"triggers": [],
+		"tags": [
+			"defensive",
+			"reactive"
+		]
 	},
 	{
 		"id": 12011,
@@ -131,13 +167,24 @@
 			{
 				"event": "ON_BULLET_HIT_ENEMY",
 				"effects": [
-					{ "type": "RESTORE_MP", "baseMagnitude": 1, "target": "SELF" }
+					{
+						"type": "RESTORE_MP",
+						"baseMagnitude": 1,
+						"target": "SELF"
+					}
 				],
 				"scalings": [
-					{ "stat": "DEX", "coeff": 0.01, "target": "DAMAGE" }
+					{
+						"stat": "DEX",
+						"coeff": 0.01,
+						"target": "MAGNITUDE"
+					}
 				]
 			}
 		],
-		"tags": ["sustain", "on_hit"]
+		"tags": [
+			"sustain",
+			"on_hit"
+		]
 	}
 ]

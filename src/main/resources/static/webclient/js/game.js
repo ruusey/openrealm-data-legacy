@@ -509,20 +509,35 @@ export class GameState {
     // server clamp |v| ≤ 1 then apply spd to each component (so a 45° diagonal
     // gets the natural √2/2 reduction from the unit vector itself — no separate
     // diagonal scaling like the dirFlags era needed).
-    simulateTick(entity, vx, vy) {
+    // snapshot (optional) — captured per pending input at send time so that
+    // replay during reconciliation uses the same SPD/SPEEDY/SLOWED/PARALYZED
+    // state the server processed the input with. Without this, a buff that
+    // landed mid-burst causes the replay (using current effects) to compute
+    // a different position than the server (which processed each input under
+    // the effect state at that tick) — i.e. guaranteed rubberband on every
+    // status change.
+    simulateTick(entity, vx, vy, snapshot) {
         // PARALYZED: server returns early, zero movement, no collision checks.
-        if (this.hasEffect(StatusEffect.PARALYZED)) return;
+        const paralyzed = snapshot ? snapshot.paralyzed : this.hasEffect(StatusEffect.PARALYZED);
+        if (paralyzed) return;
 
         // Defensively clamp magnitude to 1 (matches server)
         const mag = Math.sqrt(vx * vx + vy * vy);
         if (mag < 0.001) return; // not moving
         if (mag > 1.0) { vx /= mag; vy /= mag; }
 
-        const computed = this.getComputedStats();
-        const spdStat = computed ? computed.spd : 10;
+        let spdStat;
+        if (snapshot) {
+            spdStat = snapshot.spd;
+        } else {
+            const computed = this.getComputedStats();
+            spdStat = computed ? computed.spd : 10;
+        }
         let tilesPerSec = 4.0 + 5.6 * (spdStat / 75.0);
-        if (this.hasEffect(StatusEffect.SPEEDY)) tilesPerSec *= 1.5;
-        if (this.hasEffect(StatusEffect.SLOWED)) tilesPerSec *= 0.5;
+        const speedy = snapshot ? snapshot.speedy : this.hasEffect(StatusEffect.SPEEDY);
+        const slowed = snapshot ? snapshot.slowed : this.hasEffect(StatusEffect.SLOWED);
+        if (speedy) tilesPerSec *= 1.5;
+        if (slowed) tilesPerSec *= 0.5;
         const spd = tilesPerSec * 32.0 / 64.0;
 
         let dx = vx * spd;
@@ -671,8 +686,24 @@ export class GameState {
         if (item.damage && (item.damage.min > 0 || item.damage.max > 0)) {
             // Surface the weapon's scaling stat next to the damage range so
             // a glance at the tooltip explains why a DEX dagger isn't
-            // scaling off STR. Default = STR for legacy items.
-            const ss = (item.scalingStat != null ? item.scalingStat : (def.scalingStat != null ? def.scalingStat : 4));
+            // scaling off STR. Falls back through three levels:
+            //   1. explicit per-instance scalingStat
+            //   2. catalog template scalingStat
+            //   3. derive from archetype (light = DEX, magic = WIS, heavy = STR)
+            // Default = STR (legacy items pre-archetype rewrite).
+            let ss = (item.scalingStat != null ? item.scalingStat
+                    : (def.scalingStat != null ? def.scalingStat : null));
+            if (ss == null) {
+                const aid = item.archetypeId != null ? item.archetypeId
+                          : (def.archetypeId != null ? def.archetypeId : 0);
+                // Archetype IDs from weapon-archetypes.json:
+                //   1-3   = Heavy (Sword/Axe/Hammer) -> STR (4)
+                //   10-12 = Light (Dagger/Bow/Chakram) -> DEX (7)
+                //   20-22 = Magic (Tome/Staff/Wand) -> WIS (1)
+                if (aid >= 20 && aid <= 22)      ss = 1;
+                else if (aid >= 10 && aid <= 12) ss = 7;
+                else                              ss = 4;
+            }
             const ssLabel = STAT_LABELS[ss] || '?';
             parts.push(`<div class="it-damage">Damage: <span class="it-damage-val">${item.damage.min}–${item.damage.max}</span>` +
                 ` <span class="it-scaling-stat">(scales with ${ssLabel})</span></div>`);
@@ -806,10 +837,16 @@ export class GameState {
                 existing.dyeId = p.dyeId || 0;
                 // Position interpolation: only update target if the server's
                 // position diverges from our last snapshot — otherwise we'd
-                // re-snap every tick.
+                // re-snap every tick. Threshold is in *squared* pixels: 16px²
+                // = 4px linear, well above the floating-point rounding noise
+                // the server emits (each ObjectMovePacket has tiny per-tick
+                // jitter from velocity×dt rounding). The old 0.5px² threshold
+                // tripped on that noise and reset the smooth interpolation
+                // on remote players every tick, producing visible micro-snap
+                // stutter on every other character on screen.
                 const dxErr = (p.pos.x - existing._snapX) * (p.pos.x - existing._snapX);
                 const dyErr = (p.pos.y - existing._snapY) * (p.pos.y - existing._snapY);
-                if (dxErr + dyErr > 0.5) {
+                if (dxErr + dyErr > 16) {
                     existing._prevX = existing.targetX != null ? existing.targetX : existing._snapX;
                     existing._prevY = existing.targetY != null ? existing.targetY : existing._snapY;
                     existing.targetX = p.pos.x; existing.targetY = p.pos.y;
@@ -1010,9 +1047,11 @@ export class GameState {
         local.pos.x = data.posX;
         local.pos.y = data.posY;
 
-        // 4. Replay all unacknowledged inputs using the same simulateTick()
+        // 4. Replay all unacknowledged inputs using the same simulateTick().
+        //    Pass the per-input effect snapshot so SPD/SPEEDY/SLOWED match
+        //    whatever the server saw at the tick it processed each input.
         for (const inp of this._pendingInputs) {
-            this.simulateTick(local, inp.vx, inp.vy);
+            this.simulateTick(local, inp.vx, inp.vy, inp);
         }
 
         // 5. Compare replayed position with where client currently is
@@ -1035,15 +1074,28 @@ export class GameState {
             local._smoothY = 0;
         } else if (err > 2.0) {
             // Mismatch detected (wall collision, slow tile edge case).
-            // Snap logical position to replay result immediately (accurate collisions).
-            // Absorb the visual difference into a smoothing offset that decays fast.
-            local._smoothX = (local._smoothX || 0) + (savedX - replayX);
-            local._smoothY = (local._smoothY || 0) + (savedY - replayY);
-            // Cap smoothing offset to prevent accumulation
-            const mag = Math.sqrt(local._smoothX * local._smoothX + local._smoothY * local._smoothY);
-            if (mag > 6) {
-                local._smoothX *= 6 / mag;
-                local._smoothY *= 6 / mag;
+            // Snap logical position to replay result immediately so collision
+            // detection is accurate, then absorb the visual difference into a
+            // smoothing offset that decays over time (updateInterpolation).
+            //
+            // SET, don't ACCUMULATE: the previous version did
+            //     _smoothX += (saved - replay)
+            // and then clamped at 6px. At 30+ acks/sec each contributing
+            // ~0.5-2 px of divergence, the offset rode the 6px clamp
+            // continuously and produced a constant sticky-jitter feel during
+            // rapid input. Setting it directly to the current divergence
+            // (still capped) lets the 50ms half-life decay actually win
+            // between acks instead of fighting accumulating new additions.
+            const dx = savedX - replayX;
+            const dy = savedY - replayY;
+            const dmag = Math.sqrt(dx * dx + dy * dy);
+            const SMOOTH_CAP = 6;
+            if (dmag > SMOOTH_CAP) {
+                local._smoothX = dx * (SMOOTH_CAP / dmag);
+                local._smoothY = dy * (SMOOTH_CAP / dmag);
+            } else {
+                local._smoothX = dx;
+                local._smoothY = dy;
             }
             local.pos.x = replayX;
             local.pos.y = replayY;
