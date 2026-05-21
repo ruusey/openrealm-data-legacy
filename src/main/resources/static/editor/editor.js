@@ -1022,7 +1022,12 @@ function showItemDetail(item) {
   refreshSpriteHeightHint('itemSpriteSize', 'itemSpriteHeight');
   document.getElementById('itemTier').value = item.tier || 0;
   document.getElementById('itemSlot').value = item.targetSlot != null ? item.targetSlot : -1;
-  document.getElementById('itemClass').value = item.targetClass != null ? item.targetClass : -4;
+  // Two distinct class-gating fields:
+  //   targetClass = the LEGACY byte (-4=ALL, -3=HEAVY, ..., 0..11 = exact class id)
+  //   itemClass   = the new modular ItemClass byte (1=HEAVY_WEAPON, 11=LIGHT_ARMOR, ...).
+  // The editor previously only had the legacy one; new tier items need both.
+  document.getElementById('itemTargetClass').value = item.targetClass != null ? item.targetClass : -4;
+  if (document.getElementById('itemItemClass')) document.getElementById('itemItemClass').value = item.itemClass != null ? item.itemClass : 0;
   document.getElementById('itemFame').value = item.fameBonus || 0;
   document.getElementById('itemConsumable').checked = !!item.consumable;
   // Forge / stack fields (added with the pixel-forge enchantment system)
@@ -1074,7 +1079,8 @@ function applyItemDetail() {
   item.spriteHeight = parseInt(document.getElementById('itemSpriteHeight').value) || 0;
   item.tier = parseInt(document.getElementById('itemTier').value) || 0;
   item.targetSlot = parseInt(document.getElementById('itemSlot').value);
-  item.targetClass = parseInt(document.getElementById('itemClass').value);
+  item.targetClass = parseInt(document.getElementById('itemTargetClass').value);
+  if (document.getElementById('itemItemClass')) item.itemClass = parseInt(document.getElementById('itemItemClass').value);
   item.fameBonus = parseInt(document.getElementById('itemFame').value) || 0;
   item.consumable = document.getElementById('itemConsumable').checked;
   if (document.getElementById('itemStackable')) item.stackable = document.getElementById('itemStackable').checked;
@@ -1139,7 +1145,8 @@ const EFFECT_NAMES = {
   21:'SLOWED', 22:'ARMOR_BROKEN', 23:'TAUNT_TARGET', 24:'BRACED',
   25:'PROTECTED', 26:'PHALANX_DOME', 27:'WEAKEN', 28:'BLIND',
   29:'WARDED', 30:'MANA_FOUNT', 31:'VULNERABLE', 32:'GROUNDED',
-  33:'MARKED_FOR_LOOT', 34:'EMPOWERED_STR', 35:'EMPOWERED_DEX'
+  33:'MARKED_FOR_LOOT', 34:'EMPOWERED_STR', 35:'EMPOWERED_DEX',
+  36:'BLEEDING', 37:'FURY', 38:'WITHER'
 };
 
 // Searchable dropdown picker for ID fields.
@@ -4078,7 +4085,8 @@ const _STATUS_NAMES_VIEWER = {
     // with server StatusEffectType.java + webclient game.js STATUS_EFFECT_NAMES.
     '27':'WEAKEN', '28':'BLIND', '29':'WARDED', '30':'MANA_FOUNT',
     '31':'VULNERABLE', '32':'GROUNDED', '33':'MARKED_FOR_LOOT',
-    '34':'EMPOWERED_STR', '35':'EMPOWERED_DEX'
+    '34':'EMPOWERED_STR', '35':'EMPOWERED_DEX',
+    '36':'BLEEDING', '37':'FURY', '38':'WITHER'
 };
 
 function _statusNameViewer(id) {

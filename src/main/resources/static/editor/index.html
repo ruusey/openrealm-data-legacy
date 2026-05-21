@@ -332,7 +332,42 @@
           <label>Sprite H: <input type="number" id="itemSpriteHeight" min="0" max="128" value="0" style="width:70px" title="0 = same as width"> <small id="itemSpriteHeightHint" style="color:#888;font-size:10px;margin-left:4px"></small></label>
           <label>Tier: <input type="number" id="itemTier" min="0"></label>
           <label>Slot: <input type="number" id="itemSlot" min="-1"></label>
-          <label>Class: <input type="number" id="itemClass"></label>
+          <label title="Legacy targetClass byte that gates equip on the LEGACY targetClass system. -4=ALL, -3=HEAVY, -2=LIGHT, -1=ROBE, -5..-8=legacy weapon-user groups, 0..11 = specific class id.">Target Class:
+            <select id="itemTargetClass">
+              <option value="-4">-4 ALL</option>
+              <option value="-3">-3 HEAVY family</option>
+              <option value="-2">-2 LIGHT family</option>
+              <option value="-1">-1 ROBE family</option>
+              <option value="-5">-5 STAFF users (legacy)</option>
+              <option value="-6">-6 WAND users (legacy)</option>
+              <option value="-7">-7 DAGGER users (legacy)</option>
+              <option value="-8">-8 BOW users (legacy)</option>
+              <option value="0">0 Barbarian</option>
+              <option value="1">1 Assassin</option>
+              <option value="2">2 Wizard</option>
+              <option value="3">3 Duelist</option>
+              <option value="4">4 Trapper</option>
+              <option value="5">5 Necromancer</option>
+              <option value="6">6 Paladin</option>
+              <option value="7">7 Druid</option>
+              <option value="8">8 Priest</option>
+              <option value="9">9 Knight</option>
+              <option value="10">10 Ninja</option>
+              <option value="11">11 Cultist</option>
+            </select>
+          </label>
+          <label title="Modular ItemClass byte — the new equip-gating field. Pairs with CharacterClassModel.allowedArmorClasses / allowedWeaponClasses on each class. 0=NONE/util, 1=HEAVY_WEAPON, 2=LIGHT_WEAPON, 3=MAGIC_WEAPON, 10=HEAVY_ARMOR, 11=LIGHT_ARMOR, 12=ROBE_ARMOR, 99=misc/non-equippable.">Item Class:
+            <select id="itemItemClass">
+              <option value="0">0 NONE</option>
+              <option value="1">1 HEAVY_WEAPON</option>
+              <option value="2">2 LIGHT_WEAPON</option>
+              <option value="3">3 MAGIC_WEAPON</option>
+              <option value="10">10 HEAVY_ARMOR</option>
+              <option value="11">11 LIGHT_ARMOR</option>
+              <option value="12">12 ROBE_ARMOR</option>
+              <option value="99">99 (misc / non-equippable)</option>
+            </select>
+          </label>
           <label>Archetype:
             <select id="itemArchetypeId" title="Weapon archetype id — foreign key into weapon-archetypes.json. 0 = none (non-weapon).">
               <option value="0">None</option>
