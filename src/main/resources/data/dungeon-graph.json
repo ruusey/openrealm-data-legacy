@@ -2,7 +2,7 @@
 	{
 		"nodeId": "nexus",
 		"displayName": "Nexus",
-		"mapId": 29,
+		"mapId": 31,
 		"difficulty": 0.0,
 		"entryPoint": true,
 		"bossNode": false,

@@ -1621,7 +1621,7 @@ async function startGame() {
 
     // Load game data
     try {
-        const [tileData, enemyData, itemData, charClasses, portalData, projGroups, expLevels, mapData, lootContainerDefs, animData, classMaskData, dyeAssets, abilityData, passiveData] = await Promise.all([
+        const [tileData, enemyData, itemData, charClasses, portalData, projGroups, expLevels, mapData, lootContainerDefs, animData, classMaskData, dyeAssets, abilityData, passiveData, archetypeData] = await Promise.all([
             api.getGameData('tiles.json'),
             api.getGameData('enemies.json'),
             api.getGameData('game-items.json'),
@@ -1641,7 +1641,15 @@ async function startGame() {
             // Phase 2: combat-rework ability + passive registries. Tolerate
             // empty/missing files — Phase 2A scaffolds, Phase 2B fills them.
             api.getGameData('abilities.json').catch(() => []),
-            api.getGameData('passives.json').catch(() => [])
+            api.getGameData('passives.json').catch(() => []),
+            // Weapon archetypes — drives client-side shot prediction's
+            // attackSpeedMul / damageMul / rangeMul / projectileCount /
+            // spreadRad / piercing so the predicted bullet shape matches
+            // the server's authoritative spawn exactly. Without this load,
+            // the client predicts plain shots and the server fires e.g. a
+            // hammer's 0.55× attack rate + 1.55× damage shape — every shot
+            // dedups poorly and the player sees ghosts.
+            api.getGameData('weapon-archetypes.json').catch(() => [])
         ]);
 
         // Index by ID
@@ -1676,6 +1684,10 @@ async function startGame() {
 
         if (Array.isArray(projGroups)) projGroups.forEach(p => game.projectileGroups[p.projectileGroupId] = p);
         else game.projectileGroups = projGroups;
+
+        // Index weapon archetypes by id for shot prediction.
+        game.weaponArchetypes = {};
+        if (Array.isArray(archetypeData)) archetypeData.forEach(a => game.weaponArchetypes[a.id] = a);
 
         game.expLevels = expLevels;
 
@@ -2671,10 +2683,23 @@ function processInput(dt) {
         }
     }
 
-    // Compute cooldown from stats
+    // Compute cooldown from stats + weapon archetype attack-speed multiplier.
+    // Mirrors ServerGameLogic.handlePlayerShoot: dex value derived from stat,
+    // then scaled by the equipped weapon's archetype.attackSpeedMul (hammers
+    // swing slower, daggers faster). BERSERK applies last as a +50% bump.
     const shootComputed = game.getComputedStats();
     const shootDexStat = shootComputed ? shootComputed.dex : 10;
     let shootDex = Math.floor((6.5 * (shootDexStat + 17.3)) / 75);
+    {
+        const _w0 = game.inventory && game.inventory.length > 0 ? game.inventory[0] : null;
+        const _wdef = _w0 && game.itemData ? game.itemData[_w0.itemId] : null;
+        const _aid = _w0 && _w0.archetypeId != null ? _w0.archetypeId
+                   : (_wdef && _wdef.archetypeId != null ? _wdef.archetypeId : 0);
+        const _arch = _aid && game.weaponArchetypes ? game.weaponArchetypes[_aid] : null;
+        if (_arch && _arch.attackSpeedMul && _arch.attackSpeedMul > 0) {
+            shootDex = Math.floor(shootDex * _arch.attackSpeedMul);
+        }
+    }
     const shootEffects = game.effectIds || [];
     // BERSERK (19) grants +50% fire rate. SPEEDY (4) is movement-only now —
     // mirrors the split in ServerGameLogic.java / PlayState.java on native.
@@ -2732,28 +2757,45 @@ function processInput(dt) {
                 const cx = local.pos.x + halfSize;
                 const cy = local.pos.y + halfSize;
                 const baseAngle = -(Math.atan2(world.y - cy, world.x - cx) - Math.PI / 2);
-                // Mirror the server's symmetric multishot fan. Without this,
-                // the +1 Projectile gem made the server fire 2 bullets at
-                // [-0.06, +0.06] but the client predicted only 1 bullet at
-                // [0], so neither server bullet matched the prediction's
-                // angle in the dedup window — the player saw 1 predicted
-                // shot PLUS 2 server shots = 3 visible bullets per click.
-                let extraProjectiles = 0;
-                if (weapon && weapon.enchantments) {
-                    for (const ench of weapon.enchantments) {
-                        if (ench && ench.effectType === 2 /* PROJECTILE_COUNT */) {
-                            extraProjectiles += (ench.magnitude || 0);
-                        }
-                    }
-                }
-                const SPREAD = 0.12;  // matches ServerGameLogic.shoot()
-                const totalBullets = 1 + extraProjectiles;
+                // Mirror the server's symmetric multishot fan. Without this
+                // the predicted bullet count, spread, range, and piercing
+                // flag all diverge from the server's authoritative spawn —
+                // every shot dedups poorly and the player sees ghost bullets.
+                //
+                // Sources of extra projectiles:
+                //   - archetype.projectileCount  (built-in fan: e.g. a future
+                //     scattershot bow with count=3)
+                //   - Multishot Gem (gemstoneType=3): +2 extra bullets,
+                //     mirrors MultishotGem.modifyShot on the server.
+                //
+                // The legacy enchantment effectType-2 PROJECTILE_COUNT path
+                // is GONE post-rewrite — that data is no longer authored.
+                const _wdef2 = weapon && game.itemData ? game.itemData[weapon.itemId] : null;
+                const _aid2 = weapon && weapon.archetypeId != null ? weapon.archetypeId
+                            : (_wdef2 && _wdef2.archetypeId != null ? _wdef2.archetypeId : 0);
+                const _arch2 = _aid2 && game.weaponArchetypes ? game.weaponArchetypes[_aid2] : null;
+                const archCount  = (_arch2 && _arch2.projectileCount && _arch2.projectileCount > 0)
+                    ? _arch2.projectileCount : 1;
+                const gemMulti   = (weapon && weapon.gemstoneType === 3 /* MultishotGem */) ? 2 : 0;
+                const archSpread = (_arch2 && _arch2.spreadRad && _arch2.spreadRad > 0)
+                    ? _arch2.spreadRad : 0.12;  // legacy default for gem-driven extras
+                const rangeMul   = (_arch2 && _arch2.rangeMul && _arch2.rangeMul > 0)
+                    ? _arch2.rangeMul : 1.0;
+                const archPierces = !!(_arch2 && _arch2.piercing);
+                const totalBullets = archCount + gemMulti;
                 let bulletIdx = 0;
                 for (let pi = 0; pi < pg.projectiles.length; pi++) {
                     const proj = pg.projectiles[pi];
                     const projBaseAngle = baseAngle + (parseFloat(proj.angle) || 0);
+                    // Build the effective flags list once per projectile —
+                    // adds PASS_THROUGH_ENEMIES (25) if the archetype pierces
+                    // and the projectile-group def doesn't already carry it.
+                    let effFlags = proj.flags || [];
+                    if (archPierces && !effFlags.includes(25)) {
+                        effFlags = effFlags.concat([25]);
+                    }
                     for (let i = 0; i < totalBullets; i++) {
-                        const deltaA = (i - (totalBullets - 1) / 2) * SPREAD;
+                        const deltaA = (i - (totalBullets - 1) / 2) * archSpread;
                         const projAngle = projBaseAngle + deltaA;
                         const localId = -(shootSeq * 100 + bulletIdx++);
                         game.bullets.set(localId, {
@@ -2762,13 +2804,13 @@ function processInput(dt) {
                             pos: { x: cx - halfSize, y: cy - halfSize },
                             angle: projAngle,
                             magnitude: proj.magnitude || 3,
-                            range: proj.range || 400,
+                            range: (proj.range || 400) * rangeMul,
                             size: proj.size || 16,
                             damage: 0,
                             amplitude: proj.amplitude || 0,
                             frequency: proj.frequency || 0,
-                            flags: proj.flags || [],
-                            invert: (proj.flags || []).includes(13),
+                            flags: effFlags,
+                            invert: effFlags.includes(13),
                             _traveled: 0,
                             _clientCreatedTime: Date.now(),
                             _predicted: true
