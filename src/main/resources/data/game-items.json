@@ -7382,8 +7382,8 @@
 		"itemId": 3000,
 		"name": "Wood Sword",
 		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 4,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 0,
 		"col": 0,
 		"damage": {
 			"min": 25,
@@ -7397,15 +7397,17 @@
 		"fameBonus": 0,
 		"itemClass": 1,
 		"archetypeId": 1,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3001,
 		"name": "Wood Axe",
 		"description": "Heavy weapon. Trades range for raw damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 17,
-		"col": 10,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 1,
+		"col": 0,
 		"damage": {
 			"min": 32,
 			"max": 60,
@@ -7418,15 +7420,17 @@
 		"fameBonus": 0,
 		"itemClass": 1,
 		"archetypeId": 2,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3002,
 		"name": "Wood Hammer",
 		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 15,
-		"col": 10,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 2,
+		"col": 0,
 		"damage": {
 			"min": 45,
 			"max": 84,
@@ -7439,14 +7443,16 @@
 		"fameBonus": 0,
 		"itemClass": 1,
 		"archetypeId": 3,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3003,
 		"name": "Wood Dagger",
 		"description": "Light weapon. High attack speed, lower DPS than swords.",
-		"spriteKey": "openrealm-items.png",
-		"row": 6,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 4,
 		"col": 0,
 		"damage": {
 			"min": 14,
@@ -7460,14 +7466,16 @@
 		"fameBonus": 0,
 		"itemClass": 2,
 		"archetypeId": 10,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3004,
 		"name": "Wood Bow",
 		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
-		"spriteKey": "openrealm-items.png",
-		"row": 8,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 3,
 		"col": 0,
 		"damage": {
 			"min": 19,
@@ -7481,14 +7489,16 @@
 		"fameBonus": 0,
 		"itemClass": 2,
 		"archetypeId": 11,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3005,
 		"name": "Wood Knife",
 		"description": "Light weapon. Thrown blade — mid range, decent damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 7,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 5,
 		"col": 0,
 		"damage": {
 			"min": 16,
@@ -7502,15 +7512,17 @@
 		"fameBonus": 0,
 		"itemClass": 2,
 		"archetypeId": 12,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3006,
 		"name": "Wood Tome",
 		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 5,
-		"col": 10,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 8,
+		"col": 0,
 		"damage": {
 			"min": 30,
 			"max": 58,
@@ -7523,14 +7535,16 @@
 		"fameBonus": 0,
 		"itemClass": 3,
 		"archetypeId": 20,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3007,
 		"name": "Wood Staff",
 		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 12,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 6,
 		"col": 0,
 		"damage": {
 			"min": 21,
@@ -7544,14 +7558,16 @@
 		"fameBonus": 0,
 		"itemClass": 3,
 		"archetypeId": 21,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3008,
 		"name": "Wood Wand",
 		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
-		"spriteKey": "openrealm-items.png",
-		"row": 14,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 7,
 		"col": 0,
 		"damage": {
 			"min": 18,
@@ -7565,14 +7581,16 @@
 		"fameBonus": 0,
 		"itemClass": 3,
 		"archetypeId": 22,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3100,
 		"name": "Copper Sword",
 		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 4,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 0,
 		"col": 1,
 		"damage": {
 			"min": 38,
@@ -7586,15 +7604,17 @@
 		"fameBonus": 0,
 		"itemClass": 1,
 		"archetypeId": 1,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3101,
 		"name": "Copper Axe",
 		"description": "Heavy weapon. Trades range for raw damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 17,
-		"col": 11,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 1,
+		"col": 1,
 		"damage": {
 			"min": 49,
 			"max": 88,
@@ -7607,15 +7627,17 @@
 		"fameBonus": 0,
 		"itemClass": 1,
 		"archetypeId": 2,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3102,
 		"name": "Copper Hammer",
 		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 15,
-		"col": 11,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 2,
+		"col": 1,
 		"damage": {
 			"min": 68,
 			"max": 125,
@@ -7628,14 +7650,16 @@
 		"fameBonus": 0,
 		"itemClass": 1,
 		"archetypeId": 3,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3103,
 		"name": "Copper Dagger",
 		"description": "Light weapon. High attack speed, lower DPS than swords.",
-		"spriteKey": "openrealm-items.png",
-		"row": 6,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 4,
 		"col": 1,
 		"damage": {
 			"min": 21,
@@ -7649,14 +7673,16 @@
 		"fameBonus": 0,
 		"itemClass": 2,
 		"archetypeId": 10,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3104,
 		"name": "Copper Bow",
 		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
-		"spriteKey": "openrealm-items.png",
-		"row": 8,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 3,
 		"col": 1,
 		"damage": {
 			"min": 28,
@@ -7670,14 +7696,16 @@
 		"fameBonus": 0,
 		"itemClass": 2,
 		"archetypeId": 11,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3105,
 		"name": "Copper Knife",
 		"description": "Light weapon. Thrown blade — mid range, decent damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 7,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 5,
 		"col": 1,
 		"damage": {
 			"min": 25,
@@ -7691,15 +7719,17 @@
 		"fameBonus": 0,
 		"itemClass": 2,
 		"archetypeId": 12,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3106,
 		"name": "Copper Tome",
 		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 5,
-		"col": 11,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 8,
+		"col": 1,
 		"damage": {
 			"min": 46,
 			"max": 86,
@@ -7712,14 +7742,16 @@
 		"fameBonus": 0,
 		"itemClass": 3,
 		"archetypeId": 20,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3107,
 		"name": "Copper Staff",
 		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 12,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 6,
 		"col": 1,
 		"damage": {
 			"min": 32,
@@ -7733,14 +7765,16 @@
 		"fameBonus": 0,
 		"itemClass": 3,
 		"archetypeId": 21,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3108,
 		"name": "Copper Wand",
 		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
-		"spriteKey": "openrealm-items.png",
-		"row": 14,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 7,
 		"col": 1,
 		"damage": {
 			"min": 27,
@@ -7754,14 +7788,16 @@
 		"fameBonus": 0,
 		"itemClass": 3,
 		"archetypeId": 22,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3200,
 		"name": "Iron Sword",
 		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 4,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 0,
 		"col": 2,
 		"damage": {
 			"min": 55,
@@ -7775,15 +7811,17 @@
 		"fameBonus": 0,
 		"itemClass": 1,
 		"archetypeId": 1,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3201,
 		"name": "Iron Axe",
 		"description": "Heavy weapon. Trades range for raw damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 17,
-		"col": 12,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 1,
+		"col": 2,
 		"damage": {
 			"min": 72,
 			"max": 122,
@@ -7796,15 +7834,17 @@
 		"fameBonus": 0,
 		"itemClass": 1,
 		"archetypeId": 2,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3202,
 		"name": "Iron Hammer",
 		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 15,
-		"col": 12,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 2,
+		"col": 2,
 		"damage": {
 			"min": 99,
 			"max": 173,
@@ -7817,14 +7857,16 @@
 		"fameBonus": 0,
 		"itemClass": 1,
 		"archetypeId": 3,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3203,
 		"name": "Iron Dagger",
 		"description": "Light weapon. High attack speed, lower DPS than swords.",
-		"spriteKey": "openrealm-items.png",
-		"row": 6,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 4,
 		"col": 2,
 		"damage": {
 			"min": 30,
@@ -7838,14 +7880,16 @@
 		"fameBonus": 0,
 		"itemClass": 2,
 		"archetypeId": 10,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3204,
 		"name": "Iron Bow",
 		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
-		"spriteKey": "openrealm-items.png",
-		"row": 8,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 3,
 		"col": 2,
 		"damage": {
 			"min": 41,
@@ -7859,14 +7903,16 @@
 		"fameBonus": 0,
 		"itemClass": 2,
 		"archetypeId": 11,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3205,
 		"name": "Iron Knife",
 		"description": "Light weapon. Thrown blade — mid range, decent damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 7,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 5,
 		"col": 2,
 		"damage": {
 			"min": 36,
@@ -7880,15 +7926,17 @@
 		"fameBonus": 0,
 		"itemClass": 2,
 		"archetypeId": 12,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3206,
 		"name": "Iron Tome",
 		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 5,
-		"col": 12,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 8,
+		"col": 2,
 		"damage": {
 			"min": 66,
 			"max": 119,
@@ -7901,14 +7949,16 @@
 		"fameBonus": 0,
 		"itemClass": 3,
 		"archetypeId": 20,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3207,
 		"name": "Iron Staff",
 		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 12,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 6,
 		"col": 2,
 		"damage": {
 			"min": 47,
@@ -7922,14 +7972,16 @@
 		"fameBonus": 0,
 		"itemClass": 3,
 		"archetypeId": 21,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3208,
 		"name": "Iron Wand",
 		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
-		"spriteKey": "openrealm-items.png",
-		"row": 14,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 7,
 		"col": 2,
 		"damage": {
 			"min": 38,
@@ -7943,14 +7995,16 @@
 		"fameBonus": 0,
 		"itemClass": 3,
 		"archetypeId": 22,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3300,
 		"name": "Gold Sword",
 		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 4,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 0,
 		"col": 3,
 		"damage": {
 			"min": 75,
@@ -7964,15 +8018,17 @@
 		"fameBonus": 1,
 		"itemClass": 1,
 		"archetypeId": 1,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3301,
 		"name": "Gold Axe",
 		"description": "Heavy weapon. Trades range for raw damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 17,
-		"col": 13,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 1,
+		"col": 3,
 		"damage": {
 			"min": 98,
 			"max": 162,
@@ -7985,15 +8041,17 @@
 		"fameBonus": 1,
 		"itemClass": 1,
 		"archetypeId": 2,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3302,
 		"name": "Gold Hammer",
 		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 15,
-		"col": 13,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 2,
+		"col": 3,
 		"damage": {
 			"min": 135,
 			"max": 228,
@@ -8006,14 +8064,16 @@
 		"fameBonus": 1,
 		"itemClass": 1,
 		"archetypeId": 3,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3303,
 		"name": "Gold Dagger",
 		"description": "Light weapon. High attack speed, lower DPS than swords.",
-		"spriteKey": "openrealm-items.png",
-		"row": 6,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 4,
 		"col": 3,
 		"damage": {
 			"min": 41,
@@ -8027,14 +8087,16 @@
 		"fameBonus": 1,
 		"itemClass": 2,
 		"archetypeId": 10,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3304,
 		"name": "Gold Bow",
 		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
-		"spriteKey": "openrealm-items.png",
-		"row": 8,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 3,
 		"col": 3,
 		"damage": {
 			"min": 56,
@@ -8048,14 +8110,16 @@
 		"fameBonus": 1,
 		"itemClass": 2,
 		"archetypeId": 11,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3305,
 		"name": "Gold Knife",
 		"description": "Light weapon. Thrown blade — mid range, decent damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 7,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 5,
 		"col": 3,
 		"damage": {
 			"min": 49,
@@ -8069,15 +8133,17 @@
 		"fameBonus": 1,
 		"itemClass": 2,
 		"archetypeId": 12,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3306,
 		"name": "Gold Tome",
 		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 5,
-		"col": 13,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 8,
+		"col": 3,
 		"damage": {
 			"min": 90,
 			"max": 157,
@@ -8090,14 +8156,16 @@
 		"fameBonus": 1,
 		"itemClass": 3,
 		"archetypeId": 20,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3307,
 		"name": "Gold Staff",
 		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 12,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 6,
 		"col": 3,
 		"damage": {
 			"min": 64,
@@ -8111,14 +8179,16 @@
 		"fameBonus": 1,
 		"itemClass": 3,
 		"archetypeId": 21,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3308,
 		"name": "Gold Wand",
 		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
-		"spriteKey": "openrealm-items.png",
-		"row": 14,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 7,
 		"col": 3,
 		"damage": {
 			"min": 52,
@@ -8132,14 +8202,16 @@
 		"fameBonus": 1,
 		"itemClass": 3,
 		"archetypeId": 22,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3400,
 		"name": "Obsidian Sword",
 		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 4,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 0,
 		"col": 4,
 		"damage": {
 			"min": 95,
@@ -8153,15 +8225,17 @@
 		"fameBonus": 2,
 		"itemClass": 1,
 		"archetypeId": 1,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3401,
 		"name": "Obsidian Axe",
 		"description": "Heavy weapon. Trades range for raw damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 17,
-		"col": 14,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 1,
+		"col": 4,
 		"damage": {
 			"min": 124,
 			"max": 204,
@@ -8174,15 +8248,17 @@
 		"fameBonus": 2,
 		"itemClass": 1,
 		"archetypeId": 2,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3402,
 		"name": "Obsidian Hammer",
 		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 15,
-		"col": 14,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 2,
+		"col": 4,
 		"damage": {
 			"min": 171,
 			"max": 288,
@@ -8195,14 +8271,16 @@
 		"fameBonus": 2,
 		"itemClass": 1,
 		"archetypeId": 3,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3403,
 		"name": "Obsidian Dagger",
 		"description": "Light weapon. High attack speed, lower DPS than swords.",
-		"spriteKey": "openrealm-items.png",
-		"row": 6,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 4,
 		"col": 4,
 		"damage": {
 			"min": 52,
@@ -8216,14 +8294,16 @@
 		"fameBonus": 2,
 		"itemClass": 2,
 		"archetypeId": 10,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3404,
 		"name": "Obsidian Bow",
 		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
-		"spriteKey": "openrealm-items.png",
-		"row": 8,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 3,
 		"col": 4,
 		"damage": {
 			"min": 71,
@@ -8237,14 +8317,16 @@
 		"fameBonus": 2,
 		"itemClass": 2,
 		"archetypeId": 11,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3405,
 		"name": "Obsidian Knife",
 		"description": "Light weapon. Thrown blade — mid range, decent damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 7,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 5,
 		"col": 4,
 		"damage": {
 			"min": 62,
@@ -8258,15 +8340,17 @@
 		"fameBonus": 2,
 		"itemClass": 2,
 		"archetypeId": 12,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3406,
 		"name": "Obsidian Tome",
 		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 5,
-		"col": 14,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 8,
+		"col": 4,
 		"damage": {
 			"min": 114,
 			"max": 198,
@@ -8279,14 +8363,16 @@
 		"fameBonus": 2,
 		"itemClass": 3,
 		"archetypeId": 20,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3407,
 		"name": "Obsidian Staff",
 		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 12,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 6,
 		"col": 4,
 		"damage": {
 			"min": 81,
@@ -8300,14 +8386,16 @@
 		"fameBonus": 2,
 		"itemClass": 3,
 		"archetypeId": 21,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3408,
 		"name": "Obsidian Wand",
 		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
-		"spriteKey": "openrealm-items.png",
-		"row": 14,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 7,
 		"col": 4,
 		"damage": {
 			"min": 66,
@@ -8321,14 +8409,16 @@
 		"fameBonus": 2,
 		"itemClass": 3,
 		"archetypeId": 22,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3500,
 		"name": "Mithril Sword",
 		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 4,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 0,
 		"col": 5,
 		"damage": {
 			"min": 120,
@@ -8342,15 +8432,17 @@
 		"fameBonus": 3,
 		"itemClass": 1,
 		"archetypeId": 1,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3501,
 		"name": "Mithril Axe",
 		"description": "Heavy weapon. Trades range for raw damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 17,
-		"col": 15,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 1,
+		"col": 5,
 		"damage": {
 			"min": 156,
 			"max": 255,
@@ -8363,15 +8455,17 @@
 		"fameBonus": 3,
 		"itemClass": 1,
 		"archetypeId": 2,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3502,
 		"name": "Mithril Hammer",
 		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 15,
-		"col": 15,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 2,
+		"col": 5,
 		"damage": {
 			"min": 216,
 			"max": 360,
@@ -8384,14 +8478,16 @@
 		"fameBonus": 3,
 		"itemClass": 1,
 		"archetypeId": 3,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3503,
 		"name": "Mithril Dagger",
 		"description": "Light weapon. High attack speed, lower DPS than swords.",
-		"spriteKey": "openrealm-items.png",
-		"row": 6,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 4,
 		"col": 5,
 		"damage": {
 			"min": 66,
@@ -8405,14 +8501,16 @@
 		"fameBonus": 3,
 		"itemClass": 2,
 		"archetypeId": 10,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3504,
 		"name": "Mithril Bow",
 		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
-		"spriteKey": "openrealm-items.png",
-		"row": 8,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 3,
 		"col": 5,
 		"damage": {
 			"min": 90,
@@ -8426,14 +8524,16 @@
 		"fameBonus": 3,
 		"itemClass": 2,
 		"archetypeId": 11,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3505,
 		"name": "Mithril Knife",
 		"description": "Light weapon. Thrown blade — mid range, decent damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 7,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 5,
 		"col": 5,
 		"damage": {
 			"min": 78,
@@ -8447,15 +8547,17 @@
 		"fameBonus": 3,
 		"itemClass": 2,
 		"archetypeId": 12,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3506,
 		"name": "Mithril Tome",
 		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 5,
-		"col": 15,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 8,
+		"col": 5,
 		"damage": {
 			"min": 144,
 			"max": 248,
@@ -8468,14 +8570,16 @@
 		"fameBonus": 3,
 		"itemClass": 3,
 		"archetypeId": 20,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3507,
 		"name": "Mithril Staff",
 		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 12,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 6,
 		"col": 5,
 		"damage": {
 			"min": 102,
@@ -8489,14 +8593,16 @@
 		"fameBonus": 3,
 		"itemClass": 3,
 		"archetypeId": 21,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3508,
 		"name": "Mithril Wand",
 		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
-		"spriteKey": "openrealm-items.png",
-		"row": 14,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 7,
 		"col": 5,
 		"damage": {
 			"min": 84,
@@ -8510,14 +8616,16 @@
 		"fameBonus": 3,
 		"itemClass": 3,
 		"archetypeId": 22,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3600,
 		"name": "Adamantite Sword",
 		"description": "Heavy weapon. Balanced range, attack speed, and damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 4,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 0,
 		"col": 6,
 		"damage": {
 			"min": 145,
@@ -8531,15 +8639,17 @@
 		"fameBonus": 4,
 		"itemClass": 1,
 		"archetypeId": 1,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3601,
 		"name": "Adamantite Axe",
 		"description": "Heavy weapon. Trades range for raw damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 17,
-		"col": 16,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 1,
+		"col": 6,
 		"damage": {
 			"min": 188,
 			"max": 306,
@@ -8552,15 +8662,17 @@
 		"fameBonus": 4,
 		"itemClass": 1,
 		"archetypeId": 2,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3602,
 		"name": "Adamantite Hammer",
 		"description": "Heavy weapon. Slow attack speed, decent range, huge damage per swing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 15,
-		"col": 16,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 2,
+		"col": 6,
 		"damage": {
 			"min": 261,
 			"max": 432,
@@ -8573,14 +8685,16 @@
 		"fameBonus": 4,
 		"itemClass": 1,
 		"archetypeId": 3,
-		"scalingStat": 4
+		"scalingStat": 4,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3603,
 		"name": "Adamantite Dagger",
 		"description": "Light weapon. High attack speed, lower DPS than swords.",
-		"spriteKey": "openrealm-items.png",
-		"row": 6,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 4,
 		"col": 6,
 		"damage": {
 			"min": 80,
@@ -8594,14 +8708,16 @@
 		"fameBonus": 4,
 		"itemClass": 2,
 		"archetypeId": 10,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3604,
 		"name": "Adamantite Bow",
 		"description": "Light weapon. Long range, decent base damage, slower than daggers.",
-		"spriteKey": "openrealm-items.png",
-		"row": 8,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 3,
 		"col": 6,
 		"damage": {
 			"min": 109,
@@ -8615,14 +8731,16 @@
 		"fameBonus": 4,
 		"itemClass": 2,
 		"archetypeId": 11,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3605,
 		"name": "Adamantite Knife",
 		"description": "Light weapon. Thrown blade — mid range, decent damage.",
-		"spriteKey": "openrealm-items.png",
-		"row": 7,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 5,
 		"col": 6,
 		"damage": {
 			"min": 94,
@@ -8636,15 +8754,17 @@
 		"fameBonus": 4,
 		"itemClass": 2,
 		"archetypeId": 12,
-		"scalingStat": 7
+		"scalingStat": 7,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3606,
 		"name": "Adamantite Tome",
 		"description": "Magic weapon. Slow attack speed, high damage, piercing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 5,
-		"col": 16,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 8,
+		"col": 6,
 		"damage": {
 			"min": 174,
 			"max": 297,
@@ -8657,14 +8777,16 @@
 		"fameBonus": 4,
 		"itemClass": 3,
 		"archetypeId": 20,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3607,
 		"name": "Adamantite Staff",
 		"description": "Magic weapon. Standard attack speed, longest range, non-piercing.",
-		"spriteKey": "openrealm-items.png",
-		"row": 12,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 6,
 		"col": 6,
 		"damage": {
 			"min": 123,
@@ -8678,14 +8800,16 @@
 		"fameBonus": 4,
 		"itemClass": 3,
 		"archetypeId": 21,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3608,
 		"name": "Adamantite Wand",
 		"description": "Magic weapon. Fast attack speed, shorter range than tomes.",
-		"spriteKey": "openrealm-items.png",
-		"row": 14,
+		"spriteKey": "openrealm-weapons.png",
+		"row": 7,
 		"col": 6,
 		"damage": {
 			"min": 102,
@@ -8699,7 +8823,9 @@
 		"fameBonus": 4,
 		"itemClass": 3,
 		"archetypeId": 22,
-		"scalingStat": 1
+		"scalingStat": 1,
+		"spriteSize": 16,
+		"spriteHeight": 16
 	},
 	{
 		"itemId": 3700,
