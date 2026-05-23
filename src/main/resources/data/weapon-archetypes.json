@@ -2,57 +2,57 @@
 	{
 		"id": 1, "name": "Sword", "family": "HEAVY",
 		"scalingStat": 4,
-		"attackSpeedMul": 1.00, "damageMul": 1.00, "rangeMul": 1.00,
+		"attackSpeedMul": 1.00, "damageMul": 1.00, "rangeMul": 1.60,
 		"piercing": false, "projectileCount": 1, "spreadRad": 0.0
 	},
 	{
 		"id": 2, "name": "Axe", "family": "HEAVY",
 		"scalingStat": 4,
-		"attackSpeedMul": 1.00, "damageMul": 1.20, "rangeMul": 0.80,
+		"attackSpeedMul": 1.00, "damageMul": 1.20, "rangeMul": 1.30,
 		"piercing": false, "projectileCount": 1, "spreadRad": 0.0
 	},
 	{
 		"id": 3, "name": "Hammer", "family": "HEAVY",
 		"scalingStat": 4,
-		"attackSpeedMul": 0.55, "damageMul": 1.55, "rangeMul": 1.05,
+		"attackSpeedMul": 0.55, "damageMul": 1.55, "rangeMul": 0.95,
 		"piercing": false, "projectileCount": 1, "spreadRad": 0.0
 	},
 
 	{
 		"id": 10, "name": "Dagger", "family": "LIGHT",
 		"scalingStat": 7,
-		"attackSpeedMul": 1.50, "damageMul": 0.70, "rangeMul": 0.85,
+		"attackSpeedMul": 1.50, "damageMul": 0.70, "rangeMul": 0.92,
 		"piercing": false, "projectileCount": 1, "spreadRad": 0.0
 	},
 	{
 		"id": 11, "name": "Bow", "family": "LIGHT",
 		"scalingStat": 7,
-		"attackSpeedMul": 0.85, "damageMul": 1.05, "rangeMul": 1.45,
+		"attackSpeedMul": 0.85, "damageMul": 1.05, "rangeMul": 1.47,
 		"piercing": false, "projectileCount": 1, "spreadRad": 0.0
 	},
 	{
 		"id": 12, "name": "Chakram", "family": "LIGHT",
 		"scalingStat": 7,
-		"attackSpeedMul": 1.10, "damageMul": 0.85, "rangeMul": 1.15,
+		"attackSpeedMul": 1.10, "damageMul": 0.85, "rangeMul": 1.20,
 		"piercing": false, "projectileCount": 1, "spreadRad": 0.0
 	},
 
 	{
 		"id": 20, "name": "Tome", "family": "MAGIC",
 		"scalingStat": 1,
-		"attackSpeedMul": 0.70, "damageMul": 1.30, "rangeMul": 1.20,
+		"attackSpeedMul": 0.70, "damageMul": 1.30, "rangeMul": 0.87,
 		"piercing": true, "projectileCount": 1, "spreadRad": 0.0
 	},
 	{
 		"id": 21, "name": "Staff", "family": "MAGIC",
 		"scalingStat": 1,
-		"attackSpeedMul": 1.00, "damageMul": 0.95, "rangeMul": 1.60,
+		"attackSpeedMul": 1.00, "damageMul": 0.95, "rangeMul": 1.01,
 		"piercing": false, "projectileCount": 1, "spreadRad": 0.0
 	},
 	{
 		"id": 22, "name": "Wand", "family": "MAGIC",
 		"scalingStat": 1,
-		"attackSpeedMul": 1.25, "damageMul": 0.80, "rangeMul": 1.05,
+		"attackSpeedMul": 1.25, "damageMul": 0.80, "rangeMul": 0.73,
 		"piercing": false, "projectileCount": 1, "spreadRad": 0.0
 	}
 ]
