@@ -1764,13 +1764,32 @@ export class GameState {
                 b._traveled = (b._traveled || 0) + Math.sqrt(vx * vx + vy * vy);
             }
 
-            // Only run local terrain/range/lifetime deletion for bullets near the
-            // player. Off-screen bullets are managed by the server (UnloadPacket).
-            // This prevents the client from independently deleting a bullet that the
-            // server still tracks — if that happens, the delta LoadPacket never
-            // re-sends it, leaving an invisible bullet that can still damage the player.
+            // Range and lifetime expiry MUST run regardless of viewport
+            // distance — otherwise a bullet whose range exceeds the local
+            // viewport-cull threshold (350px / ~11 tiles) never gets the
+            // chance to expire client-side once it drifts past that boundary,
+            // since the gate below short-circuits the check. Range/lifetime
+            // are server-authored and baked into the bullet at spawn, so
+            // client expiry fires on exactly the same tick the server
+            // expires it — no risk of leaving an invisible server-tracked
+            // ghost. Most visible symptom of the old gate was staff/staff-
+            // adjacent shots flying past the screen edge on horizontal aims
+            // (16:9 screens are wider than the 11-tile cull circle, so a
+            // bullet exiting that circle is still inside the visible rect
+            // and renders as a drifting "off-screen" projectile).
             const bCenterX = b.pos.x + (b.size || 4) / 2;
             const bCenterY = b.pos.y + (b.size || 4) / 2;
+            const lifetime = now - (b._clientCreatedTime || Number(b.createdTime));
+            if (b._traveled > b.range || lifetime > 10000) {
+                this.bullets.delete(id);
+                continue;
+            }
+
+            // Terrain-collision deletion stays gated to nearPlayer — the
+            // client only has tile data inside the loaded viewport, so a
+            // collision check on a far bullet would always pass through
+            // (falsely keeping it alive). Server still resolves terrain
+            // hits authoritatively for distant bullets and Unloads them.
             let nearPlayer = true;
             if (localP && localP.pos) {
                 const pdx = bCenterX - localP.pos.x;
@@ -1795,12 +1814,6 @@ export class GameState {
                             }
                         }
                     }
-                }
-
-                const lifetime = now - (b._clientCreatedTime || Number(b.createdTime));
-                if (b._traveled > b.range || lifetime > 10000) {
-                    this.bullets.delete(id);
-                    continue;
                 }
             }
 
