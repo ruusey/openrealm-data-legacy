@@ -59,7 +59,7 @@
 		<dependency>
 			<groupId>com.openrealm.game</groupId>
 			<artifactId>openrealm</artifactId>
-			<version>0.6.0</version>
+			<version>0.7.0</version>
 		</dependency>
 		<!-- Per-IP token-bucket rate limiting (used by RateLimitFilter). -->
 		<dependency>
